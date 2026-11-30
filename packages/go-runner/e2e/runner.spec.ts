@@ -33,11 +33,12 @@ test('endless printing is truncated', async ({ page }) => {
 
 test('rerun cancels previous run', async ({ page }) => {
   await page.goto('/')
-  const slow = [{ name: 'main.go', content: 'package main\nimport ("fmt";"time")\nfunc main(){ time.Sleep(3*time.Second); fmt.Println("old") }\n' }]
+  await page.evaluate(() => runner.prepare()) // 취소가 다운로드 중이 아니라 실행 중에 일어나도록
+  const busy = [{ name: 'main.go', content: 'package main\nimport "fmt"\nfunc main(){ fmt.Println("old"); for {} }\n' }]
   const [first, second] = await page.evaluate(async ([s, h]) => {
-    const p1 = runner.run(s); await new Promise(r => setTimeout(r, 300)); const p2 = runner.run(h)
+    const p1 = runner.run(s); await new Promise(r => setTimeout(r, 1000)); const p2 = runner.run(h)
     return [await p1, await p2]
-  }, [slow, HELLO] as [SourceFile[], SourceFile[]])
+  }, [busy, HELLO] as [SourceFile[], SourceFile[]])
   expect(first).toEqual({ kind: 'cancelled' })
   expect(second).toMatchObject({ exec: { stdout: 'hi\n' } })
 })
@@ -78,4 +79,13 @@ test('test() does not pass a solution that panics in init', async ({ page }) => 
     [{ name: 'add_test.go', content: 'package main\nimport "testing"\nfunc TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Fatal("bad") } }\n' }]))
   expect(r).toMatchObject({ kind: 'tested', allPassed: false, tests: [{ name: 'TestAdd', passed: false }], exec: { exitCode: 2 } })
   expect(r.kind === 'tested' && r.exec.stderr).toContain('boom')
+})
+
+// 학습자 코드에 func main이 있어도 go test처럼 테스트한다 (패키지 분리).
+test('test() grades code that has its own func main', async ({ page }) => {
+  await page.goto('/')
+  const r = await page.evaluate(() => runner.test(
+    [{ name: 'main.go', content: 'package main\nimport "fmt"\nfunc main(){ fmt.Println(Add(1, 2)) }\nfunc Add(a, b int) int { return a + b }\n' }],
+    [{ name: 'add_test.go', content: 'package main\nimport "testing"\nfunc TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Fatal("bad") } }\n' }]))
+  expect(r).toMatchObject({ kind: 'tested', allPassed: true, tests: [{ name: 'TestAdd', passed: true }] })
 })

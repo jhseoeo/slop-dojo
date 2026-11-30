@@ -81,3 +81,14 @@ test('a skipped test makes allPassed false', () => {
   expect(g.allPassed).toBe(false)
   expect(g.tests[0]).toMatchObject({ name: 'TestAdd', skipped: true })
 })
+test('parallel subtests inside parallel top-level tests are folded into their parent', async () => {
+  const sub: SourceFile = {
+    name: 'sub_test.go',
+    content: 'package main\nimport "testing"\nfunc TestS1(t *testing.T){ t.Parallel(); for _, c := range []int{1, 2} { t.Run("c", func(t *testing.T){ t.Parallel(); if Add(c, 1) != c+1 { t.Fatal("badsub") } }) } }\nfunc TestS2(t *testing.T){ t.Parallel(); if Add(0, 0) != 0 { t.Fatal("bad") } }\n',
+  }
+  const ok = gradeTests(await exec('package main\nfunc Add(a, b int) int { return a + b }\n', [sub]), [sub])
+  expect(ok).toMatchObject({ allPassed: true, tests: [{ name: 'TestS1', passed: true }, { name: 'TestS2', passed: true }] })
+  const bad = gradeTests(await exec('package main\nfunc Add(a, b int) int { if a == 2 { return 0 }; return a + b }\n', [sub]), [sub])
+  expect(bad).toMatchObject({ allPassed: false, tests: [{ name: 'TestS1', passed: false }, { name: 'TestS2', passed: true }] })
+  expect(bad.tests[0]!.output).toContain('badsub')
+})
