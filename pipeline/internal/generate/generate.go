@@ -130,6 +130,7 @@ type generator struct {
 	cat      *content.Catalog // concepts and pitfalls, for the reference check
 	concepts []string
 	pitfalls []string
+	prereqs  []string // a pitfall topic's concepts (spec §3.6); empty for a concept topic
 	data     promptData
 	next     int
 }
@@ -137,7 +138,7 @@ type generator struct {
 func newGenerator(m llm.Model, c *content.Catalog, env validate.Env, root string, opt Options) (*generator, error) {
 	g := &generator{m: m, env: env, root: root, opt: opt,
 		cat:      &content.Catalog{Concepts: c.Concepts, Pitfalls: c.Pitfalls},
-		pitfalls: []string{}}
+		pitfalls: []string{}, prereqs: []string{}}
 	conceptName := map[string]string{}
 	for _, x := range c.Concepts {
 		conceptName[x.ID] = x.Name.Ko
@@ -146,6 +147,7 @@ func newGenerator(m llm.Model, c *content.Catalog, env validate.Env, root string
 	if pf, ok := findPitfall(c, opt.Topic); ok {
 		g.pitfalls = []string{pf.ID}
 		g.concepts = append([]string{}, pf.Concepts...)
+		g.prereqs = append([]string{}, pf.Concepts...)
 		g.data.Pitfall, g.data.Name, g.data.Summary, g.data.Detection = true, pf.Name.Ko, pf.Summary.Ko, pf.Detection
 		var names []string
 		for _, id := range pf.Concepts {
@@ -374,7 +376,7 @@ func (g *generator) problem(id string, r *response, dir string) *content.Problem
 		Status:    "candidate",
 		Concepts:  append([]string{}, g.concepts...),
 		Pitfalls:  append([]string{}, g.pitfalls...),
-		Prereqs:   []string{},
+		Prereqs:   append([]string{}, g.prereqs...),
 		Prompt:    content.Text{Ko: r.Prompt},
 		Generated: &content.Provenance{Model: g.m.Name(), At: time.Now().UTC().Format(time.RFC3339)},
 		Dir:       dir,

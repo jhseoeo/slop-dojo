@@ -168,7 +168,10 @@ func TestGenerateWritesValidCandidate(t *testing.T) {
 	if p.Status != "candidate" || p.Generated == nil || p.Generated.Model != "fake" || p.Generated.At == "" {
 		t.Fatalf("status %q, generated %+v", p.Status, p.Generated)
 	}
-	if strings.Join(p.Pitfalls, ",") != "goroutine-leak" || strings.Join(p.Concepts, ",") != "goroutines" || p.Prereqs == nil {
+	// A pitfall topic's concepts are both what the problem covers and what the
+	// learner must already know (spec §3.6).
+	if strings.Join(p.Pitfalls, ",") != "goroutine-leak" || strings.Join(p.Concepts, ",") != "goroutines" ||
+		strings.Join(p.Prereqs, ",") != "goroutines" {
 		t.Fatalf("metadata concepts=%v pitfalls=%v prereqs=%v", p.Concepts, p.Pitfalls, p.Prereqs)
 	}
 	if is := p.Review.Issues[0]; is.Lines != [2]int{7, 13} || is.Explanation.Ko == "" {
@@ -269,8 +272,9 @@ func TestGenerateContinuesAfterModelError(t *testing.T) {
 		t.Fatalf("%d requests, want 3 attempts + 1", n)
 	}
 	p := load(t, root, "card.maps.002")
-	if strings.Join(p.Concepts, ",") != "maps" || p.Pitfalls == nil || len(p.Pitfalls) != 0 {
-		t.Fatalf("metadata concepts=%v pitfalls=%v", p.Concepts, p.Pitfalls)
+	if strings.Join(p.Concepts, ",") != "maps" || p.Pitfalls == nil || len(p.Pitfalls) != 0 ||
+		p.Prereqs == nil || len(p.Prereqs) != 0 {
+		t.Fatalf("metadata concepts=%v pitfalls=%v prereqs=%v", p.Concepts, p.Pitfalls, p.Prereqs)
 	}
 	assertClean(t, root, "card.maps.002")
 }
