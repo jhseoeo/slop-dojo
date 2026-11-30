@@ -23,7 +23,7 @@
 ## 사용 예
 
 ```ts
-import { GoRunner } from '@prolang/go-runner'
+import { GoRunner, type RunnerError } from '@prolang/go-runner'
 
 const runner = new GoRunner({ artifactsBaseUrl: '/artifacts/go1.27.4/' })
 
@@ -38,14 +38,49 @@ const t = await runner.test(
   [{ name: 'solution.go', content: 'package main\nfunc Add(a, b int) int { return a + b }\n' }],
   [{ name: 'add_test.go', content: 'package main\nimport "testing"\nfunc TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Fatal("bad") } }\n' }],
 )
-if (t.kind === 'tested') console.log(t.allPassed, t.tests) // [{ name: 'TestAdd', passed: true, output: '' }]
+if (t.kind === 'tested') console.log(t.allPassed, t.tests) // [{ name: 'TestAdd', passed: true, output: '' }] (건너뛴 테스트는 skipped: true)
 
 runner.cancel()   // 진행 중인 run/test를 cancelled로 끝낸다
 runner.dispose()  // 워커를 모두 종료한다
+
+// reject는 항상 코드: e.message === 'E_FETCH std.tar.gz 503', e.code === 'E_FETCH', e.cause = 원본 엔진 메시지(있으면)
+runner.run(files, { timeoutMs: 0 }).catch((e: RunnerError) => e.code) // 'E_INVALID_OPTION'
 ```
 
-워커는 `new Worker(new URL('./workers/x.worker.ts', import.meta.url), { type: 'module' })`로 만들므로 Vite와 Next.js가 그대로 번들한다.
-산출물(`toolchain/go/dist/go1.27.4/`, `pnpm toolchain:build`로 만든다)은 `artifactsBaseUrl` 아래에 정적 파일로 올린다.
+## 테스트 파일 규칙 (`test()`)
+
+`test(files, testFiles)`는 `go test`처럼 빌드한다: 학습자 파일과 테스트 파일을 한 패키지(import 경로 `learner`,
+패키지 절은 그대로 `package main`)로 컴파일하고, 생성한 testmain을 별도의 `main` 패키지로 링크한다. 그래서 학습자 코드에
+`func main`과 `func init`이 있어도 되고, `init`은 테스트 전에 돈다 (거기서 panic하면 모든 테스트가 실패다).
+
+테스트 파일은 이 형태만 쓴다:
+
+- `func TestXxx(t *testing.T)`를 한 줄에 쓴다. `testing`은 별칭 없이 `import "testing"`. 이름 규칙은 `go test`와 같다
+  (`Test` 뒤 첫 글자가 소문자가 아니면 된다: `TestAdd`, `Test_x`, `TestÄ`, `Test`).
+- 테스트 파일도 학습자 파일과 같은 패키지 절(`package main`)을 쓴다. `package main_test` 같은 외부 테스트 패키지는 안 된다.
+- `go test`라면 돌렸을 텐데 위 형태가 아닌 함수는 조용히 건너뛰지 않고 `E_UNSUPPORTED_TEST <이름>`으로 reject한다:
+  Example(`// Output:`), `TestMain(m *testing.M)`, `FuzzXxx`, 여러 줄 시그니처, 별칭·점 import한 `testing`, 타입 매개변수.
+  줄 맨 앞의 `func ExampleXxx(` 같은 글자는 주석 안에 있어도 걸린다.
+- `BenchmarkXxx`는 `go test`도 `-bench` 없이는 돌리지 않으므로 무시한다.
+- 최상위·하위 `t.Parallel()`은 된다. `t.Skip`한 테스트는 `skipped: true, passed: false`이고 `allPassed`는 false다.
+  결과 줄이 없는 테스트(init panic, `os.Exit`, 앞선 테스트의 panic)는 실패다.
+
+## 앱에 붙일 때
+
+- 패키지는 빌드하지 않은 TypeScript(`src/index.ts`)를 그대로 내보낸다. Next.js에서는 `transpilePackages: ['@prolang/go-runner']`가 필요하다.
+- 워커는 `new Worker(new URL('./workers/x.worker.ts', import.meta.url), { type: 'module' })`로 만든다. 이 번들링은
+  Vite(데모, e2e)에서만 확인했다. Next.js(webpack/Turbopack)에서는 아직 확인하지 않았다.
+- 산출물(`toolchain/go/dist/go1.27.4/`)은 git에 넣지 않는다 (`.gitignore`). 저장소 루트에서 `pnpm toolchain:build`로 만든다
+  (원본 약 73MB). `artifactsBaseUrl` 아래에 정적 파일로 올린다.
+  - `std.tar.gz`에 `Content-Encoding: gzip`을 붙여 보내면 안 된다 (브라우저가 풀어 버려 sha256이 맞지 않는다 → `E_HASH_MISMATCH`).
+    `.wasm`과 `importcfg`는 gzip/brotli 전송 압축을 해도 된다.
+  - 다른 출처(origin)에서 내려 주면 CORS(`Access-Control-Allow-Origin`)가 필요하다.
+  - `std.tar.gz`는 재현 가능하게 만든다 (다시 빌드해도 sha가 같다). 바뀐 파일만 다시 받고, 이전 빌드의 캐시 항목은 로드가 끝나면 지운다.
+    캐시 항목도 sha를 확인하고, 깨졌으면 지우고 다시 받는다.
+- `compile-error`의 `diagnostics`는 비어 있을 수 있다 (예: `func main`이 없으면 링커 오류라 `파일:줄:열` 형식이 아니다).
+  그때는 `raw`를 보여 준다.
+- Cache Storage는 보장되지 않는다. Safari 개인 정보 보호 브라우징이나 ITP(오래 방문하지 않은 사이트의 저장소 삭제)로
+  지워질 수 있고, 그러면 다시 받는다.
 
 ## 개발
 
