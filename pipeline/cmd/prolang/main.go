@@ -2,9 +2,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 )
 
 const usage = `usage: prolang <command> [flags] [args]
@@ -20,6 +22,13 @@ Flags must come before ids. --root defaults to <repo>/content/go and
 --manifest to <repo>/toolchain/go/dist/go1.27.4/manifest.json, where <repo>
 is the nearest parent directory containing .git.
 `
+
+// interruptContext is the context every command runs under: Ctrl-C cancels
+// it, which kills running go commands (their whole process group). Tests
+// replace it.
+var interruptContext = func() (context.Context, context.CancelFunc) {
+	return signal.NotifyContext(context.Background(), os.Interrupt)
+}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"fmt"
 	"io"
@@ -37,7 +36,8 @@ func runApprove(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	refErrs := s.refErrorsFor(ids)
-	ctx := context.Background()
+	ctx, stop := interruptContext()
+	defer stop()
 	code := 0
 	for _, id := range ids {
 		p, ok := s.byID[id]
@@ -54,6 +54,10 @@ func runApprove(args []string, stdout, stderr io.Writer) int {
 		}
 		for _, f := range s.check(ctx, p, true).Findings {
 			reasons = append(reasons, f.Code+" "+f.Message)
+		}
+		if ctx.Err() != nil { // a killed check proves nothing; approve nothing more
+			fmt.Fprintf(stderr, "error: interrupted; %s and later ids not approved\n", id)
+			return 1
 		}
 		if len(reasons) == 0 {
 			p.Status = "approved"

@@ -163,10 +163,15 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 	}
 
 	rep := validateReport{RefErrors: s.refErrorsFor(ids), Results: []validate.Result{}}
-	ctx := context.Background()
+	ctx, stop := interruptContext()
+	defer stop()
 	failed := len(rep.RefErrors) > 0
 	for _, p := range probs {
 		r := s.check(ctx, p, p.Status == "approved")
+		if ctx.Err() != nil { // findings from killed go commands mean nothing
+			fmt.Fprintln(stderr, "error: interrupted; no results reported")
+			return 1
+		}
 		if len(r.Findings) > 0 {
 			failed = true
 		}
