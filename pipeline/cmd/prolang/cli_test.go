@@ -17,7 +17,12 @@ const manifest = "../../testdata/manifest.json"
 // copyCatalog copies testdata/catalog-ok into a temp dir (approve mutates).
 func copyCatalog(t *testing.T) string {
 	t.Helper()
-	src := "../../testdata/catalog-ok"
+	return copyDir(t, "../../testdata/catalog-ok")
+}
+
+// copyDir copies the tree at src into <temp>/go and returns that path.
+func copyDir(t *testing.T, src string) string {
+	t.Helper()
 	dst := filepath.Join(t.TempDir(), "go")
 	err := filepath.Walk(src, func(path string, info os.FileInfo, err error) error {
 		if err != nil {

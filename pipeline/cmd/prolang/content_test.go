@@ -1,0 +1,82 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"prolang/internal/content"
+)
+
+// repoContent returns <repo>/content/go and the real toolchain manifest path.
+func repoContent(t *testing.T) (root, manifest string) {
+	t.Helper()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo, err := findRepoRoot(wd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Join(repo, "content", "go"),
+		filepath.Join(repo, "toolchain", "go", "dist", "go1.27.4", "manifest.json")
+}
+
+// TestRepositoryContentValidates runs `prolang validate` on the committed
+// content against the real toolchain manifest.
+func TestRepositoryContentValidates(t *testing.T) {
+	root, manifest := repoContent(t)
+	if _, err := os.Stat(manifest); err != nil {
+		t.Skipf("toolchain manifest unavailable (%v); run `pnpm toolchain:build` to enable this test", err)
+	}
+	code, out, errOut := cli(t, "validate", "--root", root, "--manifest", manifest)
+	if code != 0 {
+		t.Fatalf("validate exit %d\n%s%s", code, out, errOut)
+	}
+}
+
+// TestRepositoryContentRoundTrips guarantees that loading and saving the
+// hand-written content changes no byte, so validate, approve and translate
+// never reformat it.
+func TestRepositoryContentRoundTrips(t *testing.T) {
+	src, _ := repoContent(t)
+	dst := copyDir(t, src)
+	cat, err := content.Load(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cat.Problems) == 0 {
+		t.Fatal("no problems loaded")
+	}
+	if err := content.SaveConcepts(dst, cat.Concepts); err != nil {
+		t.Fatal(err)
+	}
+	if err := content.SavePitfalls(dst, cat.Pitfalls); err != nil {
+		t.Fatal(err)
+	}
+	if err := content.SaveCurriculum(dst, cat.Curriculum); err != nil {
+		t.Fatal(err)
+	}
+	files := []string{"concepts.json", "pitfalls.json", "curriculum.json"}
+	for _, p := range cat.Problems {
+		if err := content.SaveProblem(p); err != nil {
+			t.Fatal(err)
+		}
+		files = append(files, filepath.Join("problems", p.ID, "problem.json"))
+	}
+	for _, f := range files {
+		want, err := os.ReadFile(filepath.Join(src, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(filepath.Join(dst, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s changes when saved; save it in the canonical format:\n%s", f, got)
+		}
+	}
+}

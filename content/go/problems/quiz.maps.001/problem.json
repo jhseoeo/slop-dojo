@@ -1,0 +1,25 @@
+{
+  "id": "quiz.maps.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "과일 재고를 세는 코드다. 실행하면 무엇이 출력될까?"
+  },
+  "quiz": {
+    "choices": [
+      "2 0 false 0 false\n",
+      "3 0 false 0 false\n",
+      "3 0 true 0 false\n",
+      "4 0 true 0 false\n"
+    ],
+    "answer": 2,
+    "explanation": {
+      "ko": "`stock[item]++`는 없는 키를 영값 `0`으로 읽고 1을 더하므로 맵에 키가 없어도 바로 쓸 수 있다. 반복이 끝나면 apple 2, pear 1, fig 1이다.\n\n- `stock[\"fig\"]--`로 fig의 값은 `0`이 되지만 **키는 남는다.** 그래서 `len(stock)`은 3이다. 키를 없애려면 `delete(stock, \"fig\")`를 써야 한다.\n- `ok`는 값이 0인지가 아니라 **키가 있는지**를 알려 준다. 그래서 `hasFig`는 `true`다.\n- 없는 키를 읽어도 맵은 바뀌지 않는다(C++의 `operator[]`처럼 키가 생기지 않는다). `stock[\"kiwi\"]`는 `0`, `hasKiwi`는 `false`이고 길이는 그대로 3이다."
+    }
+  }
+}

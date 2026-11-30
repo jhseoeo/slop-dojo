@@ -2,3 +2,5 @@ toolchain/go/dist/
 node_modules/
 test-results/
 packages/go-runner/test/fixtures/out/
+# generate temp dirs left by a hard kill (safe to delete)
+content/**/.gen-*
