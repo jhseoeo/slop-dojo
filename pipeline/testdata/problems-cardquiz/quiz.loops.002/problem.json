@@ -6,5 +6,5 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {"ko": "test"},
-  "quiz": {"choices": ["hello\n", "bye\n"], "answer": 1}
+  "quiz": {"choices": ["hello", "bye"], "answer": 1}
 }

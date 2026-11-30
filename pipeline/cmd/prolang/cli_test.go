@@ -360,7 +360,7 @@ func TestCLIGenerate(t *testing.T) {
 	reply, _ := json.Marshal(map[string]any{
 		"prompt":      "이 코드를 실행하면 무엇이 출력될까?",
 		"files":       []map[string]string{{"path": "code/main.go", "content": string(code)}},
-		"choices":     []string{"1\n", "2\n", "3\n"},
+		"choices":     []string{"1", "2", "3"},
 		"answer":      1,
 		"explanation": "delete로 키 하나를 지웠으므로 남은 원소는 2개다.",
 	})

@@ -12,10 +12,10 @@
   },
   "quiz": {
     "choices": [
-      "2 0 false 0 false\n",
-      "3 0 false 0 false\n",
-      "3 0 true 0 false\n",
-      "4 0 true 0 false\n"
+      "2 0 false 0 false",
+      "3 0 false 0 false",
+      "3 0 true 0 false",
+      "4 0 true 0 false"
     ],
     "answer": 2,
     "explanation": {

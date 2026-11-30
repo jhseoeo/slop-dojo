@@ -89,7 +89,41 @@ func TestCardPanic(t *testing.T) {
 func TestQuizOK(t *testing.T) { expectCodes(t, fixture(t, "quiz.loops.001")) }
 
 func TestQuizAnswerWrong(t *testing.T) {
-	expectCodes(t, fixture(t, "quiz.loops.002"), "E_OUTPUT_MISMATCH")
+	r := expectCodes(t, fixture(t, "quiz.loops.002"), "E_OUTPUT_MISMATCH")
+	if !strings.Contains(r.Findings[0].Message, "(output matches choice 0)") {
+		t.Errorf("hint should compare the trimmed output: %s", r.Findings[0].Message)
+	}
+}
+
+// Choices are stored without the final newline; inner newlines stay.
+func TestQuizMultiLineChoice(t *testing.T) { expectCodes(t, fixture(t, "quiz.loops.006")) }
+
+func TestQuizChoiceTrailingNewline(t *testing.T) {
+	p := fixture(t, "quiz.loops.001")
+	p.Quiz.Choices = []string{"hello\n", "bye"}
+	r := expectCodes(t, p, "E_SCHEMA")
+	if !strings.Contains(r.Findings[0].Message, "newline") {
+		t.Errorf("message should mention the newline: %s", r.Findings[0].Message)
+	}
+}
+
+func TestQuizEmptyChoice(t *testing.T) {
+	p := fixture(t, "quiz.loops.001")
+	p.Quiz.Choices = []string{"hello", ""}
+	r := expectCodes(t, p, "E_SCHEMA")
+	if !strings.Contains(r.Findings[0].Message, "empty") {
+		t.Errorf("message should say the choice is empty: %s", r.Findings[0].Message)
+	}
+}
+
+// "hello" and "hello\n" are the same choice once the final newline is trimmed.
+func TestQuizDuplicateAfterTrim(t *testing.T) {
+	p := fixture(t, "quiz.loops.001")
+	p.Quiz.Choices = []string{"hello", "hello\n"}
+	r := expectCodes(t, p, "E_SCHEMA", "E_SCHEMA")
+	if !strings.Contains(r.Findings[0].Message+r.Findings[1].Message, "identical") {
+		t.Errorf("want a duplicate finding: %+v", r.Findings)
+	}
 }
 
 func expectSchemaMsg(t *testing.T, id, sub string) {

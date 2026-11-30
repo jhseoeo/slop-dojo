@@ -60,14 +60,16 @@ type Problem struct {
 	Dir       string      `json:"-"` // filled on load
 }
 
-// CardSpec: running example/main.go must print ExpectedOutput.
+// CardSpec: running example/main.go must print ExpectedOutput exactly,
+// final newline included.
 type CardSpec struct {
 	ExpectedOutput string `json:"expectedOutput"`
 }
 
-// QuizSpec: running code/main.go must print Choices[Answer].
+// QuizSpec: running code/main.go must print Choices[Answer], compared after
+// trimming the output's final newline(s).
 type QuizSpec struct {
-	Choices     []string `json:"choices"` // 2..6, all different
+	Choices     []string `json:"choices"` // 2..6, all different, non-empty, no final newline
 	Answer      int      `json:"answer"`
 	Explanation Text     `json:"explanation"`
 }
