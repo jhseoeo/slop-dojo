@@ -3,13 +3,20 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "pretest": "bash test/fixtures/build-fixtures.sh",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "demo": "vite"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
+    "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {

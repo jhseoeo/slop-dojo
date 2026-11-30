@@ -1,0 +1,258 @@
+// GoRunner의 메인 스레드 로직(취소, 오래된 메시지 무시, 시간 초과, 툴체인 워커 재생성)을 가짜 Worker로 검사한다.
+// 실제 브라우저 동작은 e2e/runner.spec.ts가 검사한다.
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { BUILD_TIMEOUT_MS, GoRunner } from '../src/runner'
+import type { ExecResult } from '../src/types'
+
+class FakeWorker {
+  static all: FakeWorker[] = []
+  readonly kind: 'toolchain' | 'exec'
+  readonly posted: unknown[] = []
+  terminated = false
+  onmessage: ((e: { data: unknown }) => void) | null = null
+  onerror: ((e: unknown) => void) | null = null
+  constructor(url: URL, opts: { type: string }) {
+    expect(opts.type).toBe('module')
+    this.kind = url.pathname.endsWith('/toolchain.worker.ts') ? 'toolchain' : 'exec'
+    FakeWorker.all.push(this)
+  }
+  postMessage(m: unknown) {
+    this.posted.push(m)
+  }
+  terminate() {
+    this.terminated = true
+  }
+  emit(data: unknown) {
+    this.onmessage?.({ data })
+  }
+}
+
+const toolchains = () => FakeWorker.all.filter((w) => w.kind === 'toolchain')
+const execs = () => FakeWorker.all.filter((w) => w.kind === 'exec')
+const flush = async () => {
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+}
+const HELLO = [{ name: 'main.go', content: 'package main\nfunc main(){}\n' }]
+const result = (over: Partial<ExecResult> = {}): ExecResult => ({
+  exitCode: 0, stdout: 'hi\n', stderr: '', truncated: false, timedOut: false, durationMs: 1, ...over,
+})
+const lastBuildId = (w: FakeWorker) => (w.posted.at(-1) as { id: number }).id
+
+let runner: GoRunner
+
+beforeEach(() => {
+  FakeWorker.all = []
+  vi.stubGlobal('Worker', FakeWorker)
+  runner = new GoRunner({ artifactsBaseUrl: 'https://x.test/artifacts/go1.27.4/' })
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+async function ready(): Promise<FakeWorker> {
+  const p = runner.prepare()
+  const tc = toolchains().at(-1)!
+  tc.emit({ type: 'ready' })
+  await p
+  return tc
+}
+
+test('prepare loads once, returns the same promise and forwards progress', async () => {
+  const phases: string[] = []
+  const p1 = runner.prepare((p) => phases.push(p.phase))
+  const p2 = runner.prepare()
+  expect(p1).toBe(p2)
+  expect(toolchains()).toHaveLength(1)
+  expect(toolchains()[0]!.posted).toEqual([{ type: 'init', baseUrl: 'https://x.test/artifacts/go1.27.4/' }])
+  const tc = toolchains()[0]!
+  tc.emit({ type: 'progress', p: { loadedBytes: 1, totalBytes: 2, phase: 'download' } })
+  tc.emit({ type: 'progress', p: { loadedBytes: 2, totalBytes: 2, phase: 'ready' } })
+  tc.emit({ type: 'ready' })
+  await p1
+  expect(phases).toEqual(['download', 'ready'])
+  const late: string[] = []
+  expect(runner.prepare((p) => late.push(p.phase))).toBe(p1)
+  expect(late).toEqual(['ready'])
+})
+
+test('a failed prepare rejects with the worker code and the next prepare retries', async () => {
+  const p = runner.prepare()
+  toolchains()[0]!.emit({ type: 'init-error', error: 'E_FETCH manifest.json 404' })
+  await expect(p).rejects.toThrow('E_FETCH manifest.json 404')
+  expect(toolchains()[0]!.terminated).toBe(true)
+  const p2 = runner.prepare()
+  expect(p2).not.toBe(p)
+  expect(toolchains()).toHaveLength(2)
+})
+
+test('run waits for prepare, builds, then executes in a fresh worker', async () => {
+  const r = runner.run(HELLO)
+  await flush()
+  const tc = toolchains()[0]!
+  expect(tc.posted).toHaveLength(1) // init만, 아직 준비 중
+  tc.emit({ type: 'ready' })
+  await flush()
+  expect(tc.posted[1]).toMatchObject({ type: 'build', files: HELLO })
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array([0, 97, 115, 109]) } })
+  await flush()
+  const ex = execs()[0]!
+  expect(ex.posted[0]).toMatchObject({ args: [], wasm: new Uint8Array([0, 97, 115, 109]) })
+  ex.emit({ type: 'started' })
+  ex.emit({ type: 'output', stream: 'stdout', chunk: 'hi\n' })
+  ex.emit({ type: 'done', result: result() })
+  await expect(r).resolves.toEqual({ kind: 'executed', exec: result() })
+  expect(ex.terminated).toBe(true)
+})
+
+test('compile errors are returned without starting an exec worker', async () => {
+  const tc = await ready()
+  const r = runner.run(HELLO)
+  await flush()
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: false, diagnostics: [], raw: 'x' } })
+  await expect(r).resolves.toEqual({ kind: 'compile-error', diagnostics: [], raw: 'x' })
+  expect(execs()).toHaveLength(0)
+})
+
+test('timeout terminates the exec worker and keeps the partial output', async () => {
+  vi.useFakeTimers()
+  const tc = await ready()
+  const r = runner.run(HELLO, { timeoutMs: 2000 })
+  await flush()
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  const ex = execs()[0]!
+  ex.emit({ type: 'started' })
+  ex.emit({ type: 'output', stream: 'stdout', chunk: 'start\n' })
+  ex.emit({ type: 'output', stream: 'stderr', chunk: 'warn\n' })
+  await vi.advanceTimersByTimeAsync(1999)
+  expect(ex.terminated).toBe(false)
+  await vi.advanceTimersByTimeAsync(1)
+  expect(ex.terminated).toBe(true)
+  await expect(r).resolves.toMatchObject({
+    kind: 'executed',
+    exec: { exitCode: -1, timedOut: true, truncated: false, stdout: 'start\n', stderr: 'warn\n' },
+  })
+  ex.emit({ type: 'done', result: result() }) // 늦게 온 메시지는 무시
+})
+
+test('the default timeout is 5000 ms and counts from start of execution', async () => {
+  vi.useFakeTimers()
+  const tc = await ready()
+  const r = runner.run(HELLO)
+  await flush()
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  const ex = execs()[0]!
+  await vi.advanceTimersByTimeAsync(6000) // 모듈 컴파일 중: 아직 시간 제한 밖
+  expect(ex.terminated).toBe(false)
+  ex.emit({ type: 'started' })
+  await vi.advanceTimersByTimeAsync(4999)
+  expect(ex.terminated).toBe(false)
+  await vi.advanceTimersByTimeAsync(1)
+  await expect(r).resolves.toMatchObject({ exec: { timedOut: true, exitCode: -1 } })
+})
+
+test('a new run cancels a build in progress and ignores its stale result', async () => {
+  const tc = await ready()
+  const first = runner.run(HELLO)
+  await flush()
+  const oldId = lastBuildId(tc)
+  const second = runner.run(HELLO)
+  await expect(first).resolves.toEqual({ kind: 'cancelled' })
+  await flush()
+  const newId = lastBuildId(tc)
+  expect(newId).not.toBe(oldId)
+  tc.emit({ type: 'built', id: oldId, outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  expect(execs()).toHaveLength(0) // 오래된 빌드 결과로 실행하지 않는다
+  tc.emit({ type: 'built', id: newId, outcome: { ok: false, diagnostics: [], raw: 'new' } })
+  await expect(second).resolves.toMatchObject({ kind: 'compile-error', raw: 'new' })
+  expect(tc.terminated).toBe(false) // 툴체인 워커는 유지
+})
+
+test('cancel() terminates the exec worker and ignores its late messages', async () => {
+  const tc = await ready()
+  const r = runner.run(HELLO)
+  await flush()
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  const ex = execs()[0]!
+  ex.emit({ type: 'started' })
+  runner.cancel()
+  expect(ex.terminated).toBe(true)
+  ex.emit({ type: 'done', result: result({ stdout: 'old\n' }) })
+  await expect(r).resolves.toEqual({ kind: 'cancelled' })
+  runner.cancel() // 진행 중인 것이 없으면 아무 일도 없다
+})
+
+test('cancel() while waiting for prepare resolves cancelled and never builds', async () => {
+  const r = runner.run(HELLO)
+  await flush()
+  runner.cancel()
+  await expect(r).resolves.toEqual({ kind: 'cancelled' })
+  toolchains()[0]!.emit({ type: 'ready' })
+  await flush()
+  expect(toolchains()[0]!.posted).toHaveLength(1)
+})
+
+test('a build over 20000 ms rejects and recreates the toolchain worker', async () => {
+  vi.useFakeTimers()
+  const tc = await ready()
+  const r = runner.run(HELLO)
+  const caught = r.catch((e: Error) => e.message)
+  await flush()
+  await vi.advanceTimersByTimeAsync(BUILD_TIMEOUT_MS)
+  expect(await caught).toBe('E_BUILD_TIMEOUT')
+  expect(tc.terminated).toBe(true)
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } }) // 버린 워커: 무시
+  const r2 = runner.run(HELLO)
+  await flush()
+  expect(toolchains()).toHaveLength(2)
+  const tc2 = toolchains()[1]!
+  expect(tc2.posted[0]).toMatchObject({ type: 'init' })
+  tc2.emit({ type: 'ready' })
+  await flush()
+  tc2.emit({ type: 'built', id: lastBuildId(tc2), outcome: { ok: false, diagnostics: [], raw: 'ok' } })
+  await expect(r2).resolves.toMatchObject({ kind: 'compile-error', raw: 'ok' })
+})
+
+test('build errors from the worker reject with their code', async () => {
+  const tc = await ready()
+  const r = runner.test(HELLO, [])
+  await flush()
+  tc.emit({ type: 'build-error', id: lastBuildId(tc), error: 'no tests found in test files' })
+  await expect(r).rejects.toThrow('no tests found')
+})
+
+test('test() runs with TEST_ARGS and grades stdout+stderr', async () => {
+  const tc = await ready()
+  const testFiles = [{ name: 'a_test.go', content: 'package main\nimport "testing"\nfunc TestA(t *testing.T){}\n' }]
+  const r = runner.test(HELLO, testFiles)
+  await flush()
+  expect(tc.posted.at(-1)).toMatchObject({ type: 'buildTests', files: HELLO, testFiles })
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  const ex = execs()[0]!
+  expect(ex.posted[0]).toMatchObject({ args: ['-test.v', '-test.count=1'] })
+  ex.emit({ type: 'started' })
+  ex.emit({ type: 'done', result: result({ exitCode: 2, stdout: '=== RUN   TestA\n', stderr: 'panic: x\n' }) })
+  await expect(r).resolves.toMatchObject({
+    kind: 'tested',
+    allPassed: false,
+    tests: [{ name: 'TestA', passed: false, output: 'panic: x' }],
+  })
+})
+
+test('dispose() terminates every worker and rejects later calls', async () => {
+  const tc = await ready()
+  const r = runner.run(HELLO)
+  await flush()
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  runner.dispose()
+  await expect(r).resolves.toEqual({ kind: 'cancelled' })
+  expect(FakeWorker.all.every((w) => w.terminated)).toBe(true)
+  await expect(runner.run(HELLO)).rejects.toThrow('E_DISPOSED')
+  await expect(runner.prepare()).rejects.toThrow('E_DISPOSED')
+})
