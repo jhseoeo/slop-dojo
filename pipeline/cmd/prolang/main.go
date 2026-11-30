@@ -12,7 +12,8 @@ const usage = `usage: prolang <command> [flags] [args]
 commands:
   validate [--root DIR] [--manifest FILE] [--json] [id...]
   approve  [--root DIR] [--manifest FILE] id...
-  generate   (not implemented yet)
+  generate --type card|quiz|write|review --topic ID [--count N] [--attempts N]
+           [--root DIR] [--manifest FILE]
   translate  (not implemented yet)
 
 Flags must come before ids. --root defaults to <repo>/content/go and
@@ -31,7 +32,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return runValidate(args[1:], stdout, stderr)
 		case "approve":
 			return runApprove(args[1:], stdout, stderr)
-		case "generate", "translate":
+		case "generate":
+			return runGenerate(args[1:], stdout, stderr)
+		case "translate":
 			fmt.Fprintf(stderr, "E_NOT_IMPLEMENTED: %s\n", args[0])
 			return 1
 		}

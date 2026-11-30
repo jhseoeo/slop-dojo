@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"prolang/internal/content"
+	"prolang/internal/llm"
 )
 
 const manifest = "../../testdata/manifest.json"
@@ -312,8 +313,8 @@ func TestCLIUsage(t *testing.T) {
 	if code, _, _ := cli(t, "approve", "--root", "x"); code != 2 {
 		t.Errorf("approve without ids: exit %d, want 2", code)
 	}
-	if code, _, errOut := cli(t, "generate"); code != 1 || !strings.Contains(errOut, "E_NOT_IMPLEMENTED") {
-		t.Errorf("generate: exit %d, %q", code, errOut)
+	if code, _, errOut := cli(t, "translate"); code != 1 || !strings.Contains(errOut, "E_NOT_IMPLEMENTED") {
+		t.Errorf("translate: exit %d, %q", code, errOut)
 	}
 }
 
@@ -340,5 +341,60 @@ func TestFindRepoRoot(t *testing.T) {
 			t.Fatalf("got %q, %v; want %q", got, err, top)
 		}
 		os.RemoveAll(filepath.Join(top, ".git"))
+	}
+}
+
+// useModel makes generate use m for the rest of the test.
+func useModel(t *testing.T, m llm.Model) {
+	t.Helper()
+	old := newModel
+	newModel = func() llm.Model { return m }
+	t.Cleanup(func() { newModel = old })
+}
+
+func TestCLIGenerate(t *testing.T) {
+	root := copyCatalog(t)
+	code, _ := os.ReadFile(filepath.Join(root, "problems", "quiz.maps.001", "code", "main.go"))
+	reply, _ := json.Marshal(map[string]any{
+		"prompt":      "이 코드를 실행하면 무엇이 출력될까?",
+		"files":       []map[string]string{{"path": "code/main.go", "content": string(code)}},
+		"choices":     []string{"1\n", "2\n", "3\n"},
+		"answer":      1,
+		"explanation": "delete로 키 하나를 지웠으므로 남은 원소는 2개다.",
+	})
+	useModel(t, llm.NewFakeSteps(llm.FakeStep{Err: llm.ErrRefused}, llm.FakeStep{Resp: reply}))
+	c, out, errOut := cli(t, "generate", "--root", root, "--manifest", manifest,
+		"--type", "quiz", "--topic", "maps", "--count", "2", "--attempts", "1")
+	if c != 0 || !strings.Contains(out, "WROTE quiz.maps.002\n") ||
+		!strings.Contains(out, "FAILED candidate 1: ") || !strings.Contains(out, "1 written, 1 failed\n") {
+		t.Fatalf("exit %d\n%s%s", c, out, errOut)
+	}
+	if _, err := os.Stat(problemPath(root, "quiz.maps.002")); err != nil {
+		t.Fatal(err)
+	}
+
+	useModel(t, llm.NewFakeErr(llm.ErrRefused))
+	c, out, _ = cli(t, "generate", "--root", root, "--manifest", manifest, "--type", "quiz", "--topic", "maps")
+	if c != 1 || !strings.Contains(out, "0 written, 1 failed\n") {
+		t.Fatalf("nothing written: exit %d\n%s", c, out)
+	}
+	if c, _, errOut := cli(t, "generate", "--root", root, "--manifest", manifest, "--type", "quiz", "--topic", "nope"); c != 1 || !strings.Contains(errOut, "unknown topic") {
+		t.Fatalf("unknown topic: exit %d, %q", c, errOut)
+	}
+}
+
+func TestCLIGenerateFlags(t *testing.T) {
+	useModel(t, llm.NewFakeErr(llm.ErrRefused))
+	for _, args := range [][]string{
+		{"--topic", "maps"},
+		{"--type", "essay", "--topic", "maps"},
+		{"--type", "card"},
+		{"--type", "card", "--topic", "maps", "--count", "0"},
+		{"--type", "card", "--topic", "maps", "--attempts", "0"},
+		{"--type", "card", "--topic", "maps", "extra"},
+	} {
+		if c, _, _ := cli(t, append([]string{"generate", "--root", "x", "--manifest", "y"}, args...)...); c != 2 {
+			t.Errorf("%v: exit %d, want 2", args, c)
+		}
 	}
 }
