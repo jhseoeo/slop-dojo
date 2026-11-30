@@ -9,6 +9,7 @@ import (
 	"go/token"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -96,16 +97,18 @@ func schema(p *content.Problem, format string, args ...any) []Finding {
 	return []Finding{{ProblemID: p.ID, Code: "E_SCHEMA", Message: fmt.Sprintf(format, args...)}}
 }
 
-// dirCheck describes the common checks for one learner-facing directory.
+// dirCheck describes the common checks for one problem subdirectory.
 type dirCheck struct {
 	name    string // subdirectory of the problem directory, e.g. "example"
 	imports bool   // enforce the import allow-list (off for host-only dirs)
+	learner bool   // shipped to the learner: comments and literals must be English
 }
 
 // checkDir reads <p.Dir>/<name>/*.go and applies the common checks: the dir
-// has .go files, every file is gofmt-clean, imports are allowed (if enabled)
-// and every file is `package main`. It returns the files for further use; the
-// findings name the offending file.
+// has .go files, every file is gofmt-clean, imports are allowed (if enabled),
+// comments and string literals hold no Hangul (learner dirs) and every file is
+// `package main`. It returns the files for further use; the findings name the
+// offending file.
 func checkDir(env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Finding) {
 	files, err := gotool.ReadDir(filepath.Join(p.Dir, c.name))
 	if err != nil {
@@ -125,6 +128,13 @@ func checkDir(env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Fin
 			if bad := gotool.CheckImports(one, env.Allowed); len(bad) > 0 {
 				fs = append(fs, Finding{p.ID, "E_IMPORT",
 					path + ": import not allowed: " + strings.Join(bad, ", ")})
+			}
+		}
+		if c.learner {
+			if lines := hangulLines(files[name]); len(lines) > 0 {
+				fs = append(fs, Finding{p.ID, "E_I18N", fmt.Sprintf(
+					"%s:%s: Korean in a comment or string literal; code is shared across languages, write it in English",
+					path, joinInts(lines))})
 			}
 		}
 		f, err := parser.ParseFile(token.NewFileSet(), name, files[name], parser.PackageClauseOnly)
@@ -160,6 +170,14 @@ func runMain(ctx context.Context, env Env, p *content.Problem, dir string, files
 			fmt.Sprintf("%s/: run failed (exit %d): %s", dir, res.ExitCode, res.Stderr)}
 	}
 	return res.Stdout, nil
+}
+
+func joinInts(ns []int) string {
+	parts := make([]string, len(ns))
+	for i, n := range ns {
+		parts[i] = strconv.Itoa(n)
+	}
+	return strings.Join(parts, ",")
 }
 
 func sortedKeys(m map[string][]byte) []string {

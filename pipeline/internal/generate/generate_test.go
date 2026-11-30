@@ -187,6 +187,10 @@ func TestGenerateWritesValidCandidate(t *testing.T) {
 	if !strings.Contains(req.User, "goroutine-leak") || !strings.Contains(req.User, "fmt") || req.Schema == nil || req.System == "" {
 		t.Fatalf("request lacks topic, imports, schema or system prompt: %+v", req)
 	}
+	const englishCode = "코드 안 주석과 문자열 리터럴은 영어로 쓴다"
+	if !strings.Contains(req.System, englishCode) || !strings.Contains(req.User, englishCode) {
+		t.Fatalf("system prompt and request must ask for English code comments and literals")
+	}
 	assertClean(t, root, "review.goroutine-leak.001")
 }
 

@@ -9,7 +9,7 @@ import (
 
 // validateCard: example/ passes the common checks and prints ExpectedOutput.
 func validateCard(ctx context.Context, env Env, p *content.Problem) []Finding {
-	files, fs := checkDir(env, p, dirCheck{name: "example", imports: true})
+	files, fs := checkDir(env, p, dirCheck{name: "example", imports: true, learner: true})
 	if files == nil {
 		return fs
 	}

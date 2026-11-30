@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-// Merge는 a와 b를 합친 새 맵을 돌려준다. 키가 겹치면 b의 값을 쓴다.
+// Merge returns a new map holding a and b; on a shared key b's value wins.
 func Merge(a, b map[string]int) map[string]int {
 	return nil
 }

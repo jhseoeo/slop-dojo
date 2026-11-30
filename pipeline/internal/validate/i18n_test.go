@@ -1,6 +1,10 @@
 package validate
 
 import (
+	"context"
+	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -71,4 +75,80 @@ func TestCheckI18nWalksQuizAndWrite(t *testing.T) {
 	if fs := CheckI18n(w, false); len(fs) != 1 || !strings.Contains(fs[0].Message, "write.explanation") {
 		t.Fatalf("write: %+v", fs)
 	}
+}
+
+func TestHangulInCode(t *testing.T) {
+	src := "package main\n\nimport \"fmt\"\n\n// Greet says hello.\nfunc main() {\n" +
+		"\tx := 1 // 한 개\n\tfmt.Println(\"hi\", x)\n\ts := `line one\n두 번째 줄`\n\tfmt.Println(s, 'ㄱ')\n" +
+		"\t/* ok\n\t   ᄀ jamo */\n\t변수 := 2\n\tfmt.Println(변수)\n}\n"
+	got := hangulLines([]byte(src))
+	want := []int{7, 10, 11, 13} // comment, raw string's 2nd line, rune literal, jamo in block comment; identifiers are not checked
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("hangulLines = %v, want %v", got, want)
+	}
+	if got := hangulLines([]byte("package main\n\n// Plain English.\nvar s = \"café ✓\"\n")); len(got) != 0 {
+		t.Fatalf("non-Hangul text flagged: %v", got)
+	}
+}
+
+// Shipped code must keep comments and string literals in English (spec §7.5);
+// never-shipped dirs (wrong/, detect/) are not checked.
+func TestHangulInLearnerDirs(t *testing.T) {
+	p := fixture(t, "card.basic.001")
+	dir := t.TempDir()
+	src := "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t// 인사한다\n\tfmt.Println(\"hello\")\n}\n"
+	if err := os.MkdirAll(filepath.Join(dir, "example"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "example", "main.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p.Dir = dir
+	r := expectCodes(t, p, "E_I18N")
+	if !strings.Contains(r.Findings[0].Message, "example/main.go:6") {
+		t.Errorf("finding should name file:line: %s", r.Findings[0].Message)
+	}
+
+	// write: solution/ is shipped code, wrong/ is not.
+	src2 := copyTree(t, filepath.Join("..", "..", "testdata", "problems-write", "write.maps.001"))
+	for _, f := range []string{"solution/main.go", "wrong/1/main.go"} {
+		path := filepath.Join(src2, filepath.FromSlash(f))
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b = []byte(strings.Replace(string(b), "// Count returns how many times each word occurs.", "// Count는 단어 수를 센다.", 1))
+		if err := os.WriteFile(path, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w := loadOne(t, src2)
+	rw := ValidateProblem(context.Background(), writeEnv, w)
+	if got := codes(rw); !reflect.DeepEqual(got, []string{"E_I18N"}) || !strings.Contains(rw.Findings[0].Message, "solution/main.go:3") {
+		t.Fatalf("want one E_I18N for solution/main.go:3, got %+v", rw.Findings)
+	}
+}
+
+// copyTree copies dir into a fresh temp dir and returns the copy's path.
+func copyTree(t *testing.T, dir string) string {
+	t.Helper()
+	dst := t.TempDir()
+	err := filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, path)
+		if d.IsDir() {
+			return os.MkdirAll(filepath.Join(dst, rel), 0o755)
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(dst, rel), b, 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dst
 }

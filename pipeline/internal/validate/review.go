@@ -26,9 +26,9 @@ func validateReview(ctx context.Context, env Env, p *content.Problem) ([]Finding
 		fs = append(fs, schema(p, "review has no issues")...)
 	}
 
-	code, f := checkDir(env, p, dirCheck{name: "code", imports: true})
+	code, f := checkDir(env, p, dirCheck{name: "code", imports: true, learner: true})
 	fs = append(fs, f...)
-	fixed, f := checkDir(env, p, dirCheck{name: "fixed"})
+	fixed, f := checkDir(env, p, dirCheck{name: "fixed", learner: true})
 	fs = append(fs, f...)
 	detect, f := readDetect(env, p)
 	fs = append(fs, f...)

@@ -21,11 +21,11 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 		fs = append(fs, schema(p, "write mode %q, want blank or function", m)...)
 	}
 
-	starter, f := checkDir(env, p, dirCheck{name: "starter", imports: true})
+	starter, f := checkDir(env, p, dirCheck{name: "starter", imports: true, learner: true})
 	fs = append(fs, f...)
-	solution, f := checkDir(env, p, dirCheck{name: "solution", imports: true})
+	solution, f := checkDir(env, p, dirCheck{name: "solution", imports: true, learner: true})
 	fs = append(fs, f...)
-	tests, f := checkDir(env, p, dirCheck{name: "tests", imports: true})
+	tests, f := checkDir(env, p, dirCheck{name: "tests", imports: true, learner: true})
 	fs = append(fs, f...)
 
 	// wrong/<n>/: each subdirectory is one common wrong answer.

@@ -2,6 +2,8 @@ package validate
 
 import (
 	"fmt"
+	"go/scanner"
+	"go/token"
 	"regexp"
 	"sort"
 	"strings"
@@ -88,4 +90,45 @@ func setDiff(a, b []string) []string {
 		}
 	}
 	return out
+}
+
+// isHangul reports whether r is a Hangul syllable, jamo or compatibility jamo.
+func isHangul(r rune) bool {
+	return (r >= 0xAC00 && r <= 0xD7A3) || (r >= 0x1100 && r <= 0x11FF) || (r >= 0x3130 && r <= 0x318F)
+}
+
+// hangulLines returns the sorted lines of src where a comment, string or rune
+// literal contains Hangul. Code is shared across display languages (spec
+// §7.5), so its comments and literals are written in English. Identifiers are
+// not checked; the scan tolerates syntax errors.
+func hangulLines(src []byte) []int {
+	fset := token.NewFileSet()
+	file := fset.AddFile("", fset.Base(), len(src))
+	var s scanner.Scanner
+	s.Init(file, src, func(token.Position, string) {}, scanner.ScanComments)
+	seen := map[int]bool{}
+	for {
+		pos, tok, lit := s.Scan()
+		if tok == token.EOF {
+			break
+		}
+		if tok != token.COMMENT && tok != token.STRING && tok != token.CHAR {
+			continue
+		}
+		line := fset.Position(pos).Line
+		for _, r := range lit {
+			switch {
+			case r == '\n':
+				line++
+			case isHangul(r):
+				seen[line] = true
+			}
+		}
+	}
+	lines := make([]int, 0, len(seen))
+	for l := range seen {
+		lines = append(lines, l)
+	}
+	sort.Ints(lines)
+	return lines
 }
