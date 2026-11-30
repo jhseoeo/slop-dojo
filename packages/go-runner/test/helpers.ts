@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { untarGz } from '../src/tar'
-import type { ToolchainArtifacts } from '../src/types'
+import { parseTestOutput, TEST_ARGS } from '../src/testmain'
+import type { GoToolchain } from '../src/toolchain'
+import type { SourceFile, TestCaseResult, ToolchainArtifacts } from '../src/types'
+import { runWasi } from '../src/wasi'
 
 const DIST = fileURLToPath(new URL('../../../toolchain/go/dist/go1.27.4/', import.meta.url))
 
@@ -32,4 +35,11 @@ export async function loadArtifactsFromDisk(): Promise<ToolchainArtifacts> {
 export async function fixture(name: string): Promise<WebAssembly.Module> {
   const bytes = await readFile(fileURLToPath(new URL(`./fixtures/out/${name}.wasm`, import.meta.url)))
   return WebAssembly.compile(new Uint8Array(bytes) as BufferSource)
+}
+
+export async function runTests(tc: GoToolchain, files: SourceFile[], testFiles: SourceFile[]): Promise<TestCaseResult[]> {
+  const b = await tc.buildTests(files, testFiles)
+  if (!b.ok) throw new Error(b.raw)
+  const r = await runWasi({ module: await WebAssembly.compile(b.wasm as BufferSource), args: [...TEST_ARGS] })
+  return parseTestOutput(r.stdout)
 }

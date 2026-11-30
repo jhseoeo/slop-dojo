@@ -3,6 +3,7 @@ import type { Inode } from '@bjorn3/browser_wasi_shim'
 import { parseDiagnostics } from './diagnostics'
 import { findImports } from './imports'
 import { buildTree } from './tar'
+import { findTestNames, generateTestMain, TEST_MAIN_FILE } from './testmain'
 import type { BuildOutcome, Diagnostic, SourceFile, ToolchainArtifacts } from './types'
 import { runWasi } from './wasi'
 
@@ -17,7 +18,22 @@ export class GoToolchain {
     this.stdTree = buildTree(artifacts.std) // 읽기 전용으로 모든 빌드가 공유
   }
 
-  async build(files: SourceFile[]): Promise<BuildOutcome> {
+  build(files: SourceFile[]): Promise<BuildOutcome> {
+    return this.buildPackage(files)
+  }
+
+  // 학습자 파일 + 테스트 파일 + 생성한 zz_testmain.go를 한 main 패키지로 빌드한다.
+  // 실행 시 args에 TEST_ARGS를 넘긴다.
+  async buildTests(files: SourceFile[], testFiles: SourceFile[]): Promise<BuildOutcome> {
+    if ([...files, ...testFiles].some((f) => f.name === TEST_MAIN_FILE)) {
+      throw new Error(`${TEST_MAIN_FILE} is a reserved file name`)
+    }
+    const names = testFiles.flatMap((f) => findTestNames(f.content))
+    if (names.length === 0) throw new Error('no tests found in test files')
+    return this.buildPackage([...files, ...testFiles, { name: TEST_MAIN_FILE, content: generateTestMain(names) }])
+  }
+
+  private async buildPackage(files: SourceFile[]): Promise<BuildOutcome> {
     for (const f of files) {
       if (!NAME_RE.test(f.name)) throw new Error(`invalid source file name: ${f.name}`)
     }
@@ -52,7 +68,7 @@ export class GoToolchain {
     if (link.exitCode !== 0) return failure(link.stderr + link.stdout)
 
     const out = workTree.get('main.wasm') as { data?: Uint8Array } | undefined
-    if (!out?.data) return failure('link produced no main.wasm')
+    if (!out?.data) return failure('E_NO_LINK_OUTPUT')
     return { ok: true, wasm: out.data }
   }
 
@@ -61,7 +77,7 @@ export class GoToolchain {
     const out: Diagnostic[] = []
     for (const f of files) {
       for (const pkg of findImports(f.content)) {
-        if (available.has(pkg) || out.some((d) => d.file === f.name && d.pkg === pkg)) continue
+        if (pkg === 'unsafe' || available.has(pkg) || out.some((d) => d.file === f.name && d.pkg === pkg)) continue
         out.push({ file: f.name, line: importLine(f.content, pkg), column: 1, message: pkg, code: 'unavailable-package', pkg })
       }
     }
