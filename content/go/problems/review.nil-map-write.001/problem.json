@@ -1,0 +1,32 @@
+{
+  "id": "review.nil-map-write.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [
+    "nil-map-write"
+  ],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "활동 로그에서 사용자마다 어떤 동작을 몇 번 했는지 세는 코드다. 코드를 읽고 문제를 찾아라."
+  },
+  "review": {
+    "issues": [
+      {
+        "pitfall": "nil-map-write",
+        "file": "main.go",
+        "lines": [
+          18,
+          18
+        ],
+        "explanation": {
+          "ko": "바깥 맵은 `make`로 만들었지만 안쪽 맵은 아무도 만들지 않는다. 처음 보는 사용자의 `counts[e.User]`는 영값인 `nil` 맵이고, 거기에 `++`로 쓰는 순간 panic(`assignment to entry in nil map`)이 난다. 이벤트가 하나라도 있으면 첫 이벤트에서 바로 터진다.\n\n안쪽 맵이 없으면 만들어 넣은 뒤 쓴다:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\n중첩 구조가 꼭 필요하지 않다면 `map[Event]int`처럼 두 값을 묶은 구조체를 키로 쓰면 안쪽 맵 자체가 필요 없다."
+        }
+      }
+    ]
+  }
+}

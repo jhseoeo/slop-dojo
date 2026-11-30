@@ -1,0 +1,15 @@
+package main
+
+import "fmt"
+
+type Counts struct{ m map[string]int }
+
+func (c *Counts) Add(k string) {
+	c.m[k]++
+}
+
+func main() {
+	c := &Counts{}
+	c.Add("a")
+	fmt.Println(c.m)
+}

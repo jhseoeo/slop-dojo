@@ -1,0 +1,3 @@
+{
+  "packages": ["errors", "fmt", "sort", "strings", "sync", "testing", "time"]
+}

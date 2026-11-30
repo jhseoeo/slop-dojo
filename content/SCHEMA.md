@@ -1,0 +1,203 @@
+# 콘텐츠 형식
+
+학습 문제는 코드가 아니라 데이터다. `content/<언어>/` 아래의 JSON과 `.go` 파일이 전부이고,
+`pipeline/`의 `prolang` CLI가 이를 생성·검증·승인한다. 웹 앱은 `status == "approved"`인 문제만 쓴다.
+
+## 디렉터리 구조
+
+```
+content/go/
+  concepts.json            개념 목록 (배열)
+  pitfalls.json            함정 목록 (배열)
+  curriculum.json          단원·회차 구성 ({ "units": [...] })
+  problems/<문제 ID>/
+    problem.json           문제 메타데이터 (아래 Problem)
+    <유형별 하위 디렉터리>/  .go 파일
+```
+
+- 문제 디렉터리 이름은 문제 ID와 같아야 한다.
+- JSON은 엄격하게 읽는다. 모르는 필드가 있으면 로드가 실패한다.
+- `problem.json`은 2칸 들여쓰기 + 끝 줄바꿈으로 저장한다 (`SaveProblem`, git diff를 깔끔하게 하려는 것).
+
+## 유형별 파일 배치
+
+| 유형 | 하위 디렉터리 | 내용 | 학습자에게 보이는가 |
+| --- | --- | --- | --- |
+| `card` | `example/` | 카드 예제. 실행 출력이 `expectedOutput`과 같아야 한다 | 보임 |
+| `quiz` | `code/` | 퀴즈 코드. 실행 출력이 `choices[answer]`와 같아야 한다 | 보임 |
+| `write` | `starter/` | 학습자가 받아서 고치는 코드 | 보임 |
+| | `solution/` | 정답 코드 | 첫 출시에는 안 보임 (앱이 정답 공개용으로 쓸 수 있다) |
+| | `tests/` | 채점용 테스트. 브라우저에서 `starter/`(학습자가 고친 것)와 함께 돈다 | 숨김, 배포됨 |
+| | `wrong/<n>/` | 흔한 오답(1개 이상). 검증 전용 | 배포 안 함 |
+| `review` | `code/` | 함정을 심은 코드 | 보임 |
+| | `fixed/` | 고친 코드 | 첫 출시에는 안 보임 (답한 뒤 해설용으로 쓸 수 있게 남겨 둔다) |
+| | `detect/` | 버그를 드러내는 테스트 (검출 방식이 `test`/`race`일 때). 호스트 전용 | 배포 안 함 |
+
+- 지문(`prompt`)에는 코드를 다시 쓰지 않는다. 앱이 그 유형의 코드 디렉터리(`example/`, `code/`, `starter/`)
+  파일을 지문 옆에 보여 준다.
+- "배포 안 함"인 디렉터리는 파이프라인 검증에만 쓰고 웹 앱에 싣지 않는다.
+
+## ID 규칙
+
+- 문제 ID: `<type>.<topic>.<nnn>`. 예: `review.goroutine-leak.001`.
+  - `type` ∈ `card|quiz|write|review`이고 `problem.json`의 `type`과 같아야 한다.
+  - `topic`은 함정 id 또는 개념 id (kebab-case 소문자·숫자).
+  - `nnn`은 3자리 숫자.
+- 개념·함정 id는 kebab-case이고 각각 목록 안에서 유일해야 한다.
+
+## 상태
+
+`candidate` → (사람 검토) → `approved`. 웹 앱은 `approved`만 쓴다.
+`approved` 문제는 모든 텍스트에 `en`이 있어야 한다.
+
+## 텍스트
+
+모든 사용자용 텍스트는 `{ "ko": "...", "en": "..." }` 꼴(`Text`)이다. 원문은 한국어이고,
+생성은 `ko`만 채우며 `en`은 `translate`가 채운다.
+
+## 구조체
+
+### Concept (`concepts.json`의 원소)
+- `id`: 개념 id.
+- `name`: 표시 이름 (`Text`).
+
+### Pitfall (`pitfalls.json`의 원소)
+- `id`: 함정 id (예: `goroutine-leak`).
+- `name`, `summary`: 이름과 한 줄 설명 (`Text`).
+- `concepts`: 관련 개념 id 목록. 모두 `concepts.json`에 있어야 한다.
+- `difficulty`: 1..3.
+- `detection`: 이 함정을 도구가 어떻게 드러내는가. `vet` | `race` | `test` | `static`.
+  `static`이면 자동 검증이 어렵다는 뜻이라 사람 검토가 필요하다.
+
+### Curriculum (`curriculum.json`)
+- `units[]`: `id`, `title`(`Text`), `rounds[]`.
+- `Round`: `id`, `concepts`(개념 id), `card`(card 문제 id 하나),
+  `practice`(quiz/write 문제 id 목록), `assessment`(quiz/write/review 문제 id 목록).
+  각 자리의 문제는 존재해야 하고 유형이 자리에 맞아야 한다 (card 자리에는 card만).
+
+### Problem (`problem.json`)
+- `id`, `type`, `status`: 위 규칙.
+- `concepts`: 문제가 다루는 개념 id. `prereqs`: 선행 개념 id (리뷰 문제가 출제 대상이 되는 조건, 설계 문서 §3.6).
+  생성기는 함정 주제면 함정의 `concepts`를 `concepts`와 `prereqs` 둘 다에 넣고, 개념 주제면 `prereqs`를 비워 둔다.
+- `concepts`, `pitfalls`, `prereqs`는 항상 배열이다. 비어 있으면 `[]`이고 `null`은 쓰지 않는다.
+- `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가 가리키는 함정 집합과 정확히 같아야 한다.
+- `prompt`: 지문 또는 카드 본문 (Markdown, `Text`).
+- `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
+- `card` / `quiz` / `write` / `review` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
+
+### CardSpec
+- `expectedOutput`: `example/` 실행의 표준 출력 전체. 마지막 줄바꿈까지 바이트 단위로 같아야 한다
+  (`fmt.Println`으로 끝나면 `"...\n"`).
+
+### QuizSpec
+- `choices`: 보기 2..6개. 각 보기는 프로그램 표준 출력에서 **끝의 줄바꿈을 뗀** 문자열이다
+  (예: `"3 0 true 0 false"`). 여러 줄 출력이면 줄 사이의 `\n`은 그대로 둔다.
+  빈 문자열이나 `\n`으로 끝나는 보기는 `E_SCHEMA`이고, 끝 줄바꿈을 뗀 형태로 서로 달라야 한다.
+  검증은 `strings.TrimRight(stdout, "\n") == choices[answer]`로 비교한다.
+  앱은 보기를 `white-space: pre`(또는 `pre-wrap`)로 그려 줄바꿈과 공백을 살린다.
+- `answer`: 정답 인덱스(0부터).
+- `explanation`: 해설 (`Text`).
+
+### WriteSpec
+- `mode`: `blank`(빈칸 채우기) | `function`(함수 작성).
+- `explanation`: 해설 (`Text`).
+
+### ReviewSpec / Issue
+- `issues`: 1개 이상. 학습자에게는 개수를 알려 준다.
+- `Issue.pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
+  `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
+
+## 교차 참조 검사 (`CheckRefs`)
+
+오류 코드는 `E_REF`(없는 것을 가리킴) 또는 `E_SCHEMA`(형식 위반)이고, `Where`는
+문제 오류면 문제 ID, 커리큘럼 오류면 `curriculum.<단원>.<회차>`(단원 id 중복은 `curriculum.<단원>`), 목록 항목 오류면
+`pitfall.<id>` / `concept.<id>`다.
+
+- `E_SCHEMA`: id 중복(개념·함정·문제·단원, 그리고 커리큘럼 전체에서 회차 id), ID 형식·유형 접두사 불일치, 디렉터리 이름 ≠ ID, 알 수 없는 `status`,
+  `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합,
+  review에 issue 없음, `difficulty` 범위 밖, `detection` 허용값 아님.
+- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음,
+  review issue의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
+
+## 유형별 검증 규칙 (`prolang validate`)
+
+모든 코드 디렉터리에 공통으로 `.go` 파일이 있어야 하고, gofmt 결과가 같아야 하고(`E_GOFMT`),
+`package main`이어야 한다(`E_SCHEMA`). 이 공통 검사에 걸린 코드는 빌드하거나 실행하지 않는다.
+학습자에게 보이거나 배포되는 디렉터리(`example/`, `code/`, `starter/`, `solution/`, `tests/`, `fixed/`)의
+주석과 문자열·문자 리터럴에는 한글을 쓰지 않는다(`E_I18N`, 파일:줄 표시). 코드는 화면 언어와 상관없이
+하나이므로 영어로 쓴다 (설계 문서 §7.5). 식별자와 배포하지 않는 `wrong/`, `detect/`는 보지 않는다.
+
+### card
+- `example/`: import 허용 목록(아래 브라우저 실행기 계약) 안. `go run .`이 정상 종료하고 표준 출력이
+  `expectedOutput`과 정확히 같아야 한다.
+
+### quiz
+- `code/`: import 허용 목록 안. 보기 규칙(QuizSpec)을 먼저 보고, 맞으면 `go run .`의 출력에서 끝 줄바꿈을
+  뗀 것이 `choices[answer]`와 같아야 한다. 다르면 출력이 다른 보기와 맞는지도 알려 준다.
+
+### write
+- `tests/`의 파일은 모두 `*_test.go`, `starter/`·`solution/`·`wrong/<n>/`의 파일은 `_test.go`가 아니어야 한다.
+- `tests/`와 학습자 디렉터리에 같은 파일 이름이 있으면 안 된다. 브라우저 실행기가 둘을 한 패키지로
+  컴파일하기 때문이다.
+- `tests/`는 아래 테스트 계약을 지킨다(`E_TEST_CONTRACT`).
+- `starter/` + `tests/`는 컴파일돼야 하고(`E_STARTER_BROKEN`) 테스트가 실패해야 한다(`E_STARTER_PASSES`).
+- `solution/` + `tests/`는 테스트를 통과해야 한다(`E_SOLUTION_FAILS`).
+- `wrong/<n>/`(`n`은 숫자, 1개 이상) 각각 `tests/`와 컴파일돼야 하고(`E_WRONG_BROKEN`) 테스트에 실패해야
+  한다(`E_WRONG_PASSES`). 시간 초과도 실패로 친다 (브라우저에서도 실패하므로).
+- `mode`는 `blank` 또는 `function`.
+
+### review
+- `detect/`는 `*_test.go`만, `code/`와 `fixed/`는 `_test.go` 없이. `code/`·`fixed/`와 `detect/`에 같은 파일
+  이름이 있으면 안 된다.
+- `code/`는 import 허용 목록 안이고 컴파일돼야 한다 (`vet` 함정은 vet이 실패하는 게 정상이라 빌드만 본다).
+- issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`).
+- 함정의 검출 방식별 검사:
+  - `vet`: `go vet` 진단이 issue 줄 범위 안에 있어야 한다. 아무것도 없으면 `E_NOT_DETECTED`,
+    범위 밖에만 있으면 `E_DETECTED_OUTSIDE`.
+  - `test`: `code/` + `detect/`의 테스트가 실패해야 한다(`E_NOT_DETECTED`).
+  - `race`: `go test -race`가 실패하고 출력에 `WARNING: DATA RACE`가 있어야 한다.
+  - `static`: 자동 검출 없음. 결과에 `HUMAN`으로 표시되고 사람이 확인한다.
+- `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `detect/`가 있으면 `fixed/` + `detect/`가
+  `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
+- `fixed/`와 `detect/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
+  import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
+  검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
+
+### 검증 오류 코드
+
+| 코드 | 뜻 |
+| --- | --- |
+| `E_SCHEMA` | 형식 위반: 디렉터리·파일 이름 규칙, 패키지 이름, 보기 규칙, 컴파일 안 되는 `code/` 등 |
+| `E_REF` | 없는 개념·함정·문제를 가리킴, 또는 커리큘럼 자리에 맞지 않는 유형 |
+| `E_GOFMT` | gofmt 결과와 다름 |
+| `E_IMPORT` | 허용 목록에 없는 import (호스트 전용 디렉터리는 표준 라이브러리 밖 import) |
+| `E_I18N` | 텍스트 한국어 누락, `approved`인데 영어 누락, 번역문의 코드 조각이 원문과 다름, 코드 주석·리터럴에 한글 |
+| `E_OUTPUT_MISMATCH` | 실행 출력이 기대와 다름, 실행 실패(0이 아닌 종료), 출력이 64 KiB를 넘음 |
+| `E_TIMEOUT` | 명령이 시간 제한을 넘음 |
+| `E_TEST_CONTRACT` | `tests/`가 브라우저 테스트 계약을 어김 |
+| `E_STARTER_BROKEN` / `E_STARTER_PASSES` | `starter/`가 테스트와 컴파일 안 됨 / 손대지 않았는데 통과함 |
+| `E_SOLUTION_FAILS` | `solution/`이 테스트에 실패함 |
+| `E_WRONG_BROKEN` / `E_WRONG_PASSES` | 오답이 컴파일 안 됨 / 테스트를 통과함 |
+| `E_LINES_RANGE` | issue의 파일이나 줄 범위가 `code/` 밖 |
+| `E_NOT_DETECTED` / `E_DETECTED_OUTSIDE` | 함정이 드러나지 않음 / vet이 줄 범위 밖에서만 보고함 |
+| `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트에서 깨끗하지 않음 |
+| `E_NO_MANIFEST` | 브라우저 툴체인 manifest가 없음 (`pnpm toolchain:build`) |
+
+## 브라우저 실행기 계약
+
+학습자가 보거나 브라우저에서 돌아가는 파일 전부(`example/`, `code/`, `starter/`, `solution/`,
+`tests/`, `wrong/*/`)는 다음을 지켜야 한다.
+
+- 모든 `.go` 파일은 `gofmt -l` 결과가 비어 있어야 한다.
+- import는 `toolchain/go/dist/go1.27.4/manifest.json`의 `packages` + `unsafe`만 허용한다.
+  manifest가 없으면 검증은 `E_NO_MANIFEST`로 실패하고 `pnpm toolchain:build`를 안내한다.
+- 패키지 이름은 `package main`.
+- 테스트 파일(`tests/`)은 `func TestXxx(t *testing.T)` 형태만 쓴다. `testing`은 별칭 없이 import,
+  Example/TestMain/Fuzz/Benchmark 금지. `func` 선언은 줄 맨 앞(들여쓰기 없음)에 둔다.
+  `go test -list .` 결과와 정규식 `^func (Test[A-Z0-9_]\w*)\(\w+ \*testing\.T\)`로 찾은 이름 집합이 같아야 한다.
+- 브라우저 실행기 제한: 실행 5초, 출력 64 KiB(표준 출력과 표준 오류를 합친 양, 넘으면 실행을 멈춤).
+  브라우저의 wasm 실행은 호스트보다 느리므로 콘텐츠는 이 제한 안에서 넉넉히 끝나야 한다. 검증은 표준 출력이나
+  표준 오류가 64 KiB를 넘으면 `E_OUTPUT_MISMATCH`로 막지만, 실행 시간은 호스트 기준(아래 10초)이라
+  5초 제한을 보장하지 않는다. 출력이 짧고 금방 끝나는 코드로 쓴다.
+- 검증 중 `go` 명령은 각각 60초 제한(프로그램 실행은 10초), 매번 새 임시 디렉터리
+  (`go.mod`: `module play` / `go 1.27`), 환경 `GOWORK=off`, `GOFLAGS=-mod=mod`, `CGO_ENABLED=1`.

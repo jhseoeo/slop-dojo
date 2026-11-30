@@ -1,0 +1,16 @@
+{
+  "id": "card.maps.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`map[K]V`는 Go의 해시 테이블이다. 다른 언어에서 넘어왔다면 세 가지를 기억하자.\n\n- **없는 키를 읽어도 에러가 아니다.** 값 타입의 영값(`int`면 `0`)이 나온다. \"값이 0\"과 \"키가 없음\"을 구분하려면 두 번째 결과를 받는다: `v, ok := m[k]`.\n- **맵의 영값은 `nil`이다.** `var m map[string]int`처럼 선언만 한 맵은 읽기, `len`, `range`, `delete`에서는 빈 맵처럼 동작하지만 **값을 넣는 순간 panic**이 난다. 쓰기 전에 `make(map[string]int)`나 `map[string]int{}`로 만든다.\n- **순회 순서는 정해져 있지 않다.** 실행할 때마다 달라질 수 있으니, 순서가 필요하면 키를 정렬해서 돈다: `slices.Sorted(maps.Keys(m))`.\n\n예제에서 `stock[\"pear\"]`와 `stock[\"grape\"]`는 둘 다 `0`이지만, `ok`로 확인하면 둘 중 실제로 있는 키는 `pear`뿐이다. nil 맵인 `empty`도 읽기만 하면 문제없다."
+  },
+  "card": {
+    "expectedOutput": "0 0\npear: true\ngrape: false\ntrue 0 0\napple 3\ngrape 7\npear 0\n"
+  }
+}

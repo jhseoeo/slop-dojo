@@ -1,0 +1,10 @@
+{
+  "id": "quiz.loops.006",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "quiz": {"choices": ["b\na", "a\nb"], "answer": 1}
+}

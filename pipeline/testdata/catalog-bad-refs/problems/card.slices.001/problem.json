@@ -1,0 +1,23 @@
+{
+  "id": "card.slices.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "type은 card인데 quiz spec이 들어 있는 고장 사례."
+  },
+  "quiz": {
+    "choices": [
+      "1",
+      "2"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "설명"
+    }
+  }
+}

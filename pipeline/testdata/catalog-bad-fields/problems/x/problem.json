@@ -1,0 +1,12 @@
+{
+  "id": "x",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "x"
+  },
+  "extra": 1
+}

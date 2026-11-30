@@ -1,0 +1,10 @@
+{
+  "id": "review.nil-map-write.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": ["p-test"],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "review": {"issues": [{"pitfall": "p-test", "file": "main.go", "lines": [10, 10], "explanation": {"ko": "x"}}]}
+}
