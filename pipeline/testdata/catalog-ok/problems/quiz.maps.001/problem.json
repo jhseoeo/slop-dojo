@@ -12,9 +12,9 @@
   },
   "quiz": {
     "choices": [
-      "1",
-      "2",
-      "3"
+      "1\n",
+      "2\n",
+      "3\n"
     ],
     "answer": 1,
     "explanation": {

@@ -1,0 +1,95 @@
+package validate
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+
+	"prolang/internal/content"
+)
+
+// CheckI18n checks every Text of p: ko must be filled; with requireEn, en must
+// be filled too. When en is present, the code fragments in it (fenced blocks
+// and inline `spans`) must be the same set as in ko, so translation cannot
+// alter code. Messages name the field path.
+func CheckI18n(p *content.Problem, requireEn bool) []Finding {
+	var fs []Finding
+	check := func(path string, t content.Text) {
+		add := func(format string, args ...any) {
+			fs = append(fs, Finding{p.ID, "E_I18N", path + ": " + fmt.Sprintf(format, args...)})
+		}
+		if strings.TrimSpace(t.Ko) == "" {
+			add("ko text is empty")
+			return
+		}
+		if strings.TrimSpace(t.En) == "" {
+			if requireEn {
+				add("en text is missing")
+			}
+			return
+		}
+		ko, en := codeFragments(t.Ko), codeFragments(t.En)
+		onlyKo, onlyEn := setDiff(ko, en), setDiff(en, ko)
+		if len(onlyKo) > 0 || len(onlyEn) > 0 {
+			add("code fragments differ between ko and en: only in ko %q, only in en %q", onlyKo, onlyEn)
+		}
+	}
+
+	check("prompt", p.Prompt)
+	if p.Quiz != nil {
+		check("quiz.explanation", p.Quiz.Explanation)
+	}
+	if p.Write != nil {
+		check("write.explanation", p.Write.Explanation)
+	}
+	if p.Review != nil {
+		for i, is := range p.Review.Issues {
+			check(fmt.Sprintf("review.issues[%d].explanation", i), is.Explanation)
+		}
+	}
+	return fs
+}
+
+var (
+	fencedBlock = regexp.MustCompile("(?s)```(.*?)```")
+	inlineSpan  = regexp.MustCompile("`([^`\n]+)`")
+)
+
+// codeFragments returns the distinct code fragments of s: fenced blocks first
+// (without their info string, trimmed), then inline spans in what remains.
+func codeFragments(s string) []string {
+	set := map[string]bool{}
+	rest := fencedBlock.ReplaceAllStringFunc(s, func(m string) string {
+		body := fencedBlock.FindStringSubmatch(m)[1]
+		if nl := strings.IndexByte(body, '\n'); nl >= 0 {
+			body = body[nl+1:] // drop the info string ("go")
+		}
+		set[strings.TrimSpace(body)] = true
+		return " "
+	})
+	for _, m := range inlineSpan.FindAllStringSubmatch(rest, -1) {
+		set[strings.TrimSpace(m[1])] = true
+	}
+	out := make([]string, 0, len(set))
+	for f := range set {
+		out = append(out, f)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// setDiff returns the elements of a that are not in b (both sorted sets).
+func setDiff(a, b []string) []string {
+	in := map[string]bool{}
+	for _, x := range b {
+		in[x] = true
+	}
+	var out []string
+	for _, x := range a {
+		if !in[x] {
+			out = append(out, x)
+		}
+	}
+	return out
+}

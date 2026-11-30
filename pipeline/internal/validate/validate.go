@@ -46,16 +46,16 @@ func (e Env) runTimeout() time.Duration {
 
 // Finding is one validation failure.
 type Finding struct {
-	ProblemID string
-	Code      string // E_GOFMT, E_IMPORT, E_OUTPUT_MISMATCH, E_TIMEOUT, E_SCHEMA, E_WRONG_BROKEN, ...
-	Message   string // developer-facing detail
+	ProblemID string `json:"problemId"`
+	Code      string `json:"code"`    // E_GOFMT, E_IMPORT, E_OUTPUT_MISMATCH, E_TIMEOUT, E_SCHEMA, E_WRONG_BROKEN, ...
+	Message   string `json:"message"` // developer-facing detail
 }
 
 // Result is the outcome for one problem; no findings means it passed.
 type Result struct {
-	ProblemID        string
-	Findings         []Finding
-	NeedsHumanReview bool // detection == "static"
+	ProblemID        string    `json:"problemId"`
+	Findings         []Finding `json:"findings"`
+	NeedsHumanReview bool      `json:"needsHumanReview"` // detection == "static"
 }
 
 // ValidateProblem dispatches on the problem type.

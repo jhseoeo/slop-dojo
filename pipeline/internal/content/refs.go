@@ -12,9 +12,9 @@ import (
 // for problem errors, "curriculum.<unit>.<round>" for curriculum errors, and
 // "pitfall.<id>" / "concept.<id>" for catalog entries. Code is E_REF or E_SCHEMA.
 type RefError struct {
-	Where  string
-	Code   string
-	Detail string
+	Where  string `json:"where"`
+	Code   string `json:"code"`
+	Detail string `json:"detail"`
 }
 
 func (e RefError) Error() string { return e.Where + " " + e.Code + ": " + e.Detail }
