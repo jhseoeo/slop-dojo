@@ -81,7 +81,11 @@ func ValidateProblem(ctx context.Context, env Env, p *content.Problem) Result {
 			r.Findings = validateWrite(ctx, env, p)
 		}
 	case "review":
-		r.Findings = schema(p, "validator not implemented for type %s", p.Type)
+		if p.Review == nil {
+			r.Findings = schema(p, "review problem has no review spec")
+		} else {
+			r.Findings, r.NeedsHumanReview = validateReview(ctx, env, p)
+		}
 	default:
 		r.Findings = schema(p, "unknown problem type %q", p.Type)
 	}

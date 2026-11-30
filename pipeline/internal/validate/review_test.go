@@ -1,0 +1,122 @@
+package validate
+
+import (
+	"context"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"prolang/internal/content"
+)
+
+var reviewEnv = Env{
+	Allowed: map[string]bool{"fmt": true, "sync": true, "unsafe": true},
+	Timeout: 90 * time.Second,
+	Pitfalls: map[string]content.Pitfall{
+		"p-vet":    {ID: "p-vet", Detection: "vet"},
+		"p-race":   {ID: "p-race", Detection: "race"},
+		"p-test":   {ID: "p-test", Detection: "test"},
+		"p-static": {ID: "p-static", Detection: "static"},
+	},
+}
+
+// checkReview validates a review fixture and compares exact finding codes;
+// sub, if set, must appear in the first finding's message. Fixtures are
+// independent, so the subtests run in parallel.
+func checkReview(t *testing.T, id, sub string, want ...string) Result {
+	t.Helper()
+	t.Parallel()
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", id))
+	r := ValidateProblem(context.Background(), reviewEnv, p)
+	if want == nil {
+		want = []string{}
+	}
+	if got := codes(r); !reflect.DeepEqual(got, want) {
+		t.Fatalf("codes = %v, want %v\nfindings: %+v", got, want, r.Findings)
+	}
+	for _, f := range r.Findings {
+		if f.ProblemID != p.ID {
+			t.Errorf("finding %s has ProblemID %q", f.Code, f.ProblemID)
+		}
+	}
+	if sub != "" && !strings.Contains(r.Findings[0].Message, sub) {
+		t.Errorf("message %q should contain %q", r.Findings[0].Message, sub)
+	}
+	return r
+}
+
+func TestReviewVetOK(t *testing.T) {
+	if r := checkReview(t, "review.vet-pitfall.001", ""); r.NeedsHumanReview {
+		t.Error("vet detection needs no human review")
+	}
+}
+
+func TestReviewTestOK(t *testing.T) { checkReview(t, "review.nil-map-write.001", "") }
+func TestReviewRaceOK(t *testing.T) { checkReview(t, "review.data-race.001", "") }
+func TestReviewVetOutsideRange(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.002", "main.go:5-6", "E_DETECTED_OUTSIDE")
+}
+func TestReviewLinesOutOfRange(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.004", "1..8", "E_LINES_RANGE")
+}
+func TestReviewUnknownPitfall(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.005", "p-other", "E_REF")
+}
+func TestReviewCodeDoesNotCompile(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.006", "undefinedThing", "E_SCHEMA")
+}
+func TestReviewMissingFixed(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.007", "fixed/", "E_SCHEMA")
+}
+func TestReviewDetectFileNaming(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.010", "_test.go", "E_SCHEMA", "E_SCHEMA", "E_SCHEMA")
+}
+
+func TestReviewStaticNeedsHuman(t *testing.T) {
+	if r := checkReview(t, "review.static-pitfall.001", ""); !r.NeedsHumanReview {
+		t.Error("static detection must set NeedsHumanReview")
+	}
+}
+
+func TestReviewNotDetected(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.003", "reports nothing", "E_NOT_DETECTED")
+}
+func TestReviewTestNotDetected(t *testing.T) {
+	checkReview(t, "review.nil-map-write.002", "", "E_NOT_DETECTED")
+}
+func TestReviewRaceNotDetected(t *testing.T) {
+	checkReview(t, "review.data-race.002", "", "E_NOT_DETECTED")
+}
+func TestReviewRaceFailsWithoutRace(t *testing.T) {
+	checkReview(t, "review.data-race.003", "no data race", "E_NOT_DETECTED")
+}
+func TestReviewDetectDoesNotCompile(t *testing.T) {
+	checkReview(t, "review.nil-map-write.003", "does not compile with code/", "E_SCHEMA", "E_FIXED_NOT_CLEAN")
+}
+func TestReviewMissingDetect(t *testing.T) {
+	checkReview(t, "review.nil-map-write.004", "detect/", "E_SCHEMA")
+}
+func TestReviewMissingDetectRace(t *testing.T) {
+	checkReview(t, "review.data-race.004", "detect/", "E_SCHEMA")
+}
+
+func TestReviewFixedNotClean(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.008", "staticcheck", "E_FIXED_NOT_CLEAN")
+}
+func TestReviewFixedVetNotClean(t *testing.T) {
+	checkReview(t, "review.vet-pitfall.009", "go vet", "E_FIXED_NOT_CLEAN")
+}
+func TestReviewFixedStillRaces(t *testing.T) {
+	checkReview(t, "review.data-race.005", "DATA RACE", "E_FIXED_NOT_CLEAN")
+}
+
+func TestReviewNilSpec(t *testing.T) {
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", "review.vet-pitfall.001"))
+	p.Review = nil
+	r := ValidateProblem(context.Background(), reviewEnv, p)
+	if got := codes(r); !reflect.DeepEqual(got, []string{"E_SCHEMA"}) {
+		t.Fatalf("codes = %v", got)
+	}
+}

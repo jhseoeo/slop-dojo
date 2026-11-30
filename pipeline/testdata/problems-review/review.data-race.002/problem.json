@@ -1,0 +1,10 @@
+{
+  "id": "review.data-race.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": ["p-race"],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "review": {"issues": [{"pitfall": "p-race", "file": "main.go", "lines": [18, 18], "explanation": {"ko": "x"}}]}
+}

@@ -144,14 +144,8 @@ func TestMissingDir(t *testing.T) {
 	expectCodes(t, fixture(t, "card.nodir.001"), "E_SCHEMA")
 }
 
-func TestNotImplementedAndUnknownTypes(t *testing.T) {
+func TestUnknownTypes(t *testing.T) {
 	p := fixture(t, "card.basic.001")
-	p.Type = "review"
-	r := expectCodes(t, p, "E_SCHEMA")
-	if !strings.Contains(r.Findings[0].Message, "validator not implemented for type review") {
-		t.Errorf("message = %s", r.Findings[0].Message)
-	}
-	p = fixture(t, "card.basic.001")
 	p.Type = "bogus"
 	expectCodes(t, p, "E_SCHEMA")
 	p = fixture(t, "card.basic.001")

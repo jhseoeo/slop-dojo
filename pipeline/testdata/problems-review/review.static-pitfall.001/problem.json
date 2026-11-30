@@ -1,0 +1,10 @@
+{
+  "id": "review.static-pitfall.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": ["p-static"],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "review": {"issues": [{"pitfall": "p-static", "file": "main.go", "lines": [7, 7], "explanation": {"ko": "x"}}]}
+}
