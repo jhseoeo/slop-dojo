@@ -6,7 +6,7 @@ function tokenize(src: string): Tok[] {
   const n = src.length
   let i = 0
   while (i < n) {
-    const c = src[i]
+    const c = src[i]!
     if (c === '/' && src[i + 1] === '/') {
       while (i < n && src[i] !== '\n') i++
     } else if (c === '/' && src[i + 1] === '*') {
@@ -16,7 +16,7 @@ function tokenize(src: string): Tok[] {
       let j = i + 1
       let v = ''
       while (j < n && src[j] !== '"' && src[j] !== '\n') {
-        if (src[j] === '\\' && j + 1 < n) { v += src[j] + src[j + 1]; j += 2 } else v += src[j++]
+        if (src[j] === '\\' && j + 1 < n) { v += src[j]! + src[j + 1]!; j += 2 } else v += src[j++]!
       }
       toks.push({ kind: 'str', value: v })
       i = j + 1
@@ -31,7 +31,7 @@ function tokenize(src: string): Tok[] {
       i = j + 1
     } else if (/[A-Za-z_\u0080-￿]/.test(c)) {
       let j = i + 1
-      while (j < n && /[A-Za-z0-9_\u0080-￿]/.test(src[j])) j++
+      while (j < n && /[A-Za-z0-9_\u0080-￿]/.test(src[j]!)) j++
       toks.push({ kind: 'ident', value: src.slice(i, j) })
       i = j
     } else if (/\s/.test(c)) {
