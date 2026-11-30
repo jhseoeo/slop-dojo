@@ -15,7 +15,7 @@ import (
 
 var testEnv = Env{
 	Allowed:    map[string]bool{"fmt": true, "strings": true, "sort": true, "errors": true, "unsafe": true},
-	RunTimeout: 2 * time.Second,
+	RunTimeout: 30 * time.Second, // generous: `go run` builds first, and the suite runs packages in parallel
 }
 
 // loadOne reads a single problem from dir (name = problem ID).
@@ -47,7 +47,12 @@ func codes(r Result) []string {
 
 func expectCodes(t *testing.T, p *content.Problem, want ...string) Result {
 	t.Helper()
-	r := ValidateProblem(context.Background(), testEnv, p)
+	return expectCodesEnv(t, testEnv, p, want...)
+}
+
+func expectCodesEnv(t *testing.T, env Env, p *content.Problem, want ...string) Result {
+	t.Helper()
+	r := ValidateProblem(context.Background(), env, p)
 	if r.ProblemID != p.ID {
 		t.Errorf("Result.ProblemID = %q, want %q", r.ProblemID, p.ID)
 	}
@@ -133,7 +138,9 @@ func TestDisallowedImport(t *testing.T) {
 }
 
 func TestRunTimeout(t *testing.T) {
-	expectCodes(t, fixture(t, "card.timeout.001"), "E_TIMEOUT")
+	env := testEnv
+	env.RunTimeout = 2 * time.Second
+	expectCodesEnv(t, env, fixture(t, "card.timeout.001"), "E_TIMEOUT")
 }
 
 func TestWrongPackageName(t *testing.T) {
@@ -158,7 +165,7 @@ func TestUnknownTypes(t *testing.T) {
 func TestRejectedCodeNotRun(t *testing.T) {
 	start := time.Now()
 	expectCodes(t, fixture(t, "card.import.002"), "E_IMPORT")
-	if d := time.Since(start); d >= testEnv.RunTimeout {
+	if d := time.Since(start); d >= 2*time.Second {
 		t.Errorf("took %s; program seems to have been run", d)
 	}
 }

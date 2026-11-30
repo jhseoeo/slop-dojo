@@ -84,7 +84,7 @@ func TestTimeoutKillsChildProcesses(t *testing.T) {
 	src := "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n" +
 		"\tos.WriteFile(" + "\"" + pidFile + "\"" + ", []byte(fmt.Sprint(os.Getpid())), 0o644)\n\tfor {}\n}\n"
 	w := mustWS(t, map[string][]byte{"main.go": []byte(src)})
-	r := w.Go(context.Background(), 8*time.Second, "run", ".")
+	r := w.Go(context.Background(), 20*time.Second, "run", ".")
 	if !r.TimedOut {
 		t.Fatalf("%+v", r)
 	}

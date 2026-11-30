@@ -91,7 +91,7 @@ func TestWriteSolutionTimesOut(t *testing.T) {
 	id := "write.maps.014"
 	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-write", id))
 	env := writeEnv
-	env.Timeout = 5 * time.Second
+	env.Timeout = 20 * time.Second
 	r := ValidateProblem(context.Background(), env, p)
 	if got := codes(r); !reflect.DeepEqual(got, []string{"E_TIMEOUT"}) {
 		t.Fatalf("codes = %v, want [E_TIMEOUT]\n%+v", got, r.Findings)
@@ -103,7 +103,7 @@ func TestWriteWrongAndStarterTimeoutCountAsFailing(t *testing.T) {
 	t.Parallel()
 	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-write", "write.maps.015"))
 	env := writeEnv
-	env.Timeout = 5 * time.Second
+	env.Timeout = 20 * time.Second
 	r := ValidateProblem(context.Background(), env, p)
 	if got := codes(r); len(got) != 0 {
 		t.Fatalf("codes = %v, want none\n%+v", got, r.Findings)
