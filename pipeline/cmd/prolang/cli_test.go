@@ -68,6 +68,25 @@ func replaceInFile(t *testing.T, path, old, new string) {
 	}
 }
 
+// setIssueLines rewrites the first review issue's line range of problem id.
+func setIssueLines(t *testing.T, root, id string, start, end int) {
+	t.Helper()
+	cat, err := content.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range cat.Problems {
+		if p.ID == id {
+			p.Review.Issues[0].Lines = [2]int{start, end}
+			if err := content.SaveProblem(p); err != nil {
+				t.Fatal(err)
+			}
+			return
+		}
+	}
+	t.Fatalf("no problem %s", id)
+}
+
 // fillEn gives every Text of the problem an English version (no code spans in
 // the fixtures, so the fragment check passes).
 func fillEn(t *testing.T, root, id string) {
@@ -116,7 +135,7 @@ func TestCLIValidateExitCodes(t *testing.T) {
 	}
 
 	// Break the review: line range past the end of the file.
-	replaceInFile(t, problemPath(root, "review.nil-map-write.001"), "8\n", "80\n")
+	setIssueLines(t, root, "review.nil-map-write.001", 80, 80) // past the end of code/main.go
 	code, out, _ = cli(t, "validate", "--root", root, "--manifest", manifest)
 	if code != 1 {
 		t.Fatalf("broken catalog: exit %d\n%s", code, out)
@@ -140,7 +159,7 @@ func TestCLIValidateHumanReview(t *testing.T) {
 
 func TestCLIValidateJSON(t *testing.T) {
 	root := copyCatalog(t)
-	replaceInFile(t, problemPath(root, "review.nil-map-write.001"), "8\n", "80\n")
+	setIssueLines(t, root, "review.nil-map-write.001", 80, 80) // past the end of code/main.go
 	code, out, errOut := cli(t, "validate", "--json", "--root", root, "--manifest", manifest)
 	if code != 1 {
 		t.Fatalf("exit %d\n%s", code, errOut)
@@ -251,7 +270,7 @@ func TestCLIApproveRefusals(t *testing.T) {
 	root := copyCatalog(t)
 	// quiz: no English text. review: English present but validation fails.
 	fillEn(t, root, "review.nil-map-write.001")
-	replaceInFile(t, problemPath(root, "review.nil-map-write.001"), "8\n", "80\n")
+	setIssueLines(t, root, "review.nil-map-write.001", 80, 80) // past the end of code/main.go
 	// write: English present, but the ref check fails for that id.
 	fillEn(t, root, "write.maps.001")
 	replaceInFile(t, problemPath(root, "write.maps.001"), `"maps"`, `"nope"`)
