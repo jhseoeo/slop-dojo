@@ -1,0 +1,10 @@
+{
+  "id": "write.maps.015",
+  "type": "write",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "write": {"mode": "function"}
+}
