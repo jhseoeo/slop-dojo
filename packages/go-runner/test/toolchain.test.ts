@@ -48,7 +48,7 @@ test('deadlock is reported with exit code 2', async () => {
   expect(r.stderr).toContain('all goroutines are asleep')
 })
 test('rejects invalid file names', async () => {
-  await expect(tc.build([{ name: '../x.go', content: '' }])).rejects.toThrow()
+  await expect(tc.build([{ name: '../x.go', content: '' }])).rejects.toThrow(/^E_INVALID_FILE_NAME \.\.\/x\.go$/)
 })
 test('import "unsafe" is a builtin, not an unavailable package', async () => {
   const r = await run([{ name: 'main.go', content: 'package main\nimport ("fmt"; "unsafe")\nfunc main(){ fmt.Println(unsafe.Sizeof(int64(0))) }\n' }])

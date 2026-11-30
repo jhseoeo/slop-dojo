@@ -10,6 +10,10 @@
 - 표준출력+표준에러 합산 상한 기본 65536바이트. 넘으면 `truncated: true, exitCode: -1`.
 - `run`/`test` 중에 다시 `run`/`test`를 부르면 앞의 호출은 `{ kind: 'cancelled' }`로 끝난다 (reject하지 않는다).
 - 라이브러리는 사람이 읽을 문장을 만들지 않는다. 결과는 `kind`·`code`와 원본 컴파일러 출력이고, 내부 오류는 `E_...` 코드로 reject한다.
+  reject되는 `Error`의 `message`는 항상 코드다 (뒤에 파일 이름 같은 값이 붙을 수 있다). 브라우저 엔진의 원본 메시지는 `message`에
+  넣지 않고 디버깅용 `cause`에만 둔다. 코드: `E_PREPARE_FAILED`, `E_FETCH`, `E_HASH_MISMATCH`, `E_MISSING_FILE`,
+  `E_TOOLCHAIN_WORKER`, `E_NOT_PREPARED`, `E_BUILD_TIMEOUT`, `E_BUILD_FAILED`, `E_NO_TESTS`, `E_RESERVED_FILE_NAME`, `E_INVALID_FILE_NAME`,
+  `E_EXEC_WORKER`, `E_EXEC_START_TIMEOUT`, `E_EXEC_COMPILE`, `E_EXEC_FAILED`, `E_DISPOSED`, `E_INTERNAL`.
 
 ## 사용 예
 

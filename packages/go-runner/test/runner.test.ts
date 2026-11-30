@@ -3,6 +3,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { BUILD_TIMEOUT_MS, GoRunner } from '../src/runner'
 import type { ExecResult } from '../src/types'
+import { fileURLToPath } from 'node:url'
+import { fakeDeps } from './helpers'
 
 class FakeWorker {
   static all: FakeWorker[] = []
@@ -217,12 +219,37 @@ test('a build over 20000 ms rejects and recreates the toolchain worker', async (
   await expect(r2).resolves.toMatchObject({ kind: 'compile-error', raw: 'ok' })
 })
 
-test('build errors from the worker reject with their code', async () => {
+test('worker errors reject with their code; the raw engine message is only the cause', async () => {
   const tc = await ready()
-  const r = runner.test(HELLO, [])
+  const r = runner.run(HELLO)
   await flush()
-  tc.emit({ type: 'build-error', id: lastBuildId(tc), error: 'no tests found in test files' })
-  await expect(r).rejects.toThrow('no tests found')
+  tc.emit({ type: 'build-error', id: lastBuildId(tc), error: 'E_BUILD_FAILED', detail: 'RangeError: out of memory' })
+  const e = await r.catch((x: Error) => x)
+  expect(e).toBeInstanceOf(Error)
+  expect((e as Error).message).toBe('E_BUILD_FAILED')
+  expect((e as Error).cause).toBe('RangeError: out of memory')
+
+  const r2 = runner.run(HELLO)
+  await flush()
+  tc.emit({ type: 'built', id: lastBuildId(tc), outcome: { ok: true, wasm: new Uint8Array(4) } })
+  await flush()
+  execs()[0]!.emit({ type: 'error', error: 'E_EXEC_COMPILE', detail: 'CompileError: bad magic' })
+  const e2 = (await r2.catch((x: Error) => x)) as Error
+  expect([e2.message, e2.cause]).toEqual(['E_EXEC_COMPILE', 'CompileError: bad magic'])
+})
+
+test('init errors reject prepare() with their code and cause', async () => {
+  const p = runner.prepare()
+  toolchains()[0]!.emit({ type: 'init-error', error: 'E_PREPARE_FAILED', detail: 'TypeError: Failed to fetch' })
+  const e = (await p.catch((x: Error) => x)) as Error
+  expect([e.message, e.cause]).toEqual(['E_PREPARE_FAILED', 'TypeError: Failed to fetch'])
+})
+
+test('a Worker constructor that throws becomes a coded rejection', async () => {
+  vi.stubGlobal('Worker', class { constructor() { throw new TypeError('Worker is not supported') } })
+  const e = (await runner.prepare().catch((x: Error) => x)) as Error
+  expect(e.message).toBe('E_TOOLCHAIN_WORKER')
+  await expect(runner.run(HELLO)).rejects.toThrow(/^E_TOOLCHAIN_WORKER$/)
 })
 
 test('test() runs with TEST_ARGS and grades stdout+stderr', async () => {
@@ -255,4 +282,57 @@ test('dispose() terminates every worker and rejects later calls', async () => {
   expect(FakeWorker.all.every((w) => w.terminated)).toBe(true)
   await expect(runner.run(HELLO)).rejects.toThrow('E_DISPOSED')
   await expect(runner.prepare()).rejects.toThrow('E_DISPOSED')
+})
+
+// ---- 실제 워커 모듈을 같은 프로세스에서 돌려 보는 테스트 (워커가 보내는 오류 코드 확인) ----
+
+// 워커 모듈은 import될 때 self.onmessage를 건다. 워커마다 모듈을 새로 평가해 자기 scope를 갖게 한다.
+class InProcessWorker {
+  onmessage: ((e: { data: unknown }) => void) | null = null
+  onerror: ((e: unknown) => void) | null = null
+  private readonly loaded: Promise<{ onmessage: ((e: { data: unknown }) => void) | null }>
+  constructor(url: URL) {
+    const scope = {
+      onmessage: null as ((e: { data: unknown }) => void) | null,
+      postMessage: (m: unknown) => queueMicrotask(() => this.onmessage?.({ data: m })),
+    }
+    this.loaded = (async () => {
+      vi.stubGlobal('self', scope)
+      vi.resetModules()
+      await import(/* @vite-ignore */ fileURLToPath(url))
+      return scope
+    })()
+  }
+  postMessage(m: unknown) {
+    void this.loaded.then((s) => s.onmessage?.({ data: m }))
+  }
+  terminate() {}
+}
+
+test('test() with no Test functions rejects with E_NO_TESTS (real toolchain worker)', async () => {
+  const deps = fakeDeps()
+  vi.stubGlobal('fetch', deps.fetch)
+  vi.stubGlobal('caches', deps.caches)
+  vi.stubGlobal('Worker', InProcessWorker)
+  const real = new GoRunner({ artifactsBaseUrl: 'https://x.test/go1.27.4/' })
+  await expect(real.test(HELLO, [{ name: 'x_test.go', content: 'package main\n' }])).rejects.toThrow(/^E_NO_TESTS$/)
+  real.dispose()
+}, 60000)
+
+test('the toolchain worker codes a network failure as E_PREPARE_FAILED', async () => {
+  vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch') })
+  vi.stubGlobal('Worker', InProcessWorker)
+  const real = new GoRunner({ artifactsBaseUrl: 'https://x.test/go1.27.4/' })
+  const e = (await real.prepare().catch((x: Error) => x)) as Error
+  expect([e.message, e.cause]).toEqual(['E_PREPARE_FAILED', 'Failed to fetch'])
+})
+
+test('the exec worker codes an invalid module as E_EXEC_COMPILE', async () => {
+  const w = new InProcessWorker(new URL('../src/workers/exec.worker.ts', import.meta.url))
+  const got = new Promise<unknown>((r) => { w.onmessage = (e) => r(e.data) })
+  w.postMessage({ wasm: new Uint8Array([1, 2, 3, 4]), args: [] })
+  const m = (await got) as { type: string; error: string; detail?: string }
+  expect(m.type).toBe('error')
+  expect(m.error).toBe('E_EXEC_COMPILE')
+  expect(m.detail).toBeTruthy()
 })

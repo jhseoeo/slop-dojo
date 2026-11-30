@@ -12,7 +12,7 @@ import type {
   SourceFile,
   TestOutcome,
 } from './types'
-import type { ExecResponse, ToolchainRequest, ToolchainResponse } from './workers/protocol'
+import { codedError, errorMessage, isCode, type ExecResponse, type ToolchainRequest, type ToolchainResponse } from './workers/protocol'
 
 export const DEFAULT_TIMEOUT_MS = 5000
 export const BUILD_TIMEOUT_MS = 20000
@@ -61,7 +61,13 @@ export class GoRunner implements LanguageRunner {
   // 여러 번 불러도 한 번만 로드하고 같은 Promise를 돌려준다. 실패하면 다음 호출이 다시 시도한다.
   prepare(onProgress?: (p: PrepareProgress) => void): Promise<void> {
     if (this.disposed) return Promise.reject(new Error('E_DISPOSED'))
-    if (!this.tc) this.tc = this.startToolchain()
+    if (!this.tc) {
+      try {
+        this.tc = this.startToolchain()
+      } catch (e) {
+        return Promise.reject(codedError('E_TOOLCHAIN_WORKER', errorMessage(e)))
+      }
+    }
     if (onProgress) {
       if (this.lastProgress?.phase === 'ready') onProgress(this.lastProgress)
       else this.progressListeners.add(onProgress)
@@ -120,7 +126,7 @@ export class GoRunner implements LanguageRunner {
         },
         (e: unknown) => {
           if (this.active === call) this.active = undefined
-          if (!(e instanceof CancelSignal)) reject(e)
+          if (!(e instanceof CancelSignal)) reject(asCoded(e))
         },
       )
     })
@@ -146,19 +152,19 @@ export class GoRunner implements LanguageRunner {
             resolve()
             break
           case 'init-error':
-            this.resetToolchain(m.error)
+            this.resetToolchain(m.error, m.detail)
             break
           case 'built':
             this.takeBuild(m.id)?.resolve(m.outcome)
             break
           case 'build-error':
-            this.takeBuild(m.id)?.reject(new Error(m.error))
+            this.takeBuild(m.id)?.reject(codedError(m.error, m.detail))
             break
         }
       }
       worker.onerror = (e: ErrorEvent) => {
         e.preventDefault()
-        if (this.tc?.worker === worker) this.resetToolchain('E_TOOLCHAIN_WORKER')
+        if (this.tc?.worker === worker) this.resetToolchain('E_TOOLCHAIN_WORKER', e.message)
       }
     })
     ready.catch(() => {}) // 호출자가 prepare()를 기다리지 않아도 unhandled rejection이 되지 않게
@@ -169,12 +175,12 @@ export class GoRunner implements LanguageRunner {
   }
 
   // 툴체인 워커를 버린다. 다음 prepare()가 새로 만든다 (산출물은 Cache Storage에서 빠르게 읽힌다).
-  private resetToolchain(code: string): void {
+  private resetToolchain(code: string, detail?: string): void {
     const tc = this.tc
     if (!tc) return
     this.tc = undefined
     tc.worker.terminate()
-    tc.fail(new Error(code)) // 이미 ready면 무시된다
+    tc.fail(codedError(code, detail)) // 이미 ready면 무시된다
     this.progressListeners.clear()
     this.lastProgress = undefined
     const pending = [...this.pendingBuilds.values()]
@@ -234,8 +240,13 @@ export class GoRunner implements LanguageRunner {
   private exec(call: Call, wasm: Uint8Array, args: string[], opts: RunOptions): Promise<ExecResult> {
     if (call.cancelled) return Promise.reject(new CancelSignal())
     const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS
+    let worker: Worker
+    try {
+      worker = new Worker(new URL('./workers/exec.worker.ts', import.meta.url), { type: 'module' })
+    } catch (e) {
+      return Promise.reject(codedError('E_EXEC_WORKER', errorMessage(e)))
+    }
     return new Promise<ExecResult>((resolve, reject) => {
-      const worker = new Worker(new URL('./workers/exec.worker.ts', import.meta.url), { type: 'module' })
       const out = { stdout: '', stderr: '' }
       let settled = false
       let startedAt = 0
@@ -282,15 +293,21 @@ export class GoRunner implements LanguageRunner {
             finish(() => resolve(m.result))
             break
           case 'error':
-            finish(() => reject(new Error(m.error)))
+            finish(() => reject(codedError(m.error, m.detail)))
             break
         }
       }
       worker.onerror = (e: ErrorEvent) => {
         e.preventDefault()
-        finish(() => reject(new Error('E_EXEC_WORKER')))
+        finish(() => reject(codedError('E_EXEC_WORKER', e.message)))
       }
       worker.postMessage({ wasm, args, maxOutputBytes: opts.maxOutputBytes }, [wasm.buffer as ArrayBuffer])
     })
   }
+}
+
+// 공개 API로 나가는 오류는 항상 코드다. 예상하지 못한 오류는 E_INTERNAL로 감싸고 원본은 cause에 둔다.
+function asCoded(e: unknown): Error {
+  if (e instanceof Error && isCode(e.message)) return e
+  return codedError('E_INTERNAL', errorMessage(e))
 }

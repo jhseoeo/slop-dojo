@@ -26,16 +26,16 @@ export class GoToolchain {
   // 실행 시 args에 TEST_ARGS를 넘긴다.
   async buildTests(files: SourceFile[], testFiles: SourceFile[]): Promise<BuildOutcome> {
     if ([...files, ...testFiles].some((f) => f.name === TEST_MAIN_FILE)) {
-      throw new Error(`${TEST_MAIN_FILE} is a reserved file name`)
+      throw new Error(`E_RESERVED_FILE_NAME ${TEST_MAIN_FILE}`)
     }
     const names = testFiles.flatMap((f) => findTestNames(f.content))
-    if (names.length === 0) throw new Error('no tests found in test files')
+    if (names.length === 0) throw new Error('E_NO_TESTS')
     return this.buildPackage([...files, ...testFiles, { name: TEST_MAIN_FILE, content: generateTestMain(names) }])
   }
 
   private async buildPackage(files: SourceFile[]): Promise<BuildOutcome> {
     for (const f of files) {
-      if (!NAME_RE.test(f.name)) throw new Error(`invalid source file name: ${f.name}`)
+      if (!NAME_RE.test(f.name)) throw new Error(`E_INVALID_FILE_NAME ${f.name}`)
     }
     const sorted = [...files].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 

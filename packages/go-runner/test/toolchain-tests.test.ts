@@ -20,11 +20,11 @@ test('panicking solution fails the running test', async () => {
   expect(r[0]!.passed).toBe(false)
 })
 test('throws when there are no tests', async () => {
-  await expect(tc.buildTests([add('return a + b')], [{ name: 'x_test.go', content: 'package main\n' }])).rejects.toThrow()
+  await expect(tc.buildTests([add('return a + b')], [{ name: 'x_test.go', content: 'package main\n' }])).rejects.toThrow(/^E_NO_TESTS$/)
 })
 test('throws when zz_testmain.go is supplied', async () => {
-  await expect(tc.buildTests([{ name: 'zz_testmain.go', content: 'package main\n' }], [tests])).rejects.toThrow(/zz_testmain/)
-  await expect(tc.buildTests([add('return a + b')], [{ ...tests, name: 'zz_testmain.go' }])).rejects.toThrow(/zz_testmain/)
+  await expect(tc.buildTests([{ name: 'zz_testmain.go', content: 'package main\n' }], [tests])).rejects.toThrow(/^E_RESERVED_FILE_NAME zz_testmain\.go$/)
+  await expect(tc.buildTests([add('return a + b')], [{ ...tests, name: 'zz_testmain.go' }])).rejects.toThrow(/^E_RESERVED_FILE_NAME zz_testmain\.go$/)
 })
 test('learner main is reported as a compile diagnostic', async () => {
   const b = await tc.buildTests([add('return a + b'), { name: 'main.go', content: 'package main\nfunc main() {}\n' }], [tests])

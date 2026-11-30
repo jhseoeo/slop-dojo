@@ -2,7 +2,7 @@
 // 메인 스레드는 산출물 바이트를 들고 있지 않는다.
 import { loadArtifacts } from '../artifacts'
 import { GoToolchain } from '../toolchain'
-import { errorMessage, type ToolchainRequest, type ToolchainResponse, type WorkerScope } from './protocol'
+import { toWireError, type ToolchainRequest, type ToolchainResponse, type WorkerScope } from './protocol'
 
 const scope = self as unknown as WorkerScope
 const post = (m: ToolchainResponse, transfer: Transferable[] = []) => scope.postMessage(m, transfer)
@@ -18,7 +18,7 @@ scope.onmessage = (e: MessageEvent) => {
         () => post({ type: 'ready' }),
         (err: unknown) => {
           toolchain = undefined
-          post({ type: 'init-error', error: errorMessage(err) })
+          post({ type: 'init-error', ...toWireError(err, 'E_PREPARE_FAILED') })
         },
       )
     }
@@ -34,6 +34,6 @@ async function build(msg: Exclude<ToolchainRequest, { type: 'init' }>): Promise<
     const outcome = msg.type === 'build' ? await tc.build(msg.files) : await tc.buildTests(msg.files, msg.testFiles)
     post({ type: 'built', id: msg.id, outcome }, outcome.ok ? [outcome.wasm.buffer as ArrayBuffer] : [])
   } catch (err) {
-    post({ type: 'build-error', id: msg.id, error: errorMessage(err) })
+    post({ type: 'build-error', id: msg.id, ...toWireError(err, 'E_BUILD_FAILED') })
   }
 }
