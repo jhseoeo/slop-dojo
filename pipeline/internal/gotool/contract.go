@@ -58,6 +58,33 @@ func CheckImports(files map[string][]byte, allowed map[string]bool) []string {
 	return bad
 }
 
+// CheckStdImports returns the sorted imports of files that are not in the
+// standard library: those whose first path element contains a dot (a module
+// path such as example.com/x). Host-only code has no allow-list, but with
+// GOFLAGS=-mod=mod and the network open such an import would be downloaded
+// and run.
+func CheckStdImports(files map[string][]byte) []string {
+	seen := map[string]bool{}
+	for _, name := range sortedNames(files) {
+		f, err := parser.ParseFile(token.NewFileSet(), name, files[name], parser.ImportsOnly)
+		if err != nil {
+			continue // syntax errors surface via gofmt/compile checks
+		}
+		for _, imp := range f.Imports {
+			p, err := strconv.Unquote(imp.Path.Value)
+			if first, _, _ := strings.Cut(p, "/"); err == nil && strings.Contains(first, ".") {
+				seen[p] = true
+			}
+		}
+	}
+	bad := make([]string, 0, len(seen))
+	for p := range seen {
+		bad = append(bad, p)
+	}
+	sort.Strings(bad)
+	return bad
+}
+
 // CheckTestContract enforces the browser-runner test rules: only top-level
 // `func TestXxx(t *testing.T)` declared at column 0, unaliased `testing`
 // import, and the strict-regex name set must equal `go test -list .` output.

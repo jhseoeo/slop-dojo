@@ -60,6 +60,17 @@ func TestReviewVetOK(t *testing.T) {
 }
 
 func TestReviewTestOK(t *testing.T) { checkReview(t, "review.nil-map-write.001", "") }
+
+// Host-only dirs skip the browser allow-list, but a module download would run
+// third-party code here: only standard-library imports are allowed. Nothing
+// is built or run (had fixed/ been vetted, the unresolvable import would add
+// E_FIXED_NOT_CLEAN).
+func TestReviewHostOnlyDirsStdlibOnly(t *testing.T) {
+	r := checkReview(t, "review.nil-map-write.005", "fixed/main.go: import not in the standard library: example.com/counts", "E_IMPORT", "E_IMPORT")
+	if !strings.Contains(r.Findings[1].Message, "detect/main_test.go") || !strings.Contains(r.Findings[1].Message, "github.com/stretchr/testify/require") {
+		t.Errorf("second finding should name detect/main_test.go and its import: %s", r.Findings[1].Message)
+	}
+}
 func TestReviewRaceOK(t *testing.T) { checkReview(t, "review.data-race.001", "") }
 func TestReviewVetOutsideRange(t *testing.T) {
 	checkReview(t, "review.vet-pitfall.002", "main.go:5-6", "E_DETECTED_OUTSIDE")

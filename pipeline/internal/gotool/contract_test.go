@@ -63,3 +63,11 @@ func TestCheckTestContractCompileError(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestCheckStdImports(t *testing.T) {
+	src := "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"example.com/x\"\n\t_ \"golang.org/x/sync/errgroup\"\n)\n"
+	got := CheckStdImports(map[string][]byte{"main.go": []byte(src)})
+	if want := []string{"example.com/x", "golang.org/x/sync/errgroup"}; strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}

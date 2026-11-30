@@ -100,15 +100,15 @@ func schema(p *content.Problem, format string, args ...any) []Finding {
 // dirCheck describes the common checks for one problem subdirectory.
 type dirCheck struct {
 	name    string // subdirectory of the problem directory, e.g. "example"
-	imports bool   // enforce the import allow-list (off for host-only dirs)
+	imports bool   // enforce the import allow-list; host-only dirs get standard library only
 	learner bool   // shipped to the learner: comments and literals must be English
 }
 
 // checkDir reads <p.Dir>/<name>/*.go and applies the common checks: the dir
-// has .go files, every file is gofmt-clean, imports are allowed (if enabled),
-// comments and string literals hold no Hangul (learner dirs) and every file is
-// `package main`. It returns the files for further use; the findings name the
-// offending file.
+// has .go files, every file is gofmt-clean, imports are on the allow-list
+// (host-only dirs: standard library only), comments and string literals hold
+// no Hangul (learner dirs) and every file is `package main`. It returns the
+// files for further use; the findings name the offending file.
 func checkDir(env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Finding) {
 	files, err := gotool.ReadDir(filepath.Join(p.Dir, c.name))
 	if err != nil {
@@ -129,6 +129,9 @@ func checkDir(env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Fin
 				fs = append(fs, Finding{p.ID, "E_IMPORT",
 					path + ": import not allowed: " + strings.Join(bad, ", ")})
 			}
+		} else if bad := gotool.CheckStdImports(one); len(bad) > 0 {
+			fs = append(fs, Finding{p.ID, "E_IMPORT",
+				path + ": import not in the standard library: " + strings.Join(bad, ", ")})
 		}
 		if c.learner {
 			if lines := hangulLines(files[name]); len(lines) > 0 {
