@@ -11,12 +11,14 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"syscall"
 	"text/template"
 	"time"
 	"unicode/utf8"
@@ -314,6 +316,10 @@ func (g *generator) tryWrite(ctx context.Context, id string, r *response) ([]val
 
 	p := g.problem(id, r, filepath.Join(tmp, id))
 	if err := writeCandidate(p, r.Files); err != nil {
+		var bad *badFileError
+		if errors.As(err, &bad) {
+			return []validate.Finding{{ProblemID: id, Code: "E_SCHEMA", Message: bad.Error()}}, false, nil
+		}
 		return nil, false, err
 	}
 	fs := g.refFindings(p)
@@ -344,10 +350,10 @@ func (g *generator) precheck(id string, r *response) []validate.Finding {
 	for _, f := range r.Files {
 		if err := checkPath(g.opt.Type, f.Path); err != nil {
 			fs = append(fs, validate.Finding{ProblemID: id, Code: "E_SCHEMA", Message: err.Error()})
-		} else if seen[f.Path] {
+		} else if key := strings.ToLower(f.Path); seen[key] {
 			fs = append(fs, validate.Finding{ProblemID: id, Code: "E_SCHEMA", Message: fmt.Sprintf("path %q: duplicate", f.Path)})
 		}
-		seen[f.Path] = true
+		seen[strings.ToLower(f.Path)] = true // case-insensitive file systems (APFS) would collide
 	}
 	if g.opt.Type == "review" {
 		for i, is := range r.Issues {
@@ -406,6 +412,16 @@ func (g *generator) refFindings(p *content.Problem) []validate.Finding {
 	return fs
 }
 
+// badFileError is a write failure caused by the reply's file list (a
+// non-local path, or two paths naming the same file) rather than by the
+// environment; it fails the attempt, not the run.
+type badFileError struct {
+	path string
+	err  error
+}
+
+func (e *badFileError) Error() string { return fmt.Sprintf("path %q: cannot write: %v", e.path, e.err) }
+
 // writeCandidate creates p.Dir with the reply's files and problem.json. Paths
 // were checked by precheck; IsLocal and O_EXCL are a second line of defense.
 func writeCandidate(p *content.Problem, files []fileOut) error {
@@ -415,13 +431,19 @@ func writeCandidate(p *content.Problem, files []fileOut) error {
 	for _, f := range files {
 		rel := filepath.FromSlash(f.Path)
 		if !filepath.IsLocal(rel) {
-			return fmt.Errorf("refusing non-local path %q", f.Path)
+			return &badFileError{f.Path, errors.New("not a local path")}
 		}
 		path := filepath.Join(p.Dir, rel)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			if errors.Is(err, fs.ErrExist) || errors.Is(err, syscall.ENOTDIR) {
+				return &badFileError{f.Path, err}
+			}
 			return err
 		}
 		fh, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if errors.Is(err, fs.ErrExist) {
+			return &badFileError{f.Path, err}
+		}
 		if err != nil {
 			return err
 		}

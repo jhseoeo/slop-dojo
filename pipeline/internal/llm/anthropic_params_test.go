@@ -19,7 +19,7 @@ func TestBuildParamsWireShape(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m["model"] != "claude-opus-5-5" || m["max_tokens"] != float64(16000) {
+	if m["model"] != "claude-opus-5-5" || m["max_tokens"] != float64(64000) {
 		t.Fatalf("model/max_tokens: %v %v", m["model"], m["max_tokens"])
 	}
 	if m["fallbacks"] != "default" {
@@ -28,8 +28,8 @@ func TestBuildParamsWireShape(t *testing.T) {
 	if _, ok := m["thinking"]; ok {
 		t.Fatal("thinking must be unset")
 	}
-	if m["stream"] == true {
-		t.Fatal("must not stream")
+	if _, ok := m["stream"]; ok {
+		t.Fatal("stream is set by NewStreaming, not by buildParams")
 	}
 	oc, _ := m["output_config"].(map[string]any)
 	if oc["effort"] != "high" {

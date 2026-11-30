@@ -11,7 +11,7 @@ import (
 
 const (
 	anthropicModelID   = anthropic.ModelClaudeOpus5_5 // "claude-opus-5-5"
-	anthropicMaxTokens = 16000
+	anthropicMaxTokens = 64000                        // shared with adaptive thinking at effort high
 	excerptLen         = 200
 )
 
@@ -28,12 +28,19 @@ func NewAnthropic() Model {
 func (a *anthropicClient) Name() string { return string(anthropicModelID) }
 
 func (a *anthropicClient) Complete(ctx context.Context, req Request) (json.RawMessage, error) {
-	params := buildParams(req)
-	msg, err := a.client.Beta.Messages.New(ctx, params)
-	if err != nil {
+	// Streamed: the SDK requires streaming for a max_tokens this large.
+	stream := a.client.Beta.Messages.NewStreaming(ctx, buildParams(req))
+	defer stream.Close()
+	var msg anthropic.BetaMessage
+	for stream.Next() {
+		if err := msg.Accumulate(stream.Current()); err != nil {
+			return nil, fmt.Errorf("anthropic stream: %w", err)
+		}
+	}
+	if err := stream.Err(); err != nil {
 		return nil, fmt.Errorf("anthropic request: %w", err)
 	}
-	return jsonFromMessage(msg)
+	return jsonFromMessage(&msg)
 }
 
 // buildParams assembles the wire request for req.

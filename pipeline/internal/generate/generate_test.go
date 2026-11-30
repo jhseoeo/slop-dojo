@@ -3,6 +3,7 @@ package generate
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -469,5 +470,70 @@ func TestGenerateReportsHumanReview(t *testing.T) {
 	}
 	if !strings.Contains(m.Requests()[0].User, "static") {
 		t.Fatal("prompt does not state the static detection rule")
+	}
+}
+
+func TestGenerateCaseVariantPathsFailOnlyThatCandidate(t *testing.T) {
+	root, c, env := setup(t)
+	var r map[string]any
+	if err := json.Unmarshal(cardReply(t), &r); err != nil {
+		t.Fatal(err)
+	}
+	f := r["files"].([]any)[0].(map[string]any)
+	r["files"] = append(r["files"].([]any), map[string]any{"path": "example/Main.go", "content": f["content"]})
+	m := llm.NewFake(mustJSON(t, r), cardReply(t))
+	out, err := Generate(context.Background(), m, c, env, root,
+		Options{Type: "card", Topic: "maps", Count: 2, Attempts: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(out.Written, ",") != "card.maps.002" || len(out.Failed) != 1 ||
+		!strings.Contains(out.Failed[0].Reason, "duplicate") {
+		t.Fatalf("outcome %+v", out)
+	}
+	assertClean(t, root, "card.maps.002")
+}
+
+func TestWriteCandidateReportsCollidingFilesAsBadReply(t *testing.T) {
+	p := &content.Problem{ID: "card.maps.009", Type: "card", Dir: filepath.Join(t.TempDir(), "card.maps.009")}
+	err := writeCandidate(p, []fileOut{{"example/main.go", "a"}, {"example/main.go", "b"}})
+	var bad *badFileError
+	if !errors.As(err, &bad) {
+		t.Fatalf("got %v, want a badFileError", err)
+	}
+}
+
+func TestGenerateRetriesAfterMalformedReply(t *testing.T) {
+	root, c, env := setup(t)
+	m := llm.NewFakeSteps(
+		llm.FakeStep{Resp: json.RawMessage(`{"prompt":`)},
+		llm.FakeStep{Resp: json.RawMessage(`{"prompt":"x","files":[]}`)},
+		llm.FakeStep{Resp: cardReply(t)},
+	)
+	out, err := Generate(context.Background(), m, c, env, root,
+		Options{Type: "card", Topic: "maps", Count: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(out.Written, ",") != "card.maps.002" || len(out.Failed) != 0 {
+		t.Fatalf("outcome %+v", out)
+	}
+	reqs := m.Requests()
+	if u := reqs[1].User; !strings.Contains(u, "E_SCHEMA") || !strings.Contains(u, "not valid JSON") {
+		t.Fatalf("second request lacks the parse error:\n%s", u)
+	}
+	if u := reqs[2].User; !strings.Contains(u, "E_SCHEMA") || !strings.Contains(u, "missing field") {
+		t.Fatalf("third request lacks the schema error:\n%s", u)
+	}
+	assertClean(t, root, "card.maps.002")
+}
+
+func TestPrecheckCaseVariantDuplicate(t *testing.T) {
+	g := &generator{opt: Options{Type: "review", Topic: "goroutine-leak"}}
+	fs := g.precheck("review.goroutine-leak.001", &response{Files: []fileOut{
+		{"code/main.go", ""}, {"code/Main.go", ""}, {"fixed/main.go", ""},
+	}})
+	if len(fs) != 1 || fs[0].Code != "E_SCHEMA" || !strings.Contains(fs[0].Message, "code/Main.go") {
+		t.Fatalf("findings %+v", fs)
 	}
 }
