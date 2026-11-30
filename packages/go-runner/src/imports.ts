@@ -63,6 +63,7 @@ export function findImports(source: string): string[] {
       if (first?.kind === 'punct' && first.value === '(') {
         i++
         for (let k = toks[i]; k && !(k.kind === 'punct' && k.value === ')'); k = toks[++i]) {
+          if (k.kind === 'ident' && DECLS.has(k.value)) break // 닫히지 않은 그룹: 선언에서 멈춘다
           if (k.kind === 'str') add(k.value)
         }
         i++
