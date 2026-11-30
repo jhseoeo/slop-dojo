@@ -13,14 +13,16 @@ export function parseDiagnostics(raw: string): Diagnostic[] {
     }
     const m = LINE.exec(line)
     if (!m) { last = null; continue }
-    if (m[4].trim() === 'too many errors') { last = null; continue }
-    last = {
-      file: m[1].startsWith('/work/') ? m[1].slice('/work/'.length) : m[1],
-      line: Number(m[2]),
-      column: Number(m[3]),
-      message: m[4],
+    const [, path = '', ln = '', col = '', message = ''] = m
+    if (message.trim() === 'too many errors') { last = null; continue }
+    const d: Diagnostic = {
+      file: path.startsWith('/work/') ? path.slice('/work/'.length) : path,
+      line: Number(ln),
+      column: Number(col),
+      message,
     }
-    out.push(last)
+    out.push(d)
+    last = d
   }
   return out
 }
