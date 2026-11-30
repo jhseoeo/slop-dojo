@@ -120,7 +120,17 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 
 	// Every wrong answer must fail (a timeout counts: the browser would too).
 	for _, n := range wrongNames {
-		res, f2 = goIn(ctx, env, p, "wrong/"+n, merge(wrongs[n], tests), "test", "-count=1", ".")
+		files := merge(wrongs[n], tests)
+		res, f2 = goIn(ctx, env, p, "wrong/"+n, files, "test", "-count=1", "-run", "^$", ".")
+		if f2 != nil {
+			return append(fs, *f2)
+		}
+		if !res.TimedOut && res.ExitCode != 0 {
+			fs = append(fs, Finding{p.ID, "E_WRONG_BROKEN",
+				fmt.Sprintf("wrong/%s/ + tests/ do not compile (a wrong answer must compile and fail behaviorally):\n%s", n, clip(res.Stdout+res.Stderr))})
+			continue
+		}
+		res, f2 = goIn(ctx, env, p, "wrong/"+n, files, "test", "-count=1", ".")
 		if f2 != nil {
 			return append(fs, *f2)
 		}

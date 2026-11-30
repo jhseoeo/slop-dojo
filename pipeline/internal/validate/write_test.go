@@ -135,3 +135,7 @@ func TestWriteNilSpec(t *testing.T) {
 		t.Fatalf("codes = %v", got)
 	}
 }
+
+func TestWriteWrongBroken(t *testing.T) {
+	checkWriteMsg(t, "write.maps.017", "wrong/2/", "E_WRONG_BROKEN")
+}

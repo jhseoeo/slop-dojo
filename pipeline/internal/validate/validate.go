@@ -47,7 +47,7 @@ func (e Env) runTimeout() time.Duration {
 // Finding is one validation failure.
 type Finding struct {
 	ProblemID string
-	Code      string // E_GOFMT, E_IMPORT, E_OUTPUT_MISMATCH, E_TIMEOUT, E_SCHEMA, ...
+	Code      string // E_GOFMT, E_IMPORT, E_OUTPUT_MISMATCH, E_TIMEOUT, E_SCHEMA, E_WRONG_BROKEN, ...
 	Message   string // developer-facing detail
 }
 
