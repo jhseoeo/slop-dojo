@@ -37,6 +37,7 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
   (검출 방식이 `static`인 함정이라 자동 검출 없이 사람이 봐야 함).
 - `--json`: 같은 결과를 JSON 하나로 낸다 (`refErrors`, `results`).
 - 종료 코드: 모두 통과 0, 하나라도 실패 1, 잘못된 플래그 2.
+- Ctrl-C로 멈추면 실행 중인 `go` 명령을 죽이고 결과 없이 종료 코드 1로 끝난다.
 
 ### `approve [--root DIR] [--manifest FILE] id...`
 
@@ -44,6 +45,7 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
 거부된 문제는 아무것도 쓰지 않는다. `HUMAN` 문제도 승인할 수 있다 — `approve`를 실행하는 것이 사람 검토다.
 
 - 출력: `APPROVED <id>` 또는 `REFUSED <id>`와 이유. 하나라도 거부되면 종료 코드 1.
+- Ctrl-C로 멈추면 검사 중이던 문제와 그 뒤의 문제는 승인하지 않는다.
 
 ### `generate --type card|quiz|write|review --topic ID [--count N] [--attempts N] [--root DIR] [--manifest FILE]`
 
@@ -62,6 +64,7 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
 
 한국어 원문으로 비어 있는 `en`을 채운다. id를 안 주면 영어가 빠진 문제 전부다. 이미 있는 `en`은 그대로 둔다.
 번역문의 코드 조각(코드 블록, 인라인 코드)은 원문과 같아야 하고, 다르면 그 문제는 실패로 남는다.
+이 자동 검사(`E_I18N`)는 코드 조각만 비교한다. 번역문의 내용이 원문과 같은 뜻인지는 보지 않는다.
 
 - `--catalog`: 문제 대신 개념 이름, 함정 이름·요약, 단원 제목을 번역한다.
 - 출력: `TRANSLATED <id>`, `SKIPPED <id>`, `FAILED <id>: <이유>`. 실패가 있으면 종료 코드 1.
@@ -120,3 +123,5 @@ PROLANG_LIVE=1 GOTOOLCHAIN=go1.27.4 go test ./internal/llm/ -run Live
   접근할 수 있다. 모델에 넘기는 주제와 함정 설명(프롬프트에 그대로 들어간다)을 직접 확인하고,
   출처를 모르는 텍스트를 넣지 않는다.
 - 강제 종료로 남은 `content/go/.gen-*` 디렉터리는 지워도 된다 (`.gitignore`에 들어 있다).
+- 프로세스마다 staticcheck를 한 번 빌드해 시스템 임시 디렉터리의 `prolang-staticcheck-*`에 둔다.
+  실행이 끝난 뒤 남아 있는 것은 지워도 된다.
