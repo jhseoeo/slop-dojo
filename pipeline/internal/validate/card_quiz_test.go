@@ -87,13 +87,24 @@ func TestQuizAnswerWrong(t *testing.T) {
 	expectCodes(t, fixture(t, "quiz.loops.002"), "E_OUTPUT_MISMATCH")
 }
 
-func TestQuizDuplicateChoices(t *testing.T) {
-	expectCodes(t, fixture(t, "quiz.loops.003"), "E_SCHEMA")
+func expectSchemaMsg(t *testing.T, id, sub string) {
+	t.Helper()
+	r := expectCodes(t, fixture(t, id), "E_SCHEMA")
+	if !strings.Contains(r.Findings[0].Message, sub) {
+		t.Errorf("%s: message %q should contain %q", id, r.Findings[0].Message, sub)
+	}
 }
 
-func TestQuizChoiceCountAndAnswerRange(t *testing.T) {
-	expectCodes(t, fixture(t, "quiz.loops.004"), "E_SCHEMA")
-	expectCodes(t, fixture(t, "quiz.loops.005"), "E_SCHEMA")
+func TestQuizDuplicateChoices(t *testing.T) {
+	expectSchemaMsg(t, "quiz.loops.003", "identical")
+}
+
+func TestQuizChoiceCount(t *testing.T) {
+	expectSchemaMsg(t, "quiz.loops.004", "want 2..6")
+}
+
+func TestQuizAnswerOutOfRange(t *testing.T) {
+	expectSchemaMsg(t, "quiz.loops.005", "out of range")
 }
 
 func TestNotGofmt(t *testing.T) {
@@ -144,4 +155,14 @@ func TestNotImplementedAndUnknownTypes(t *testing.T) {
 	p = fixture(t, "card.basic.001")
 	p.Card = nil
 	expectCodes(t, p, "E_SCHEMA")
+}
+
+// Code rejected by the common checks must not be executed: this program would
+// hit E_TIMEOUT if it were run.
+func TestRejectedCodeNotRun(t *testing.T) {
+	start := time.Now()
+	expectCodes(t, fixture(t, "card.import.002"), "E_IMPORT")
+	if d := time.Since(start); d >= testEnv.RunTimeout {
+		t.Errorf("took %s; program seems to have been run", d)
+	}
 }

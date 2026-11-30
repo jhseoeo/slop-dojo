@@ -1,0 +1,10 @@
+{
+  "id": "card.import.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "card": {"expectedOutput": "hello\n"}
+}

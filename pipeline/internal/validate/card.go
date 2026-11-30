@@ -13,7 +13,7 @@ func validateCard(ctx context.Context, env Env, p *content.Problem) []Finding {
 	if files == nil {
 		return fs
 	}
-	if hasCode(fs, "E_SCHEMA") { // not a runnable main package
+	if rejected(fs) {
 		return fs
 	}
 	out, f := runMain(ctx, env, p, "example", files)

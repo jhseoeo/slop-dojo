@@ -32,7 +32,7 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 		fs = append(fs, schema(p, "answer index %d out of range for %d choices", q.Answer, len(q.Choices))...)
 		schemaBad = true
 	}
-	if schemaBad || hasCode(fs, "E_SCHEMA") {
+	if schemaBad || rejected(fs) {
 		return fs
 	}
 	out, f := runMain(ctx, env, p, "code", files)

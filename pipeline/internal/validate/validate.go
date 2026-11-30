@@ -156,12 +156,7 @@ func sortedKeys(m map[string][]byte) []string {
 	return out
 }
 
-// hasCode reports whether any finding has the given code.
-func hasCode(fs []Finding, code string) bool {
-	for _, f := range fs {
-		if f.Code == code {
-			return true
-		}
-	}
-	return false
-}
+// rejected reports whether the common checks already found problems; code that
+// failed them (unlisted import, not gofmt, wrong package) must not be built or
+// run. Later validators reuse this before any execution.
+func rejected(fs []Finding) bool { return len(fs) > 0 }
