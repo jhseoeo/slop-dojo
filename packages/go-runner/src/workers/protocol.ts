@@ -38,10 +38,12 @@ export function isCode(message: string): boolean {
   return CODE_RE.test(message)
 }
 
-// 워커 → 메인: 이미 코드면 그대로, 아니면 fallback 코드와 원본 메시지(detail).
+// 워커 → 메인: 이미 코드면 그대로(cause가 있으면 detail로), 아니면 fallback 코드와 원본 메시지(detail).
 export function toWireError(e: unknown, fallback: string): { error: string; detail?: string } {
   const message = errorMessage(e)
-  return isCode(message) ? { error: message } : { error: fallback, detail: message }
+  if (!isCode(message)) return { error: fallback, detail: message }
+  const cause = e instanceof Error ? e.cause : undefined
+  return cause === undefined ? { error: message } : { error: message, detail: errorMessage(cause) }
 }
 
 // 메인 쪽에서 쓰는 Error. message는 항상 코드다.

@@ -6,6 +6,7 @@ import { buildTree } from './tar'
 import { findTestNames, findUnsupportedTests, generateTestMain, LEARNER_PKG } from './testmain'
 import type { BuildOutcome, Diagnostic, SourceFile, ToolchainArtifacts } from './types'
 import { runWasi } from './wasi'
+import { codedError } from './workers/protocol'
 
 const NAME_RE = /^[A-Za-z0-9_]+\.go$/
 const TOOL_OUTPUT_LIMIT = 1024 * 1024
@@ -59,6 +60,9 @@ export class GoToolchain {
     const tool = async (module: WebAssembly.Module, args: string[]): Promise<BuildOutcome | undefined> => {
       const r = await runWasi({ module, args, env: ENV, dirs, maxOutputBytes: TOOL_OUTPUT_LIMIT })
       if (r.exitCode === 0) return undefined
+      // 도구 자체가 트랩(메모리 부족 등)으로 끝났다: 학습자 코드의 오류가 아니다. 엔진 메시지는 cause로만.
+      // (출력 상한으로 잘린 경우도 -1이지만 그것은 컴파일러가 쓴 진단이므로 compile-error로 둔다.)
+      if (r.exitCode === -1 && !r.truncated) throw codedError('E_TOOLCHAIN_TRAP', (r.stderr + r.stdout).trim())
       return failure(r.stderr + r.stdout)
     }
     const srcs = sorted.map((f) => `/work/${f.name}`)
