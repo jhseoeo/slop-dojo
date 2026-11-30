@@ -204,13 +204,24 @@ func printReport(w io.Writer, rep validateReport) {
 		}
 		byWhere[e.Where] = append(byWhere[e.Where], e)
 	}
+	findings := map[string][]validate.Finding{}
+	for _, r := range rep.Results {
+		findings[r.ProblemID] = r.Findings
+	}
+	// A problem with ref errors gets one FAIL block holding its findings too.
 	for _, where := range order {
 		fmt.Fprintf(w, "FAIL %s\n", where)
 		for _, e := range byWhere[where] {
 			fmt.Fprintf(w, "  %s %s\n", e.Code, e.Detail)
 		}
+		for _, f := range findings[where] {
+			fmt.Fprintf(w, "  %s %s\n", f.Code, f.Message)
+		}
 	}
 	for _, r := range rep.Results {
+		if _, done := byWhere[r.ProblemID]; done {
+			continue
+		}
 		switch {
 		case len(r.Findings) > 0:
 			fmt.Fprintf(w, "FAIL %s\n", r.ProblemID)

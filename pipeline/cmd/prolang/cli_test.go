@@ -221,6 +221,34 @@ func TestCLIValidateIDs(t *testing.T) {
 	}
 }
 
+// A problem with ref errors gets one FAIL block holding both its ref errors
+// and its findings, never a FAIL followed by a PASS for the same id.
+func TestCLIValidateOneBlockPerProblem(t *testing.T) {
+	root := copyCatalog(t)
+	replaceInFile(t, problemPath(root, "quiz.maps.001"), `"maps"`, `"nope"`)
+	setIssueLines(t, root, "review.nil-map-write.001", 80, 80)
+	replaceInFile(t, problemPath(root, "review.nil-map-write.001"), `"maps"`, `"nope"`)
+	code, out, _ := cli(t, "validate", "--root", root, "--manifest", manifest)
+	if code != 1 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	for _, id := range []string{"quiz.maps.001", "review.nil-map-write.001"} {
+		if n := strings.Count(out, " "+id+"\n"); n != 1 {
+			t.Errorf("%s: %d status lines, want 1:\n%s", id, n, out)
+		}
+	}
+	if !strings.Contains(out, "FAIL quiz.maps.001\n  E_REF ") {
+		t.Errorf("quiz: want a FAIL block with its ref error:\n%s", out)
+	}
+	block := out[strings.Index(out, "FAIL review.nil-map-write.001\n"):]
+	if end := strings.Index(block[1:], "\n"+"FAIL "); end >= 0 {
+		block = block[:end+1]
+	}
+	if !strings.Contains(block, "  E_REF ") || !strings.Contains(block, "  E_LINES_RANGE ") {
+		t.Errorf("review: ref error and finding should share one block:\n%s", out)
+	}
+}
+
 func TestCLIValidateRequiresEnForApproved(t *testing.T) {
 	root := copyCatalog(t)
 	replaceInFile(t, problemPath(root, "card.maps.001"), `"candidate"`, `"approved"`)
