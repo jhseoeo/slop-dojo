@@ -1,0 +1,147 @@
+package validate
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"prolang/internal/content"
+)
+
+var testEnv = Env{
+	Allowed:    map[string]bool{"fmt": true, "strings": true, "sort": true, "errors": true, "unsafe": true},
+	RunTimeout: 2 * time.Second,
+}
+
+// loadOne reads a single problem from dir (name = problem ID).
+func loadOne(t *testing.T, dir string) *content.Problem {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(dir, "problem.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var p content.Problem
+	if err := json.Unmarshal(b, &p); err != nil {
+		t.Fatal(err)
+	}
+	p.Dir = dir
+	return &p
+}
+
+func fixture(t *testing.T, id string) *content.Problem {
+	return loadOne(t, filepath.Join("..", "..", "testdata", "problems-cardquiz", id))
+}
+
+func codes(r Result) []string {
+	out := []string{}
+	for _, f := range r.Findings {
+		out = append(out, f.Code)
+	}
+	return out
+}
+
+func expectCodes(t *testing.T, p *content.Problem, want ...string) Result {
+	t.Helper()
+	r := ValidateProblem(context.Background(), testEnv, p)
+	if r.ProblemID != p.ID {
+		t.Errorf("Result.ProblemID = %q, want %q", r.ProblemID, p.ID)
+	}
+	for _, f := range r.Findings {
+		if f.ProblemID != p.ID {
+			t.Errorf("finding %s has ProblemID %q, want %q", f.Code, f.ProblemID, p.ID)
+		}
+	}
+	if want == nil {
+		want = []string{}
+	}
+	if got := codes(r); !reflect.DeepEqual(got, want) {
+		t.Fatalf("codes = %v, want %v\nfindings: %+v", got, want, r.Findings)
+	}
+	return r
+}
+
+func TestCardOK(t *testing.T) { expectCodes(t, fixture(t, "card.basic.001")) }
+
+func TestCardOutputMismatch(t *testing.T) {
+	r := expectCodes(t, fixture(t, "card.basic.002"), "E_OUTPUT_MISMATCH")
+	if !strings.Contains(r.Findings[0].Message, `"hello\n"`) {
+		t.Errorf("message should contain actual output: %s", r.Findings[0].Message)
+	}
+}
+
+func TestCardPanic(t *testing.T) {
+	r := expectCodes(t, fixture(t, "card.panic.001"), "E_OUTPUT_MISMATCH")
+	if !strings.Contains(r.Findings[0].Message, "boom") {
+		t.Errorf("message should contain stderr: %s", r.Findings[0].Message)
+	}
+}
+
+func TestQuizOK(t *testing.T) { expectCodes(t, fixture(t, "quiz.loops.001")) }
+
+func TestQuizAnswerWrong(t *testing.T) {
+	expectCodes(t, fixture(t, "quiz.loops.002"), "E_OUTPUT_MISMATCH")
+}
+
+func TestQuizDuplicateChoices(t *testing.T) {
+	expectCodes(t, fixture(t, "quiz.loops.003"), "E_SCHEMA")
+}
+
+func TestQuizChoiceCountAndAnswerRange(t *testing.T) {
+	expectCodes(t, fixture(t, "quiz.loops.004"), "E_SCHEMA")
+	expectCodes(t, fixture(t, "quiz.loops.005"), "E_SCHEMA")
+}
+
+func TestNotGofmt(t *testing.T) {
+	// Built in a temp dir so the repo's testdata stays gofmt-clean.
+	p := fixture(t, "card.basic.001")
+	dir := t.TempDir()
+	src := "package main\n\nimport \"fmt\"\n\nfunc main() {\nfmt.Println(\"hello\")\n}\n"
+	if err := os.MkdirAll(filepath.Join(dir, "example"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "example", "main.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p.Dir = dir
+	r := expectCodes(t, p, "E_GOFMT")
+	if !strings.Contains(r.Findings[0].Message, "example/main.go") {
+		t.Errorf("finding should name the file: %s", r.Findings[0].Message)
+	}
+}
+
+func TestDisallowedImport(t *testing.T) {
+	r := expectCodes(t, fixture(t, "card.import.001"), "E_IMPORT")
+	if !strings.Contains(r.Findings[0].Message, "os/exec") {
+		t.Errorf("finding should name the package: %s", r.Findings[0].Message)
+	}
+}
+
+func TestRunTimeout(t *testing.T) {
+	expectCodes(t, fixture(t, "card.timeout.001"), "E_TIMEOUT")
+}
+
+func TestWrongPackageName(t *testing.T) {
+	expectCodes(t, fixture(t, "card.pkg.001"), "E_SCHEMA")
+}
+
+func TestMissingDir(t *testing.T) {
+	expectCodes(t, fixture(t, "card.nodir.001"), "E_SCHEMA")
+}
+
+func TestNotImplementedAndUnknownTypes(t *testing.T) {
+	r := expectCodes(t, fixture(t, "write.basic.001"), "E_SCHEMA")
+	if !strings.Contains(r.Findings[0].Message, "validator not implemented for type write") {
+		t.Errorf("message = %s", r.Findings[0].Message)
+	}
+	p := fixture(t, "card.basic.001")
+	p.Type = "bogus"
+	expectCodes(t, p, "E_SCHEMA")
+	p = fixture(t, "card.basic.001")
+	p.Card = nil
+	expectCodes(t, p, "E_SCHEMA")
+}

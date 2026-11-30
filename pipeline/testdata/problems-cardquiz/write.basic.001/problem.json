@@ -1,0 +1,10 @@
+{
+  "id": "write.basic.001",
+  "type": "write",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "write": {"mode": "blank"}
+}
