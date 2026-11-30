@@ -1,0 +1,182 @@
+package content
+
+import (
+	"fmt"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// RefError is one cross-reference or schema problem. Where is the problem id
+// for problem errors, "curriculum.<unit>.<round>" for curriculum errors, and
+// "pitfall.<id>" / "concept.<id>" for catalog entries. Code is E_REF or E_SCHEMA.
+type RefError struct {
+	Where  string
+	Code   string
+	Detail string
+}
+
+func (e RefError) Error() string { return e.Where + " " + e.Code + ": " + e.Detail }
+
+var problemID = regexp.MustCompile(`^(card|quiz|write|review)\.[a-z0-9]+(-[a-z0-9]+)*\.[0-9]{3}$`)
+
+// CheckRefs validates ids, references, specs and enumerations of a catalog.
+func CheckRefs(c *Catalog) []RefError {
+	var errs []RefError
+	add := func(where, code, format string, args ...any) {
+		errs = append(errs, RefError{where, code, fmt.Sprintf(format, args...)})
+	}
+
+	concepts := map[string]bool{}
+	for _, x := range c.Concepts {
+		if concepts[x.ID] {
+			add("concept."+x.ID, "E_SCHEMA", "duplicate concept id")
+		}
+		concepts[x.ID] = true
+	}
+	pitfalls := map[string]bool{}
+	for _, x := range c.Pitfalls {
+		where := "pitfall." + x.ID
+		if pitfalls[x.ID] {
+			add(where, "E_SCHEMA", "duplicate pitfall id")
+		}
+		pitfalls[x.ID] = true
+		for _, cid := range x.Concepts {
+			if !concepts[cid] {
+				add(where, "E_REF", "unknown concept %q", cid)
+			}
+		}
+		if x.Difficulty < 1 || x.Difficulty > 3 {
+			add(where, "E_SCHEMA", "difficulty %d not in 1..3", x.Difficulty)
+		}
+		switch x.Detection {
+		case "vet", "race", "test", "static":
+		default:
+			add(where, "E_SCHEMA", "detection %q not one of vet|race|test|static", x.Detection)
+		}
+	}
+
+	types := map[string]string{}
+	seen := map[string]bool{}
+	for _, p := range c.Problems {
+		if seen[p.ID] {
+			add(p.ID, "E_SCHEMA", "duplicate problem id")
+		}
+		seen[p.ID] = true
+		types[p.ID] = p.Type
+		checkProblem(p, concepts, pitfalls, add)
+	}
+
+	for _, u := range c.Curriculum.Units {
+		for _, r := range u.Rounds {
+			where := "curriculum." + u.ID + "." + r.ID
+			for _, cid := range r.Concepts {
+				if !concepts[cid] {
+					add(where, "E_REF", "unknown concept %q", cid)
+				}
+			}
+			slot := func(name, id string, allowed ...string) {
+				t, ok := types[id]
+				switch {
+				case !ok:
+					add(where, "E_REF", "%s: unknown problem %q", name, id)
+				case !contains(allowed, t):
+					add(where, "E_REF", "%s: problem %q is type %q, want %s", name, id, t, strings.Join(allowed, "|"))
+				}
+			}
+			slot("card", r.Card, "card")
+			for _, id := range r.Practice {
+				slot("practice", id, "quiz", "write")
+			}
+			for _, id := range r.Assessment {
+				slot("assessment", id, "quiz", "write", "review")
+			}
+		}
+	}
+	return errs
+}
+
+func checkProblem(p *Problem, concepts, pitfalls map[string]bool, add func(where, code, format string, args ...any)) {
+	if !problemID.MatchString(p.ID) {
+		add(p.ID, "E_SCHEMA", "id does not match <type>.<topic>.<nnn>")
+	} else if prefix, _, _ := strings.Cut(p.ID, "."); prefix != p.Type {
+		add(p.ID, "E_SCHEMA", "id prefix %q differs from type %q", prefix, p.Type)
+	}
+	if p.Dir != "" && filepath.Base(p.Dir) != p.ID {
+		add(p.ID, "E_SCHEMA", "directory %q does not match id", filepath.Base(p.Dir))
+	}
+	if p.Status != "candidate" && p.Status != "approved" {
+		add(p.ID, "E_SCHEMA", "status %q not candidate|approved", p.Status)
+	}
+	for _, id := range p.Concepts {
+		if !concepts[id] {
+			add(p.ID, "E_REF", "unknown concept %q", id)
+		}
+	}
+	for _, id := range p.Prereqs {
+		if !concepts[id] {
+			add(p.ID, "E_REF", "unknown prereq concept %q", id)
+		}
+	}
+	for _, id := range p.Pitfalls {
+		if !pitfalls[id] {
+			add(p.ID, "E_REF", "unknown pitfall %q", id)
+		}
+	}
+
+	specs := map[string]bool{"card": p.Card != nil, "quiz": p.Quiz != nil, "write": p.Write != nil, "review": p.Review != nil}
+	var filled []string
+	for name, ok := range specs {
+		if ok {
+			filled = append(filled, name)
+		}
+	}
+	sort.Strings(filled)
+	if _, known := specs[p.Type]; !known {
+		add(p.ID, "E_SCHEMA", "unknown type %q", p.Type)
+	} else if len(filled) != 1 || filled[0] != p.Type {
+		add(p.ID, "E_SCHEMA", "type %q needs exactly its own spec, found specs: %v", p.Type, filled)
+	}
+
+	if p.Type == "review" && p.Review != nil {
+		if len(p.Review.Issues) == 0 {
+			add(p.ID, "E_SCHEMA", "review needs at least one issue")
+		}
+		issueSet := map[string]bool{}
+		for _, is := range p.Review.Issues {
+			issueSet[is.Pitfall] = true
+			if !pitfalls[is.Pitfall] {
+				add(p.ID, "E_REF", "issue names unknown pitfall %q", is.Pitfall)
+			}
+		}
+		listed := map[string]bool{}
+		for _, id := range p.Pitfalls {
+			listed[id] = true
+		}
+		if !sameSet(issueSet, listed) {
+			add(p.ID, "E_SCHEMA", "pitfalls %v differ from the pitfalls named by issues", p.Pitfalls)
+		}
+	}
+}
+
+func sameSet(a, b map[string]bool) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k := range a {
+		if !b[k] {
+			return false
+		}
+	}
+	return true
+}
+
+func contains(s []string, v string) bool {
+	for _, x := range s {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}

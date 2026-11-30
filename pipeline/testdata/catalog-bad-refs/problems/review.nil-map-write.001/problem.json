@@ -1,0 +1,30 @@
+{
+  "id": "review.nil-map-write.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [
+    "nil-map-write"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "단어 개수를 세는 함수다. 이 코드의 문제를 찾아라."
+  },
+  "review": {
+    "issues": [
+      {
+        "pitfall": "no-such-pitfall",
+        "file": "main.go",
+        "lines": [
+          6,
+          8
+        ],
+        "explanation": {
+          "ko": "counts는 nil 맵이라 쓰는 순간 panic이 난다. make로 초기화해야 한다."
+        }
+      }
+    ]
+  }
+}

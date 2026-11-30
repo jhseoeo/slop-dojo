@@ -1,0 +1,24 @@
+{
+  "id": "quiz.maps.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이 코드를 실행하면 무엇이 출력될까?"
+  },
+  "quiz": {
+    "choices": [
+      "1",
+      "2",
+      "3"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "delete로 키 하나를 지웠으므로 남은 원소는 2개다."
+    }
+  }
+}
