@@ -143,6 +143,18 @@ func TestRunTimeout(t *testing.T) {
 	expectCodesEnv(t, env, fixture(t, "card.timeout.001"), "E_TIMEOUT")
 }
 
+// Output past the browser runner's 64 KiB limit is a mismatch even if the
+// expected output were a prefix of it.
+func TestOutputOverflow(t *testing.T) {
+	r := expectCodes(t, fixture(t, "card.flood.001"), "E_OUTPUT_MISMATCH")
+	if !strings.Contains(r.Findings[0].Message, "exceeds 64 KiB") {
+		t.Errorf("message should name the limit: %s", r.Findings[0].Message)
+	}
+	if len(r.Findings[0].Message) > 1000 {
+		t.Errorf("message should not carry the whole output: %d bytes", len(r.Findings[0].Message))
+	}
+}
+
 func TestWrongPackageName(t *testing.T) {
 	expectCodes(t, fixture(t, "card.pkg.001"), "E_SCHEMA")
 }

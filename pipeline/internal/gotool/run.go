@@ -14,13 +14,40 @@ import (
 	"time"
 )
 
+// MaxOutputBytes caps each of stdout and stderr, matching the browser
+// runner's DEFAULT_MAX_OUTPUT_BYTES (packages/go-runner/src/wasi.ts).
+const MaxOutputBytes = 64 << 10
+
 // CmdResult is the outcome of one command. ExitCode is -1 when the process
-// was killed or could not be started.
+// was killed or could not be started. Stdout and Stderr hold at most
+// MaxOutputBytes each; Overflow reports that either one was cut.
 type CmdResult struct {
 	ExitCode       int
 	Stdout, Stderr string
 	TimedOut       bool
+	Overflow       bool
 }
+
+// cappedBuffer keeps the first max bytes written and drops the rest. It never
+// returns an error, so a chatty child is not killed by EPIPE mid-run.
+type cappedBuffer struct {
+	buf      bytes.Buffer
+	max      int
+	overflow bool
+}
+
+func (c *cappedBuffer) Write(p []byte) (int, error) {
+	room := c.max - c.buf.Len()
+	if len(p) > room {
+		c.overflow = true
+		c.buf.Write(p[:max(room, 0)])
+		return len(p), nil
+	}
+	c.buf.Write(p)
+	return len(p), nil
+}
+
+func (c *cappedBuffer) String() string { return c.buf.String() }
 
 var (
 	dirsOnce                    sync.Once
@@ -66,7 +93,8 @@ func runCmd(ctx context.Context, timeout time.Duration, dir string, env []string
 	tctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	var stdout, stderr bytes.Buffer
+	stdout := cappedBuffer{max: MaxOutputBytes}
+	stderr := cappedBuffer{max: MaxOutputBytes}
 	cmd := exec.CommandContext(tctx, name, args...)
 	cmd.Dir = dir
 	cmd.Env = env
@@ -81,7 +109,7 @@ func runCmd(ctx context.Context, timeout time.Duration, dir string, env []string
 	cmd.WaitDelay = 2 * time.Second
 
 	err := cmd.Run()
-	res := CmdResult{Stdout: stdout.String(), Stderr: stderr.String()}
+	res := CmdResult{Stdout: stdout.String(), Stderr: stderr.String(), Overflow: stdout.overflow || stderr.overflow}
 	res.TimedOut = errors.Is(tctx.Err(), context.DeadlineExceeded)
 	// Make sure no group member lingers after a normal exit either.
 	if cmd.Process != nil {

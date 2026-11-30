@@ -139,7 +139,8 @@ func checkDir(env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Fin
 
 // runMain runs `go run .` on files. It returns stdout and, if the run did not
 // produce a usable output, a finding: E_TIMEOUT alone on timeout, otherwise
-// E_OUTPUT_MISMATCH carrying stderr for a non-zero exit.
+// E_OUTPUT_MISMATCH for output past gotool.MaxOutputBytes (the browser runner
+// limit) or, carrying stderr, for a non-zero exit.
 func runMain(ctx context.Context, env Env, p *content.Problem, dir string, files map[string][]byte) (string, *Finding) {
 	w, err := gotool.NewWorkspace(files)
 	if err != nil {
@@ -149,6 +150,10 @@ func runMain(ctx context.Context, env Env, p *content.Problem, dir string, files
 	res := w.Go(ctx, env.runTimeout(), "run", ".")
 	if res.TimedOut {
 		return "", &Finding{p.ID, "E_TIMEOUT", fmt.Sprintf("%s/: run exceeded %s", dir, env.runTimeout())}
+	}
+	if res.Overflow {
+		return "", &Finding{p.ID, "E_OUTPUT_MISMATCH",
+			fmt.Sprintf("%s/: output exceeds 64 KiB, the browser runner limit", dir)}
 	}
 	if res.ExitCode != 0 {
 		return "", &Finding{p.ID, "E_OUTPUT_MISMATCH",

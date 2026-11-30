@@ -50,6 +50,48 @@ func TestRunHello(t *testing.T) {
 	}
 }
 
+// Output past MaxOutputBytes is dropped, but the program keeps running to a
+// normal exit (the capped writer never errors, so no EPIPE kills it).
+func TestRunCapsOutput(t *testing.T) {
+	src := "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc main() {\n" +
+		"\tline := strings.Repeat(\"x\", 99)\n\tfor i := 0; i < 10000; i++ {\n\t\tfmt.Println(line)\n\t}\n\tfmt.Println(\"done\")\n}\n"
+	w := mustWS(t, map[string][]byte{"main.go": []byte(src)})
+	r := w.Go(context.Background(), 60*time.Second, "run", ".")
+	if r.ExitCode != 0 || r.TimedOut {
+		t.Fatalf("exit %d timedOut %v stderr %q", r.ExitCode, r.TimedOut, r.Stderr)
+	}
+	if !r.Overflow || len(r.Stdout) != MaxOutputBytes {
+		t.Fatalf("overflow %v, len(stdout) = %d, want %d", r.Overflow, len(r.Stdout), MaxOutputBytes)
+	}
+	if !strings.HasPrefix(r.Stdout, strings.Repeat("x", 99)+"\n") {
+		t.Fatalf("stdout should keep the first bytes: %q", r.Stdout[:200])
+	}
+}
+
+func TestRunSmallOutputNoOverflow(t *testing.T) {
+	w := mustWS(t, map[string][]byte{"main.go": []byte("package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"hi\") }\n")})
+	if r := w.Go(context.Background(), 60*time.Second, "run", "."); r.Overflow || r.Stdout != "hi\n" {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestCappedBuffer(t *testing.T) {
+	c := cappedBuffer{max: 5}
+	for _, p := range []string{"abc", "def", "ghi"} {
+		if n, err := c.Write([]byte(p)); n != len(p) || err != nil {
+			t.Fatalf("Write(%q) = %d, %v", p, n, err)
+		}
+	}
+	if c.String() != "abcde" || !c.overflow {
+		t.Fatalf("got %q overflow %v", c.String(), c.overflow)
+	}
+	exact := cappedBuffer{max: 3}
+	exact.Write([]byte("abc"))
+	if exact.overflow || exact.String() != "abc" {
+		t.Fatalf("exactly max bytes is not an overflow: %q %v", exact.String(), exact.overflow)
+	}
+}
+
 func TestRunEnv(t *testing.T) {
 	w := mustWS(t, nil)
 	t.Setenv("GOFLAGS", "-mod=vendor")
