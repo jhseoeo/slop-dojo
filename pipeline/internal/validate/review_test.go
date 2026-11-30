@@ -22,12 +22,18 @@ var reviewEnv = Env{
 	},
 }
 
+// reviewSlots caps how many review fixtures run go commands at once, so they
+// do not starve timing-sensitive tests running in parallel with them.
+var reviewSlots = make(chan struct{}, 4)
+
 // checkReview validates a review fixture and compares exact finding codes;
 // sub, if set, must appear in the first finding's message. Fixtures are
 // independent, so the subtests run in parallel.
 func checkReview(t *testing.T, id, sub string, want ...string) Result {
 	t.Helper()
 	t.Parallel()
+	reviewSlots <- struct{}{}
+	defer func() { <-reviewSlots }()
 	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", id))
 	r := ValidateProblem(context.Background(), reviewEnv, p)
 	if want == nil {
