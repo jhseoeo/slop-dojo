@@ -1,5 +1,6 @@
 // GoRunner: 웹 앱이 쓰는 유일한 진입점. 빌드는 오래 사는 툴체인 워커에서, 실행은 실행마다 새로 만드는
 // 실행 워커에서 한다. 시간 초과·취소는 실행 워커를 terminate()해서 끝낸다.
+import { isRunnerErrorCode } from './errors'
 import { gradeTests } from './grade'
 import { TEST_ARGS } from './testmain'
 import type {
@@ -60,7 +61,7 @@ export class GoRunner implements LanguageRunner {
 
   // 여러 번 불러도 한 번만 로드하고 같은 Promise를 돌려준다. 실패하면 다음 호출이 다시 시도한다.
   prepare(onProgress?: (p: PrepareProgress) => void): Promise<void> {
-    if (this.disposed) return Promise.reject(new Error('E_DISPOSED'))
+    if (this.disposed) return Promise.reject(codedError('E_DISPOSED'))
     if (!this.tc) {
       try {
         this.tc = this.startToolchain()
@@ -76,6 +77,8 @@ export class GoRunner implements LanguageRunner {
   }
 
   run(files: SourceFile[], opts: RunOptions = {}): Promise<RunOutcome> {
+    const bad = invalidOption(opts)
+    if (bad) return Promise.reject(codedError(`E_INVALID_OPTION ${bad}`))
     return this.startCall<RunOutcome>(async (call) => {
       const built = await this.build(call, { type: 'build', files })
       if (!built.ok) return { kind: 'compile-error', diagnostics: built.diagnostics, raw: built.raw }
@@ -84,6 +87,8 @@ export class GoRunner implements LanguageRunner {
   }
 
   test(files: SourceFile[], testFiles: SourceFile[], opts: RunOptions = {}): Promise<TestOutcome> {
+    const bad = invalidOption(opts)
+    if (bad) return Promise.reject(codedError(`E_INVALID_OPTION ${bad}`))
     return this.startCall<TestOutcome>(async (call) => {
       const built = await this.build(call, { type: 'buildTests', files, testFiles })
       if (!built.ok) return { kind: 'compile-error', diagnostics: built.diagnostics, raw: built.raw }
@@ -115,7 +120,7 @@ export class GoRunner implements LanguageRunner {
 
   private startCall<T>(body: (call: Call) => Promise<T>): Promise<T | Cancelled> {
     this.cancel()
-    if (this.disposed) return Promise.reject(new Error('E_DISPOSED'))
+    if (this.disposed) return Promise.reject(codedError('E_DISPOSED'))
     return new Promise<T | Cancelled>((resolve, reject) => {
       const call: Call = { cancelled: false, cleanups: new Set(), settle: resolve }
       this.active = call
@@ -185,7 +190,7 @@ export class GoRunner implements LanguageRunner {
     this.lastProgress = undefined
     const pending = [...this.pendingBuilds.values()]
     this.pendingBuilds.clear()
-    for (const p of pending) p.reject(new Error(code))
+    for (const p of pending) p.reject(codedError(code))
   }
 
   private takeBuild(id: number): PendingBuild | undefined {
@@ -201,7 +206,7 @@ export class GoRunner implements LanguageRunner {
     await this.prepare()
     if (call.cancelled) throw new CancelSignal()
     const tc = this.tc
-    if (!tc) throw new Error('E_TOOLCHAIN_WORKER')
+    if (!tc) throw codedError('E_TOOLCHAIN_WORKER')
     const id = this.nextId++
     return new Promise<BuildOutcome>((resolve, reject) => {
       const done = () => {
@@ -218,7 +223,7 @@ export class GoRunner implements LanguageRunner {
         this.pendingBuilds.delete(id)
         done()
         if (this.tc === tc) this.resetToolchain('E_BUILD_TIMEOUT')
-        reject(new Error('E_BUILD_TIMEOUT'))
+        reject(codedError('E_BUILD_TIMEOUT'))
       }, BUILD_TIMEOUT_MS)
       call.cleanups.add(abort)
       this.pendingBuilds.set(id, {
@@ -261,7 +266,7 @@ export class GoRunner implements LanguageRunner {
         f()
       }
       const abort = () => finish(() => reject(new CancelSignal()))
-      const startTimer = setTimeout(() => finish(() => reject(new Error('E_EXEC_START_TIMEOUT'))), EXEC_START_TIMEOUT_MS)
+      const startTimer = setTimeout(() => finish(() => reject(codedError('E_EXEC_START_TIMEOUT'))), EXEC_START_TIMEOUT_MS)
       call.cleanups.add(abort)
 
       worker.onmessage = (e: MessageEvent) => {
@@ -306,8 +311,24 @@ export class GoRunner implements LanguageRunner {
   }
 }
 
-// 공개 API로 나가는 오류는 항상 코드다. 예상하지 못한 오류는 E_INTERNAL로 감싸고 원본은 cause에 둔다.
+// 공개 API로 나가는 오류는 항상 코드다 (code 속성 포함). 예상하지 못한 오류는 E_INTERNAL로 감싸고 원본은 cause에 둔다.
 function asCoded(e: unknown): Error {
-  if (e instanceof Error && isCode(e.message)) return e
+  if (e instanceof Error && isCode(e.message)) return hasRunnerCode(e) ? e : codedError(e.message, e.cause)
   return codedError('E_INTERNAL', errorMessage(e))
+}
+
+function hasRunnerCode(e: Error): boolean {
+  const code = (e as { code?: unknown }).code
+  return typeof code === 'string' && isRunnerErrorCode(code) && e.message.split(' ', 1)[0] === code
+}
+
+const MAX_TIMEOUT_MS = 2 ** 31 - 1 // setTimeout 상한
+
+// 잘못된 옵션 이름. 없으면 undefined.
+function invalidOption(opts: RunOptions): 'timeoutMs' | 'maxOutputBytes' | undefined {
+  const t = opts.timeoutMs
+  if (t !== undefined && !(typeof t === 'number' && Number.isFinite(t) && t > 0 && t <= MAX_TIMEOUT_MS)) return 'timeoutMs'
+  const m = opts.maxOutputBytes
+  if (m !== undefined && !(Number.isSafeInteger(m) && m > 0)) return 'maxOutputBytes'
+  return undefined
 }

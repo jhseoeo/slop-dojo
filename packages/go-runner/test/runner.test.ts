@@ -343,3 +343,71 @@ test('a coded worker error keeps its cause as detail on the wire', async () => {
     .toEqual({ error: 'E_TOOLCHAIN_TRAP', detail: 'RuntimeError: unreachable' })
   expect(toWireError(new Error('E_NO_TESTS'), 'E_BUILD_FAILED')).toEqual({ error: 'E_NO_TESTS' })
 })
+
+// ---- #7: 옵션 검사 ----
+
+test('invalid timeoutMs / maxOutputBytes reject with E_INVALID_OPTION and start nothing', async () => {
+  const bad: [string, object][] = [
+    ...[0, -1, NaN, Infinity, 2 ** 31, '100' as unknown as number].map((timeoutMs): [string, object] => ['timeoutMs', { timeoutMs }]),
+    ...[0, -5, 1.5, NaN, Infinity].map((maxOutputBytes): [string, object] => ['maxOutputBytes', { maxOutputBytes }]),
+  ]
+  for (const [name, opts] of bad) {
+    for (const call of [() => runner.run(HELLO, opts), () => runner.test(HELLO, HELLO, opts)]) {
+      const e = (await call().catch((x: Error) => x)) as Error
+      expect(e, JSON.stringify(opts)).toBeInstanceOf(Error)
+      expect(e.message, JSON.stringify(opts)).toBe(`E_INVALID_OPTION ${name}`)
+    }
+  }
+  expect(FakeWorker.all).toHaveLength(0)
+})
+test('the largest valid timeout is accepted', async () => {
+  const r = runner.run(HELLO, { timeoutMs: 2 ** 31 - 1, maxOutputBytes: 1 })
+  await flush()
+  expect(toolchains()).toHaveLength(1)
+  runner.cancel()
+  await expect(r).resolves.toEqual({ kind: 'cancelled' })
+})
+
+// ---- #10: 오류의 code 속성 (메시지 뒤의 값 없이 코드만) ----
+
+test('every rejection carries a bare code property', async () => {
+  const p = runner.prepare()
+  toolchains()[0]!.emit({ type: 'init-error', error: 'E_FETCH manifest.json 404' })
+  const e1 = (await p.catch((x: Error) => x)) as Error & { code?: string }
+  expect([e1.message, e1.code]).toEqual(['E_FETCH manifest.json 404', 'E_FETCH'])
+
+  const tc = await ready()
+  const r = runner.test(HELLO, HELLO)
+  await flush()
+  tc.emit({ type: 'build-error', id: lastBuildId(tc), error: 'E_UNSUPPORTED_TEST ExampleAdd' })
+  const e2 = (await r.catch((x: Error) => x)) as Error & { code?: string }
+  expect([e2.message, e2.code]).toEqual(['E_UNSUPPORTED_TEST ExampleAdd', 'E_UNSUPPORTED_TEST'])
+
+  const e3 = (await runner.run(HELLO, { timeoutMs: -1 }).catch((x: Error) => x)) as Error & { code?: string }
+  expect(e3.code).toBe('E_INVALID_OPTION')
+
+  const r4 = runner.run(HELLO)
+  await flush()
+  tc.emit({ type: 'build-error', id: lastBuildId(tc), error: 'E_SOMETHING_NEW' }) // 모르는 코드는 E_INTERNAL
+  const e4 = (await r4.catch((x: Error) => x)) as Error & { code?: string }
+  expect([e4.message, e4.code, e4.cause]).toEqual(['E_INTERNAL', 'E_INTERNAL', 'E_SOMETHING_NEW'])
+
+  runner.dispose()
+  const e5 = (await runner.run(HELLO).catch((x: Error) => x)) as Error & { code?: string }
+  expect([e5.message, e5.code]).toEqual(['E_DISPOSED', 'E_DISPOSED'])
+})
+test('a build timeout rejection has code E_BUILD_TIMEOUT', async () => {
+  vi.useFakeTimers()
+  await ready()
+  const caught = runner.run(HELLO).catch((e: Error & { code?: string }) => e.code)
+  await flush()
+  await vi.advanceTimersByTimeAsync(BUILD_TIMEOUT_MS)
+  expect(await caught).toBe('E_BUILD_TIMEOUT')
+})
+test('README lists exactly the exported error codes', async () => {
+  const { RUNNER_ERROR_CODES } = await import('../src/index')
+  const { readFileSync } = await import('node:fs')
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  const listed = new Set([...readme.matchAll(/`(E_[A-Z0-9_]+)`/g)].map((m) => m[1]))
+  expect([...listed].sort()).toEqual([...RUNNER_ERROR_CODES].sort())
+})

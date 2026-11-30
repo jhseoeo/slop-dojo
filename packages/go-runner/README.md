@@ -10,10 +10,15 @@
 - 표준출력+표준에러 합산 상한 기본 65536바이트. 넘으면 `truncated: true, exitCode: -1`.
 - `run`/`test` 중에 다시 `run`/`test`를 부르면 앞의 호출은 `{ kind: 'cancelled' }`로 끝난다 (reject하지 않는다).
 - 라이브러리는 사람이 읽을 문장을 만들지 않는다. 결과는 `kind`·`code`와 원본 컴파일러 출력이고, 내부 오류는 `E_...` 코드로 reject한다.
-  reject되는 `Error`의 `message`는 항상 코드다 (뒤에 파일 이름 같은 값이 붙을 수 있다). 브라우저 엔진의 원본 메시지는 `message`에
-  넣지 않고 디버깅용 `cause`에만 둔다. 코드: `E_PREPARE_FAILED`, `E_FETCH`, `E_HASH_MISMATCH`, `E_MISSING_FILE`,
-  `E_TOOLCHAIN_WORKER`, `E_NOT_PREPARED`, `E_BUILD_TIMEOUT`, `E_BUILD_FAILED`, `E_TOOLCHAIN_TRAP`, `E_NO_TESTS`, `E_UNSUPPORTED_TEST`, `E_INVALID_FILE_NAME`,
-  `E_EXEC_WORKER`, `E_EXEC_START_TIMEOUT`, `E_EXEC_COMPILE`, `E_EXEC_FAILED`, `E_DISPOSED`, `E_INTERNAL`.
+  reject되는 `Error`의 `message`는 항상 코드다 (뒤에 파일 이름 같은 값이 붙을 수 있다, 예: `E_FETCH std.tar.gz 503`).
+  `code` 속성은 값 없이 코드만 담는다 (`RunnerErrorCode` 타입, 목록은 `RUNNER_ERROR_CODES`). 웹 앱은 `code`로 문장을 고르면 된다.
+  브라우저 엔진의 원본 메시지는 `message`에 넣지 않고 디버깅용 `cause`에만 둔다. 코드: `E_PREPARE_FAILED`, `E_FETCH`,
+  `E_HASH_MISMATCH`, `E_MISSING_FILE`, `E_TOOLCHAIN_WORKER`, `E_NOT_PREPARED`, `E_BUILD_TIMEOUT`, `E_BUILD_FAILED`,
+  `E_TOOLCHAIN_TRAP` (compile/link 자체가 트랩, 예: 메모리 부족), `E_NO_TESTS`, `E_UNSUPPORTED_TEST` (뒤에 함수 이름),
+  `E_INVALID_FILE_NAME`, `E_INVALID_OPTION` (뒤에 `timeoutMs` 또는 `maxOutputBytes`), `E_EXEC_WORKER`, `E_EXEC_START_TIMEOUT`,
+  `E_EXEC_COMPILE`, `E_EXEC_FAILED`, `E_DISPOSED`, `E_INTERNAL`.
+- `timeoutMs`는 0보다 크고 2^31-1 이하인 수, `maxOutputBytes`는 양의 정수여야 한다. 아니면 아무것도 시작하지 않고
+  `E_INVALID_OPTION`으로 reject한다.
 
 ## 사용 예
 
