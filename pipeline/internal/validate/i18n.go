@@ -15,40 +15,36 @@ import (
 // alter code. Messages name the field path.
 func CheckI18n(p *content.Problem, requireEn bool) []Finding {
 	var fs []Finding
-	check := func(path string, t content.Text) {
-		add := func(format string, args ...any) {
-			fs = append(fs, Finding{p.ID, "E_I18N", path + ": " + fmt.Sprintf(format, args...)})
-		}
-		if strings.TrimSpace(t.Ko) == "" {
-			add("ko text is empty")
-			return
-		}
-		if strings.TrimSpace(t.En) == "" {
-			if requireEn {
-				add("en text is missing")
-			}
-			return
-		}
-		ko, en := codeFragments(t.Ko), codeFragments(t.En)
-		onlyKo, onlyEn := setDiff(ko, en), setDiff(en, ko)
-		if len(onlyKo) > 0 || len(onlyEn) > 0 {
-			add("code fragments differ between ko and en: only in ko %q, only in en %q", onlyKo, onlyEn)
-		}
-	}
-
-	check("prompt", p.Prompt)
-	if p.Quiz != nil {
-		check("quiz.explanation", p.Quiz.Explanation)
-	}
-	if p.Write != nil {
-		check("write.explanation", p.Write.Explanation)
-	}
-	if p.Review != nil {
-		for i, is := range p.Review.Issues {
-			check(fmt.Sprintf("review.issues[%d].explanation", i), is.Explanation)
+	for _, nt := range content.ProblemTexts(p) {
+		for _, f := range CheckText(nt.Key, *nt.Text, requireEn) {
+			f.ProblemID = p.ID
+			fs = append(fs, f)
 		}
 	}
 	return fs
+}
+
+// CheckText applies the CheckI18n rules to one Text named path. Findings have
+// no ProblemID; the caller fills it in if it has one.
+func CheckText(path string, t content.Text, requireEn bool) []Finding {
+	add := func(format string, args ...any) []Finding {
+		return []Finding{{Code: "E_I18N", Message: path + ": " + fmt.Sprintf(format, args...)}}
+	}
+	if strings.TrimSpace(t.Ko) == "" {
+		return add("ko text is empty")
+	}
+	if strings.TrimSpace(t.En) == "" {
+		if requireEn {
+			return add("en text is missing")
+		}
+		return nil
+	}
+	ko, en := codeFragments(t.Ko), codeFragments(t.En)
+	onlyKo, onlyEn := setDiff(ko, en), setDiff(en, ko)
+	if len(onlyKo) > 0 || len(onlyEn) > 0 {
+		return add("code fragments differ between ko and en: only in ko %q, only in en %q", onlyKo, onlyEn)
+	}
+	return nil
 }
 
 var (

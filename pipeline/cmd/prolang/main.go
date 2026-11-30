@@ -14,7 +14,7 @@ commands:
   approve  [--root DIR] [--manifest FILE] id...
   generate --type card|quiz|write|review --topic ID [--count N] [--attempts N]
            [--root DIR] [--manifest FILE]
-  translate  (not implemented yet)
+  translate [--root DIR] [--catalog] [id...]
 
 Flags must come before ids. --root defaults to <repo>/content/go and
 --manifest to <repo>/toolchain/go/dist/go1.27.4/manifest.json, where <repo>
@@ -35,8 +35,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		case "generate":
 			return runGenerate(args[1:], stdout, stderr)
 		case "translate":
-			fmt.Fprintf(stderr, "E_NOT_IMPLEMENTED: %s\n", args[0])
-			return 1
+			return runTranslate(args[1:], stdout, stderr)
 		}
 	}
 	fmt.Fprint(stderr, usage)

@@ -313,9 +313,6 @@ func TestCLIUsage(t *testing.T) {
 	if code, _, _ := cli(t, "approve", "--root", "x"); code != 2 {
 		t.Errorf("approve without ids: exit %d, want 2", code)
 	}
-	if code, _, errOut := cli(t, "translate"); code != 1 || !strings.Contains(errOut, "E_NOT_IMPLEMENTED") {
-		t.Errorf("translate: exit %d, %q", code, errOut)
-	}
 }
 
 func TestFindRepoRoot(t *testing.T) {

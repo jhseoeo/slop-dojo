@@ -189,3 +189,40 @@ func TestCheckRefsAcceptsAllDetections(t *testing.T) {
 		t.Fatalf("unexpected: %v", got)
 	}
 }
+
+func TestSaveCatalogRoundTrip(t *testing.T) {
+	root := t.TempDir()
+	names := []string{"concepts.json", "pitfalls.json", "curriculum.json"}
+	for _, n := range names {
+		b, err := os.ReadFile(filepath.Join("..", "..", "testdata", "catalog-ok", n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, n), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(root, "problems"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cat, err := content.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := content.SaveConcepts(root, cat.Concepts); err != nil {
+		t.Fatal(err)
+	}
+	if err := content.SavePitfalls(root, cat.Pitfalls); err != nil {
+		t.Fatal(err)
+	}
+	if err := content.SaveCurriculum(root, cat.Curriculum); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range names {
+		want, _ := os.ReadFile(filepath.Join("..", "..", "testdata", "catalog-ok", n))
+		got, _ := os.ReadFile(filepath.Join(root, n))
+		if string(want) != string(got) {
+			t.Errorf("%s changed on round trip:\n%s", n, got)
+		}
+	}
+}
