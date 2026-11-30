@@ -9,7 +9,8 @@ import (
 )
 
 // RefError is one cross-reference or schema problem. Where is the problem id
-// for problem errors, "curriculum.<unit>.<round>" for curriculum errors, and
+// for problem errors, "curriculum.<unit>.<round>" for curriculum errors
+// ("curriculum.<unit>" for a duplicate unit id), and
 // "pitfall.<id>" / "concept.<id>" for catalog entries. Code is E_REF or E_SCHEMA.
 type RefError struct {
 	Where  string `json:"where"`
@@ -68,9 +69,18 @@ func CheckRefs(c *Catalog) []RefError {
 		checkProblem(p, concepts, pitfalls, add)
 	}
 
+	units, rounds := map[string]bool{}, map[string]bool{}
 	for _, u := range c.Curriculum.Units {
+		if units[u.ID] {
+			add("curriculum."+u.ID, "E_SCHEMA", "duplicate unit id")
+		}
+		units[u.ID] = true
 		for _, r := range u.Rounds {
 			where := "curriculum." + u.ID + "." + r.ID
+			if rounds[r.ID] {
+				add(where, "E_SCHEMA", "duplicate round id %q (round ids are unique across the curriculum)", r.ID)
+			}
+			rounds[r.ID] = true
 			for _, cid := range r.Concepts {
 				if !concepts[cid] {
 					add(where, "E_REF", "unknown concept %q", cid)

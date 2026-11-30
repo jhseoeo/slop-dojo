@@ -146,6 +146,18 @@ func TestCheckRefsRules(t *testing.T) {
 		{"assessment slot rejects card", func(c *content.Catalog) {
 			c.Curriculum.Units[0].Rounds[0].Assessment = []string{"card.maps.001"}
 		}, "curriculum.basics.r1 E_REF"},
+		{"duplicate unit", func(c *content.Catalog) {
+			u := c.Curriculum.Units[0]
+			u.Rounds = []content.Round{{ID: "r2", Card: "card.maps.001"}}
+			c.Curriculum.Units = append(c.Curriculum.Units, u)
+		}, "curriculum.basics E_SCHEMA"},
+		{"duplicate round in a unit", func(c *content.Catalog) {
+			c.Curriculum.Units[0].Rounds = append(c.Curriculum.Units[0].Rounds, c.Curriculum.Units[0].Rounds[0])
+		}, "curriculum.basics.r1 E_SCHEMA"},
+		{"duplicate round across units", func(c *content.Catalog) {
+			c.Curriculum.Units = append(c.Curriculum.Units,
+				content.Unit{ID: "more", Rounds: []content.Round{{ID: "r1", Card: "card.maps.001"}}})
+		}, "curriculum.more.r1 E_SCHEMA"},
 		{"pitfall unknown concept", func(c *content.Catalog) { c.Pitfalls[0].Concepts = []string{"nope"} }, "pitfall.nil-map-write E_REF"},
 		{"type matches no spec", func(c *content.Catalog) { prob(c, "quiz.maps.001").Quiz = nil }, "quiz.maps.001 E_SCHEMA"},
 		{"two specs", func(c *content.Catalog) { prob(c, "quiz.maps.001").Card = &content.CardSpec{} }, "quiz.maps.001 E_SCHEMA"},
