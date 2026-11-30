@@ -65,3 +65,30 @@ test('rejects a non-2xx response with file name and status', async () => {
     String(u).includes('std.tar.gz') ? new Response(null, { status: 503 }) : real(u, init)) as typeof fetch
   await expect(loadArtifacts(BASE, undefined, deps)).rejects.toThrow(/std\.tar\.gz.*503/)
 })
+test('a failing cache.put does not fail loading', async () => {
+  const deps = fakeDeps()
+  const realOpen = deps.caches.open.bind(deps.caches)
+  deps.caches.open = async (n: string) => {
+    const c = await realOpen(n)
+    c.put = async () => {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+    return c
+  }
+  const a = await loadArtifacts(BASE, undefined, deps)
+  expect(a.std.has('fmt.a')).toBe(true)
+})
+test('works without Cache Storage, fetching every file', async () => {
+  const deps = fakeDeps()
+  const noCache = { fetch: deps.fetch, caches: undefined }
+  const a = await loadArtifacts(BASE, undefined, noCache)
+  expect(a.std.has('fmt.a')).toBe(true)
+  expect(deps.fetchedUrls).toHaveLength(5)
+})
+test('a throwing caches.open falls back to network', async () => {
+  const deps = fakeDeps()
+  deps.caches.open = async () => {
+    throw new Error('denied')
+  }
+  expect((await loadArtifacts(BASE, undefined, deps)).goVersion).toBe('go1.27.4')
+})

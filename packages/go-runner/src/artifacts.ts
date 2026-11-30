@@ -1,7 +1,7 @@
 import { untarGz } from './tar'
 import type { PrepareProgress, ToolchainArtifacts } from './types'
 
-export type ArtifactDeps = { fetch: typeof fetch; caches: CacheStorage }
+export type ArtifactDeps = { fetch: typeof fetch; caches?: CacheStorage | undefined }
 
 export type Manifest = {
   goVersion: string
@@ -66,7 +66,7 @@ async function readStream(res: Response, onChunk: (n: number) => void): Promise<
 export async function loadArtifacts(
   baseUrl: string,
   onProgress?: (p: PrepareProgress) => void,
-  deps: ArtifactDeps = { fetch: globalThis.fetch.bind(globalThis), caches: globalThis.caches },
+  deps: ArtifactDeps = { fetch: globalThis.fetch.bind(globalThis), caches: (globalThis as { caches?: CacheStorage }).caches },
 ): Promise<ToolchainArtifacts> {
   const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/'
 
@@ -75,10 +75,18 @@ export async function loadArtifacts(
   const manifest = (await mres.json()) as Manifest
 
   const cacheName = CACHE_PREFIX + manifest.goVersion
-  for (const key of await deps.caches.keys()) {
-    if (key.startsWith(CACHE_PREFIX) && key !== cacheName) await deps.caches.delete(key)
+  // Cache Storage is best-effort: any failure falls back to network-only.
+  let cache: Cache | undefined
+  try {
+    if (deps.caches) {
+      for (const key of await deps.caches.keys()) {
+        if (key.startsWith(CACHE_PREFIX) && key !== cacheName) await deps.caches.delete(key)
+      }
+      cache = await deps.caches.open(cacheName)
+    }
+  } catch {
+    cache = undefined
   }
-  const cache = await deps.caches.open(cacheName)
 
   const names = Object.keys(manifest.files)
   const totalBytes = names.reduce((s, n) => s + manifest.files[n]!.bytes, 0)
@@ -90,7 +98,7 @@ export async function loadArtifacts(
     names.map(async (name) => {
       const { sha256 } = manifest.files[name]!
       const url = `${base}${name}?sha=${sha256}`
-      const hit = await cache.match(url)
+      const hit = await cache?.match(url).catch(() => undefined)
       if (hit) {
         const b = new Uint8Array(await hit.arrayBuffer())
         loaded += b.length
@@ -105,7 +113,7 @@ export async function loadArtifacts(
         report('download')
       })
       if ((await sha256Hex(b)) !== sha256) throw new Error(`E_HASH_MISMATCH ${name}`)
-      await cache.put(url, new Response(b as BufferSource))
+      await cache?.put(url, new Response(b as BufferSource)).catch(() => undefined)
       bytes.set(name, b)
     }),
   )

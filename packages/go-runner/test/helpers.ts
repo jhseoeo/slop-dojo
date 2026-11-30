@@ -31,7 +31,7 @@ export async function runTests(tc: GoToolchain, files: SourceFile[], testFiles: 
   return parseTestOutput(r.stdout + r.stderr, testFiles.flatMap((f) => findTestNames(f.content)))
 }
 
-export type FakeDeps = ArtifactDeps & { fetchedUrls: string[]; sha(name: string): string }
+export type FakeDeps = ArtifactDeps & { caches: CacheStorage; fetchedUrls: string[]; sha(name: string): string }
 
 export function fakeDeps(opts: { corrupt?: string } = {}): FakeDeps {
   const prefix = 'https://x.test/go1.27.4/'
