@@ -1,0 +1,122 @@
+package gotool
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sync"
+	"syscall"
+	"time"
+)
+
+// CmdResult is the outcome of one command. ExitCode is -1 when the process
+// was killed or could not be started.
+type CmdResult struct {
+	ExitCode       int
+	Stdout, Stderr string
+	TimedOut       bool
+}
+
+// env returns the pinned environment for validation commands; everything else
+// (HOME, PATH, GOPATH, GOCACHE, ...) is inherited. Later entries win.
+func env() []string {
+	return append(os.Environ(),
+		"GOTOOLCHAIN=go1.27.4",
+		"GOWORK=off",
+		"GOFLAGS=-mod=mod",
+		"CGO_ENABLED=1",
+	)
+}
+
+// Go runs `go args...` in the workspace. On timeout the whole process group
+// is killed (go run spawns the compiled program as a child) and TimedOut is set.
+func (w *Workspace) Go(ctx context.Context, timeout time.Duration, args ...string) CmdResult {
+	return runCmd(ctx, timeout, w.Dir, env(), "go", args...)
+}
+
+func runCmd(ctx context.Context, timeout time.Duration, dir string, env []string, name string, args ...string) CmdResult {
+	tctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	var stdout, stderr bytes.Buffer
+	cmd := exec.CommandContext(tctx, name, args...)
+	cmd.Dir = dir
+	cmd.Env = env
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error {
+		// Negative pid signals the whole group.
+		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	}
+	// If something escaped the group and holds the pipes open, don't hang.
+	cmd.WaitDelay = 2 * time.Second
+
+	err := cmd.Run()
+	res := CmdResult{Stdout: stdout.String(), Stderr: stderr.String()}
+	res.TimedOut = errors.Is(tctx.Err(), context.DeadlineExceeded)
+	// Make sure no group member lingers after a normal exit either.
+	if cmd.Process != nil {
+		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	}
+	switch {
+	case err == nil:
+	case cmd.ProcessState != nil && cmd.ProcessState.Exited():
+		res.ExitCode = cmd.ProcessState.ExitCode()
+	default:
+		res.ExitCode = -1
+		if cmd.ProcessState == nil { // failed to start
+			res.Stderr += err.Error() + "\n"
+		}
+	}
+	return res
+}
+
+var (
+	scOnce sync.Once
+	scBin  string
+	scErr  CmdResult // build failure, if any
+)
+
+// pipelineRoot is the pipeline module directory, derived from this source
+// file's location (the pipeline always runs from this repo checkout).
+func pipelineRoot() string {
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "..", "..")
+}
+
+func buildStaticcheck() {
+	dir, err := os.MkdirTemp("", "prolang-staticcheck-")
+	if err != nil {
+		scErr = CmdResult{ExitCode: -1, Stderr: "staticcheck build: " + err.Error() + "\n"}
+		return
+	}
+	bin := filepath.Join(dir, "staticcheck")
+	// No -mod=mod here: building must not rewrite the pipeline's go.mod.
+	e := append(os.Environ(), "GOTOOLCHAIN=go1.27.4", "GOWORK=off")
+	r := runCmd(context.Background(), 5*time.Minute, pipelineRoot(), e,
+		"go", "build", "-o", bin, "honnef.co/go/tools/cmd/staticcheck")
+	if r.ExitCode != 0 || r.TimedOut {
+		if r.ExitCode == 0 {
+			r.ExitCode = -1
+		}
+		scErr = r
+		return
+	}
+	scBin = bin
+}
+
+// Staticcheck runs `staticcheck ./...` in the workspace. The binary is built
+// once per process from the pipeline module's pinned tool dependency; a build
+// failure is reported as a non-zero CmdResult carrying the build output.
+func (w *Workspace) Staticcheck(ctx context.Context, timeout time.Duration) CmdResult {
+	scOnce.Do(buildStaticcheck)
+	if scBin == "" {
+		return scErr
+	}
+	return runCmd(ctx, timeout, w.Dir, env(), scBin, "./...")
+}
