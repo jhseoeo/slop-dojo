@@ -169,3 +169,22 @@ func TestStaticcheckClean(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 }
+
+func TestEnvDoesNotLeakSecrets(t *testing.T) {
+	t.Setenv("ANTHROPIC_API_KEY", "sekrit")
+	t.Setenv("PROLANG_MADE_UP", "nope")
+	realHome, _ := os.UserHomeDir()
+	src := "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n" +
+		"\tfmt.Printf(\"[%s][%s][%s]\\n\", os.Getenv(\"ANTHROPIC_API_KEY\"), os.Getenv(\"PROLANG_MADE_UP\"), os.Getenv(\"HOME\"))\n}\n"
+	w := mustWS(t, map[string][]byte{"main.go": []byte(src)})
+	r := w.Go(context.Background(), 60*time.Second, "run", ".")
+	if r.ExitCode != 0 {
+		t.Fatalf("%+v", r)
+	}
+	if want := "[][][" + w.Dir + "]\n"; r.Stdout != want {
+		t.Fatalf("stdout = %q, want %q", r.Stdout, want)
+	}
+	if realHome != "" && strings.Contains(r.Stdout, realHome+"]") {
+		t.Fatalf("real HOME leaked: %q", r.Stdout)
+	}
+}

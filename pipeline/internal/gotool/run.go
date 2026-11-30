@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -21,21 +22,44 @@ type CmdResult struct {
 	TimedOut       bool
 }
 
-// env returns the pinned environment for validation commands; everything else
-// (HOME, PATH, GOPATH, GOCACHE, ...) is inherited. Later entries win.
-func env() []string {
-	return append(os.Environ(),
-		"GOTOOLCHAIN=go1.27.4",
-		"GOWORK=off",
-		"GOFLAGS=-mod=mod",
-		"CGO_ENABLED=1",
-	)
+var (
+	dirsOnce                    sync.Once
+	goCache, goModCache, goPath string
+)
+
+// resolveGoDirs asks go (with the normal user environment) for the real cache
+// locations once per process, so the sandboxed HOME does not cold-start them.
+func resolveGoDirs() {
+	r := runCmd(context.Background(), 30*time.Second, os.TempDir(),
+		append(os.Environ(), "GOTOOLCHAIN=go1.27.4"), "go", "env", "GOCACHE", "GOMODCACHE", "GOPATH")
+	lines := strings.Split(strings.TrimRight(r.Stdout, "\n"), "\n")
+	if r.ExitCode == 0 && len(lines) == 3 {
+		goCache, goModCache, goPath = lines[0], lines[1], lines[2]
+	}
+}
+
+// env builds the allowlisted environment for commands that run AI-written
+// code. It is a secrets boundary (API keys etc. never reach the program; HOME
+// is the throwaway workspace); the network is NOT sandboxed.
+func (w *Workspace) env() []string {
+	dirsOnce.Do(resolveGoDirs)
+	e := []string{"HOME=" + w.Dir}
+	for _, k := range []string{"PATH", "TMPDIR", "GOPROXY", "GONOSUMDB", "GOPRIVATE", "GONOPROXY",
+		"GOSUMDB", "GOINSECURE", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"} {
+		if v, ok := os.LookupEnv(k); ok {
+			e = append(e, k+"="+v)
+		}
+	}
+	if goCache != "" {
+		e = append(e, "GOCACHE="+goCache, "GOMODCACHE="+goModCache, "GOPATH="+goPath)
+	}
+	return append(e, "GOTOOLCHAIN=go1.27.4", "GOWORK=off", "GOFLAGS=-mod=mod", "CGO_ENABLED=1")
 }
 
 // Go runs `go args...` in the workspace. On timeout the whole process group
 // is killed (go run spawns the compiled program as a child) and TimedOut is set.
 func (w *Workspace) Go(ctx context.Context, timeout time.Duration, args ...string) CmdResult {
-	return runCmd(ctx, timeout, w.Dir, env(), "go", args...)
+	return runCmd(ctx, timeout, w.Dir, w.env(), "go", args...)
 }
 
 func runCmd(ctx context.Context, timeout time.Duration, dir string, env []string, name string, args ...string) CmdResult {
@@ -118,5 +142,5 @@ func (w *Workspace) Staticcheck(ctx context.Context, timeout time.Duration) CmdR
 	if scBin == "" {
 		return scErr
 	}
-	return runCmd(ctx, timeout, w.Dir, env(), scBin, "./...")
+	return runCmd(ctx, timeout, w.Dir, w.env(), scBin, "./...")
 }
