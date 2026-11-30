@@ -93,17 +93,18 @@ export async function loadArtifacts(
   let loaded = 0
   const report = (phase: PrepareProgress['phase']) => onProgress?.({ loadedBytes: Math.min(loaded, totalBytes), totalBytes, phase })
 
+  const urls = new Map(names.map((name) => [name, `${base}${name}?sha=${manifest.files[name]!.sha256}`]))
   const bytes = new Map<string, Uint8Array>()
   await Promise.all(
     names.map(async (name) => {
       const { sha256 } = manifest.files[name]!
-      const url = `${base}${name}?sha=${sha256}`
-      const hit = await cache?.match(url).catch(() => undefined)
-      if (hit) {
-        const b = new Uint8Array(await hit.arrayBuffer())
-        loaded += b.length
+      const url = urls.get(name)!
+      // 캐시 항목도 sha를 확인한다. 읽기 실패나 불일치면 항목을 지우고 네트워크에서 받는다 (캐시가 고쳐진다).
+      const cached = cache ? await readCached(cache, url, sha256) : undefined
+      if (cached) {
+        loaded += cached.length
         report('download')
-        bytes.set(name, b)
+        bytes.set(name, cached)
         return
       }
       const res = await deps.fetch(url)
@@ -121,6 +122,40 @@ export async function loadArtifacts(
   loaded = totalBytes
   report('compile')
   const artifacts = await assembleArtifacts(manifest, bytes)
+  // 같은 버전 캐시 안에서 이전 빌드(다른 ?sha=)의 항목을 지운다. 실패해도 로드는 성공이다.
+  if (cache) await pruneCache(cache, new Set([...urls.values()].map(absolute)))
   report('ready')
   return artifacts
+}
+
+async function readCached(cache: Cache, url: string, sha256: string): Promise<Uint8Array | undefined> {
+  try {
+    const hit = await cache.match(url)
+    if (!hit) return undefined
+    const b = new Uint8Array(await hit.arrayBuffer())
+    if ((await sha256Hex(b)) === sha256) return b
+  } catch {
+    // 아래에서 지우고 네트워크로 받는다
+  }
+  await cache.delete(url).catch(() => undefined)
+  return undefined
+}
+
+// cache.keys()의 Request.url은 절대 URL이므로 비교 전에 맞춘다 (runner는 이미 절대 URL을 넘긴다).
+function absolute(url: string): string {
+  try {
+    return new URL(url, (globalThis as { location?: { href: string } }).location?.href).href
+  } catch {
+    return url
+  }
+}
+
+async function pruneCache(cache: Cache, keep: Set<string>): Promise<void> {
+  try {
+    for (const req of await cache.keys()) {
+      if (!keep.has(req.url)) await cache.delete(req)
+    }
+  } catch {
+    // best-effort
+  }
 }

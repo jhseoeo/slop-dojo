@@ -66,16 +66,23 @@ export function fakeDeps(opts: { corrupt?: string } = {}): FakeDeps {
       }),
     )
   }
+  const keyOf = (k: RequestInfo | URL) => (k instanceof Request ? k.url : String(k))
   const caches = {
     async open(name: string) {
       if (!store.has(name)) store.set(name, new Map())
       const m = store.get(name)!
       return {
         async match(k: RequestInfo | URL) {
-          return m.get(String(k))?.clone()
+          return m.get(keyOf(k))?.clone()
         },
         async put(k: RequestInfo | URL, r: Response) {
-          m.set(String(k), r.clone())
+          m.set(keyOf(k), r.clone())
+        },
+        async keys() {
+          return [...m.keys()].map((u) => new Request(u))
+        },
+        async delete(k: RequestInfo | URL) {
+          return m.delete(keyOf(k))
         },
       }
     },
