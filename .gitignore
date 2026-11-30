@@ -1,3 +1,4 @@
 toolchain/go/dist/
 node_modules/
 test-results/
+packages/go-runner/test/fixtures/out/

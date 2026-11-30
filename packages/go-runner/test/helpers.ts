@@ -28,3 +28,8 @@ export async function loadArtifactsFromDisk(): Promise<ToolchainArtifacts> {
     packages: manifest.packages,
   }
 }
+
+export async function fixture(name: string): Promise<WebAssembly.Module> {
+  const bytes = await readFile(fileURLToPath(new URL(`./fixtures/out/${name}.wasm`, import.meta.url)))
+  return WebAssembly.compile(new Uint8Array(bytes) as BufferSource)
+}
