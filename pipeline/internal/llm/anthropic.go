@@ -28,6 +28,16 @@ func NewAnthropic() Model {
 func (a *anthropicClient) Name() string { return string(anthropicModelID) }
 
 func (a *anthropicClient) Complete(ctx context.Context, req Request) (json.RawMessage, error) {
+	params := buildParams(req)
+	msg, err := a.client.Beta.Messages.New(ctx, params)
+	if err != nil {
+		return nil, fmt.Errorf("anthropic request: %w", err)
+	}
+	return jsonFromMessage(msg)
+}
+
+// buildParams assembles the wire request for req.
+func buildParams(req Request) anthropic.BetaMessageNewParams {
 	params := anthropic.BetaMessageNewParams{
 		Model:     anthropicModelID,
 		MaxTokens: anthropicMaxTokens,
@@ -44,11 +54,7 @@ func (a *anthropicClient) Complete(ctx context.Context, req Request) (json.RawMe
 	if req.System != "" {
 		params.System = []anthropic.BetaTextBlockParam{{Text: req.System}}
 	}
-	msg, err := a.client.Beta.Messages.New(ctx, params)
-	if err != nil {
-		return nil, fmt.Errorf("anthropic request: %w", err)
-	}
-	return jsonFromMessage(msg)
+	return params
 }
 
 // jsonFromMessage turns a response into the JSON value it carries.
@@ -64,10 +70,14 @@ func jsonFromMessage(msg *anthropic.BetaMessage) (json.RawMessage, error) {
 	case anthropic.BetaStopReasonMaxTokens:
 		return nil, fmt.Errorf("response truncated at max_tokens (%d)", anthropicMaxTokens)
 	}
-	// A fallback hop may put non-text blocks in between; only text counts.
+	// A "fallback" block marks where the declining model's output ends and the
+	// fallback model's begins: drop everything gathered before it.
 	var sb strings.Builder
 	for _, b := range msg.Content {
-		if b.Type == "text" {
+		switch b.Type {
+		case "fallback":
+			sb.Reset()
+		case "text":
 			sb.WriteString(b.Text)
 		}
 	}

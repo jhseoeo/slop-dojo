@@ -74,7 +74,7 @@ func TestJSONFromMessage(t *testing.T) {
 		}
 		return &m
 	}
-	got, err := jsonFromMessage(parse(`{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"a\":"},{"type":"fallback"},{"type":"text","text":"1}"}]}`))
+	got, err := jsonFromMessage(parse(`{"stop_reason":"end_turn","content":[{"type":"text","text":"{\"a\":"},{"type":"text","text":"1}"},{"type":"thinking"}]}`))
 	if err != nil || string(got) != `{"a":1}` {
 		t.Fatalf("got %s, %v", got, err)
 	}
