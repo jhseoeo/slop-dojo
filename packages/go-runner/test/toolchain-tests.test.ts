@@ -30,3 +30,19 @@ test('learner main is reported as a compile diagnostic', async () => {
   const b = await tc.buildTests([add('return a + b'), { name: 'main.go', content: 'package main\nfunc main() {}\n' }], [tests])
   expect(b.ok).toBe(false)
 })
+
+test('init panic / os.Exit / earlier panic never pass vacuously', async () => {
+  const cases = [
+    'package main\nvar x = func() int { panic("init") }()\nfunc Add(a, b int) int { return a + b }\n',
+    'package main\nimport "os"\nfunc init() { os.Exit(0) }\nfunc Add(a, b int) int { return a + b }\n',
+  ]
+  for (const content of cases) {
+    const r = await runTests(tc, [{ name: 'solution.go', content }], [tests])
+    expect(r.map(t => [t.name, t.passed])).toEqual([['TestPositive', false], ['TestNegative', false]])
+  }
+})
+test('panic in the first test fails both and keeps the panic text', async () => {
+  const r = await runTests(tc, [add('panic("no")')], [tests])
+  expect(r.map(t => [t.name, t.passed])).toEqual([['TestPositive', false], ['TestNegative', false]])
+  expect(r[0]!.output).toContain('panic: no')
+})

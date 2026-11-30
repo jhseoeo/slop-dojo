@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { untarGz } from '../src/tar'
-import { parseTestOutput, TEST_ARGS } from '../src/testmain'
+import { findTestNames, parseTestOutput, TEST_ARGS } from '../src/testmain'
 import type { GoToolchain } from '../src/toolchain'
 import type { SourceFile, TestCaseResult, ToolchainArtifacts } from '../src/types'
 import { runWasi } from '../src/wasi'
@@ -41,5 +41,5 @@ export async function runTests(tc: GoToolchain, files: SourceFile[], testFiles: 
   const b = await tc.buildTests(files, testFiles)
   if (!b.ok) throw new Error(b.raw)
   const r = await runWasi({ module: await WebAssembly.compile(b.wasm as BufferSource), args: [...TEST_ARGS] })
-  return parseTestOutput(r.stdout)
+  return parseTestOutput(r.stdout + r.stderr, testFiles.flatMap((f) => findTestNames(f.content)))
 }
