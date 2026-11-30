@@ -34,7 +34,19 @@ while IFS== read -r path file; do
   echo "$path" >> "$WORK/packages.txt"
 done < "$WORK/exports.txt"
 
-tar -C "$WORK/pkg" -czf "$OUT/std.tar.gz" .
+# Reproducible std.tar.gz: same inputs -> same bytes (same sha256), so a rebuild does not invalidate
+# browser caches. Regular-file entries only, sorted by name, fixed mtime/mode, owner 0:0 with no names,
+# ustar format (no pax atime/xattr records), and gzip -n (no name/timestamp in the gzip header).
+find "$WORK/pkg" -type f -exec chmod 644 {} +
+find "$WORK/pkg" -type f -exec env TZ=UTC touch -t 200001010000 {} +
+(cd "$WORK/pkg" && find . -type f | LC_ALL=C sort) > "$WORK/files.txt"
+if tar --version 2>/dev/null | grep -q 'GNU tar'; then
+  tar -C "$WORK/pkg" --format=ustar --no-recursion --owner=0 --group=0 --numeric-owner \
+    -cf - -T "$WORK/files.txt"
+else # bsdtar (macOS)
+  COPYFILE_DISABLE=1 tar -C "$WORK/pkg" --format=ustar --no-recursion --uid 0 --gid 0 --numeric-owner \
+    --no-xattrs --no-acls --no-fflags -cf - -T "$WORK/files.txt"
+fi | gzip -n > "$OUT/std.tar.gz"
 
 echo "writing manifest.json"
 {
