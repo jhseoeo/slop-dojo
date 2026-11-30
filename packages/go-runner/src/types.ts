@@ -15,7 +15,8 @@ export type ExecResult = {
   durationMs: number
 }
 
-export type TestCaseResult = { name: string; passed: boolean; output: string }
+// skipped: t.Skip로 건너뛴 테스트 (passed는 false). 하나라도 있으면 allPassed는 false다.
+export type TestCaseResult = { name: string; passed: boolean; skipped?: boolean; output: string }
 
 export type BuildOutcome =
   | { ok: true; wasm: Uint8Array }

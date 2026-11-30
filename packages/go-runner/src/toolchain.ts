@@ -3,7 +3,7 @@ import type { Inode } from '@bjorn3/browser_wasi_shim'
 import { parseDiagnostics } from './diagnostics'
 import { findImports } from './imports'
 import { buildTree } from './tar'
-import { findTestNames, generateTestMain, TEST_MAIN_FILE } from './testmain'
+import { findTestNames, findUnsupportedTests, generateTestMain, LEARNER_PKG } from './testmain'
 import type { BuildOutcome, Diagnostic, SourceFile, ToolchainArtifacts } from './types'
 import { runWasi } from './wasi'
 
@@ -19,21 +19,23 @@ export class GoToolchain {
   }
 
   build(files: SourceFile[]): Promise<BuildOutcome> {
-    return this.buildPackage(files)
+    return this.buildProgram(files)
   }
 
-  // 학습자 파일 + 테스트 파일 + 생성한 zz_testmain.go를 한 main 패키지로 빌드한다.
+  // go test의 패키지 분리: 학습자 파일 + 테스트 파일을 import 경로 LEARNER_PKG로 컴파일하고
+  // (패키지 절은 package main 그대로), 생성한 testmain을 별도의 main 패키지로 컴파일해 링크한다.
+  // 그래서 학습자 코드의 func main은 testmain과 겹치지 않고, func init은 import될 때 돈다.
   // 실행 시 args에 TEST_ARGS를 넘긴다.
   async buildTests(files: SourceFile[], testFiles: SourceFile[]): Promise<BuildOutcome> {
-    if ([...files, ...testFiles].some((f) => f.name === TEST_MAIN_FILE)) {
-      throw new Error(`E_RESERVED_FILE_NAME ${TEST_MAIN_FILE}`)
-    }
+    const unsupported = testFiles.flatMap((f) => findUnsupportedTests(f.content))
+    if (unsupported.length > 0) throw new Error(`E_UNSUPPORTED_TEST ${unsupported[0]}`)
     const names = testFiles.flatMap((f) => findTestNames(f.content))
     if (names.length === 0) throw new Error('E_NO_TESTS')
-    return this.buildPackage([...files, ...testFiles, { name: TEST_MAIN_FILE, content: generateTestMain(names) }])
+    return this.buildProgram([...files, ...testFiles], generateTestMain(names))
   }
 
-  private async buildPackage(files: SourceFile[]): Promise<BuildOutcome> {
+  // testMain이 없으면 files가 main 패키지다. 있으면 files는 LEARNER_PKG, testMain이 main 패키지다.
+  private async buildProgram(files: SourceFile[], testMain?: string): Promise<BuildOutcome> {
     for (const f of files) {
       if (!NAME_RE.test(f.name)) throw new Error(`E_INVALID_FILE_NAME ${f.name}`)
     }
@@ -42,30 +44,42 @@ export class GoToolchain {
     const unavailable = this.findUnavailable(sorted)
     if (unavailable.length > 0) return { ok: false, diagnostics: unavailable, raw: '' }
 
+    // /work에는 학습자 파일(이름은 NAME_RE라 아래 고정 이름과 겹치지 않는다)과 빌드 산출물만 둔다.
     const enc = new TextEncoder()
     const work = new Map<string, Uint8Array>()
     for (const f of sorted) work.set(f.name, enc.encode(f.content))
     work.set('importcfg', enc.encode(this.artifacts.importcfg))
+    if (testMain !== undefined) {
+      work.set('_testmain/main.go', enc.encode(testMain))
+      const cfg = this.artifacts.importcfg.replace(/\n?$/, '\n') + `packagefile ${LEARNER_PKG}=/work/${LEARNER_PKG}.a\n`
+      work.set('_testmain/importcfg', enc.encode(cfg))
+    }
     const workTree = buildTree(work)
     const dirs = { '/pkg': this.stdTree, '/work': workTree }
+    const tool = async (module: WebAssembly.Module, args: string[]): Promise<BuildOutcome | undefined> => {
+      const r = await runWasi({ module, args, env: ENV, dirs, maxOutputBytes: TOOL_OUTPUT_LIMIT })
+      if (r.exitCode === 0) return undefined
+      return failure(r.stderr + r.stdout)
+    }
+    const srcs = sorted.map((f) => `/work/${f.name}`)
 
-    const compile = await runWasi({
-      module: this.artifacts.compile,
-      args: ['-p', 'main', '-complete', '-importcfg', '/work/importcfg', '-o', '/work/main.a', ...sorted.map((f) => `/work/${f.name}`)],
-      env: ENV,
-      dirs,
-      maxOutputBytes: TOOL_OUTPUT_LIMIT,
-    })
-    if (compile.exitCode !== 0) return failure(compile.stderr + compile.stdout)
+    let mainArchive = '/work/main.a'
+    let linkCfg = '/work/importcfg'
+    if (testMain === undefined) {
+      const c = await tool(this.artifacts.compile, ['-p', 'main', '-complete', '-importcfg', '/work/importcfg', '-o', mainArchive, ...srcs])
+      if (c) return c
+    } else {
+      const learner = `/work/${LEARNER_PKG}.a`
+      const c1 = await tool(this.artifacts.compile, ['-p', LEARNER_PKG, '-complete', '-importcfg', '/work/importcfg', '-o', learner, ...srcs])
+      if (c1) return c1
+      linkCfg = '/work/_testmain/importcfg'
+      mainArchive = '/work/_testmain/main.a'
+      const c2 = await tool(this.artifacts.compile, ['-p', 'main', '-complete', '-importcfg', linkCfg, '-o', mainArchive, '/work/_testmain/main.go'])
+      if (c2) return c2
+    }
 
-    const link = await runWasi({
-      module: this.artifacts.link,
-      args: ['-importcfg', '/work/importcfg', '-buildmode=exe', '-o', '/work/main.wasm', '/work/main.a'],
-      env: ENV,
-      dirs,
-      maxOutputBytes: TOOL_OUTPUT_LIMIT,
-    })
-    if (link.exitCode !== 0) return failure(link.stderr + link.stdout)
+    const l = await tool(this.artifacts.link, ['-importcfg', linkCfg, '-buildmode=exe', '-o', '/work/main.wasm', mainArchive])
+    if (l) return l
 
     const out = workTree.get('main.wasm') as { data?: Uint8Array } | undefined
     if (!out?.data) return failure('E_NO_LINK_OUTPUT')

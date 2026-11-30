@@ -22,15 +22,31 @@ test('panicking solution fails the running test', async () => {
 test('throws when there are no tests', async () => {
   await expect(tc.buildTests([add('return a + b')], [{ name: 'x_test.go', content: 'package main\n' }])).rejects.toThrow(/^E_NO_TESTS$/)
 })
-test('throws when zz_testmain.go is supplied', async () => {
-  await expect(tc.buildTests([{ name: 'zz_testmain.go', content: 'package main\n' }], [tests])).rejects.toThrow(/^E_RESERVED_FILE_NAME zz_testmain\.go$/)
-  await expect(tc.buildTests([add('return a + b')], [{ ...tests, name: 'zz_testmain.go' }])).rejects.toThrow(/^E_RESERVED_FILE_NAME zz_testmain\.go$/)
+test('any file name may be used, including the old zz_testmain.go', async () => {
+  const r = await runTests(tc, [{ ...add('return a + b'), name: 'zz_testmain.go' }], [tests])
+  expect(r.map(t => [t.name, t.passed])).toEqual([['TestPositive', true], ['TestNegative', true]])
 })
-test('learner main is reported as a compile diagnostic', async () => {
-  const b = await tc.buildTests([add('return a + b'), { name: 'main.go', content: 'package main\nfunc main() {}\n' }], [tests])
-  expect(b.ok).toBe(false)
+test('learner code with func main and func init is tested like go test does', async () => {
+  const main = { name: 'main.go', content: 'package main\nimport "fmt"\nvar ready bool\nfunc init() { ready = true }\nfunc main() { fmt.Println(Add(1, 2)) }\nfunc Add(a, b int) int { if !ready { return 0 }; return a + b }\n' }
+  const r = await runTests(tc, [main], [tests])
+  expect(r.map(t => [t.name, t.passed])).toEqual([['TestPositive', true], ['TestNegative', true]])
 })
-
+test('a learner main that panics in init still fails every test', async () => {
+  const main = { name: 'main.go', content: 'package main\nfunc init() { panic("boom") }\nfunc main() {}\nfunc Add(a, b int) int { return a + b }\n' }
+  const r = await runTests(tc, [main], [tests])
+  expect(r.map(t => [t.name, t.passed])).toEqual([['TestPositive', false], ['TestNegative', false]])
+})
+test('a test go test would run but we cannot is rejected by name', async () => {
+  const example = { name: 'ex_test.go', content: 'package main\nimport "fmt"\nfunc ExampleAdd() {\n\tfmt.Println(Add(1, 2))\n\t// Output: 4\n}\n' }
+  await expect(tc.buildTests([add('return a + b')], [tests, example])).rejects.toThrow(/^E_UNSUPPORTED_TEST ExampleAdd$/)
+  const multi = { name: 'm_test.go', content: 'package main\nimport "testing"\nfunc TestMulti(\n\tt *testing.T,\n) { t.Fatal("never run") }\n' }
+  await expect(tc.buildTests([add('return a + b')], [multi])).rejects.toThrow(/^E_UNSUPPORTED_TEST TestMulti$/)
+})
+test('a unicode test name runs', async () => {
+  const uni = { name: 'u_test.go', content: 'package main\nimport "testing"\nfunc TestÄ(t *testing.T){ if Add(1,2)!=4 { t.Fatal("bad") } }\n' }
+  const r = await runTests(tc, [add('return a + b')], [uni])
+  expect(r.map(t => [t.name, t.passed])).toEqual([['TestÄ', false]])
+})
 test('init panic / os.Exit / earlier panic never pass vacuously', async () => {
   const cases = [
     'package main\nvar x = func() int { panic("init") }()\nfunc Add(a, b int) int { return a + b }\n',

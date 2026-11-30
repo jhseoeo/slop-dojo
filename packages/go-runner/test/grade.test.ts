@@ -9,8 +9,8 @@ import { loadArtifactsFromDisk } from './helpers'
 const tc = new GoToolchain(await loadArtifactsFromDisk())
 const tests: SourceFile = { name: 'add_test.go', content: 'package main\nimport "testing"\nfunc TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Fatal("bad") } }\n' }
 
-async function exec(solution: string): Promise<ExecResult> {
-  const b = await tc.buildTests([{ name: 'solution.go', content: solution }], [tests])
+async function exec(solution: string, testFiles: SourceFile[] = [tests]): Promise<ExecResult> {
+  const b = await tc.buildTests([{ name: 'solution.go', content: solution }], testFiles)
   if (!b.ok) throw new Error(b.raw)
   return runWasi({ module: await WebAssembly.compile(b.wasm as BufferSource), args: [...TEST_ARGS] })
 }
@@ -52,4 +52,32 @@ test('panic text on stderr is attributed to the running test', () => {
   const g = gradeTests(r, [tests])
   expect(g.allPassed).toBe(false)
   expect(g.tests[0]!.output).toContain('panic: boom')
+})
+
+// #2: 최상위 t.Parallel() 테스트는 RUN/PAUSE/CONT/NAME이 섞여 나온다.
+const parallel: SourceFile = {
+  name: 'par_test.go',
+  content: 'package main\nimport "testing"\nfunc TestP1(t *testing.T){ t.Parallel(); t.Log("one"); if Add(1,2)!=3 { t.Fatal("bad1") } }\nfunc TestP2(t *testing.T){ t.Parallel(); t.Log("two"); if Add(2,2)!=4 { t.Fatal("bad2") } }\n',
+}
+test('parallel top-level tests grade a correct solution as passed', async () => {
+  const r = await exec('package main\nfunc Add(a, b int) int { return a + b }\n', [parallel])
+  expect(r.stdout).toContain('=== CONT')
+  const g = gradeTests(r, [parallel])
+  expect(g).toMatchObject({ allPassed: true, tests: [{ name: 'TestP1', passed: true }, { name: 'TestP2', passed: true }] })
+  expect(g.tests[0]!.output).toContain('one')
+  expect(g.tests[1]!.output).toContain('two')
+})
+test('parallel top-level tests report the one that fails', async () => {
+  const r = await exec('package main\nfunc Add(a, b int) int { if a == 2 { return 0 }; return a + b }\n', [parallel])
+  const g = gradeTests(r, [parallel])
+  expect(g).toMatchObject({ allPassed: false, tests: [{ name: 'TestP1', passed: true }, { name: 'TestP2', passed: false }] })
+  expect(g.tests[1]!.output).toContain('bad2')
+  expect(g.tests[0]!.output).not.toContain('bad2')
+})
+
+test('a skipped test makes allPassed false', () => {
+  const r: ExecResult = { ...passing, stdout: '=== RUN   TestAdd\n--- SKIP: TestAdd (0.00s)\nPASS\n' }
+  const g = gradeTests(r, [tests])
+  expect(g.allPassed).toBe(false)
+  expect(g.tests[0]).toMatchObject({ name: 'TestAdd', skipped: true })
 })
