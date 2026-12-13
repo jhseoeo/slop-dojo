@@ -6,6 +6,8 @@ import { pickText } from '@/content/text'
 import { toProblemView, type ProblemView } from '@/content/views'
 import type { Locale } from '@/i18n/locale'
 import { CardStep } from '@/learn/CardStep'
+import { QuizStep } from '@/learn/QuizStep'
+import { WriteStep } from '@/learn/WriteStep'
 import { RoundSession, type RoundStep } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 
@@ -42,8 +44,12 @@ function renderStep(v: ProblemView) {
   switch (v.type) {
     case 'card':
       return <CardStep view={v} />
+    case 'quiz':
+      return <QuizStep view={v} />
+    case 'write':
+      return <WriteStep view={v} />
     default:
-      // Task 5·6에서 유형별 화면으로 바꾼다.
+      // Task 6에서 리뷰 화면으로 바꾼다.
       return <p className="font-mono text-sm">{v.id}</p>
   }
 }

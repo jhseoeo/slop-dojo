@@ -15,7 +15,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@codemirror/lang-go": "6.0.1",
     "@prolang/go-runner": "workspace:*",
+    "@uiw/react-codemirror": "4.25.14",
     "next": "16.5.1",
     "next-intl": "4.17.2",
     "react": "19.3.1",

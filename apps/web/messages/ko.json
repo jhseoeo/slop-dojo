@@ -24,5 +24,41 @@
   },
   "card": {
     "output": "실행 결과"
+  },
+  "quiz": {
+    "question": "실행하면 무엇이 출력될까?",
+    "correct": "맞았다",
+    "wrong": "틀렸다"
+  },
+  "write": {
+    "run": "실행",
+    "grade": "채점",
+    "stop": "중지",
+    "reset": "처음 코드로",
+    "showExplanation": "해설 보기",
+    "hideExplanation": "해설 닫기",
+    "running": "실행 중…",
+    "compileError": "컴파일 오류",
+    "unavailablePackage": "이 환경에서는 {pkg} 패키지를 쓸 수 없다",
+    "allPassed": "모든 테스트를 통과했다",
+    "someFailed": "테스트 {total}개 중 {failed}개 실패",
+    "passed": "통과",
+    "failed": "실패",
+    "skipped": "건너뜀",
+    "timedOut": "{seconds}초 안에 끝나지 않아 멈췄다",
+    "truncated": "출력이 너무 많아 멈췄다",
+    "stdout": "표준 출력",
+    "stderr": "표준 오류",
+    "exitCode": "종료 코드 {code}"
+  },
+  "runner": {
+    "preparing": "Go 실행 환경을 받는 중 {percent}%",
+    "retry": "다시 시도",
+    "errors": {
+      "download": "실행 환경을 받지 못했다. 네트워크를 확인하고 다시 시도하자.",
+      "buildTimeout": "컴파일이 너무 오래 걸려 멈췄다. 다시 시도하자.",
+      "outOfMemory": "컴파일러가 메모리 부족으로 멈췄다. 다른 탭을 닫고 다시 시도하자.",
+      "internal": "실행기에 문제가 생겼다. 새로고침하고 다시 시도하자."
+    }
   }
 }

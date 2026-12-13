@@ -24,5 +24,41 @@
   },
   "card": {
     "output": "Output"
+  },
+  "quiz": {
+    "question": "What does it print?",
+    "correct": "Correct",
+    "wrong": "Not quite"
+  },
+  "write": {
+    "run": "Run",
+    "grade": "Check",
+    "stop": "Stop",
+    "reset": "Reset code",
+    "showExplanation": "Show explanation",
+    "hideExplanation": "Hide explanation",
+    "running": "Running…",
+    "compileError": "Compile error",
+    "unavailablePackage": "The {pkg} package is not available here",
+    "allPassed": "All tests passed",
+    "someFailed": "{failed} of {total} tests failed",
+    "passed": "pass",
+    "failed": "fail",
+    "skipped": "skip",
+    "timedOut": "Stopped: did not finish within {seconds} seconds",
+    "truncated": "Stopped: too much output",
+    "stdout": "Standard output",
+    "stderr": "Standard error",
+    "exitCode": "Exit code {code}"
+  },
+  "runner": {
+    "preparing": "Downloading the Go environment {percent}%",
+    "retry": "Try again",
+    "errors": {
+      "download": "Could not download the Go environment. Check your network and try again.",
+      "buildTimeout": "Compiling took too long and was stopped. Try again.",
+      "outOfMemory": "The compiler ran out of memory. Close other tabs and try again.",
+      "internal": "Something went wrong in the runner. Reload the page and try again."
+    }
   }
 }
