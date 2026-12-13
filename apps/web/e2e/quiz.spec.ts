@@ -27,6 +27,6 @@ test('right choice is marked correct', async ({ page }) => {
 })
 
 test('choices keep whitespace', async ({ page }) => {
-  const ws = await step(page).getByRole('button', { name: '3 0 true 0 false' }).locator('pre').evaluate((e) => getComputedStyle(e).whiteSpace)
+  const ws = await step(page).getByRole('button', { name: '3 0 true 0 false' }).locator('[data-choice]').evaluate((e) => getComputedStyle(e).whiteSpace)
   expect(ws).toBe('pre')
 })

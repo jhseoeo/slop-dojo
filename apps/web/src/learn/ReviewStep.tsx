@@ -17,6 +17,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const [result, setResult] = useState<ReviewGradeResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [showMissing, setShowMissing] = useState(false)
 
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
 
@@ -40,7 +41,16 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     }
   }
 
+  const inputId = (m: ReviewMark) => `${view.id}-${m.file}-${m.line}`
+
   async function submit() {
+    // 버튼은 막아 두지 않는다: 이유가 빈 표시가 있으면 그 옆에 안내를 띄우고 첫 빈 칸으로 옮긴다.
+    const missing = marks.find((m) => m.reason.trim().length === 0)
+    if (missing) {
+      setShowMissing(true)
+      document.getElementById(inputId(missing))?.focus()
+      return
+    }
     setSubmitting(true)
     setFailed(false)
     try {
@@ -52,7 +62,6 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     }
   }
 
-  const ready = marks.length > 0 && marks.every((m) => m.reason.trim().length > 0)
   return (
     <section className="space-y-6">
       <Markdown source={view.prompt} />
@@ -64,22 +73,32 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       {marks.length > 0 && (
         <ul className="space-y-2">
           {marks.map((m, i) => {
-            const id = `${view.id}-${m.file}-${m.line}`
+            const id = inputId(m)
+            const empty = showMissing && m.reason.trim().length === 0
             const verdict = result?.marks[i]?.verdict
             return (
               <li key={`${m.file}:${m.line}`} className="flex items-center gap-3">
-                <label htmlFor={id} className="w-24 shrink-0 font-mono text-sm">
+                <label htmlFor={id} title={`${m.file}:${m.line}`} className="max-w-48 min-w-24 shrink-0 truncate font-mono text-sm">
                   {m.file}:{m.line}
                 </label>
                 <input
                   id={id}
+                  name={`reason-${m.file}-${m.line}`}
+                  autoComplete="off"
+                  aria-invalid={empty}
+                  aria-describedby={empty ? `${id}-missing` : undefined}
                   value={m.reason}
                   maxLength={MAX_REASON}
                   disabled={result !== null}
                   placeholder={t('reasonPlaceholder')}
                   onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
-                  className="flex-1 rounded border border-zinc-300 bg-transparent px-3 py-1.5 text-sm dark:border-zinc-700"
+                  className="min-w-0 flex-1 rounded border border-zinc-300 bg-transparent px-3 py-1.5 text-sm aria-invalid:border-rose-500 dark:border-zinc-700"
                 />
+                {empty && (
+                  <span id={`${id}-missing`} className="shrink-0 text-sm text-rose-600">
+                    {t('missingReason')}
+                  </span>
+                )}
                 {verdict ? (
                   <span data-verdict={verdict} className="w-32 shrink-0 text-sm">
                     {t(`verdict.${verdict}`)}
@@ -96,8 +115,8 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       )}
       {!result && (
         <div className="flex items-center gap-3">
-          <button type="button" disabled={!ready || submitting} onClick={submit} className="btn btn-primary">
-            {t('submit')}
+          <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
+            {submitting ? t('submitting') : t('submit')}
           </button>
           {failed && (
             <p role="alert" className="text-sm text-rose-600">
@@ -107,7 +126,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
         </div>
       )}
       {result && (
-        <div className="space-y-4">
+        <div role="status" className="space-y-4">
           {result.issues.map((is, k) => (
             <div key={k} className="space-y-2 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
               <p className="font-semibold">

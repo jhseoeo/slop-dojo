@@ -7,7 +7,8 @@
       "ko": "한국어",
       "en": "English"
     },
-    "localeSwitcher": "화면 언어"
+    "localeSwitcher": "화면 언어",
+    "skipToMain": "본문으로 건너뛰기"
   },
   "desktopOnly": {
     "title": "데스크톱에서 이용해 주세요",
@@ -15,7 +16,8 @@
   },
   "home": {
     "intro": "순서대로 풀면 좋지만, 이미 아는 회차는 건너뛰어도 된다.",
-    "empty": "아직 공개된 회차가 없다."
+    "empty": "아직 공개된 회차가 없다.",
+    "title": "학습 단원"
   },
   "round": {
     "done": "회차를 마쳤다",
@@ -65,7 +67,7 @@
   "review": {
     "issueCount": "이 코드에는 문제가 {count}개 있다",
     "howTo": "문제가 있는 줄을 눌러 표시하고 이유를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
-    "reasonPlaceholder": "왜 문제인가?",
+    "reasonPlaceholder": "예: 안쪽 맵을 만들지 않아 쓰는 순간 panic이 난다…",
     "remove": "지우기",
     "submit": "제출",
     "error": "채점하지 못했다. 다시 제출하자.",
@@ -74,6 +76,8 @@
       "partial": "거의 맞았다",
       "wrong": "문제가 아니다",
       "neutral": "이미 잡은 문제다"
-    }
+    },
+    "missingReason": "이유를 한 줄 써 주자",
+    "submitting": "채점 중…"
   }
 }

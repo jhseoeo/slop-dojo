@@ -11,7 +11,7 @@ export function PrepareStatus() {
   if (s.status === 'loading') {
     const percent = s.totalBytes > 0 ? Math.floor((s.loadedBytes / s.totalBytes) * 100) : 0
     return (
-      <p role="status" className="text-sm text-zinc-500">
+      <p role="status" className="text-sm tabular-nums text-zinc-500">
         {t('preparing', { percent })}
       </p>
     )

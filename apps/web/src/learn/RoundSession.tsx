@@ -10,9 +10,10 @@ export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode
 
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
-export function RoundSession({ steps, next }: { steps: RoundStep[]; next: string | null }) {
+// 현재 단계는 URL(?step=, 1부터)에 담는다: 새로고침해도 그 자리에서 이어 간다. 범위 밖이면 처음.
+export function RoundSession({ steps, next, initialStep }: { steps: RoundStep[]; next: string | null; initialStep: number }) {
   const t = useTranslations()
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length ? initialStep - 1 : 0))
   const { prepare } = useRunner()
   const hasWrite = steps.some((s) => s.type === 'write')
 
@@ -20,6 +21,15 @@ export function RoundSession({ steps, next }: { steps: RoundStep[]; next: string
   useEffect(() => {
     if (hasWrite) prepare()
   }, [hasWrite, prepare])
+
+  function go(to: number) {
+    setIndex(to)
+    const url = new URL(window.location.href)
+    if (to < steps.length) url.searchParams.set('step', String(to + 1))
+    else url.searchParams.delete('step')
+    window.history.replaceState(null, '', url)
+    window.scrollTo({ top: 0 }) // 숨겨 둔 단계를 바꿔 보여 주므로 스크롤이 그대로 남지 않게
+  }
 
   const done = index >= steps.length
   return (
@@ -47,21 +57,21 @@ export function RoundSession({ steps, next }: { steps: RoundStep[]; next: string
         <button
           type="button"
           disabled={index === 0}
-          onClick={() => setIndex((i) => i - 1)}
-          className="rounded px-4 py-2 disabled:opacity-30"
+          onClick={() => go(index - 1)}
+          className="rounded px-4 py-2 enabled:hover:bg-zinc-100 disabled:opacity-30 dark:enabled:hover:bg-zinc-800"
         >
           {t('common.prev')}
         </button>
         {!done && (
-          <span className="text-sm text-zinc-500">
+          <span className="text-sm tabular-nums text-zinc-500">
             {index + 1} / {steps.length}
           </span>
         )}
         <button
           type="button"
           disabled={done}
-          onClick={() => setIndex((i) => i + 1)}
-          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-30 dark:bg-zinc-100 dark:text-zinc-900"
+          onClick={() => go(index + 1)}
+          className="rounded bg-zinc-900 px-4 py-2 text-white enabled:hover:bg-zinc-700 disabled:opacity-30 dark:bg-zinc-100 dark:text-zinc-900 dark:enabled:hover:bg-zinc-300"
         >
           {t('common.next')}
         </button>

@@ -4,12 +4,25 @@ import { go } from '@codemirror/lang-go'
 import { DEFAULT_TIMEOUT_MS, type RunOutcome, type SourceFile, type TestOutcome } from '@prolang/go-runner'
 import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
+
+// CodeMirror 테마를 OS 색 설정에 맞춘다.
+function usePrefersDark(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)')
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia('(prefers-color-scheme: dark)').matches,
+    () => false,
+  )
+}
 
 type Outcome = Exclude<RunOutcome | TestOutcome, { kind: 'cancelled' }>
 type Shown = { outcome: Outcome } | { error: unknown } | null
@@ -25,6 +38,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const [shown, setShown] = useState<Shown>(null)
   const [explain, setExplain] = useState(false)
   const busyRef = useRef(false)
+  const dark = usePrefersDark()
 
   // 다른 화면으로 가면 진행 중인 실행을 멈춘다.
   useEffect(
@@ -56,7 +70,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
     <section className="space-y-6">
       <Markdown source={view.prompt} />
       <PrepareStatus />
-      <div className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <div translate="no" className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
         <div className="flex border-b border-zinc-200 bg-zinc-50 text-xs dark:border-zinc-800 dark:bg-zinc-900">
           {files.map((f, i) => (
             <button
@@ -75,6 +89,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
             value={file.content}
             onChange={(content) => setFiles((fs) => fs.map((f, i) => (i === active ? { ...f, content } : f)))}
             extensions={[go()]}
+            theme={dark ? 'dark' : 'light'}
             // 괄호 자동 닫기와 자동 완성은 끈다: 학습자가 친 그대로 들어가야 한다.
             basicSetup={{ closeBrackets: false, autocompletion: false }}
             minHeight="12rem"
@@ -101,6 +116,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
           {explain ? t('hideExplanation') : t('showExplanation')}
         </button>
       </div>
+      <div aria-live="polite" className="space-y-6">
       {busy && <p className="text-sm text-zinc-500">{t('running')}</p>}
       {shown && 'error' in shown && (
         <div role="alert" className="rounded-lg bg-rose-50 px-4 py-2 text-sm dark:bg-rose-950/40">
@@ -109,6 +125,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         </div>
       )}
       {shown && 'outcome' in shown && <OutcomePanel outcome={shown.outcome} />}
+      </div>
       {explain && (
         <div className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
           <Markdown source={view.explanation} />
@@ -124,7 +141,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
     return (
       <div className="space-y-1">
         <p className="text-sm font-semibold text-rose-600">{t('compileError')}</p>
-        <pre data-testid="diagnostics" className="output">
+        <pre data-testid="diagnostics" translate="no" className="output">
           {outcome.diagnostics.length > 0
             ? outcome.diagnostics
                 .map((d) =>
@@ -162,7 +179,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
                     {t(status === 'pass' ? 'passed' : status === 'skip' ? 'skipped' : 'failed')}
                   </span>
                   <span className="font-mono">{c.name}</span>
-                  {!c.passed && c.output && <pre className="output mt-1">{c.output}</pre>}
+                  {!c.passed && c.output && <pre translate="no" className="output mt-1">{c.output}</pre>}
                 </li>
               )
             })}
@@ -171,7 +188,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
           {!outcome.allPassed && !outcome.tests.some((c) => !c.passed && c.output) && (exec.stdout || exec.stderr) && (
             <div className="space-y-1">
               <p className="text-sm text-zinc-500">{t('rawOutput')}</p>
-              <pre className="output">{exec.stdout + exec.stderr}</pre>
+              <pre translate="no" className="output">{exec.stdout + exec.stderr}</pre>
             </div>
           )}
         </div>
@@ -181,7 +198,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
       {outcome.kind === 'executed' && (
         <div className="space-y-1">
           <p className="text-sm text-zinc-500">{t('stdout')}</p>
-          <pre data-testid="stdout" className="output">
+          <pre data-testid="stdout" translate="no" className="output">
             {exec.stdout}
           </pre>
         </div>
@@ -189,7 +206,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
       {outcome.kind === 'executed' && exec.stderr && (
         <div className="space-y-1">
           <p className="text-sm text-zinc-500">{t('stderr')}</p>
-          <pre className="output text-rose-700 dark:text-rose-400">{exec.stderr}</pre>
+          <pre translate="no" className="output text-rose-700 dark:text-rose-400">{exec.stderr}</pre>
         </div>
       )}
       {outcome.kind === 'executed' && exec.exitCode > 0 && (

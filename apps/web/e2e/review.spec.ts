@@ -37,14 +37,17 @@ test('wrong mark is marked and answer lines are revealed', async ({ page }) => {
   await expect(line(page, 18)).toHaveAttribute('data-state', 'answer')
 })
 
-test('submit needs a reason for every mark', async ({ page }) => {
+test('submit asks for every missing reason', async ({ page }) => {
   await openReview(page)
   await line(page, 18).click()
   await line(page, 16).click()
   await step(page).getByLabel('main.go:18').fill('nil 맵')
-  await expect(step(page).getByRole('button', { name: '제출' })).toBeDisabled()
+  await step(page).getByRole('button', { name: '제출' }).click()
+  await expect(step(page).getByLabel('main.go:16')).toBeFocused()
+  await expect(step(page).getByText('이유를 한 줄 써 주자')).toHaveCount(1)
   await step(page).getByLabel('main.go:16').fill('여기도')
-  await expect(step(page).getByRole('button', { name: '제출' })).toBeEnabled()
+  await step(page).getByRole('button', { name: '제출' }).click()
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
 })
 
 test('clicking a marked line removes the mark', async ({ page }) => {

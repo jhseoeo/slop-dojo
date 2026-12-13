@@ -13,7 +13,8 @@ const LINE_BG: Record<LineState, string> = {
   answer: 'bg-sky-100 dark:bg-sky-900/50',
 }
 
-// 줄 번호가 붙은 코드. onLineClick이 있으면 줄마다 눌러서 표시할 수 있다 (리뷰 문제).
+// 줄 번호가 붙은 코드. onLineClick이 있으면 줄마다 버튼이라 눌러서(키보드로도) 표시할 수 있다 (리뷰 문제).
+// 코드는 자동 번역에서 뺀다 (translate="no").
 export function CodeView({
   file,
   lineState,
@@ -24,36 +25,20 @@ export function CodeView({
   onLineClick?: (line: number) => void
 }) {
   return (
-    <figure data-testid="code-view" className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <figure
+      data-testid="code-view"
+      translate="no"
+      className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
+    >
       <figcaption className="border-b border-zinc-200 bg-zinc-50 px-3 py-1 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
         {file.name}
       </figcaption>
-      <pre className="overflow-x-auto py-2 font-mono text-sm leading-6">
+      <div className="overflow-x-auto py-2 font-mono text-sm leading-6">
         {file.lines.map((line, i) => {
           const n = i + 1
           const state = lineState?.(n) ?? 'none'
-          const clickable = onLineClick !== undefined
-          return (
-            <div
-              key={n}
-              data-line={n}
-              data-state={state}
-              {...(clickable
-                ? {
-                    role: 'button',
-                    tabIndex: 0,
-                    'aria-pressed': state !== 'none',
-                    onClick: () => onLineClick(n),
-                    onKeyDown: (e: React.KeyboardEvent) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        onLineClick(n)
-                      }
-                    },
-                  }
-                : {})}
-              className={`flex ${LINE_BG[state]} ${clickable ? 'cursor-pointer hover:bg-amber-50 dark:hover:bg-amber-950/30' : ''}`}
-            >
+          const content = (
+            <>
               <span className="w-10 shrink-0 select-none pr-3 text-right text-zinc-400">{n}</span>
               <code className="whitespace-pre pr-4">
                 {line.tokens.length === 0
@@ -64,10 +49,27 @@ export function CodeView({
                       </span>
                     ))}
               </code>
+            </>
+          )
+          return onLineClick ? (
+            <button
+              key={n}
+              type="button"
+              data-line={n}
+              data-state={state}
+              aria-pressed={state !== 'none'}
+              onClick={() => onLineClick(n)}
+              className={`flex w-full min-w-max text-left ${LINE_BG[state]} cursor-pointer hover:bg-amber-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-500 dark:hover:bg-amber-950/30`}
+            >
+              {content}
+            </button>
+          ) : (
+            <div key={n} data-line={n} data-state={state} className={`flex min-w-max ${LINE_BG[state]}`}>
+              {content}
             </div>
           )
         })}
-      </pre>
+      </div>
     </figure>
   )
 }
