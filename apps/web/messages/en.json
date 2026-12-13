@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "Read First Go",
+    "next": "Next",
+    "prev": "Back",
+    "localeName": { "ko": "한국어", "en": "English" },
+    "localeSwitcher": "Language"
+  },
+  "desktopOnly": {
+    "title": "Please use a desktop browser",
+    "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
+  }
+}
