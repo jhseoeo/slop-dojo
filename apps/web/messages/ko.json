@@ -3,11 +3,26 @@
     "appName": "읽기 먼저 Go",
     "next": "다음",
     "prev": "이전",
-    "localeName": { "ko": "한국어", "en": "English" },
+    "localeName": {
+      "ko": "한국어",
+      "en": "English"
+    },
     "localeSwitcher": "화면 언어"
   },
   "desktopOnly": {
     "title": "데스크톱에서 이용해 주세요",
     "body": "코드를 읽고 고치는 서비스라 넓은 화면이 필요하다. 창을 넓히거나 컴퓨터로 접속하자."
+  },
+  "home": {
+    "intro": "순서대로 풀면 좋지만, 이미 아는 회차는 건너뛰어도 된다.",
+    "empty": "아직 공개된 회차가 없다."
+  },
+  "round": {
+    "done": "회차를 마쳤다",
+    "nextRound": "다음 회차",
+    "backToList": "단원 목록으로"
+  },
+  "card": {
+    "output": "실행 결과"
   }
 }
