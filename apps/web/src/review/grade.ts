@@ -10,15 +10,32 @@ import { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark } from '
 
 export { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark, type Verdict } from './types.ts'
 
-// issue마다 처음 맞힌 표시만 correct, 같은 issue를 또 맞힌 표시는 neutral, 어디에도 안 맞으면 wrong.
+// 표시와 issue를 이분 매칭해 맞힌 issue 수가 가장 많게 짝짓는다 (줄 범위가 겹쳐도 표시 순서와 상관없이).
+// 짝지은 표시는 correct, 짝은 없지만 어떤 issue 범위 안이면 neutral(이미 잡은 문제), 어디에도 안 맞으면 wrong.
 export function gradeByLines(issues: Issue[], marks: ReviewMark[]): ReviewGradeResult['marks'] {
-  const claimed = new Set<number>()
-  return marks.map((m) => {
-    const issue = issues.findIndex((i) => i.file === m.file && i.lines[0] <= m.line && m.line <= i.lines[1])
-    if (issue < 0) return { verdict: 'wrong' }
-    if (claimed.has(issue)) return { verdict: 'neutral', issue }
-    claimed.add(issue)
-    return { verdict: 'correct', issue }
+  const hits = marks.map((m) =>
+    issues.flatMap((i, k) => (i.file === m.file && i.lines[0] <= m.line && m.line <= i.lines[1] ? [k] : [])),
+  )
+  const owner = new Map<number, number>() // issue → 표시
+  const augment = (mi: number, seen: Set<number>): boolean => {
+    for (const k of hits[mi]!) {
+      if (seen.has(k)) continue
+      seen.add(k)
+      const cur = owner.get(k)
+      if (cur === undefined || augment(cur, seen)) {
+        owner.set(k, mi)
+        return true
+      }
+    }
+    return false
+  }
+  marks.forEach((_, mi) => augment(mi, new Set()))
+  const matched = new Map([...owner].map(([k, mi]) => [mi, k]))
+  return marks.map((_, mi) => {
+    const issue = matched.get(mi)
+    if (issue !== undefined) return { verdict: 'correct', issue }
+    const first = hits[mi]![0]
+    return first === undefined ? { verdict: 'wrong' } : { verdict: 'neutral', issue: first }
   })
 }
 

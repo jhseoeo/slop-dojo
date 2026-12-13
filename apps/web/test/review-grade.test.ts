@@ -32,6 +32,26 @@ test('second mark on the same issue is neutral', () => {
   ])
 })
 
+test('overlapping ranges credit each issue once, whatever the mark order', () => {
+  const issues = [
+    { pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], explanation: { ko: '' } },
+    { pitfall: 'q', file: 'main.go', lines: [12, 12] as [number, number], explanation: { ko: '' } },
+  ]
+  expect(gradeByLines(issues, [m(11), m(12)])).toEqual([
+    { verdict: 'correct', issue: 0 },
+    { verdict: 'correct', issue: 1 },
+  ])
+  expect(gradeByLines(issues, [m(12), m(11)])).toEqual([
+    { verdict: 'correct', issue: 1 },
+    { verdict: 'correct', issue: 0 },
+  ])
+  expect(gradeByLines(issues, [m(12), m(11), m(10)])).toEqual([
+    { verdict: 'correct', issue: 1 },
+    { verdict: 'correct', issue: 0 },
+    { verdict: 'neutral', issue: 0 },
+  ])
+})
+
 test('marks match issues by file too', () => {
   const issues = [
     { pitfall: 'p', file: 'a.go', lines: [3, 3] as [number, number], explanation: { ko: '' } },

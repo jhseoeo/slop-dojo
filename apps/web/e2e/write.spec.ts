@@ -84,3 +84,18 @@ test('reset restores the starter', async ({ page }) => {
   await step(page).getByRole('button', { name: '처음 코드로' }).click()
   await expect.poll(() => editorText(page)).toBe(STARTER) // 끝 줄바꿈 뒤의 빈 줄도 편집기 한 줄이다
 })
+
+test('a panicking answer shows why it failed', async ({ page }) => {
+  await openWrite(page)
+  await setCode(page, readFileSync(`${FIXTURE}/wrong/1/main.go`, 'utf8'))
+  await step(page).getByRole('button', { name: '채점' }).click()
+  await expect(step(page).getByText('assignment to entry in nil map').first()).toBeVisible()
+})
+
+test('a panic in init shows why every test failed', async ({ page }) => {
+  await openWrite(page)
+  await setCode(page, SOLUTION.replace('func main() {', 'func init() {\n\tvar m map[string]int\n\tm["a"] = 1\n}\n\nfunc main() {'))
+  await step(page).getByRole('button', { name: '채점' }).click()
+  await expect(step(page).locator('[data-status="fail"]')).toHaveCount(3)
+  await expect(step(page).getByText('assignment to entry in nil map').first()).toBeVisible()
+})

@@ -167,6 +167,13 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
               )
             })}
           </ul>
+          {/* init panic처럼 테스트별 출력이 없이 실패하면 프로그램 출력 전체로 이유를 보여 준다. */}
+          {!outcome.allPassed && !outcome.tests.some((c) => !c.passed && c.output) && (exec.stdout || exec.stderr) && (
+            <div className="space-y-1">
+              <p className="text-sm text-zinc-500">{t('rawOutput')}</p>
+              <pre className="output">{exec.stdout + exec.stderr}</pre>
+            </div>
+          )}
         </div>
       )}
       {exec.timedOut && <p className="text-sm text-rose-600">{t('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}

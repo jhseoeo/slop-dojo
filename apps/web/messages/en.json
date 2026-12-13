@@ -49,7 +49,8 @@
     "truncated": "Stopped: too much output",
     "stdout": "Standard output",
     "stderr": "Standard error",
-    "exitCode": "Exit code {code}"
+    "exitCode": "Exit code {code}",
+    "rawOutput": "Program output"
   },
   "runner": {
     "preparing": "Downloading the Go environment {percent}%",
