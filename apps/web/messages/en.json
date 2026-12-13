@@ -60,5 +60,19 @@
       "outOfMemory": "The compiler ran out of memory. Close other tabs and try again.",
       "internal": "Something went wrong in the runner. Reload the page and try again."
     }
+  },
+  "review": {
+    "issueCount": "{count, plural, one {This code has # problem} other {This code has # problems}}",
+    "howTo": "Click each line with a problem and give a one-line reason. You can mark up to {max} lines.",
+    "reasonPlaceholder": "Why is it a problem?",
+    "remove": "Remove",
+    "submit": "Submit",
+    "error": "Could not check your answer. Please submit again.",
+    "verdict": {
+      "correct": "Caught it",
+      "partial": "Almost",
+      "wrong": "Not a problem",
+      "neutral": "Already caught"
+    }
   }
 }

@@ -60,5 +60,19 @@
       "outOfMemory": "컴파일러가 메모리 부족으로 멈췄다. 다른 탭을 닫고 다시 시도하자.",
       "internal": "실행기에 문제가 생겼다. 새로고침하고 다시 시도하자."
     }
+  },
+  "review": {
+    "issueCount": "이 코드에는 문제가 {count}개 있다",
+    "howTo": "문제가 있는 줄을 눌러 표시하고 이유를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
+    "reasonPlaceholder": "왜 문제인가?",
+    "remove": "지우기",
+    "submit": "제출",
+    "error": "채점하지 못했다. 다시 제출하자.",
+    "verdict": {
+      "correct": "잡았다",
+      "partial": "거의 맞았다",
+      "wrong": "문제가 아니다",
+      "neutral": "이미 잡은 문제다"
+    }
   }
 }
