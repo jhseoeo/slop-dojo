@@ -1,0 +1,23 @@
+{
+  "id": "quiz.maps.002",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이 코드는 무엇을 출력할까?"
+  },
+  "quiz": {
+    "choices": [
+      "0",
+      "1"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "키가 하나인 맵이다."
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# @prolang/web
+
+학습 화면 웹 앱 (Next.js 16 App Router). 설계 문서 `docs/superpowers/specs/2026-11-30-read-first-go-learning-design.md`의
+작업 순서 3번을 구현한다: 단원 목록 → 회차(설명 카드 → 실습 → 평가), 한국어/영어, 데스크톱 전용.
+로그인·진도 저장·AI 채점은 아직 없다 (`TODO.md`의 웹 앱 2·3).
+
+## 실행
+
+```sh
+pnpm toolchain:build   # 저장소 루트에서 한 번: 브라우저 Go 실행기 산출물 (toolchain/go/dist/)
+pnpm web:dev           # http://localhost:3000
+```
+
+`dev`는 시작 전에 콘텐츠 번들을 만들고(`content`) 실행기 산출물을 `public/artifacts/`로 복사한다(`artifacts`).
+`build`는 콘텐츠 번들만 만든다. 배포 때 산출물을 어디서 서빙할지는 아직 정하지 않았다 (작업 순서 7).
+
+| 환경변수 | 기본값 | 뜻 |
+| --- | --- | --- |
+| `PROLANG_CONTENT_DIR` | `../../content/go` (`apps/web` 기준) | 콘텐츠 폴더 |
+| `PROLANG_INCLUDE_CANDIDATES` | `dev`에서는 `1`, 그 밖에는 없음 | `1`이면 `candidate` 문제도 싣는다. 없으면 `approved`만 |
+| `NEXT_PUBLIC_GO_ARTIFACTS_URL` | `/artifacts/go1.27.4/` | 실행기 산출물 주소 (빌드 때 정해진다) |
+| `PROLANG_E2E` | 없음 | `1`이면 `/runner-check` 스모크 페이지를 연다 (e2e 전용) |
+
+## 테스트
+
+```sh
+pnpm --filter @prolang/web test   # Vitest: 콘텐츠 번들, 화면 언어, 하이라이트, 리뷰 채점
+pnpm --filter @prolang/web e2e    # Playwright(Chromium): next build && next start, test/fixtures/content/go 사용
+```
+
+e2e는 `test/fixtures/content/go`(승인된 문제 4개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
+실행기를 쓰는 테스트는 컨텍스트마다 산출물(~73MB)을 새로 받는다.
+
+## 구조와 규칙
+
+- **콘텐츠 번들** (`src/content/build.ts`, `scripts/build-content.ts`): `content/go`를 zod로 엄격하게 읽어
+  `src/generated/content-go.json`(git 제외) 하나로 만든다. 모르는 필드, `null` 배열, `type`과 맞지 않는 spec은 빌드 실패다.
+  - 싣는 코드 디렉터리는 `example/`, `code/`, `starter/`, `tests/`뿐이다. `solution/`, `wrong/`, `fixed/`, `detect/`는 싣지 않는다.
+  - 승인되지 않은 문제가 빠지면 커리큘럼에서도 그 자리가 빠지고, 카드가 빠진 회차와 회차가 없는 단원은 목록에서 사라진다.
+- **서버 전용**: 번들은 `src/content/server.ts`(`server-only`)로만 읽는다. 페이지가 문제를 `ProblemView`(`src/content/views.ts`)로
+  바꿔 클라이언트에 넘긴다. 리뷰 정답 키(`review.issues`)는 넘기지 않고, 제출하면 서버 액션 `gradeReview`가 판정과 함께 처음 돌려준다.
+- **리뷰 채점** (`src/review/grade.ts`): 지금은 줄 위치로만 판정한다. issue 줄 범위 안의 첫 표시는 `correct`, 같은 issue를 또 맞히면
+  `neutral`, 범위 밖은 `wrong`. 입력(문제 id, 파일, 줄, 이유 1~200자, 표시 1~10개, 중복 없음)이 어긋나면 `E_BAD_INPUT`.
+- **실행기**: `src/runner/RunnerProvider.tsx`가 탭마다 `GoRunner` 하나를 들고 있다 (학습 화면 레이아웃). 쓰기 문제가 있는 회차를 열면
+  바로 받기 시작한다. 실행 제한은 실행기 기본값(5초, 출력 64 KiB).
+- **화면 언어**: URL이 아니라 쿠키 `prolang-locale` → `Accept-Language` → `en` (next-intl, i18n 라우팅 없음).
+  학습자용 문구는 `messages/ko.json`·`en.json`에만 두고 두 파일의 키는 같아야 한다 (테스트가 확인한다).
+  콘텐츠 텍스트는 화면 언어 값이 없으면 한국어 원문을 보여 준다.
+- **데스크톱 전용**: 창 너비 1024px 미만이면 안내만 보인다 (CSS만으로).

@@ -1,0 +1,28 @@
+// Go 코드를 줄 단위 토큰으로 바꾼다 (서버에서만 부른다: 클라이언트 번들에 shiki를 싣지 않는다).
+import { createHighlighterCore, type HighlighterCore } from 'shiki/core'
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
+
+export type Token = { content: string; style?: Record<string, string> } // color = 밝은 테마, --shiki-dark = 어두운 테마
+export type HighlightedLine = { tokens: Token[] }
+export type CodeFileView = { name: string; lines: HighlightedLine[] }
+
+let highlighter: Promise<HighlighterCore> | undefined
+
+function getHighlighter(): Promise<HighlighterCore> {
+  highlighter ??= createHighlighterCore({
+    themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
+    langs: [import('shiki/langs/go.mjs')],
+    engine: createJavaScriptRegexEngine(),
+  })
+  return highlighter
+}
+
+// 줄 수는 소스 줄 수와 같다: 끝 줄바꿈 뒤에 빈 줄을 만들지 않는다 (리뷰 정답의 줄 번호와 맞아야 한다).
+export async function highlightGo(code: string): Promise<HighlightedLine[]> {
+  const h = await getHighlighter()
+  const src = code.endsWith('\n') ? code.slice(0, -1) : code
+  const { tokens } = h.codeToTokens(src, { lang: 'go', themes: { light: 'github-light', dark: 'github-dark' } })
+  return tokens.map((line) => ({
+    tokens: line.map((t) => ({ content: t.content, ...(t.htmlStyle ? { style: t.htmlStyle as Record<string, string> } : {}) })),
+  }))
+}

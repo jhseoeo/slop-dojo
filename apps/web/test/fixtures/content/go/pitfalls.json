@@ -1,0 +1,34 @@
+[
+  {
+    "id": "nil-map-write",
+    "name": {
+      "ko": "nil 맵에 쓰기",
+      "en": "Writing to a nil map"
+    },
+    "summary": {
+      "ko": "make나 리터럴로 만들지 않은 맵은 nil이라 값을 넣는 순간 panic이 난다. 구조체 필드나 중첩 맵의 안쪽 맵처럼 초기화가 눈에 잘 띄지 않는 곳에서 자주 생긴다.",
+      "en": "A map that was never created with make or a literal is nil, and writing to it panics. It often hides in struct fields or the inner map of a nested map, where the missing initialization is easy to miss."
+    },
+    "concepts": [
+      "maps"
+    ],
+    "difficulty": 1,
+    "detection": "test"
+  },
+  {
+    "id": "goroutine-leak",
+    "name": {
+      "ko": "고루틴 누수",
+      "en": "Goroutine leak"
+    },
+    "summary": {
+      "ko": "아무도 받지 않는 채널에 보내거나 닫히지 않는 채널을 기다리는 고루틴은 끝나지 않고 메모리를 계속 붙잡는다. 타임아웃이나 취소로 먼저 빠져나가는 경로에서 자주 생긴다.",
+      "en": "A goroutine that sends on a channel nobody receives from, or waits on a channel nobody closes, never finishes and keeps holding memory. It often happens on early-exit paths such as timeouts or cancellation."
+    },
+    "concepts": [
+      "goroutines"
+    ],
+    "difficulty": 2,
+    "detection": "test"
+  }
+]

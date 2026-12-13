@@ -2,21 +2,27 @@
 
 설계 문서: `docs/superpowers/specs/2026-11-30-read-first-go-learning-design.md` (8장 작업 순서 기준)
 
-완료: 1. 브라우저 Go 실행기 (`packages/go-runner`), 2. 생성·검증 파이프라인 (`pipeline/`, `content/`)
+완료: 1. 브라우저 Go 실행기 (`packages/go-runner`), 2. 생성·검증 파이프라인 (`pipeline/`, `content/`), 3. 학습 화면 (`apps/web`)
 
 ## 바로 할 것
 - [ ] 실제 Claude API로 한 번 확인: `cd pipeline && PROLANG_LIVE=1 GOTOOLCHAIN=go1.27.4 go test ./internal/llm/ -run Live`
 - [ ] `prolang generate --type quiz --topic maps --count 1` 한 번 돌려서 생성 품질 보기 (후보는 검토 후 결정)
 - [ ] 시드 문제 4개 한국어 문장 다듬기 (예: "영값" 표현)
 
-## 3~5. 웹 앱 (다음 계획: 설계 문서 7장 기준으로 구현 계획 작성)
-- [ ] Next.js 앱 뼈대 (Vercel, Postgres), 데스크톱 전용, 한/영 구조 (설계 7.5)
-- [ ] `content/SCHEMA.md` 기준으로 `approved` 문제만 읽기
-- [ ] go-runner를 Next.js에서 쓰기 (`transpilePackages`, 백그라운드 준비) + 연동 스모크 테스트
-- [ ] 학습 화면: 설명 카드, 출력 예측 퀴즈, 쓰기 문제, 리뷰 문제 (줄 클릭 + 한 줄 이유)
-- [ ] 로그인, 진도 저장
-- [ ] 리뷰 답 AI 채점 (claude-haiku-5-5, 설계 3.7 규칙)
-- [ ] 숙달(서로 다른 문제 3번) + 간격 반복 스케줄러 (설계 3.6, `prereqs` 사용)
+## 3~5. 웹 앱
+웹 앱 1(학습 화면) 완료: `apps/web`, 계획 `docs/superpowers/plans/2026-12-14-web-learning-screens.md`
+- [x] Next.js 앱 뼈대, 데스크톱 전용, 한/영 구조 (설계 7.5)
+- [x] `content/SCHEMA.md` 기준으로 `approved` 문제만 읽기 (개발 중에는 candidate 포함)
+- [x] go-runner를 Next.js에서 쓰기 (Turbopack에서 워커 번들 확인) + 연동 스모크 테스트
+- [x] 학습 화면: 설명 카드, 출력 예측 퀴즈, 쓰기 문제, 리뷰 문제 (줄 클릭 + 한 줄 이유, 지금은 줄 위치로만 채점)
+
+### 웹 앱 2 (작업 순서 4, 다음 계획)
+- [ ] 로그인 (GitHub), 진도 저장 (Postgres, Vercel Marketplace에서 고르기)
+- [ ] 리뷰 답 AI 채점 (claude-haiku-5-5, 설계 3.7: partial, 정답 키 밖 타당한 지적은 중립 + 기록). 줄 위치 채점은 실패·한도 초과 때의 대체
+- [ ] 하루 채점 한도
+
+### 웹 앱 3 (작업 순서 5)
+- [ ] 숙달(서로 다른 문제 3번) + 간격 반복 스케줄러 (설계 3.6, `prereqs` 사용), "먼저 배우면 좋은 것" 안내
 - [ ] 도감, 콤보와 손맛 (설계 3.8)
 
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)

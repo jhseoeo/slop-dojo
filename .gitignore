@@ -4,3 +4,10 @@ test-results/
 packages/go-runner/test/fixtures/out/
 # generate temp dirs left by a hard kill (safe to delete)
 content/**/.gen-*
+# web app
+apps/web/.next/
+apps/web/next-env.d.ts
+apps/web/src/generated/
+apps/web/public/artifacts/
+apps/web/test-results/
+apps/web/playwright-report/
