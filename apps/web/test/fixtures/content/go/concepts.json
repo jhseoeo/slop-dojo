@@ -1,0 +1,23 @@
+[
+  {
+    "id": "maps",
+    "name": {
+      "ko": "맵",
+      "en": "Maps"
+    }
+  },
+  {
+    "id": "goroutines",
+    "name": {
+      "ko": "고루틴",
+      "en": "Goroutines"
+    }
+  },
+  {
+    "id": "errors",
+    "name": {
+      "ko": "에러 처리",
+      "en": "Error handling"
+    }
+  }
+]

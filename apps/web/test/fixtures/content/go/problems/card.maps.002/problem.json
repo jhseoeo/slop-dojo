@@ -1,0 +1,16 @@
+{
+  "id": "card.maps.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "초안 카드다."
+  },
+  "card": {
+    "expectedOutput": "draft\n"
+  }
+}

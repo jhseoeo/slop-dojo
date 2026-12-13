@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "content": "node --disable-warning=ExperimentalWarning scripts/build-content.ts",
     "artifacts": "bash scripts/copy-artifacts.sh",
-    "predev": "pnpm artifacts",
+    "predev": "PROLANG_INCLUDE_CANDIDATES=${PROLANG_INCLUDE_CANDIDATES-1} pnpm content && pnpm artifacts",
     "dev": "next dev",
+    "prebuild": "pnpm content",
     "build": "next build",
     "start": "next start",
     "test": "vitest run --passWithNoTests",
@@ -16,7 +18,9 @@
     "@prolang/go-runner": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",

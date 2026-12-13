@@ -1,0 +1,37 @@
+{
+  "units": [
+    {
+      "id": "basics",
+      "title": {
+        "ko": "기초",
+        "en": "Basics"
+      },
+      "rounds": [
+        {
+          "id": "maps",
+          "concepts": [
+            "maps"
+          ],
+          "card": "card.maps.001",
+          "practice": [
+            "quiz.maps.001",
+            "write.maps.001",
+            "quiz.maps.002"
+          ],
+          "assessment": [
+            "review.nil-map-write.001"
+          ]
+        },
+        {
+          "id": "maps-draft",
+          "concepts": [
+            "maps"
+          ],
+          "card": "card.maps.002",
+          "practice": [],
+          "assessment": []
+        }
+      ]
+    }
+  ]
+}
