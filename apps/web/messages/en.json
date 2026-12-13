@@ -7,7 +7,8 @@
       "ko": "한국어",
       "en": "English"
     },
-    "localeSwitcher": "Language"
+    "localeSwitcher": "Language",
+    "skipToMain": "Skip to Main Content"
   },
   "desktopOnly": {
     "title": "Please use a desktop browser",
@@ -15,12 +16,13 @@
   },
   "home": {
     "intro": "Going in order works best, but feel free to skip rounds you already know.",
-    "empty": "No rounds are published yet."
+    "empty": "No rounds are published yet.",
+    "title": "Units"
   },
   "round": {
-    "done": "Round complete",
-    "nextRound": "Next round",
-    "backToList": "Back to units"
+    "done": "Round Complete",
+    "nextRound": "Next Round",
+    "backToList": "Back to Units"
   },
   "card": {
     "output": "Output"
@@ -34,11 +36,11 @@
     "run": "Run",
     "grade": "Check",
     "stop": "Stop",
-    "reset": "Reset code",
-    "showExplanation": "Show explanation",
-    "hideExplanation": "Hide explanation",
+    "reset": "Reset Code",
+    "showExplanation": "Show Explanation",
+    "hideExplanation": "Hide Explanation",
     "running": "Running…",
-    "compileError": "Compile error",
+    "compileError": "Compile Error",
     "unavailablePackage": "The {pkg} package is not available here",
     "allPassed": "All tests passed",
     "someFailed": "{failed} of {total} tests failed",
@@ -47,14 +49,14 @@
     "skipped": "skip",
     "timedOut": "Stopped: did not finish within {seconds} seconds",
     "truncated": "Stopped: too much output",
-    "stdout": "Standard output",
-    "stderr": "Standard error",
+    "stdout": "Standard Output",
+    "stderr": "Standard Error",
     "exitCode": "Exit code {code}",
-    "rawOutput": "Program output"
+    "rawOutput": "Program Output"
   },
   "runner": {
     "preparing": "Downloading the Go environment {percent}%",
-    "retry": "Try again",
+    "retry": "Try Again",
     "errors": {
       "download": "Could not download the Go environment. Check your network and try again.",
       "buildTimeout": "Compiling took too long and was stopped. Try again.",
@@ -65,7 +67,7 @@
   "review": {
     "issueCount": "{count, plural, one {This code has # problem} other {This code has # problems}}",
     "howTo": "Click each line with a problem and give a one-line reason. You can mark up to {max} lines.",
-    "reasonPlaceholder": "Why is it a problem?",
+    "reasonPlaceholder": "e.g. The inner map is never created, so writing to it panics…",
     "remove": "Remove",
     "submit": "Submit",
     "error": "Could not check your answer. Please submit again.",
@@ -74,6 +76,8 @@
       "partial": "Almost",
       "wrong": "Not a problem",
       "neutral": "Already caught"
-    }
+    },
+    "missingReason": "Add a one-line reason",
+    "submitting": "Checking…"
   }
 }

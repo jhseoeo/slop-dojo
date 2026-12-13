@@ -40,12 +40,14 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
             onClick={() => setPicked(i)}
             className={`rounded-lg border-2 px-4 py-3 text-left enabled:hover:bg-zinc-50 dark:enabled:hover:bg-zinc-900 ${style[resultOf(i)]}`}
           >
-            <pre className="whitespace-pre font-mono text-sm">{c}</pre>
+            <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">
+              {c}
+            </span>
           </button>
         ))}
       </div>
       {picked !== null && (
-        <div className="space-y-3 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
+        <div role="status" className="space-y-3 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
           <p className={`font-semibold ${picked === view.answer ? 'text-emerald-600' : 'text-rose-600'}`}>
             {picked === view.answer ? t('correct') : t('wrong')}
           </p>

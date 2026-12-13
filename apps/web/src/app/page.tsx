@@ -13,7 +13,10 @@ export default async function Home() {
   let n = 0
   return (
     <div className="space-y-8">
-      <p className="text-zinc-500">{t('intro')}</p>
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold text-balance">{t('title')}</h1>
+        <p className="text-zinc-500">{t('intro')}</p>
+      </header>
       {curriculum.units.length === 0 && <p>{t('empty')}</p>}
       {curriculum.units.map((u) => (
         <section key={u.id} className="space-y-3">
