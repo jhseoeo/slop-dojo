@@ -46,6 +46,8 @@ export default async function RoundPage({
         <h1 className="text-2xl font-semibold text-balance">{roundLabel(round, getContent().concepts, locale)}</h1>
       </header>
       <RoundSession
+        unitId={unit.id}
+        roundId={round.id}
         steps={steps}
         next={nr ? `/learn/${nr.unitId}/${nr.roundId}` : null}
         initialStep={Number(typeof step === 'string' ? step : 1)}

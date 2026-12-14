@@ -1,0 +1,41 @@
+'use server'
+
+import { requireUser } from '@/auth/server'
+import { findRound, getProblem } from '@/content/server'
+import { getDb } from '@/db/client'
+import { completeRound, recordAttempt, saveStep } from './repo'
+
+function badInput(): Error {
+  return new Error('E_BAD_INPUT')
+}
+
+function stepCount(unitId: unknown, roundId: unknown): number {
+  if (typeof unitId !== 'string' || typeof roundId !== 'string') throw badInput()
+  const found = findRound(unitId, roundId)
+  if (!found) throw badInput()
+  const { round } = found
+  return 1 + round.practice.length + round.assessment.length
+}
+
+// 회차의 현재 단계(1부터). 학습 화면이 단계를 옮길 때마다 부른다.
+export async function saveStepAction(unitId: string, roundId: string, step: number): Promise<void> {
+  const user = await requireUser()
+  const count = stepCount(unitId, roundId)
+  if (!Number.isInteger(step) || step < 1 || step > count) throw badInput()
+  await saveStep(getDb(), user.id, unitId, roundId, step)
+}
+
+export async function completeRoundAction(unitId: string, roundId: string): Promise<void> {
+  const user = await requireUser()
+  stepCount(unitId, roundId)
+  await completeRound(getDb(), user.id, unitId, roundId)
+}
+
+// 퀴즈·쓰기 결과는 브라우저가 채점하므로 클라이언트가 알린다. 리뷰는 서버 채점이 직접 남긴다.
+export async function recordAttemptAction(a: { problemId: string; result: 'correct' | 'wrong' }): Promise<void> {
+  const user = await requireUser()
+  const problem = typeof a?.problemId === 'string' ? getProblem(a.problemId) : undefined
+  if (!problem || (problem.type !== 'quiz' && problem.type !== 'write')) throw badInput()
+  if (a.result !== 'correct' && a.result !== 'wrong') throw badInput()
+  await recordAttempt(getDb(), user.id, { problemId: problem.id, type: problem.type, result: a.result })
+}

@@ -18,7 +18,9 @@
   "home": {
     "intro": "Going in order works best, but feel free to skip rounds you already know.",
     "empty": "No rounds are published yet.",
-    "title": "Units"
+    "title": "Units",
+    "continue": "Continue: {round}",
+    "completed": "Done"
   },
   "round": {
     "done": "Round Complete",

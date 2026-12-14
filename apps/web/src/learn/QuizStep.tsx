@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
+import { recordAttemptAction } from '@/progress/actions'
 
 type Result = 'correct' | 'wrong' | 'answer' | 'none'
 
@@ -16,6 +17,12 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
     if (picked === null) return 'none'
     if (i === view.answer) return i === picked ? 'correct' : 'answer'
     return i === picked ? 'wrong' : 'none'
+  }
+  function pick(i: number) {
+    setPicked(i)
+    recordAttemptAction({ problemId: view.id, result: i === view.answer ? 'correct' : 'wrong' }).catch((e: unknown) =>
+      console.warn('attempt not saved', e),
+    )
   }
   const style: Record<Result, string> = {
     none: 'border-zinc-200 dark:border-zinc-800',
@@ -37,7 +44,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
             type="button"
             disabled={picked !== null}
             data-result={resultOf(i)}
-            onClick={() => setPicked(i)}
+            onClick={() => pick(i)}
             className={`rounded-lg border-2 px-4 py-3 text-left enabled:hover:bg-zinc-50 dark:enabled:hover:bg-zinc-900 ${style[resultOf(i)]}`}
           >
             <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">

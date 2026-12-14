@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
+import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
 
 export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode }
@@ -11,7 +12,19 @@ export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
 // 현재 단계는 URL(?step=, 1부터)에 담는다: 새로고침해도 그 자리에서 이어 간다. 범위 밖이면 처음.
-export function RoundSession({ steps, next, initialStep }: { steps: RoundStep[]; next: string | null; initialStep: number }) {
+export function RoundSession({
+  unitId,
+  roundId,
+  steps,
+  next,
+  initialStep,
+}: {
+  unitId: string
+  roundId: string
+  steps: RoundStep[]
+  next: string | null
+  initialStep: number
+}) {
   const t = useTranslations()
   const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length ? initialStep - 1 : 0))
   const { prepare } = useRunner()
@@ -22,8 +35,22 @@ export function RoundSession({ steps, next, initialStep }: { steps: RoundStep[];
     if (hasWrite) prepare()
   }, [hasWrite, prepare])
 
+  // 진도 저장 (웹 앱 2). 실패해도 학습은 막지 않는다.
+  function save(to: number) {
+    const p = to < steps.length ? saveStepAction(unitId, roundId, to + 1) : completeRoundAction(unitId, roundId)
+    p.catch((e: unknown) => console.warn('progress not saved', e))
+  }
+
+  // 회차를 연 것도 "마지막 위치"다.
+  const initialIndex = useState(index)[0]
+  useEffect(() => {
+    save(initialIndex)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 열 때 한 번
+  }, [])
+
   function go(to: number) {
     setIndex(to)
+    save(to)
     const url = new URL(window.location.href)
     if (to < steps.length) url.searchParams.set('step', String(to + 1))
     else url.searchParams.delete('step')

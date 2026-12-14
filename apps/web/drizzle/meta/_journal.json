@@ -8,6 +8,13 @@
       "when": 1797238631554,
       "tag": "0000_tiny_tusk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797239046478,
+      "tag": "0001_rainy_titanium_man",
+      "breakpoints": true
     }
   ]
 }

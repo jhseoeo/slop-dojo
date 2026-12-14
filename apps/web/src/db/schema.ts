@@ -1,2 +1,36 @@
 // 앱 테이블 (진도, 시도 기록, 채점 사용량). 인증 테이블은 auth-schema.ts.
-export {}
+import { bigserial, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
+import { user } from './auth-schema.ts'
+
+// 회차별 진행. 마지막으로 연 회차(updatedAt 최신)가 "이어서 하기" 위치다.
+export const roundProgress = pgTable(
+  'round_progress',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    unitId: text('unit_id').notNull(),
+    roundId: text('round_id').notNull(),
+    step: integer('step').notNull(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.unitId, t.roundId] })],
+)
+
+// 문제 시도 기록. 웹 앱 3의 숙련도·간격 반복이 이걸 읽는다.
+export const attempt = pgTable(
+  'attempt',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    problemId: text('problem_id').notNull(),
+    type: text('type').notNull(),
+    result: text('result').notNull(), // 'correct' | 'partial' | 'wrong'
+    detail: jsonb('detail'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('attempt_user_created_idx').on(t.userId, t.createdAt)],
+)

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
+import { recordAttemptAction } from '@/progress/actions'
 import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
@@ -48,7 +49,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
     [runner],
   )
 
-  async function start(call: () => Promise<RunOutcome | TestOutcome>) {
+  async function start(call: () => Promise<RunOutcome | TestOutcome>, tested = false) {
     prepare()
     busyRef.current = true
     setBusy(true)
@@ -56,6 +57,11 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       const r = await call()
       if (r.kind === 'cancelled') return
       setShown({ outcome: r })
+      // "테스트" 결과만 시도로 남긴다. 실행기 오류(받기 실패 등)는 남기지 않는다.
+      if (tested && (r.kind === 'tested' || r.kind === 'compile-error')) {
+        const result = r.kind === 'tested' && r.allPassed ? 'correct' : 'wrong'
+        recordAttemptAction({ problemId: view.id, result }).catch((e: unknown) => console.warn('attempt not saved', e))
+      }
       if (r.kind === 'tested' && r.allPassed) setExplain(true)
     } catch (e) {
       setShown({ error: e })
@@ -101,7 +107,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         <button type="button" disabled={busy} onClick={() => start(() => runner.run(files))} className="btn">
           {t('run')}
         </button>
-        <button type="button" disabled={busy} onClick={() => start(() => runner.test(files, view.tests))} className="btn btn-primary">
+        <button type="button" disabled={busy} onClick={() => start(() => runner.test(files, view.tests), true)} className="btn btn-primary">
           {t('grade')}
         </button>
         {busy && (
