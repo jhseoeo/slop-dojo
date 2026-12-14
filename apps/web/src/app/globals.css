@@ -72,13 +72,15 @@
 :root {
   color-scheme: light dark;
 }
-body {
-  background: var(--c-page);
-  color: var(--c-ink);
-}
-:focus-visible {
-  outline: 2px solid var(--c-blue-pencil);
-  outline-offset: 2px;
+@layer base {
+  body {
+    background: var(--c-page);
+    color: var(--c-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-blue-pencil);
+    outline-offset: 2px;
+  }
 }
 
 /* shiki 듀얼 테마: 인라인 color는 밝은 테마, --shiki-dark는 어두운 테마 */
@@ -88,225 +90,230 @@ body {
   }
 }
 
-/* 지문·해설 Markdown. 한 줄은 68ch를 넘기지 않는다 */
-.markdown {
-  max-width: 68ch;
-  line-height: 1.75;
-}
-.markdown > * + * {
-  margin-top: 0.75rem;
-}
-.markdown ul {
-  list-style: disc;
-  padding-left: 1.5rem;
-}
-.markdown ol {
-  list-style: decimal;
-  padding-left: 1.5rem;
-}
-.markdown li + li {
-  margin-top: 0.25rem;
-}
-.markdown strong {
-  font-weight: 600;
-}
-.markdown :not(pre) > code {
-  border-radius: 4px;
-  border: 1px solid var(--c-rule);
-  background: var(--c-page);
-  padding: 0.05rem 0.3rem;
-  font-size: 0.875em;
-}
-.markdown pre {
-  overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid var(--c-rule);
-  background: var(--c-surface);
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  white-space: pre;
-}
+/* 컴포넌트 클래스는 components 레이어에 둔다: 같은 요소의 유틸리티(px-2, [animation:none] 등)가 이긴다. */
+@layer components {
+  /* 지문·해설 Markdown. 한 줄은 68ch를 넘기지 않는다 */
+  .markdown {
+    max-width: 68ch;
+    line-height: 1.75;
+  }
+  .markdown > * + * {
+    margin-top: 0.75rem;
+  }
+  .markdown ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .markdown ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .markdown li + li {
+    margin-top: 0.25rem;
+  }
+  .markdown strong {
+    font-weight: 600;
+  }
+  .markdown :not(pre) > code {
+    border-radius: 4px;
+    border: 1px solid var(--c-rule);
+    background: var(--c-page);
+    padding: 0.05rem 0.3rem;
+    font-size: 0.875em;
+  }
+  .markdown pre {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--c-rule);
+    background: var(--c-surface);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    white-space: pre;
+  }
 
-/* 버튼과 실행 결과. 손에 쥐는 것은 4px, 종이는 8px */
-.btn {
-  border-radius: 4px;
-  border: 1px solid var(--c-rule);
-  background: transparent;
-  padding: 0.375rem 0.875rem;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  transition: background-color 100ms ease-out;
-}
-.btn:hover:enabled {
-  background: var(--c-page);
-}
-.btn:disabled {
-  opacity: 0.4;
-}
-.btn-primary {
-  border-color: var(--c-ink);
-  background: var(--c-ink);
-  color: var(--c-surface);
-}
-.btn-primary:hover:enabled {
-  background: color-mix(in oklab, var(--c-ink) 85%, var(--c-surface));
-}
-.output {
-  max-height: 20rem;
-  overflow: auto;
-  white-space: pre;
-  border-radius: 8px;
-  border: 1px solid var(--c-rule);
-  background: var(--c-surface);
-  padding: 0.75rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-/* 코드 줄 상태 (DESIGN.md Components). 배경색으로만 표시하고 글자색은 shiki 그대로 둔다.
-   표시(형광펜)는 ::before가 왼쪽에서 오른쪽으로 그어진다. */
-.code-line {
-  position: relative;
-  isolation: isolate;
-  transition: background-color 100ms ease-out;
-}
-.code-line[data-state="partial"] {
-  background: var(--c-highlighter);
-}
-.code-line[data-state="correct"] {
-  background: var(--c-jade-tint);
-  animation: catch 320ms ease-out;
-}
-.code-line[data-state="wrong"] {
-  background: var(--c-red-pen-tint);
-}
-.code-line[data-state="neutral"] {
-  background: var(--c-rule);
-}
-.code-line[data-state="answer"] {
-  background: var(--c-blue-pencil-tint);
-}
-.code-line[data-state="selected"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--c-highlighter);
-  transform-origin: left;
-  animation: stroke 180ms var(--ease-out-expo);
-}
-button.code-line[data-state="none"]:hover {
-  background: color-mix(in oklab, var(--c-highlighter) 35%, transparent);
-}
-@keyframes stroke {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-/* 잡은 줄: 왼쪽 가장자리에 초록 줄이 한 번 그어진다 */
-@keyframes catch {
-  from {
-    box-shadow: inset 4px 0 0 var(--c-jade);
-  }
-  to {
-    box-shadow: inset 0 0 0 transparent;
-  }
-}
-/* 줄 끝 글자: 잡았다 도장, 놓친 곳 */
-.line-note {
-  margin-left: auto;
-  padding: 0 0.75rem;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.stamp {
-  display: inline-block;
-  color: var(--c-jade);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
-  text-shadow: 0 1px 2px color-mix(in oklab, var(--c-jade) 25%, transparent);
-  animation: catch-stamp 320ms var(--ease-overshoot) both;
-}
-@keyframes catch-stamp {
-  from {
-    opacity: 0;
-    transform: scale(1.15);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* 손맛 (설계 3.8): 정답 보기 튀어 오름, 테스트 항목 차례로 켜짐, 콤보 */
-@keyframes pop {
-  from {
-    transform: scale(1.15);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-.pop {
-  animation: pop 320ms var(--ease-overshoot);
-}
-@keyframes light-up {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.light-up {
-  animation: light-up 120ms ease-out both;
-  animation-delay: calc(var(--i, 0) * 150ms);
-}
-.combo {
-  display: inline-block;
-  border-radius: 9999px;
-  padding: 0.125rem 0.75rem;
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: var(--c-jade-tint);
-  color: var(--c-jade);
-  animation: combo-bump 200ms var(--ease-out-expo);
-}
-.combo-hot {
-  font-size: 16px;
-}
-.combo-blaze {
-  font-size: 18px;
-  background: var(--c-jade);
-  color: var(--c-surface);
-}
-@keyframes combo-bump {
-  from {
-    opacity: 0;
-    transform: translateY(40%);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .code-line,
-  .code-line::before,
-  .stamp,
-  .pop,
-  .light-up,
-  .combo,
+  /* 버튼과 실행 결과. 손에 쥐는 것은 4px, 종이는 8px */
   .btn {
+    border-radius: 4px;
+    border: 1px solid var(--c-rule);
+    background: transparent;
+    padding: 0.375rem 0.875rem;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: background-color 100ms ease-out;
+  }
+  .btn:hover:enabled {
+    background: var(--c-page);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+  }
+  .btn-primary {
+    border-color: var(--c-ink);
+    background: var(--c-ink);
+    color: var(--c-surface);
+  }
+  .btn-primary:hover:enabled {
+    background: color-mix(in oklab, var(--c-ink) 85%, var(--c-surface));
+  }
+  .output {
+    max-height: 20rem;
+    overflow: auto;
+    white-space: pre;
+    border-radius: 8px;
+    border: 1px solid var(--c-rule);
+    background: var(--c-surface);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* 코드 줄 상태 (DESIGN.md Components). 배경색으로만 표시하고 글자색은 shiki 그대로 둔다.
+     표시(형광펜)는 ::before가 왼쪽에서 오른쪽으로 그어진다. */
+  .code-line {
+    position: relative;
+    isolation: isolate;
+    transition: background-color 100ms ease-out;
+  }
+  .code-line[data-state="partial"] {
+    background: var(--c-highlighter);
+  }
+  .code-line[data-state="correct"] {
+    background: var(--c-jade-tint);
+    animation: catch 320ms ease-out;
+  }
+  .code-line[data-state="wrong"] {
+    background: var(--c-red-pen-tint);
+  }
+  .code-line[data-state="neutral"] {
+    background: var(--c-rule);
+  }
+  .code-line[data-state="answer"] {
+    background: var(--c-blue-pencil-tint);
+  }
+  .code-line[data-state="selected"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-highlighter);
+    transform-origin: left;
+    animation: stroke 180ms var(--ease-out-expo);
+  }
+  button.code-line[data-state="none"]:hover {
+    background: var(--c-page);
+  }
+  /* 줄은 가로 스크롤 상자 안에 있어 바깥 링이 잘린다 */
+  .code-line:focus-visible {
+    outline-offset: -2px;
+  }
+  @keyframes stroke {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  /* 잡은 줄: 왼쪽 가장자리에 초록 줄이 한 번 그어진다 */
+  @keyframes catch {
+    from {
+      box-shadow: inset 4px 0 0 var(--c-jade);
+    }
+    to {
+      box-shadow: inset 0 0 0 transparent;
+    }
+  }
+  /* 줄 끝 글자: 잡았다 도장, 놓친 곳 */
+  .line-note {
+    margin-left: auto;
+    padding: 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .stamp {
+    display: inline-block;
+    color: var(--c-jade);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 1px 2px color-mix(in oklab, var(--c-jade) 25%, transparent);
+    animation: catch-stamp 320ms var(--ease-overshoot) both;
+  }
+  @keyframes catch-stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* 손맛 (설계 3.8): 정답 보기 튀어 오름, 테스트 항목 차례로 켜짐, 콤보 */
+  @keyframes pop {
+    from {
+      transform: scale(1.15);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  .pop {
+    animation: pop 320ms var(--ease-overshoot);
+  }
+  @keyframes light-up {
+    from {
+      opacity: 0.15;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .light-up {
+    animation: light-up 120ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 150ms);
+  }
+  .combo {
+    display: inline-block;
+    border-radius: 9999px;
+    padding: 0.125rem 0.75rem;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--c-jade-tint);
+    color: var(--c-jade);
+    animation: combo-bump 200ms var(--ease-out-expo);
+  }
+  .combo-hot {
+    font-size: 16px;
+  }
+  .combo-blaze {
+    font-size: 18px;
+    background: var(--c-jade);
+    color: var(--c-surface);
+  }
+  @keyframes combo-bump {
+    from {
+      opacity: 0;
+      transform: translateY(40%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* 움직임 줄이기: 모든 애니메이션과 전환을 끈다 (색만 바뀐다) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
     animation: none !important;
     transition: none !important;
   }

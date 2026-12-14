@@ -43,3 +43,23 @@ test('line states use the pen colors', async ({ page }) => {
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
   expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(221, 243, 234)')
 })
+
+test('code line focus ring stays inside the line', async ({ page }) => {
+  await page.goto('/learn/basics/maps?step=4')
+  await line(page, 18).focus()
+  expect(await line(page, 18).evaluate((e) => getComputedStyle(e).outlineOffset)).toBe('-2px')
+})
+
+test('reduced motion turns off transitions too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const link = page.getByRole('link', { name: /맵/ }).first()
+  expect(await link.evaluate((e) => getComputedStyle(e).transitionDuration)).toBe('0s')
+})
+
+test('utilities on a component class win (small remove button)', async ({ page }) => {
+  await page.goto('/learn/basics/maps?step=4')
+  await line(page, 18).click()
+  const remove = page.locator('[data-rail-item="18"]').getByRole('button', { name: '지우기' })
+  expect(await remove.evaluate((e) => getComputedStyle(e).fontSize)).toBe('12px')
+})

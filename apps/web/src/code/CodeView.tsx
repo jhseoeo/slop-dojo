@@ -62,7 +62,7 @@ export function CodeView({
               data-state={state}
               aria-pressed={state !== 'none'}
               onClick={() => onLineClick(n)}
-              className="code-line flex w-full min-w-max cursor-pointer items-center text-left focus-visible:outline-offset-[-2px]"
+              className="code-line flex w-full min-w-max cursor-pointer items-center text-left"
             >
               {content}
             </button>
