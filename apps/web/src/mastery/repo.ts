@@ -1,8 +1,9 @@
 // 숙련도 저장. 시도 기록과 숙련도 갱신은 한 트랜잭션이다.
-import { and, eq, inArray } from 'drizzle-orm'
-import type { BundledProblem } from '../content/build.ts'
+import { and, eq, gt, inArray, isNotNull, max } from 'drizzle-orm'
+import type { BundledProblem, ContentBundle } from '../content/build.ts'
+import type { Round } from '../content/schema.ts'
 import type { Db } from '../db/client.ts'
-import { attempt, skill } from '../db/schema.ts'
+import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
 import { applyOutcome, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
 
@@ -62,4 +63,47 @@ export async function recordAndLearn(
 export async function getSkills(db: Db, userId: string): Promise<SkillState[]> {
   const rows = await db.select().from(skill).where(eq(skill.userId, userId)).orderBy(skill.kind, skill.tagId)
   return rows.map(toState)
+}
+
+// 배운 개념 = 끝낸 회차의 개념 ∪ 지금 회차의 개념 ∪ 한 번이라도 센 개념 (설계 3.6 선행 개념 판단).
+export async function getLearnedConcepts(db: Db, userId: string, content: ContentBundle, current: Round): Promise<Set<string>> {
+  const learned = new Set(current.concepts)
+  const done = await db
+    .select({ unitId: roundProgress.unitId, roundId: roundProgress.roundId })
+    .from(roundProgress)
+    .where(and(eq(roundProgress.userId, userId), isNotNull(roundProgress.completedAt)))
+  for (const d of done) {
+    const r = content.curriculum.units.find((u) => u.id === d.unitId)?.rounds.find((r) => r.id === d.roundId)
+    for (const c of r?.concepts ?? []) learned.add(c)
+  }
+  const counted = await db
+    .select({ tagId: skill.tagId })
+    .from(skill)
+    .where(and(eq(skill.userId, userId), eq(skill.kind, 'concept'), gt(skill.count, 0)))
+  for (const c of counted) learned.add(c.tagId)
+  return learned
+}
+
+export async function getLastAttempts(db: Db, userId: string): Promise<Map<string, Date>> {
+  const rows = await db
+    .select({ problemId: attempt.problemId, at: max(attempt.createdAt) })
+    .from(attempt)
+    .where(eq(attempt.userId, userId))
+    .groupBy(attempt.problemId)
+  return new Map(rows.flatMap((r) => (r.at ? [[r.problemId, new Date(r.at)] as const] : [])))
+}
+
+export async function getRoundExtras(db: Db, userId: string, unitId: string, roundId: string): Promise<string[] | null> {
+  const [row] = await db
+    .select({ problems: roundExtras.problems })
+    .from(roundExtras)
+    .where(and(eq(roundExtras.userId, userId), eq(roundExtras.unitId, unitId), eq(roundExtras.roundId, roundId)))
+  return row ? row.problems : null
+}
+
+export async function setRoundExtras(db: Db, userId: string, unitId: string, roundId: string, problems: string[]): Promise<void> {
+  await db
+    .insert(roundExtras)
+    .values({ userId, unitId, roundId, problems })
+    .onConflictDoUpdate({ target: [roundExtras.userId, roundExtras.unitId, roundExtras.roundId], set: { problems, createdAt: new Date() } })
 }

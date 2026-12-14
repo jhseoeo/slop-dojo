@@ -25,7 +25,9 @@
   "round": {
     "done": "Round Complete",
     "nextRound": "Next Round",
-    "backToList": "Back to Units"
+    "backToList": "Back to Units",
+    "review": "Recap",
+    "prereqHint": "Good to learn first:"
   },
   "card": {
     "output": "Output"

@@ -7,7 +7,8 @@ import type { ProblemView } from '@/content/views'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
 
-export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode }
+// extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
+export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode; extra?: boolean }
 
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
@@ -62,7 +63,12 @@ export function RoundSession({
   return (
     <div className="space-y-6">
       {steps.map((s, i) => (
-        <div key={s.id} hidden={i !== index} data-step={s.id}>
+        <div key={s.id} hidden={i !== index} data-step={s.id} data-extra={s.extra || undefined}>
+          {s.extra && (
+            <p className="mb-4 inline-block rounded bg-sky-100 px-2 py-0.5 text-sm text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+              {t('round.review')}
+            </p>
+          )}
           {s.node}
         </div>
       ))}

@@ -3,7 +3,8 @@ import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import { getSkills, recordAndLearn } from '@/mastery/repo'
+import { getLastAttempts, getLearnedConcepts, getRoundExtras, getSkills, recordAndLearn, setRoundExtras } from '@/mastery/repo'
+import { completeRound, getHomeProgress, saveStep } from '@/progress/repo'
 import { fakeGrader } from '@/review/fake'
 import { gradeReviewForUser } from '@/review/service'
 import { testDb } from './helpers/db.ts'
@@ -67,4 +68,36 @@ test('review service reports learned', async () => {
   expect(r.learned).toEqual([{ pitfallId: 'nil-map-write', name: expect.any(String), event: 'first' }])
   const again = await gradeReviewForUser(deps, uid, input, 'ko')
   expect(again.learned).toEqual([])
+})
+
+test('round extras round-trip and stay per round', async () => {
+  expect(await getRoundExtras(db, uid, 'basics', 'maps')).toBeNull()
+  await setRoundExtras(db, uid, 'basics', 'maps', ['quiz.maps.002'])
+  await setRoundExtras(db, uid, 'basics', 'maps', ['review.nil-map-write.001', 'quiz.maps.002'])
+  expect(await getRoundExtras(db, uid, 'basics', 'maps')).toEqual(['review.nil-map-write.001', 'quiz.maps.002'])
+  expect(await getRoundExtras(db, uid, 'basics', 'maps-draft')).toBeNull()
+  // 덧붙인 문제를 고르는 것만으로는 "이어서 하기" 위치가 생기지 않는다
+  expect((await getHomeProgress(db, uid)).last).toBeNull()
+})
+
+test('learned concepts include completed rounds, the current round and counted concepts', async () => {
+  const round = (id: string, concepts: string[]) => ({ id, concepts, card: 'card.maps.001', practice: [], assessment: [] })
+  const c = {
+    ...content,
+    curriculum: { units: [{ id: 'u', title: { ko: '' }, rounds: [round('a', ['slices']), round('b', ['structs']), round('c', ['errors'])] }] },
+  } as ContentBundle
+  await completeRound(db, uid, 'u', 'a')
+  await saveStep(db, uid, 'u', 'b', 1) // 열기만 하고 안 끝냄
+  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'correct' }, T0)
+  const goQuiz = { ...content.problems['quiz.maps.001']!, id: 'quiz.goroutines.001', concepts: ['goroutines'] }
+  await recordAndLearn(db, uid, goQuiz, { result: 'wrong' }, T0) // 틀리기만 한 개념(count 0)은 아님
+  const learned = await getLearnedConcepts(db, uid, c, round('c', ['errors']))
+  expect([...learned].sort()).toEqual(['errors', 'maps', 'slices'])
+})
+
+test('last attempts keep the latest time per problem', async () => {
+  const later = new Date(T0.getTime() + 3600_000)
+  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'wrong' }, T0)
+  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'correct' }, later)
+  expect(await getLastAttempts(db, uid)).toEqual(new Map([['quiz.maps.001', later]]))
 })
