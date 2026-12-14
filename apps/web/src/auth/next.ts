@@ -12,5 +12,7 @@ export function safeNext(raw: string | null | undefined): string {
     return '/'
   }
   if (u.origin !== BASE) return '/'
-  return u.pathname + u.search + u.hash
+  // 점 경로를 정리하면 "/.//evil" → "//evil"이 될 수 있으므로 돌려줄 값을 다시 본다.
+  const out = u.pathname + u.search + u.hash
+  return out.startsWith('//') ? '/' : out
 }
