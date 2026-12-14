@@ -28,7 +28,8 @@
     "nextRound": "Next Round",
     "backToList": "Back to Units",
     "review": "Recap",
-    "prereqHint": "Good to learn first:"
+    "prereqHint": "Good to learn first:",
+    "combo": "Combo ×{n}"
   },
   "card": {
     "output": "Output"

@@ -6,6 +6,7 @@ import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
+import { useCombo } from './combo'
 
 type Result = 'correct' | 'wrong' | 'answer' | 'none'
 
@@ -13,6 +14,7 @@ type Result = 'correct' | 'wrong' | 'answer' | 'none'
 export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }> }) {
   const t = useTranslations('quiz')
   const [picked, setPicked] = useState<number | null>(null)
+  const { report } = useCombo()
   const resultOf = (i: number): Result => {
     if (picked === null) return 'none'
     if (i === view.answer) return i === picked ? 'correct' : 'answer'
@@ -20,6 +22,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
   }
   function pick(i: number) {
     setPicked(i)
+    report(i === view.answer ? 'correct' : 'wrong')
     recordAttemptAction({ problemId: view.id, result: i === view.answer ? 'correct' : 'wrong' }).catch((e: unknown) =>
       console.warn('attempt not saved', e),
     )
@@ -45,7 +48,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
             disabled={picked !== null}
             data-result={resultOf(i)}
             onClick={() => pick(i)}
-            className={`rounded-lg border-2 px-4 py-3 text-left enabled:hover:bg-zinc-50 dark:enabled:hover:bg-zinc-900 ${style[resultOf(i)]}`}
+            className={`rounded-lg border-2 px-4 py-3 text-left enabled:hover:bg-zinc-50 dark:enabled:hover:bg-zinc-900 ${style[resultOf(i)]} ${resultOf(i) === 'correct' ? 'pop' : ''}`}
           >
             <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">
               {c}

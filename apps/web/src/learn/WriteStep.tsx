@@ -4,10 +4,11 @@ import { go } from '@codemirror/lang-go'
 import { DEFAULT_TIMEOUT_MS, type RunOutcome, type SourceFile, type TestOutcome } from '@prolang/go-runner'
 import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
+import { useCombo } from './combo'
 import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
@@ -39,6 +40,8 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const [shown, setShown] = useState<Shown>(null)
   const [explain, setExplain] = useState(false)
   const busyRef = useRef(false)
+  const passedRef = useRef(false)
+  const { report } = useCombo()
   const dark = usePrefersDark()
 
   // 다른 화면으로 가면 진행 중인 실행을 멈춘다.
@@ -62,7 +65,12 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         const result = r.kind === 'tested' && r.allPassed ? 'correct' : 'wrong'
         recordAttemptAction({ problemId: view.id, result }).catch((e: unknown) => console.warn('attempt not saved', e))
       }
-      if (r.kind === 'tested' && r.allPassed) setExplain(true)
+      if (r.kind === 'tested' && r.allPassed) {
+        setExplain(true)
+        // 콤보는 처음 통과할 때만 올린다. 실패한 실행은 코드를 고쳐 가는 과정이라 콤보를 끊지 않는다.
+        if (!passedRef.current) report('correct')
+        passedRef.current = true
+      }
     } catch (e) {
       setShown({ error: e })
     } finally {
@@ -172,10 +180,11 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
               : t('someFailed', { failed: outcome.tests.filter((c) => !c.passed).length, total: outcome.tests.length })}
           </p>
           <ul className="space-y-1">
-            {outcome.tests.map((c) => {
+            {outcome.tests.map((c, i) => {
               const status = c.passed ? 'pass' : c.skipped ? 'skip' : 'fail'
               return (
-                <li key={c.name} data-testid="test-result" className="text-sm">
+                // 테스트 항목이 하나씩 켜진다 (설계 3.8)
+                <li key={c.name} data-testid="test-result" className="light-up text-sm" style={{ '--i': i } as CSSProperties}>
                   <span
                     data-status={status}
                     className={`mr-2 inline-block w-14 rounded px-1 text-center text-xs ${

@@ -28,7 +28,8 @@
     "nextRound": "다음 회차",
     "backToList": "단원 목록으로",
     "review": "복습",
-    "prereqHint": "먼저 배우면 좋은 것:"
+    "prereqHint": "먼저 배우면 좋은 것:",
+    "combo": "콤보 ×{n}"
   },
   "card": {
     "output": "실행 결과"

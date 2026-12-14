@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
+import { useCombo } from './combo'
 
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
 export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode; extra?: boolean }
@@ -29,6 +30,7 @@ export function RoundSession({
   const t = useTranslations()
   const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length ? initialStep - 1 : 0))
   const { prepare } = useRunner()
+  const { combo } = useCombo()
   const hasWrite = steps.some((s) => s.type === 'write')
 
   // 설계 4.3: 학습자가 카드를 읽는 동안 실행기를 미리 받는다.
@@ -95,11 +97,21 @@ export function RoundSession({
         >
           {t('common.prev')}
         </button>
-        {!done && (
-          <span className="text-sm tabular-nums text-zinc-500">
-            {index + 1} / {steps.length}
+        <div className="flex items-center gap-3">
+          {!done && (
+            <span className="text-sm tabular-nums text-zinc-500">
+              {index + 1} / {steps.length}
+            </span>
+          )}
+          <span aria-live="polite">
+            {combo >= 2 && (
+              // key로 숫자가 바뀔 때마다 다시 붙여 pop 애니메이션을 다시 튼다
+              <span key={combo} data-combo className={`combo ${combo >= 10 ? 'combo-blaze' : combo >= 5 ? 'combo-hot' : ''}`}>
+                {t('round.combo', { n: combo })}
+              </span>
+            )}
           </span>
-        )}
+        </div>
         <button
           type="button"
           disabled={done}

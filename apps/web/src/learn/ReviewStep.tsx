@@ -7,7 +7,8 @@ import { CodeView, type LineState } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { gradeReview } from '@/review/actions'
-import { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
+import { MAX_MARKS, MAX_REASON, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
+import { useCombo } from './combo'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
 
@@ -20,6 +21,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const [failed, setFailed] = useState(false)
   const [expiredNext, setExpiredNext] = useState<string | null>(null)
   const [showMissing, setShowMissing] = useState(false)
+  const { report } = useCombo()
 
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
 
@@ -59,7 +61,10 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     try {
       const r = await gradeReview({ problemId: view.id, marks })
       if ('error' in r) setExpiredNext(window.location.pathname + window.location.search)
-      else setResult(r)
+      else {
+        setResult(r)
+        report(summarizeMarks(r.marks, r.issues.length))
+      }
     } catch {
       setFailed(true)
     } finally {

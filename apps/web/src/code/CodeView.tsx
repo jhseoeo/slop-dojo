@@ -60,12 +60,12 @@ export function CodeView({
               data-state={state}
               aria-pressed={state !== 'none'}
               onClick={() => onLineClick(n)}
-              className={`flex w-full min-w-max text-left ${LINE_BG[state]} cursor-pointer hover:bg-amber-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-500 dark:hover:bg-amber-950/30`}
+              className={`flex w-full min-w-max text-left ${LINE_BG[state]} ${state === 'correct' ? 'line-catch' : ''} cursor-pointer hover:bg-amber-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-500 dark:hover:bg-amber-950/30`}
             >
               {content}
             </button>
           ) : (
-            <div key={n} data-line={n} data-state={state} className={`flex min-w-max ${LINE_BG[state]}`}>
+            <div key={n} data-line={n} data-state={state} className={`flex min-w-max ${LINE_BG[state]} ${state === 'correct' ? 'line-catch' : ''}`}>
               {content}
             </div>
           )
