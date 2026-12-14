@@ -10,4 +10,7 @@ test.each([
   ['/\\evil.example', '/'],
   ['https://evil.example', '/'],
   ['learn', '/'],
+  ['/\t/evil.example', '/'],
+  ['/\n/evil.example', '/'],
+  ['/x\\y', '/'],
 ])('safeNext(%j) = %j', (raw, want) => expect(safeNext(raw)).toBe(want))
