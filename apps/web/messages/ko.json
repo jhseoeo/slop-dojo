@@ -8,7 +8,8 @@
       "en": "English"
     },
     "localeSwitcher": "화면 언어",
-    "skipToMain": "본문으로 건너뛰기"
+    "skipToMain": "본문으로 건너뛰기",
+    "logout": "로그아웃"
   },
   "desktopOnly": {
     "title": "데스크톱에서 이용해 주세요",
@@ -79,5 +80,13 @@
     },
     "missingReason": "이유를 한 줄 써 주자",
     "submitting": "채점 중…"
+  },
+  "login": {
+    "title": "로그인",
+    "intro": "읽기 먼저 Go는 GitHub 계정으로 진도를 저장한다. 로그인하고 시작하자.",
+    "github": "GitHub로 계속하기",
+    "dev": "개발용 계정으로 로그인",
+    "pending": "로그인 중…",
+    "error": "로그인하지 못했다. 다시 시도하자."
   }
 }

@@ -1,5 +1,6 @@
 import { getLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { requirePageUser } from '@/auth/server'
 import { nextRound } from '@/content/nav'
 import { findRound, getContent, getProblem } from '@/content/server'
 import { pickText } from '@/content/text'
@@ -21,6 +22,7 @@ export default async function RoundPage({
 }) {
   const { unitId, roundId } = await params
   const { step } = await searchParams
+  await requirePageUser(`/learn/${unitId}/${roundId}`)
   const found = findRound(unitId, roundId)
   if (!found) notFound()
   const { unit, round } = found

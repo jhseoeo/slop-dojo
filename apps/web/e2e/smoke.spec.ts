@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Next.js 번들러가 실행기의 워커를 묶을 수 있는지, next start가 산출물을 그대로 보내는지 확인한다.
 

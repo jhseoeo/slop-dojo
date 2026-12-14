@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Vercel Web Interface Guidelines 검수에서 나온 동작들.
 test.use({ locale: 'ko-KR' })

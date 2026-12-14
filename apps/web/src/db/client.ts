@@ -1,4 +1,5 @@
 // DB 연결. DATABASE_URL이 있으면 Postgres(pg), 없으면 PGlite(프로세스 안 Postgres, 개발·e2e).
+import { mkdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
@@ -22,8 +23,14 @@ function open(): Holder {
     return { db: drizzlePg(new pg.Pool({ connectionString: env.DATABASE_URL }), { schema }) as unknown as Db }
   }
   if (env.NODE_ENV === 'production' && env.PROLANG_E2E !== '1') throw new Error('DATABASE_URL is required')
-  const pglite = new PGlite(env.PGLITE_DIR ?? '.data/pglite')
+  const pglite = openPglite(env.PGLITE_DIR ?? '.data/pglite')
   return { db: drizzlePglite(pglite, { schema }) as unknown as Db, pglite }
+}
+
+// PGlite는 폴더를 한 단계만 만든다. 위 폴더(.data)가 없으면 열리지 않으므로 먼저 만든다.
+export function openPglite(dir: string): PGlite {
+  if (!dir.includes('://')) mkdirSync(dir, { recursive: true })
+  return new PGlite(dir)
 }
 
 function holder(): Holder {

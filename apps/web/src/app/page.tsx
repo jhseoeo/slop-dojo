@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
+import { requirePageUser } from '@/auth/server'
 import { getContent } from '@/content/server'
 import { pickText } from '@/content/text'
 import type { Locale } from '@/i18n/locale'
@@ -7,6 +8,7 @@ import { roundLabel } from '@/learn/roundLabel'
 
 // 단원 목록. 권장 순서대로 번호를 붙이지만 어느 회차든 바로 열 수 있다 (설계 3.6 자유 이동).
 export default async function Home() {
+  await requirePageUser('/')
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('home')
   const { curriculum, concepts } = getContent()

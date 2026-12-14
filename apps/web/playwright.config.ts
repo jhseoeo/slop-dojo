@@ -13,7 +13,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `bash scripts/copy-artifacts.sh && export PROLANG_E2E=1 PROLANG_CONTENT_DIR=test/fixtures/content/go && pnpm build && pnpm start -p ${PORT}`,
+    command: `bash scripts/copy-artifacts.sh && export PROLANG_E2E=1 PROLANG_CONTENT_DIR=test/fixtures/content/go PROLANG_GRADER=fake PROLANG_DAILY_GRADES=3 PGLITE_DIR=memory:// BETTER_AUTH_URL=http://localhost:${PORT} BETTER_AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-00 && pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
     timeout: 300_000,

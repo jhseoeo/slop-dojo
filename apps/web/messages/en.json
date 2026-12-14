@@ -8,7 +8,8 @@
       "en": "English"
     },
     "localeSwitcher": "Language",
-    "skipToMain": "Skip to Main Content"
+    "skipToMain": "Skip to Main Content",
+    "logout": "Log Out"
   },
   "desktopOnly": {
     "title": "Please use a desktop browser",
@@ -79,5 +80,13 @@
     },
     "missingReason": "Add a one-line reason",
     "submitting": "Checking…"
+  },
+  "login": {
+    "title": "Log In",
+    "intro": "Read First Go saves your progress with your GitHub account. Log in to start.",
+    "github": "Continue with GitHub",
+    "dev": "Log In with Dev Account",
+    "pending": "Logging in…",
+    "error": "Could not log in. Please try again."
   }
 }
