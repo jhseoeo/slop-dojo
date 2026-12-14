@@ -13,7 +13,8 @@ export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode
 
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
-// 현재 단계는 URL(?step=, 1부터)에 담는다: 새로고침해도 그 자리에서 이어 간다. 범위 밖이면 처음.
+// 현재 단계는 URL(?step=, 1부터)에 담는다: 새로고침해도 그 자리에서 이어 간다. 단계 수 + 1은 마친 화면, 범위 밖이면 처음.
+// 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 서버가 덧붙인 복습 문제를 다시 고르지 않는다.
 export function RoundSession({
   unitId,
   roundId,
@@ -28,7 +29,7 @@ export function RoundSession({
   initialStep: number
 }) {
   const t = useTranslations()
-  const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length ? initialStep - 1 : 0))
+  const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length + 1 ? initialStep - 1 : 0))
   const { prepare } = useRunner()
   const { combo } = useCombo()
   const hasWrite = steps.some((s) => s.type === 'write')
@@ -55,8 +56,7 @@ export function RoundSession({
     setIndex(to)
     save(to)
     const url = new URL(window.location.href)
-    if (to < steps.length) url.searchParams.set('step', String(to + 1))
-    else url.searchParams.delete('step')
+    url.searchParams.set('step', String(to + 1))
     window.history.replaceState(null, '', url)
     window.scrollTo({ top: 0 }) // 숨겨 둔 단계를 바꿔 보여 주므로 스크롤이 그대로 남지 않게
   }

@@ -89,6 +89,15 @@ test('introduces at most one new pitfall, easiest first', () => {
   expect(pick([], ['maps', 'slices', 'goroutines'])).toEqual(['review.nil-map-write.002'])
 })
 
+test('a due tag that brings in a new pitfall uses up the new-pitfall slot', () => {
+  const tried = new Map([
+    ['quiz.maps.002', daysAgo(1)],
+    ['quiz.maps.003', daysAgo(1)],
+  ])
+  // 개념 maps 복습으로 처음 보는 함정 nil-map-write의 리뷰가 들어오면, slice-alias를 또 소개하지 않는다.
+  expect(pick([sk('concept', 'maps', daysAgo(1))], ['maps', 'slices'], tried)).toEqual(['review.nil-map-write.002'])
+})
+
 test('never returns cards, writes or round problems; caps at 2', () => {
   const skills = [
     ...seenPitfalls.filter((s) => s.tagId !== 'nil-map-write'),

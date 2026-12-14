@@ -1,9 +1,9 @@
 'use server'
 
 import { requireUser } from '@/auth/server'
-import { findRound, getProblem } from '@/content/server'
+import { findRound, getContent, getProblem } from '@/content/server'
 import { getDb } from '@/db/client'
-import { getRoundExtras, recordAndLearn } from '@/mastery/repo'
+import { recordAndLearn, storedRoundExtras } from '@/mastery/repo'
 import type { SkillEvent } from '@/mastery/rules'
 import { completeRound, saveStep } from './repo'
 
@@ -22,8 +22,7 @@ function stepCount(unitId: unknown, roundId: unknown): number {
 // 스케줄러가 덧붙인 복습 단계까지 센다.
 async function stepCountWithExtras(userId: string, unitId: string, roundId: string): Promise<number> {
   const base = stepCount(unitId, roundId)
-  const extras = await getRoundExtras(getDb(), userId, unitId, roundId)
-  return base + (extras ?? []).filter((id) => getProblem(id)).length
+  return base + (await storedRoundExtras(getDb(), userId, getContent(), unitId, roundId)).length
 }
 
 // 회차의 현재 단계(1부터). 학습 화면이 단계를 옮길 때마다 부른다.

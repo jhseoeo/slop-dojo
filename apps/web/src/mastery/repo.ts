@@ -1,11 +1,12 @@
 // 숙련도 저장. 시도 기록과 숙련도 갱신은 한 트랜잭션이다.
-import { and, eq, gt, inArray, isNotNull, max } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNotNull, max, sql } from 'drizzle-orm'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
 import type { Round } from '../content/schema.ts'
 import type { Db } from '../db/client.ts'
 import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
 import { applyOutcome, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
+import { pickExtras } from './schedule.ts'
 
 type SkillRow = typeof skill.$inferSelect
 
@@ -31,6 +32,9 @@ export async function recordAndLearn(
 ): Promise<SkillEvent[]> {
   const outcomes = outcomesFor(problem, a.result, a.issueResults)
   return db.transaction(async (tx) => {
+    // 사용자마다 한 번에 하나씩. 아직 없는 skill 행은 FOR UPDATE로 잠글 수 없어서, 탭 두 개에서 동시에 처음 기록하면
+    // 한쪽 갱신이 사라질 수 있다.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
     await tx
       .insert(attempt)
       .values({ userId, problemId: problem.id, type: problem.type, result: a.result, detail: a.detail ?? null, createdAt: now })
@@ -106,4 +110,29 @@ export async function setRoundExtras(db: Db, userId: string, unitId: string, rou
     .insert(roundExtras)
     .values({ userId, unitId, roundId, problems })
     .onConflictDoUpdate({ target: [roundExtras.userId, roundExtras.unitId, roundExtras.roundId], set: { problems, createdAt: new Date() } })
+}
+
+// 저장된 덧붙인 문제 중 지금 콘텐츠에 있는 것. 회차 화면과 단계 저장 검증이 같은 목록을 본다.
+export async function storedRoundExtras(db: Db, userId: string, content: ContentBundle, unitId: string, roundId: string): Promise<string[]> {
+  const ids = (await getRoundExtras(db, userId, unitId, roundId)) ?? []
+  return ids.filter((id) => Object.hasOwn(content.problems, id))
+}
+
+// 회차를 열 때의 덧붙인 문제 (설계 3.6). 새로 열면(resuming=false) 고르고 저장한다. 이어서 할 때는 저장한 것을 쓰고,
+// 저장한 게 없을 때만 고른다.
+export async function openRoundExtras(
+  db: Db,
+  userId: string,
+  content: ContentBundle,
+  unitId: string,
+  round: Round,
+  opts: { resuming: boolean; learned: Set<string>; now: Date },
+): Promise<string[]> {
+  if (opts.resuming && (await getRoundExtras(db, userId, unitId, round.id)) !== null) {
+    return storedRoundExtras(db, userId, content, unitId, round.id)
+  }
+  const [skills, lastAttempt] = await Promise.all([getSkills(db, userId), getLastAttempts(db, userId)])
+  const extras = pickExtras({ content, round, skills, lastAttempt, learned: opts.learned, now: opts.now })
+  await setRoundExtras(db, userId, unitId, round.id, extras)
+  return extras
 }

@@ -25,3 +25,12 @@ test('finished round is marked done on home', async ({ page }) => {
     await expect(page.locator('ol a[href="/learn/basics/maps"]').getByRole('img', { name: '완료' })).toBeVisible({ timeout: 1000 })
   }).toPass()
 })
+
+test('reloading the finished screen keeps it finished', async ({ page }) => {
+  await page.goto('/learn/basics/maps?step=4')
+  await page.getByRole('button', { name: '다음' }).click()
+  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+  await expect(page).toHaveURL(/\?step=5$/)
+  await page.reload()
+  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+})

@@ -3,7 +3,16 @@ import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import { getLastAttempts, getLearnedConcepts, getRoundExtras, getSkills, recordAndLearn, setRoundExtras } from '@/mastery/repo'
+import {
+  getLastAttempts,
+  getLearnedConcepts,
+  getRoundExtras,
+  getSkills,
+  openRoundExtras,
+  recordAndLearn,
+  setRoundExtras,
+  storedRoundExtras,
+} from '@/mastery/repo'
 import { completeRound, getHomeProgress, saveStep } from '@/progress/repo'
 import { fakeGrader } from '@/review/fake'
 import { gradeReviewForUser } from '@/review/service'
@@ -100,4 +109,40 @@ test('last attempts keep the latest time per problem', async () => {
   await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'wrong' }, T0)
   await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'correct' }, later)
   expect(await getLastAttempts(db, uid)).toEqual(new Map([['quiz.maps.001', later]]))
+})
+
+test('openRoundExtras picks and stores on a fresh open and reuses on resume', async () => {
+  const round = content.curriculum.units[0]!.rounds[0]!
+  const learned = new Set(['maps'])
+  // 회차에 없는 승인된 문제가 없으므로 새로 고르면 빈 목록이다. 저장된 목록을 심어 재사용을 본다.
+  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
+  expect(await getRoundExtras(db, uid, 'basics', round.id)).toEqual([])
+  await setRoundExtras(db, uid, 'basics', round.id, ['quiz.maps.001', 'quiz.gone.001'])
+  // 이어서 하기: 저장한 것을 그대로 (콘텐츠에서 빠진 문제는 버림)
+  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: true, learned, now: T0 })).toEqual(['quiz.maps.001'])
+  expect(await storedRoundExtras(db, uid, content, 'basics', round.id)).toEqual(['quiz.maps.001'])
+  // 새로 열기: 다시 고르고 덮어쓴다
+  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
+  expect(await storedRoundExtras(db, uid, content, 'basics', round.id)).toEqual([])
+})
+
+test('resuming without stored extras picks new ones', async () => {
+  const round = content.curriculum.units[0]!.rounds[0]!
+  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: true, learned: new Set(), now: T0 })).toEqual([])
+  expect(await getRoundExtras(db, uid, 'basics', round.id)).toEqual([])
+})
+
+test('line-only grading with a wrong mark does not count the catch', async () => {
+  const deps = { content, db, grader: fakeGrader, limit: 0, now: () => T0 } // 한도 0 → 줄 위치 채점
+  const marks = [
+    { file: 'main.go', line: 18, reason: 'x' },
+    { file: 'main.go', line: 5, reason: 'y' },
+  ]
+  const r = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks }, 'ko')
+  expect(r.mode).toBe('lines')
+  expect(r.learned).toEqual([])
+  expect((await getSkills(db, uid)).filter((s) => s.kind === 'pitfall')).toEqual([])
+  // 틀린 표시가 없으면 줄 위치 채점도 센다
+  const only = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks: [marks[0]!] }, 'ko')
+  expect(only.learned).toEqual([{ pitfallId: 'nil-map-write', name: expect.any(String), event: 'first' }])
 })

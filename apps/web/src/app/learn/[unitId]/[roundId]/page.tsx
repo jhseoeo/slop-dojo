@@ -14,8 +14,8 @@ import { ReviewStep } from '@/learn/ReviewStep'
 import { WriteStep } from '@/learn/WriteStep'
 import { RoundSession, type RoundStep } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
-import { getLastAttempts, getLearnedConcepts, getRoundExtras, getSkills, setRoundExtras } from '@/mastery/repo'
-import { missingPrereqs, pickExtras } from '@/mastery/schedule'
+import { getLearnedConcepts, openRoundExtras } from '@/mastery/repo'
+import { missingPrereqs } from '@/mastery/schedule'
 
 export default async function RoundPage({
   params,
@@ -38,13 +38,7 @@ export default async function RoundPage({
 
   // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
   const learned = await getLearnedConcepts(db, user.id, content, round)
-  let extras = resuming ? await getRoundExtras(db, user.id, unit.id, round.id) : null
-  if (extras === null) {
-    const [skills, lastAttempt] = await Promise.all([getSkills(db, user.id), getLastAttempts(db, user.id)])
-    extras = pickExtras({ content, round, skills, lastAttempt, learned, now: new Date() })
-    await setRoundExtras(db, user.id, unit.id, round.id, extras)
-  }
-  extras = extras.filter((id) => getProblem(id)) // 콘텐츠에서 빠진 문제는 버린다
+  const extras = await openRoundExtras(db, user.id, content, unit.id, round, { resuming, learned, now: new Date() })
   const missing = missingPrereqs(content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
