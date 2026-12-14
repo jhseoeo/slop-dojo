@@ -57,11 +57,11 @@ export default async function RoundPage({
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm text-zinc-500">{pickText(unit.title, locale)}</p>
-        <h1 className="text-2xl font-semibold text-balance">{roundLabel(round, content.concepts, locale)}</h1>
+        <p className="text-sm text-graphite">{pickText(unit.title, locale)}</p>
+        <h1 className="text-headline-lg text-balance">{roundLabel(round, content.concepts, locale)}</h1>
       </header>
       {missing.length > 0 && (
-        <aside data-prereq-hint className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950/40">
+        <aside data-prereq-hint className="max-w-prose rounded-lg border border-blue-pencil/40 bg-blue-pencil-tint px-4 py-3 text-sm">
           {t('prereqHint')}{' '}
           {missing.map((m, i) => (
             <span key={m.conceptId}>

@@ -12,11 +12,11 @@ export async function CardStep({ view }: { view: Extract<ProblemView, { type: 'c
         <CodeView key={f.name} file={f} />
       ))}
       <div>
-        <p className="mb-1 text-sm text-zinc-500">{t('output')}</p>
+        <p className="mb-1 text-sm text-graphite">{t('output')}</p>
         <pre
           data-testid="expected-output"
           translate="no"
-          className="whitespace-pre rounded-lg bg-zinc-100 px-4 py-3 font-mono text-sm dark:bg-zinc-900"
+          className="output"
         >
           {view.expectedOutput}
         </pre>

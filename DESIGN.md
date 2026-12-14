@@ -6,8 +6,8 @@ description: 코드를 읽고 문제를 짚는 훈련장의 디자인 시스템.
 
 # DESIGN.md — 읽기 먼저 Go
 
-> 상태: **초안 (제안)**. 아직 `apps/web`에 적용하지 않았다. 지금 화면은 Tailwind 회색 계열을 그때그때 고른 것이다.
-> 웹 앱 3(콤보·도감·손맛, 설계 문서 3.8)을 시작할 때 이 문서를 기준으로 토큰을 `globals.css`에 옮긴다.
+> 상태: **적용됨 (2026-12-15)**. 토큰은 `apps/web/src/app/globals.css`에 있다(색은 `--c-*` 변수와 `bg-page`·`text-ink` 같은 유틸리티).
+> 이 문서를 고치면 `globals.css`도 같이 고친다. Tailwind 기본 색과 `dark:` 변형은 `test/design-tokens.test.ts`가 막는다.
 > 형식: [DESIGN.md spec](https://github.com/google-labs-code/design.md) (alpha). YAML 블록이 기준값이고 산문은 그 이유다.
 
 ## Overview
@@ -123,7 +123,7 @@ typography:
 
 데스크톱 전용(1024px 이상, 설계 4.3). 왼쪽 정렬. 지문은 좁게, 코드는 넓게.
 
-리뷰 문제는 지금 "코드 아래에 표시 목록"이다. 다음 단계에서는 **표시한 줄 바로 옆**에 이유 칸을 두는 2단으로 바꾼다.
+리뷰 문제는 **표시한 줄 바로 옆**에 이유 칸을 두는 2단이다. 이유 칸이 겹치면 아래로 밀린다.
 리뷰 코멘트가 diff 줄 옆에 붙는 것과 같은 자리라 눈이 코드와 이유 사이를 오가지 않는다.
 
 ```

@@ -97,6 +97,10 @@
       "first": "New dex card: {name}",
       "mastered": "Mastered: {name}",
       "open": "Open dex"
+    },
+    "note": {
+      "caught": "Caught",
+      "missed": "Missed"
     }
   },
   "login": {

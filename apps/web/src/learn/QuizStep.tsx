@@ -28,10 +28,10 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
     )
   }
   const style: Record<Result, string> = {
-    none: 'border-zinc-200 dark:border-zinc-800',
-    correct: 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
-    answer: 'border-emerald-500 border-dashed',
-    wrong: 'border-rose-500 bg-rose-50 dark:bg-rose-950/40',
+    none: 'border-rule bg-surface',
+    correct: 'border-jade bg-jade-tint',
+    answer: 'border-jade border-dashed bg-surface',
+    wrong: 'border-red-pen bg-red-pen-tint',
   }
   return (
     <section className="space-y-6">
@@ -39,7 +39,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
       {view.code.map((f) => (
         <CodeView key={f.name} file={f} />
       ))}
-      <p className="text-sm text-zinc-500">{t('question')}</p>
+      <p className="text-sm text-graphite">{t('question')}</p>
       <div className="grid grid-cols-2 gap-3">
         {view.choices.map((c, i) => (
           <button
@@ -48,7 +48,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
             disabled={picked !== null}
             data-result={resultOf(i)}
             onClick={() => pick(i)}
-            className={`rounded-lg border-2 px-4 py-3 text-left enabled:hover:bg-zinc-50 dark:enabled:hover:bg-zinc-900 ${style[resultOf(i)]} ${resultOf(i) === 'correct' ? 'pop' : ''}`}
+            className={`rounded-lg border-2 px-4 py-3 text-left transition-colors enabled:hover:border-graphite ${style[resultOf(i)]} ${resultOf(i) === 'correct' ? 'pop' : ''}`}
           >
             <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">
               {c}
@@ -57,8 +57,8 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
         ))}
       </div>
       {picked !== null && (
-        <div role="status" className="space-y-3 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
-          <p className={`font-semibold ${picked === view.answer ? 'text-emerald-600' : 'text-rose-600'}`}>
+        <div role="status" className="space-y-3 rounded-lg border border-rule bg-surface p-4">
+          <p className={`font-semibold ${picked === view.answer ? 'text-jade' : 'text-red-pen'}`}>
             {picked === view.answer ? t('correct') : t('wrong')}
           </p>
           <Markdown source={view.explanation} />

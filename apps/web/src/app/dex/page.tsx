@@ -24,8 +24,8 @@ export default async function DexPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-balance">{t('title')}</h1>
-        <p className="text-zinc-500">{t('intro', { needed: MASTERY.needed })}</p>
+        <h1 className="text-headline-lg text-balance">{t('title')}</h1>
+        <p className="max-w-prose text-graphite">{t('intro', { needed: MASTERY.needed })}</p>
         <p className="font-semibold tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
       </header>
       <ul className="grid grid-cols-2 gap-4">
@@ -37,34 +37,30 @@ export default async function DexPage() {
               key={p.id}
               data-pitfall={p.id}
               data-state={state}
-              className={`space-y-2 rounded-lg border-2 p-4 ${
-                state === 'locked'
-                  ? 'border-dashed border-zinc-200 text-zinc-400 dark:border-zinc-800'
-                  : state === 'mastered'
-                    ? 'border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-950/40'
-                    : 'border-zinc-300 dark:border-zinc-700'
+              className={`space-y-2 rounded-lg border p-4 ${
+                state === 'locked' ? 'border-dashed border-rule text-graphite' : state === 'mastered' ? 'border-jade bg-surface' : 'border-rule bg-surface'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-semibold">{pickText(p.name, locale)}</h2>
+                <h2 className="text-headline-md">{pickText(p.name, locale)}</h2>
                 {state === 'mastered' && (
-                  <span className="shrink-0 rounded bg-amber-400 px-2 py-0.5 text-xs font-semibold text-amber-950">{t('mastered')}</span>
+                  <span className="stamp shrink-0 [animation:none]">{t('mastered')}</span>
                 )}
               </div>
               {state === 'locked' ? (
                 <p className="text-sm">{t('locked')}</p>
               ) : (
                 <>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{pickText(p.summary, locale)}</p>
+                  <p className="text-sm text-graphite">{pickText(p.summary, locale)}</p>
                   <p className="flex items-center gap-1.5 text-sm tabular-nums" aria-label={t('progressLabel', { count, needed: MASTERY.needed })}>
                     {Array.from({ length: MASTERY.needed }, (_, i) => (
                       <span
                         key={i}
                         aria-hidden
-                        className={`size-2.5 rounded-full ${i < count ? 'bg-emerald-500' : 'bg-zinc-200 dark:bg-zinc-700'}`}
+                        className={`size-2.5 rounded-full ${i < count ? 'bg-jade' : 'bg-rule'}`}
                       />
                     ))}
-                    <span aria-hidden className="ml-1 text-zinc-500">
+                    <span aria-hidden className="ml-1 text-graphite">
                       {count}/{MASTERY.needed}
                     </span>
                   </p>
