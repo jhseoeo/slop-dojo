@@ -9,7 +9,8 @@
     },
     "localeSwitcher": "화면 언어",
     "skipToMain": "본문으로 건너뛰기",
-    "logout": "로그아웃"
+    "logout": "로그아웃",
+    "dex": "도감"
   },
   "desktopOnly": {
     "title": "데스크톱에서 이용해 주세요",
@@ -90,7 +91,12 @@
       "error": "AI 채점을 하지 못해 줄 위치로만 채점했다."
     },
     "sessionExpired": "로그인이 풀렸다. 다시 로그인하자.",
-    "login": "로그인"
+    "login": "로그인",
+    "learned": {
+      "first": "도감에 새 카드: {name}",
+      "mastered": "마스터했다: {name}",
+      "open": "도감 보기"
+    }
   },
   "login": {
     "title": "로그인",
@@ -99,5 +105,13 @@
     "dev": "개발용 계정으로 로그인",
     "pending": "로그인 중…",
     "error": "로그인하지 못했다. 다시 시도하자."
+  },
+  "dex": {
+    "title": "함정 도감",
+    "intro": "AI가 짠 코드에서 자주 나오는 함정이다. 리뷰 문제에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
+    "summary": "잡은 함정 {caught}/{total} · 마스터 {mastered}",
+    "locked": "아직 못 잡았다",
+    "mastered": "마스터",
+    "progressLabel": "{needed}번 중 {count}번 잡음"
   }
 }

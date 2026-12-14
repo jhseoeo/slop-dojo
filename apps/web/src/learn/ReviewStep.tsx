@@ -148,6 +148,18 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       {result && (
         <div role="status" className="space-y-4">
           {result.fallback && <p className="text-sm text-zinc-500">{t(`fallback.${result.fallback}`)}</p>}
+          {result.learned.length > 0 && (
+            <div data-learned className="flex items-center gap-3 rounded-lg border-2 border-amber-400 px-4 py-3">
+              <ul className="flex-1 space-y-1 font-semibold">
+                {result.learned.map((l) => (
+                  <li key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}</li>
+                ))}
+              </ul>
+              <Link href="/dex" className="text-sm underline">
+                {t('learned.open')}
+              </Link>
+            </div>
+          )}
           {result.issues.map((is, k) => (
             <div key={k} className="space-y-2 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
               <p className="font-semibold">

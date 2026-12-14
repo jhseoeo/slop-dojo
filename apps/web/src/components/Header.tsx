@@ -13,6 +13,11 @@ export async function Header() {
         {t('appName')}
       </Link>
       <div className="flex items-center gap-4">
+        {user && (
+          <Link href="/dex" className="text-sm hover:text-zinc-600 dark:hover:text-zinc-300">
+            {t('dex')}
+          </Link>
+        )}
         <LocaleSwitcher />
         {user && <UserMenu name={user.name} image={user.image} />}
       </div>
