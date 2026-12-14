@@ -47,3 +47,39 @@ export const gradingUsage = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
 )
+
+// 개념·함정별 숙련도 (설계 3.5, 7). 규칙은 src/mastery/rules.ts.
+export const skill = pgTable(
+  'skill',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(), // 'concept' | 'pitfall'
+    tagId: text('tag_id').notNull(),
+    count: integer('count').notNull().default(0),
+    problems: jsonb('problems').$type<string[]>().notNull().default([]),
+    lastCountedAt: timestamp('last_counted_at', { withTimezone: true }),
+    dueAt: timestamp('due_at', { withTimezone: true }),
+    firstCaughtAt: timestamp('first_caught_at', { withTimezone: true }),
+    masteredAt: timestamp('mastered_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.kind, t.tagId] })],
+)
+
+// 회차를 열 때 스케줄러가 덧붙인 복습 문제 (설계 3.6). 새로고침·이어서 하기에서 같은 문제가 나오게 저장한다.
+// round_progress와 따로 두는 것은 고르기만 해도 "마지막 위치"(updatedAt)가 바뀌지 않게 하려는 것.
+export const roundExtras = pgTable(
+  'round_extras',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    unitId: text('unit_id').notNull(),
+    roundId: text('round_id').notNull(),
+    problems: jsonb('problems').$type<string[]>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.unitId, t.roundId] })],
+)

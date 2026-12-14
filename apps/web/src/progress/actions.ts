@@ -3,7 +3,9 @@
 import { requireUser } from '@/auth/server'
 import { findRound, getProblem } from '@/content/server'
 import { getDb } from '@/db/client'
-import { completeRound, recordAttempt, saveStep } from './repo'
+import { recordAndLearn } from '@/mastery/repo'
+import type { SkillEvent } from '@/mastery/rules'
+import { completeRound, saveStep } from './repo'
 
 function badInput(): Error {
   return new Error('E_BAD_INPUT')
@@ -32,10 +34,11 @@ export async function completeRoundAction(unitId: string, roundId: string): Prom
 }
 
 // 퀴즈·쓰기 결과는 브라우저가 채점하므로 클라이언트가 알린다. 리뷰는 서버 채점이 직접 남긴다.
-export async function recordAttemptAction(a: { problemId: string; result: 'correct' | 'wrong' }): Promise<void> {
+// 숙련도 변화(SkillEvent)를 돌려준다.
+export async function recordAttemptAction(a: { problemId: string; result: 'correct' | 'wrong' }): Promise<SkillEvent[]> {
   const user = await requireUser()
   const problem = typeof a?.problemId === 'string' ? getProblem(a.problemId) : undefined
   if (!problem || (problem.type !== 'quiz' && problem.type !== 'write')) throw badInput()
   if (a.result !== 'correct' && a.result !== 'wrong') throw badInput()
-  await recordAttempt(getDb(), user.id, { problemId: problem.id, type: problem.type, result: a.result })
+  return recordAndLearn(getDb(), user.id, problem, { result: a.result })
 }

@@ -1,0 +1,90 @@
+// 숙련도 규칙 (설계 3.5): 개념·함정 하나를 서로 다른 문제에서, 시간 간격을 두고 needed번 맞히면 마스터.
+// 순수 함수만 둔다. 저장은 repo.ts.
+import type { BundledProblem } from '../content/build.ts'
+import type { AttemptResult } from '../progress/repo.ts'
+
+// 설계 10장: 숫자는 만드는 사람이 정한다. 바꿀 곳은 여기 하나.
+export const MASTERY = {
+  needed: 3, // 마스터에 필요한 횟수
+  minGapHours: 20, // 이 시간 안에 또 맞히면 세지 않는다 (하루에 몰아서 마스터 방지)
+  intervalsDays: [1, 3, 7, 14, 30], // count번째로 센 뒤 다음 복습까지
+  wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습
+  maxExtras: 2, // 회차 평가에 덧붙이는 복습 문제 수
+  maxNewPitfalls: 1, // 그중 처음 보는 함정
+} as const
+
+export type SkillKind = 'concept' | 'pitfall'
+export type TagOutcome = { kind: SkillKind; tagId: string; result: AttemptResult }
+export type SkillState = {
+  kind: SkillKind
+  tagId: string
+  count: number
+  problems: string[] // 센 문제 id (같은 문제는 한 번만 센다)
+  lastCountedAt: Date | null
+  dueAt: Date | null
+  firstCaughtAt: Date | null
+  masteredAt: Date | null
+}
+export type SkillEvent = { kind: SkillKind; tagId: string; event: 'first' | 'counted' | 'mastered'; count: number }
+
+const RANK: Record<AttemptResult, number> = { correct: 2, partial: 1, wrong: 0 }
+const HOUR = 3600_000
+const DAY = 24 * HOUR
+const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY)
+
+// 시도 하나를 태그별 결과로 나눈다. 리뷰의 함정은 issue별 결과(같은 함정 issue가 여럿이면 가장 좋은 것),
+// 개념은 전체 결과. 퀴즈·쓰기는 모든 태그가 전체 결과.
+export function outcomesFor(problem: BundledProblem, result: AttemptResult, issueResults?: AttemptResult[]): TagOutcome[] {
+  const concepts = problem.concepts.map((tagId): TagOutcome => ({ kind: 'concept', tagId, result }))
+  if (problem.type !== 'review' || !issueResults) {
+    return [...concepts, ...problem.pitfalls.map((tagId): TagOutcome => ({ kind: 'pitfall', tagId, result }))]
+  }
+  const best = new Map<string, AttemptResult>()
+  problem.review.issues.forEach((is, k) => {
+    const r = issueResults[k] ?? 'wrong'
+    const cur = best.get(is.pitfall)
+    if (cur === undefined || RANK[r] > RANK[cur]) best.set(is.pitfall, r)
+  })
+  return [...concepts, ...[...best].map(([tagId, r]): TagOutcome => ({ kind: 'pitfall', tagId, result: r }))]
+}
+
+export function applyOutcome(
+  prev: SkillState | undefined,
+  o: TagOutcome,
+  problemId: string,
+  now: Date,
+): { next: SkillState; changed: boolean; event?: SkillEvent } {
+  const base: SkillState = prev ?? {
+    kind: o.kind,
+    tagId: o.tagId,
+    count: 0,
+    problems: [],
+    lastCountedAt: null,
+    dueAt: null,
+    firstCaughtAt: null,
+    masteredAt: null,
+  }
+  const same = { next: base, changed: false }
+
+  if (o.result === 'partial') return { next: base, changed: false } // 설계 3.7: 마스터에 세지 않는다
+  if (o.result === 'wrong') {
+    const due = addDays(now, MASTERY.wrongRetryDays)
+    return { next: { ...base, dueAt: base.dueAt && base.dueAt < due ? base.dueAt : due }, changed: true }
+  }
+  if (base.problems.includes(problemId)) return same
+  if (base.lastCountedAt && now.getTime() - base.lastCountedAt.getTime() < MASTERY.minGapHours * HOUR) return same
+
+  const count = base.count + 1
+  const interval = MASTERY.intervalsDays[Math.min(count, MASTERY.intervalsDays.length) - 1]!
+  const next: SkillState = {
+    ...base,
+    count,
+    problems: [...base.problems, problemId],
+    lastCountedAt: now,
+    dueAt: addDays(now, interval),
+    firstCaughtAt: base.firstCaughtAt ?? now,
+    masteredAt: base.masteredAt ?? (count >= MASTERY.needed ? now : null),
+  }
+  const event: SkillEvent['event'] = count === 1 ? 'first' : !base.masteredAt && next.masteredAt ? 'mastered' : 'counted'
+  return { next, changed: true, event: { kind: o.kind, tagId: o.tagId, event, count } }
+}

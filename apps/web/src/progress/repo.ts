@@ -1,7 +1,7 @@
 // 진도와 시도 기록 저장. db를 받아서 테스트가 메모리 DB로 돌린다.
 import { and, desc, eq, isNotNull, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
-import { attempt, roundProgress } from '../db/schema.ts'
+import { roundProgress } from '../db/schema.ts'
 
 export type AttemptResult = 'correct' | 'partial' | 'wrong'
 export type LastPosition = { unitId: string; roundId: string; step: number; completed: boolean }
@@ -23,14 +23,6 @@ export async function completeRound(db: Db, userId: string, unitId: string, roun
       target: [roundProgress.userId, roundProgress.unitId, roundProgress.roundId],
       set: { completedAt: sql`coalesce(${roundProgress.completedAt}, ${now.toISOString()}::timestamptz)`, updatedAt: now },
     })
-}
-
-export async function recordAttempt(
-  db: Db,
-  userId: string,
-  a: { problemId: string; type: string; result: AttemptResult; detail?: unknown },
-): Promise<void> {
-  await db.insert(attempt).values({ userId, problemId: a.problemId, type: a.type, result: a.result, detail: a.detail ?? null })
 }
 
 export async function getHomeProgress(db: Db, userId: string): Promise<HomeProgress> {

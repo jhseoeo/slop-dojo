@@ -4,7 +4,7 @@ import type { Curriculum } from '@/content/schema'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import { continueTarget } from '@/progress/continue'
-import { completeRound, getHomeProgress, recordAttempt, saveStep } from '@/progress/repo'
+import { completeRound, getHomeProgress, saveStep } from '@/progress/repo'
 import { testDb } from './helpers/db.ts'
 
 let db: Db
@@ -54,12 +54,6 @@ test('last is the most recently updated round', async () => {
 test('progress is per user', async () => {
   await saveStep(db, uid, 'basics', 'maps', 3, t(0))
   expect(await getHomeProgress(db, other)).toEqual({ last: null, completed: [] })
-})
-
-test('recordAttempt stores result', async () => {
-  await recordAttempt(db, uid, { problemId: 'quiz.maps.001', type: 'quiz', result: 'correct' })
-  const r = (await db.execute(sql`select user_id, problem_id, type, result from attempt`)) as unknown as { rows: unknown[] }
-  expect(r.rows).toEqual([{ user_id: uid, problem_id: 'quiz.maps.001', type: 'quiz', result: 'correct' }])
 })
 
 const round = (id: string) => ({ id, concepts: [], card: `card.${id}`, practice: [], assessment: [] })

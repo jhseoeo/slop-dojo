@@ -103,7 +103,7 @@ export function prepareReview(content: ContentBundle, input: unknown, locale: Lo
 // 줄 위치로만 채점한 결과.
 export function gradeReviewInput(content: ContentBundle, input: unknown, locale: Locale): ReviewGradeResult {
   const { lineMarks, issues } = prepareReview(content, input, locale)
-  return { mode: 'lines', marks: lineMarks, issues }
+  return { mode: 'lines', marks: lineMarks, issues, learned: [] }
 }
 
 // highlightGo와 같은 규칙: 끝 줄바꿈 뒤에는 줄이 없다.

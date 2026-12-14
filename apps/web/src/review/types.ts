@@ -11,4 +11,27 @@ export type ReviewGradeResult = {
   fallback?: 'limit' | 'error'
   marks: { verdict: Verdict; issue?: number; feedback?: string }[] // marks[i]는 입력 marks[i]의 판정. feedback은 AI 모드만
   issues: { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string }[]
+  // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)
+  learned: { pitfallId: string; name: string; event: 'first' | 'mastered' }[]
+}
+
+export type ReviewSummary = 'correct' | 'partial' | 'wrong'
+
+// 모든 issue를 correct로 잡고 wrong이 없으면 correct, 하나도 못 잡았으면(partial 포함) wrong, 그 밖은 partial.
+// 서버(시도 기록)와 클라이언트(콤보)가 같이 쓴다.
+export function summarizeMarks(marks: ReviewGradeResult['marks'], issueCount: number): ReviewSummary {
+  const caught = new Set(marks.filter((m) => m.verdict === 'correct').map((m) => m.issue))
+  const touched = new Set(marks.filter((m) => m.verdict === 'correct' || m.verdict === 'partial').map((m) => m.issue))
+  const anyWrong = marks.some((m) => m.verdict === 'wrong')
+  if (caught.size === issueCount && !anyWrong) return 'correct'
+  if (touched.size === 0) return 'wrong'
+  return 'partial'
+}
+
+// issue별 결과: correct 표시가 있으면 correct, partial이면 partial, 없으면 wrong (숙련도용).
+export function issueResults(marks: ReviewGradeResult['marks'], issueCount: number): ReviewSummary[] {
+  return Array.from({ length: issueCount }, (_, k) => {
+    const vs = marks.filter((m) => m.issue === k).map((m) => m.verdict)
+    return vs.includes('correct') ? 'correct' : vs.includes('partial') ? 'partial' : 'wrong'
+  })
 }

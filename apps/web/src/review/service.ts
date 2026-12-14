@@ -4,10 +4,10 @@ import type { ContentBundle } from '../content/build.ts'
 import { pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
 import type { Locale } from '../i18n/locale.ts'
-import { recordAttempt, type AttemptResult } from '../progress/repo.ts'
+import { recordAndLearn } from '../mastery/repo.ts'
 import { BilledGraderError, type AiMark, type AiMarkVerdict, type ReviewGrader } from './ai.ts'
 import { prepareReview } from './grade.ts'
-import type { ReviewGradeResult } from './types.ts'
+import { issueResults, summarizeMarks, type ReviewGradeResult } from './types.ts'
 import { refundGrading, reserveGrading, utcDay } from './usage.ts'
 
 export type ReviewDeps = { content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
@@ -24,7 +24,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   let result: ReviewGradeResult
   const day = utcDay(now())
   if (!(await reserveGrading(db, userId, day, limit))) {
-    result = { mode: 'lines', fallback: 'limit', marks: lineMarks, issues }
+    result = { mode: 'lines', fallback: 'limit', marks: lineMarks, issues, learned: [] }
   } else {
     try {
       const verdicts = await grader({
@@ -38,24 +38,36 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
         marks: toJudge,
         locale,
       })
-      result = { mode: 'ai', issues, marks: mergeVerdicts(toJudge, verdicts) }
+      result = { mode: 'ai', issues, marks: mergeVerdicts(toJudge, verdicts), learned: [] }
     } catch (e) {
       console.error('AI review grading failed, falling back to line positions', e)
       if (!(e instanceof BilledGraderError)) await refundGrading(db, userId, day)
-      result = { mode: 'lines', fallback: 'error', marks: lineMarks, issues }
+      result = { mode: 'lines', fallback: 'error', marks: lineMarks, issues, learned: [] }
     }
   }
 
-  await recordAttempt(db, userId, {
-    problemId: problem.id,
-    type: 'review',
-    result: summarize(result, issues.length),
-    detail: {
-      mode: result.mode,
-      fallback: result.fallback ?? null,
-      marks: marks.map((m, i) => ({ ...m, verdict: result.marks[i]!.verdict, issue: result.marks[i]!.issue ?? null })),
+  // 줄 위치로 돌아간 채점도 판정은 판정이라 숙련도에 반영한다.
+  const events = await recordAndLearn(
+    db,
+    userId,
+    problem,
+    {
+      result: summarizeMarks(result.marks, issues.length),
+      issueResults: issueResults(result.marks, issues.length),
+      detail: {
+        mode: result.mode,
+        fallback: result.fallback ?? null,
+        marks: marks.map((m, i) => ({ ...m, verdict: result.marks[i]!.verdict, issue: result.marks[i]!.issue ?? null })),
+      },
     },
-  })
+    now(),
+  )
+  const names = new Map(content.pitfalls.map((p) => [p.id, pickText(p.name, locale)]))
+  result.learned = events.flatMap((e) =>
+    e.kind === 'pitfall' && (e.event === 'first' || e.event === 'mastered')
+      ? [{ pitfallId: e.tagId, name: names.get(e.tagId) ?? e.tagId, event: e.event }]
+      : [],
+  )
   return result
 }
 
@@ -78,14 +90,4 @@ function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): ReviewGrade
     if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, feedback: v.feedback }
     return { verdict: 'neutral', issue: m.target, feedback: v.feedback }
   })
-}
-
-// 모든 issue를 correct로 잡고 wrong이 없으면 correct, 하나도 못 잡았으면(partial 포함) wrong, 그 밖은 partial.
-function summarize(r: ReviewGradeResult, issueCount: number): AttemptResult {
-  const caught = new Set(r.marks.filter((m) => m.verdict === 'correct').map((m) => m.issue))
-  const touched = new Set(r.marks.filter((m) => m.verdict === 'correct' || m.verdict === 'partial').map((m) => m.issue))
-  const anyWrong = r.marks.some((m) => m.verdict === 'wrong')
-  if (caught.size === issueCount && !anyWrong) return 'correct'
-  if (touched.size === 0) return 'wrong'
-  return 'partial'
 }
