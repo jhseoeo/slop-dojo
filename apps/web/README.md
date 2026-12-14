@@ -21,6 +21,13 @@ pnpm web:dev           # http://localhost:3000
 | `NEXT_PUBLIC_GO_ARTIFACTS_URL` | `/artifacts/go1.27.4/` | 실행기 산출물 주소 (빌드 때 정해진다) |
 | `PROLANG_E2E` | 없음 | `1`이면 `/runner-check` 스모크 페이지를 연다 (e2e 전용) |
 
+## 로그인과 DB
+
+- 개발(`pnpm dev`)은 설정 없이 돈다. DB는 PGlite(프로세스 안 Postgres, `.data/pglite`)이고, 로그인 화면의 "개발용 계정으로 로그인"으로 들어간다. 이메일 로그인은 `NODE_ENV=development`나 `PROLANG_E2E=1`일 때만 켜진다.
+- 진짜 GitHub 로그인을 쓰려면 GitHub OAuth 앱을 만들고(콜백 `http://localhost:3000/api/auth/callback/github`) `.env.local`에 `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`을 넣는다. 키 목록은 `.env.example`.
+- 운영은 `DATABASE_URL`(Postgres)과 `BETTER_AUTH_SECRET`이 필수다. `pnpm build`의 prebuild가 `pnpm db:migrate`로 마이그레이션을 적용한다(`DATABASE_URL`이 없으면 건너뜀).
+- 스키마를 바꾸면 `pnpm db:generate`로 `drizzle/`에 마이그레이션을 만들어 커밋한다. 인증 테이블(`src/db/auth-schema.ts`)은 Better Auth CLI가 만든 것이다.
+
 ## 테스트
 
 ```sh
