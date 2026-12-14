@@ -1,7 +1,8 @@
-// 리뷰 답 채점 (설계 3.7). 이 계획은 줄 위치로만 채점한다.
-// 웹 앱 2의 AI 채점이 범위 밖 표시를 다시 판정하고, AI가 실패하면 이 채점으로 돌아온다.
+// 리뷰 답의 줄 위치 채점 (설계 3.7). 각 표시가 어느 issue를 겨냥했는지 정하고,
+// AI 채점(service.ts)이 실패하거나 하루 한도를 넘으면 이 결과를 그대로 쓴다.
 import { z } from 'zod'
 import type { ContentBundle } from '../content/build.ts'
+import type { BundledProblem } from '../content/build.ts'
 import type { Issue } from '../content/schema.ts'
 import { pickText } from '../content/text.ts'
 import type { Locale } from '../i18n/locale.ts'
@@ -57,8 +58,15 @@ function badInput(): Error {
   return new Error('E_BAD_INPUT')
 }
 
-// 서버 액션의 몸통. 검증에 실패하면 E_BAD_INPUT을 throw하고 정답 키는 내주지 않는다.
-export function gradeReviewInput(content: ContentBundle, input: unknown, locale: Locale): ReviewGradeResult {
+export type PreparedReview = {
+  problem: Extract<BundledProblem, { type: 'review' }>
+  marks: ReviewMark[]
+  lineMarks: ReviewGradeResult['marks']
+  issues: ReviewGradeResult['issues']
+}
+
+// 입력 검증 + 줄 위치 채점. 검증에 실패하면 E_BAD_INPUT을 throw하고 정답 키는 내주지 않는다.
+export function prepareReview(content: ContentBundle, input: unknown, locale: Locale): PreparedReview {
   const parsed = InputSchema.safeParse(input)
   if (!parsed.success) throw badInput()
   const { problemId, marks } = parsed.data
@@ -76,7 +84,9 @@ export function gradeReviewInput(content: ContentBundle, input: unknown, locale:
 
   const issues = problem.review.issues
   return {
-    marks: gradeByLines(issues, marks),
+    problem,
+    marks,
+    lineMarks: gradeByLines(issues, marks),
     issues: issues.map((i) => {
       const pitfall = content.pitfalls.find((p) => p.id === i.pitfall)
       return {
@@ -88,6 +98,12 @@ export function gradeReviewInput(content: ContentBundle, input: unknown, locale:
       }
     }),
   }
+}
+
+// 줄 위치로만 채점한 결과.
+export function gradeReviewInput(content: ContentBundle, input: unknown, locale: Locale): ReviewGradeResult {
+  const { lineMarks, issues } = prepareReview(content, input, locale)
+  return { mode: 'lines', marks: lineMarks, issues }
 }
 
 // highlightGo와 같은 규칙: 끝 줄바꿈 뒤에는 줄이 없다.

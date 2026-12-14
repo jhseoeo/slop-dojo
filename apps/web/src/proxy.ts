@@ -4,6 +4,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 export function proxy(request: NextRequest) {
   if (getSessionCookie(request)) return NextResponse.next()
+  // 서버 액션 요청은 보내지 않는다: 액션이 직접 세션을 보고 "로그인이 풀렸다"를 값으로 알린다.
+  // 여기서 /login으로 돌리면 액션 호출이 깨져 일반 오류로만 보인다.
+  if (request.headers.has('next-action')) return NextResponse.next()
   const url = new URL('/login', request.url)
   url.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search)
   return NextResponse.redirect(url)

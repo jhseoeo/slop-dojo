@@ -78,10 +78,17 @@
       "correct": "Caught it",
       "partial": "Almost",
       "wrong": "Not a problem",
-      "neutral": "Already caught"
+      "neutral": "Already caught",
+      "goodCatch": "Good catch, but not this problem's target"
     },
     "missingReason": "Add a one-line reason",
-    "submitting": "Checking…"
+    "submitting": "Checking…",
+    "fallback": {
+      "limit": "You have used today's AI grading. Graded by line position only. AI grading resumes tomorrow (00:00 UTC).",
+      "error": "AI grading failed, so this was graded by line position only."
+    },
+    "sessionExpired": "Your session has ended. Please log in again.",
+    "login": "Log In"
   },
   "login": {
     "title": "Log In",

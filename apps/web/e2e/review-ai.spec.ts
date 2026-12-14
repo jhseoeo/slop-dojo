@@ -1,0 +1,46 @@
+// AI 채점 화면. e2e는 가짜 채점기(PROLANG_GRADER=fake)와 하루 한도 3으로 돈다 (playwright.config.ts).
+import { expect, test } from './fixtures'
+import { line, mark, openReview, step, submit } from './review-helpers'
+
+test.use({ locale: 'ko-KR' })
+
+test('partial and good-catch verdicts with feedback', async ({ page }) => {
+  await openReview(page)
+  await mark(page, 18, '[partial] 여기서 panic')
+  await mark(page, 32, '[good] 무언가')
+  await submit(page)
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
+  await expect(line(page, 32)).toHaveAttribute('data-state', 'neutral')
+  await expect(step(page).getByText('좋은 지적이다. 이번 문제의 목표는 아니다')).toBeVisible()
+  await expect(step(page).getByText('fake partial')).toBeVisible()
+  await expect(step(page).getByText('거의 맞았다')).toBeVisible()
+})
+
+test('grader failure falls back to line grading', async ({ page }) => {
+  await openReview(page)
+  await mark(page, 18, '[fail] x')
+  await submit(page)
+  await expect(step(page).getByText('AI 채점을 하지 못해 줄 위치로만 채점했다.')).toBeVisible()
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+})
+
+test('fourth grading of the day falls back to lines', async ({ page }) => {
+  for (let i = 0; i < 4; i++) {
+    await openReview(page)
+    await mark(page, 18, '[partial] x')
+    await submit(page)
+    await expect(step(page).getByRole('status')).toBeVisible()
+  }
+  await expect(step(page).getByText('오늘 AI 채점을 다 썼다', { exact: false })).toBeVisible()
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+})
+
+test('expired session on submit shows login link', async ({ page, context }) => {
+  await openReview(page)
+  await mark(page, 18, 'x')
+  await context.clearCookies()
+  await submit(page)
+  const alert = step(page).getByRole('alert')
+  await expect(alert).toContainText('로그인이 풀렸다')
+  await expect(alert.getByRole('link', { name: '로그인' })).toHaveAttribute('href', /^\/login\?next=%2Flearn%2Fbasics%2Fmaps/)
+})

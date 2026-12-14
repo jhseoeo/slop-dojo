@@ -2,12 +2,13 @@
 
 import type { CodeFileView } from './highlight'
 
-export type LineState = 'none' | 'selected' | 'correct' | 'wrong' | 'neutral' | 'answer'
+export type LineState = 'none' | 'selected' | 'correct' | 'partial' | 'wrong' | 'neutral' | 'answer'
 
 const LINE_BG: Record<LineState, string> = {
   none: '',
   selected: 'bg-amber-100 dark:bg-amber-900/40',
   correct: 'bg-emerald-100 dark:bg-emerald-900/50',
+  partial: 'bg-orange-100 dark:bg-orange-900/50',
   wrong: 'bg-rose-100 dark:bg-rose-900/50',
   neutral: 'bg-zinc-200 dark:bg-zinc-700/60',
   answer: 'bg-sky-100 dark:bg-sky-900/50',

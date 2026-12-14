@@ -13,6 +13,7 @@ const m = (line: number, reason = 'nil inner map') => ({ file: 'main.go', line, 
 test('mark inside the issue range is correct and reveals the key', () => {
   const r = gradeReviewInput(b, { problemId: ID, marks: [m(18), m(16)] }, 'en')
   expect(r.marks).toEqual([{ verdict: 'correct', issue: 0 }, { verdict: 'wrong' }])
+  expect(r.mode).toBe('lines')
   expect(r.issues).toEqual([expect.objectContaining({ file: 'main.go', lines: [18, 18], pitfallId: 'nil-map-write' })])
   expect(r.issues[0]!.pitfallName).toBe('Writing to a nil map')
   expect(r.issues[0]!.explanation).toContain('The outer map is created with `make`')

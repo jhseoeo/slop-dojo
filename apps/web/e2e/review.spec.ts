@@ -1,15 +1,7 @@
-import { expect, test, type Page } from './fixtures'
+import { expect, test } from './fixtures'
+import { line, openReview, step } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
-
-const step = (page: Page) => page.locator('[data-step="review.nil-map-write.001"]')
-const line = (page: Page, n: number) => step(page).locator(`[data-line="${n}"]`)
-
-async function openReview(page: Page) {
-  await page.goto('/learn/basics/maps')
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('4 / 4')).toBeVisible()
-}
 
 test('answer key is not in the page before submit', async ({ page }) => {
   await openReview(page)

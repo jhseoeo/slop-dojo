@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 import { useState } from 'react'
 import { CodeView, type LineState } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
@@ -8,7 +9,7 @@ import { Markdown } from '@/markdown/Markdown'
 import { gradeReview } from '@/review/actions'
 import { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
 
-const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'neutral', wrong: 'wrong', neutral: 'neutral' }
+const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
 
 // 리뷰 문제: 문제 있는 줄을 눌러 표시하고 한 줄 이유를 쓴다 (설계 3.4, 3.7).
 export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'review' }> }) {
@@ -17,6 +18,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const [result, setResult] = useState<ReviewGradeResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [expiredNext, setExpiredNext] = useState<string | null>(null)
   const [showMissing, setShowMissing] = useState(false)
 
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
@@ -53,8 +55,11 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     }
     setSubmitting(true)
     setFailed(false)
+    setExpiredNext(null)
     try {
-      setResult(await gradeReview({ problemId: view.id, marks }))
+      const r = await gradeReview({ problemId: view.id, marks })
+      if ('error' in r) setExpiredNext(window.location.pathname + window.location.search)
+      else setResult(r)
     } catch {
       setFailed(true)
     } finally {
@@ -77,36 +82,43 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
             const empty = showMissing && m.reason.trim().length === 0
             const verdict = result?.marks[i]?.verdict
             return (
-              <li key={`${m.file}:${m.line}`} className="flex items-center gap-3">
-                <label htmlFor={id} title={`${m.file}:${m.line}`} className="max-w-48 min-w-24 shrink-0 truncate font-mono text-sm">
-                  {m.file}:{m.line}
-                </label>
-                <input
-                  id={id}
-                  name={`reason-${m.file}-${m.line}`}
-                  autoComplete="off"
-                  aria-invalid={empty}
-                  aria-describedby={empty ? `${id}-missing` : undefined}
-                  value={m.reason}
-                  maxLength={MAX_REASON}
-                  disabled={result !== null}
-                  placeholder={t('reasonPlaceholder')}
-                  onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
-                  className="min-w-0 flex-1 rounded border border-zinc-300 bg-transparent px-3 py-1.5 text-sm aria-invalid:border-rose-500 dark:border-zinc-700"
-                />
-                {empty && (
-                  <span id={`${id}-missing`} className="shrink-0 text-sm text-rose-600">
-                    {t('missingReason')}
-                  </span>
-                )}
-                {verdict ? (
-                  <span data-verdict={verdict} className="w-32 shrink-0 text-sm">
-                    {t(`verdict.${verdict}`)}
-                  </span>
-                ) : (
-                  <button type="button" onClick={() => toggle(m.file, m.line)} className="btn">
-                    {t('remove')}
-                  </button>
+              <li key={`${m.file}:${m.line}`} className="space-y-1">
+                <div className="flex items-center gap-3">
+                  <label htmlFor={id} title={`${m.file}:${m.line}`} className="max-w-48 min-w-24 shrink-0 truncate font-mono text-sm">
+                    {m.file}:{m.line}
+                  </label>
+                  <input
+                    id={id}
+                    name={`reason-${m.file}-${m.line}`}
+                    autoComplete="off"
+                    aria-invalid={empty}
+                    aria-describedby={empty ? `${id}-missing` : undefined}
+                    value={m.reason}
+                    maxLength={MAX_REASON}
+                    disabled={result !== null}
+                    placeholder={t('reasonPlaceholder')}
+                    onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
+                    className="min-w-0 flex-1 rounded border border-zinc-300 bg-transparent px-3 py-1.5 text-sm aria-invalid:border-rose-500 dark:border-zinc-700"
+                  />
+                  {empty && (
+                    <span id={`${id}-missing`} className="shrink-0 text-sm text-rose-600">
+                      {t('missingReason')}
+                    </span>
+                  )}
+                  {verdict ? (
+                    <span data-verdict={verdict} className="w-56 shrink-0 text-sm">
+                      {verdict === 'neutral' && result?.marks[i]?.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${verdict}`)}
+                    </span>
+                  ) : (
+                    <button type="button" onClick={() => toggle(m.file, m.line)} className="btn">
+                      {t('remove')}
+                    </button>
+                  )}
+                </div>
+                {result?.marks[i]?.feedback && (
+                  <p data-feedback className="pl-27 text-sm text-zinc-600 dark:text-zinc-400">
+                    {result.marks[i]!.feedback}
+                  </p>
                 )}
               </li>
             )
@@ -123,10 +135,19 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
               {t('error')}
             </p>
           )}
+          {expiredNext && (
+            <p role="alert" className="text-sm text-rose-600">
+              {t('sessionExpired')}{' '}
+              <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} className="underline">
+                {t('login')}
+              </Link>
+            </p>
+          )}
         </div>
       )}
       {result && (
         <div role="status" className="space-y-4">
+          {result.fallback && <p className="text-sm text-zinc-500">{t(`fallback.${result.fallback}`)}</p>}
           {result.issues.map((is, k) => (
             <div key={k} className="space-y-2 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
               <p className="font-semibold">

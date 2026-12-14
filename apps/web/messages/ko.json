@@ -78,10 +78,17 @@
       "correct": "잡았다",
       "partial": "거의 맞았다",
       "wrong": "문제가 아니다",
-      "neutral": "이미 잡은 문제다"
+      "neutral": "이미 잡은 문제다",
+      "goodCatch": "좋은 지적이다. 이번 문제의 목표는 아니다"
     },
     "missingReason": "이유를 한 줄 써 주자",
-    "submitting": "채점 중…"
+    "submitting": "채점 중…",
+    "fallback": {
+      "limit": "오늘 AI 채점을 다 썼다. 줄 위치로만 채점했다. 내일(UTC 0시) 다시 AI가 채점한다.",
+      "error": "AI 채점을 하지 못해 줄 위치로만 채점했다."
+    },
+    "sessionExpired": "로그인이 풀렸다. 다시 로그인하자.",
+    "login": "로그인"
   },
   "login": {
     "title": "로그인",

@@ -16,11 +16,11 @@
 - [x] go-runner를 Next.js에서 쓰기 (Turbopack에서 워커 번들 확인) + 연동 스모크 테스트
 - [x] 학습 화면: 설명 카드, 출력 예측 퀴즈, 쓰기 문제, 리뷰 문제 (줄 클릭 + 한 줄 이유, 지금은 줄 위치로만 채점)
 
-### 웹 앱 2 (작업 순서 4, 다음 계획)
+### 웹 앱 2 (작업 순서 4) 완료: 계획 `docs/superpowers/plans/2026-12-14-web-login-progress-ai-grading.md`
 - [x] 정함 (2026-12-14): 로그인 필수, 설계 7장 그대로. 맛보기·손님 진도 없음
-- [ ] 로그인 (GitHub), 진도 저장 (Postgres, Vercel Marketplace에서 고르기)
-- [ ] 리뷰 답 AI 채점 (claude-haiku-5-5, 설계 3.7: partial, 정답 키 밖 타당한 지적은 중립 + 기록). 줄 위치 채점은 실패·한도 초과 때의 대체
-- [ ] 하루 채점 한도
+- [x] 로그인 (GitHub, 개발·e2e는 이메일), 진도 저장 (Drizzle; 운영 Postgres, 개발·테스트 PGlite)
+- [x] 리뷰 답 AI 채점 (claude-haiku-5-5, 설계 3.7: partial, 정답 키 밖 타당한 지적은 중립 + 기록). 줄 위치 채점은 실패·한도 초과 때의 대체
+- [x] 하루 채점 한도 (`PROLANG_DAILY_GRADES`, 기본 100, UTC 기준)
 
 ### 웹 앱 3 (작업 순서 5)
 - [ ] `DESIGN.md` 초안(리뷰 책상: 형광펜·빨간 펜·파란 연필, IBM Plex) 검토 → 토큰을 `globals.css`로, 리뷰 이유 칸을 줄 옆 2단으로
@@ -36,6 +36,8 @@
 - [ ] Vercel 배포, 실행기 파일 호스팅 (std.tar.gz는 Content-Encoding 없이, CORS)
 
 ## 미뤄 둔 것
+- [ ] AI 채점 평가 세트 실제 실행 (키 필요, 비용 약간): `PROLANG_LIVE=1 pnpm --filter @prolang/web exec vitest run test/review-ai.live.test.ts`
+- [ ] 배포 때: Postgres(Neon) 연결 + `pnpm db:migrate`, GitHub OAuth 운영 콜백, `BETTER_AUTH_SECRET`·`BETTER_AUTH_URL`
 - [ ] 파이프라인: stdout+stderr 합계 64 KiB 검사 (브라우저는 합계로 자름)
 - [ ] 파이프라인: concepts/pitfalls/prereqs가 null이면 거부
 - [ ] 파이프라인: staticcheck 임시 폴더 정리, 첫 빌드 중 Ctrl-C가 늦게 먹는 문제
