@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import type { ReviewGrader } from '@/review/ai'
+import { BilledGraderError, type ReviewGrader } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 import { gradeReviewForUser, type ReviewDeps } from '@/review/service'
 import { reserveGrading } from '@/review/usage'
@@ -60,6 +60,15 @@ test('falls back to lines and refunds when grader fails', async () => {
   for (let i = 0; i < 3; i++) expect(await reserveGrading(db, uid, DAY, 3)).toBe(true)
 })
 
+test('billed grader failure falls back to lines without refunding', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const grader: ReviewGrader = async () => Promise.reject(new BilledGraderError('bad output'))
+  const r = await gradeReviewForUser(deps({ grader, limit: 1 }), uid, input(mk(18, 'x')), 'ko')
+  expect(r).toMatchObject({ mode: 'lines', fallback: 'error' })
+  error.mockRestore()
+  expect(await reserveGrading(db, uid, DAY, 1)).toBe(false)
+})
+
 test('limit reached grades by lines without calling the grader', async () => {
   const grader = vi.fn(fakeGrader)
   const r = await gradeReviewForUser(deps({ grader, limit: 0 }), uid, input(mk(18, 'x')), 'ko')
@@ -67,17 +76,34 @@ test('limit reached grades by lines without calling the grader', async () => {
   expect(r).toMatchObject({ mode: 'lines', fallback: 'limit', marks: [{ verdict: 'correct', issue: 0 }] })
 })
 
-test('duplicate mark on a caught issue stays neutral and is not sent to AI', async () => {
+function wideContent(): ContentBundle {
   const wide = structuredClone(content)
   const p = wide.problems['review.nil-map-write.001']!
   if (p.type !== 'review') throw new Error('fixture changed')
   p.review.issues[0]!.lines = [17, 18]
+  return wide
+}
+
+test('every mark in an issue range is judged; the best one owns the issue', async () => {
   const grader = vi.fn(fakeGrader)
-  const r = await gradeReviewForUser(deps({ content: wide, grader }), uid, input(mk(17, 'a'), mk(18, 'b')), 'ko')
-  expect(grader.mock.calls[0]![0].marks).toEqual([{ id: 0, file: 'main.go', line: 17, reason: 'a', target: 0 }])
+  const r = await gradeReviewForUser(deps({ content: wideContent(), grader }), uid, input(mk(17, 'a'), mk(18, 'b')), 'ko')
+  expect(grader.mock.calls[0]![0].marks).toEqual([
+    { id: 0, file: 'main.go', line: 17, reason: 'a', target: 0 },
+    { id: 1, file: 'main.go', line: 18, reason: 'b', target: 0 },
+  ])
   expect(r.marks).toEqual([
     { verdict: 'correct', issue: 0, feedback: 'fake correct' },
-    { verdict: 'neutral', issue: 0 },
+    { verdict: 'neutral', issue: 0, feedback: 'fake correct' },
+  ])
+})
+
+test('a right reason on the second mark of an issue still counts', async () => {
+  const grader: ReviewGrader = async (req) =>
+    req.marks.map((m) => ({ id: m.id, verdict: m.reason === 'right' ? 'correct' : 'wrong', feedback: m.reason }))
+  const r = await gradeReviewForUser(deps({ content: wideContent(), grader }), uid, input(mk(17, 'nope'), mk(18, 'right')), 'ko')
+  expect(r.marks).toEqual([
+    { verdict: 'wrong', feedback: 'nope' },
+    { verdict: 'correct', issue: 0, feedback: 'right' },
   ])
 })
 

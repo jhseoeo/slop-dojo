@@ -19,8 +19,21 @@ test('auth config sends API errors to /login', async () => {
   expect(createAuth(await testDb(), env(false)).options.onAPIError?.errorURL).toBe('/login')
 })
 
+const PROD = {
+  NODE_ENV: 'production',
+  BETTER_AUTH_SECRET: 's',
+  BETTER_AUTH_URL: 'https://prolang.example',
+  GITHUB_CLIENT_ID: 'id',
+  GITHUB_CLIENT_SECRET: 'secret',
+} as const
+
+test.each(['BETTER_AUTH_URL', 'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'] as const)('production without %s fails fast', (key) => {
+  const { [key]: _, ...env } = PROD
+  expect(() => readAuthEnv(env)).toThrow(key)
+})
+
 test('dev login is only on in development or e2e', () => {
-  expect(readAuthEnv({ NODE_ENV: 'production', BETTER_AUTH_SECRET: 's' }).devLogin).toBe(false)
+  expect(readAuthEnv(PROD).devLogin).toBe(false)
   expect(readAuthEnv({ NODE_ENV: 'development' }).devLogin).toBe(true)
   expect(readAuthEnv({ NODE_ENV: 'production', PROLANG_E2E: '1' }).devLogin).toBe(true)
   expect(() => readAuthEnv({ NODE_ENV: 'production' })).toThrow('BETTER_AUTH_SECRET')

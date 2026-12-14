@@ -22,7 +22,7 @@ export default async function RoundPage({
 }) {
   const { unitId, roundId } = await params
   const { step } = await searchParams
-  await requirePageUser(`/learn/${unitId}/${roundId}`)
+  await requirePageUser(`/learn/${unitId}/${roundId}${typeof step === 'string' ? `?step=${encodeURIComponent(step)}` : ''}`)
   const found = findRound(unitId, roundId)
   if (!found) notFound()
   const { unit, round } = found

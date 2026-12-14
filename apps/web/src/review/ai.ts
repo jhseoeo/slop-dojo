@@ -9,6 +9,10 @@ export type AiGradeRequest = { files: { name: string; content: string }[]; issue
 export type AiVerdict = 'correct' | 'partial' | 'wrong' | 'neutral'
 export type AiMarkVerdict = { id: number; verdict: AiVerdict; feedback: string }
 // 실패하면 throw한다. 부르는 쪽이 줄 위치 채점으로 돌아간다.
+// 모델이 응답했지만 쓸 수 없는 경우(형식 불일치, 거절, 잘림, 시간 초과)는 BilledGraderError: 비용이 났으므로 한도를 돌려주지 않는다.
+// 그러지 않으면 이유 칸으로 일부러 형식을 깨서 한도 없이 모델을 부를 수 있다.
+export class BilledGraderError extends Error {}
+
 export type ReviewGrader = (req: AiGradeRequest) => Promise<AiMarkVerdict[]>
 
 export const AiOutputSchema = z.object({
@@ -78,7 +82,7 @@ const TARGETED: ReadonlySet<string> = new Set(['correct', 'partial', 'wrong'])
 const OFF_KEY: ReadonlySet<string> = new Set(['neutral', 'wrong'])
 
 function badOutput(): Error {
-  return new Error('E_AI_OUTPUT')
+  return new BilledGraderError('E_AI_OUTPUT')
 }
 
 // 모델 출력이 요청과 맞는지 본다. 하나라도 어긋나면 전체를 버리고 줄 위치 채점으로 간다.

@@ -5,7 +5,7 @@ import { pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { recordAttempt, type AttemptResult } from '../progress/repo.ts'
-import type { AiMark, ReviewGrader } from './ai.ts'
+import { BilledGraderError, type AiMark, type AiMarkVerdict, type ReviewGrader } from './ai.ts'
 import { prepareReview } from './grade.ts'
 import type { ReviewGradeResult } from './types.ts'
 import { refundGrading, reserveGrading, utcDay } from './usage.ts'
@@ -17,13 +17,9 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   const prep = prepareReview(content, input, locale)
   const { problem, marks, lineMarks, issues } = prep
 
-  // 줄 위치로 issue를 처음 잡은 표시(correct)와 키 밖 표시(wrong)만 AI가 본다. 이미 잡은 issue의 중복 표시는 neutral 그대로.
-  const toJudge: AiMark[] = []
-  lineMarks.forEach((lm, i) => {
-    const m = marks[i]!
-    if (lm.verdict === 'correct') toJudge.push({ id: i, ...m, target: lm.issue ?? null })
-    else if (lm.verdict === 'wrong') toJudge.push({ id: i, ...m, target: null })
-  })
+  // 모든 표시를 AI가 본다. 정답 키 안의 표시는 줄 위치로 정한 issue를 target으로(같은 issue를 또 표시한 것도),
+  // 키 밖 표시는 target 없이 보낸다.
+  const toJudge: AiMark[] = marks.map((m, i) => ({ id: i, ...m, target: lineMarks[i]!.issue ?? null }))
 
   let result: ReviewGradeResult
   const day = utcDay(now())
@@ -42,20 +38,10 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
         marks: toJudge,
         locale,
       })
-      const byId = new Map(verdicts.map((v) => [v.id, v]))
-      result = {
-        mode: 'ai',
-        issues,
-        marks: lineMarks.map((lm, i) => {
-          const v = byId.get(i)
-          if (!v) return lm
-          const keepIssue = (v.verdict === 'correct' || v.verdict === 'partial') && lm.issue !== undefined
-          return keepIssue ? { verdict: v.verdict, issue: lm.issue, feedback: v.feedback } : { verdict: v.verdict, feedback: v.feedback }
-        }),
-      }
+      result = { mode: 'ai', issues, marks: mergeVerdicts(toJudge, verdicts) }
     } catch (e) {
       console.error('AI review grading failed, falling back to line positions', e)
-      await refundGrading(db, userId, day)
+      if (!(e instanceof BilledGraderError)) await refundGrading(db, userId, day)
       result = { mode: 'lines', fallback: 'error', marks: lineMarks, issues }
     }
   }
@@ -71,6 +57,27 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     },
   })
   return result
+}
+
+const RANK = { correct: 2, partial: 1, wrong: 0, neutral: -1 } as const
+
+// issue마다 가장 좋은 판정(correct > partial, 같으면 먼저 표시한 것)이 그 issue를 잡는다.
+// 같은 issue의 다른 표시는 맞았으면 neutral(이미 잡음), 틀렸으면 wrong. 키 밖 표시는 AI 판정(neutral | wrong) 그대로.
+function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): ReviewGradeResult['marks'] {
+  const byId = new Map(verdicts.map((v) => [v.id, v]))
+  const owner = new Map<number, number>() // issue → 표시 id
+  for (const m of judged) {
+    const v = byId.get(m.id)!
+    if (m.target === null || v.verdict === 'wrong') continue
+    const cur = owner.get(m.target)
+    if (cur === undefined || RANK[v.verdict] > RANK[byId.get(cur)!.verdict]) owner.set(m.target, m.id)
+  }
+  return judged.map((m) => {
+    const v = byId.get(m.id)!
+    if (m.target === null || v.verdict === 'wrong') return { verdict: v.verdict, feedback: v.feedback }
+    if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, feedback: v.feedback }
+    return { verdict: 'neutral', issue: m.target, feedback: v.feedback }
+  })
 }
 
 // 모든 issue를 correct로 잡고 wrong이 없으면 correct, 하나도 못 잡았으면(partial 포함) wrong, 그 밖은 partial.

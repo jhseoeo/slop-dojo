@@ -1,5 +1,6 @@
 // AI 채점 화면. e2e는 가짜 채점기(PROLANG_GRADER=fake)와 하루 한도 3으로 돈다 (playwright.config.ts).
-import { expect, test } from './fixtures'
+import type { BrowserContext } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 import { line, mark, openReview, step, submit } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
@@ -43,4 +44,30 @@ test('expired session on submit shows login link', async ({ page, context }) => 
   const alert = step(page).getByRole('alert')
   await expect(alert).toContainText('로그인이 풀렸다')
   await expect(alert.getByRole('link', { name: '로그인' })).toHaveAttribute('href', /^\/login\?next=%2Flearn%2Fbasics%2Fmaps/)
+})
+
+// 쿠키는 남았는데 서버 쪽 세션이 끝난 경우 (실제 만료·다른 곳에서 로그아웃).
+async function endSessionKeepCookie(page: Page, context: BrowserContext, baseURL: string) {
+  const saved = await context.cookies()
+  const r = await page.request.post('/api/auth/sign-out', { headers: { origin: baseURL } })
+  expect(r.ok()).toBe(true)
+  await context.addCookies(saved)
+}
+
+test('server-side ended session on submit shows login link', async ({ page, context, baseURL }) => {
+  await openReview(page)
+  await mark(page, 18, 'x')
+  await endSessionKeepCookie(page, context, baseURL!)
+  await submit(page)
+  const alert = step(page).getByRole('alert')
+  await expect(alert).toContainText('로그인이 풀렸다')
+  await expect(alert.getByRole('link', { name: '로그인' })).toHaveAttribute('href', '/login?next=%2Flearn%2Fbasics%2Fmaps%3Fstep%3D4')
+  await expect(page).toHaveURL(/\/learn\/basics\/maps\?step=4$/)
+})
+
+test('reload with an ended session keeps the step in next', async ({ page, context, baseURL }) => {
+  await openReview(page)
+  await endSessionKeepCookie(page, context, baseURL!)
+  await page.reload()
+  await expect(page).toHaveURL(/\/login\?next=%2Flearn%2Fbasics%2Fmaps%3Fstep%3D4$/)
 })
