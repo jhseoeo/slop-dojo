@@ -1,0 +1,55 @@
+{
+  "tool": "impeccable detect --json (v4.13.8, telemetry off)",
+  "date": "2026-12-14",
+  "note": "URL scan of dev server (next dev); /runner-check returns 404 in dev. 'and N more' in a snippet means N additional instances grouped into that finding.",
+  "scans": {
+    "/": [
+      {
+        "antipattern": "low-contrast",
+        "name": "Low contrast text",
+        "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+        "severity": "warning",
+        "category": "quality",
+        "file": "http://localhost:3417/",
+        "line": 0,
+        "snippet": "2.6:1 (need 4.5:1) — text #9f9fa9 on #ffffff",
+        "selector": "span.w-6.text-right"
+      },
+      {
+        "antipattern": "hover-layout-shift",
+        "name": "Layout shifts on hover or focus",
+        "description": "Hovering or focusing a control moves the things around it: a border, padding, margin or bolder text appears in the state without room reserved at rest, so neighbors jump as the pointer passes. Keep every state the same size as rest; change color, shadow, outline or transform instead. URL scans only.",
+        "severity": "warning",
+        "category": "quality",
+        "file": "http://localhost:3417/",
+        "line": 0,
+        "snippet": "Focusing \"본문으로 건너뛰기\" resizes it by 91px: its padding changes by 12px. Keep the padding the same in every state; use transform to move or scale it.",
+        "selector": "a.sr-only.rounded"
+      }
+    ],
+    "/learn/basics/maps": [
+      {
+        "antipattern": "low-contrast",
+        "name": "Low contrast text",
+        "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+        "severity": "warning",
+        "category": "quality",
+        "file": "http://localhost:3417/learn/basics/maps",
+        "line": 0,
+        "snippet": "2.6:1 (need 4.5:1) — text #9f9fa9 on #ffffff (and 25 more)",
+        "selector": "div:nth-of-type(1) > section.space-y-6 > figure.overflow-hidden.rounded-lg > div.overflow-x-auto.py-2 > div.flex.min-w-max:nth-of-type(1) > span.w-10.shrink-0"
+      },
+      {
+        "antipattern": "hover-layout-shift",
+        "name": "Layout shifts on hover or focus",
+        "description": "Hovering or focusing a control moves the things around it: a border, padding, margin or bolder text appears in the state without room reserved at rest, so neighbors jump as the pointer passes. Keep every state the same size as rest; change color, shadow, outline or transform instead. URL scans only.",
+        "severity": "warning",
+        "category": "quality",
+        "file": "http://localhost:3417/learn/basics/maps",
+        "line": 0,
+        "snippet": "Focusing \"본문으로 건너뛰기\" resizes it by 91px: its padding changes by 12px. Keep the padding the same in every state; use transform to move or scale it.",
+        "selector": "a.sr-only.rounded"
+      }
+    ]
+  }
+}
