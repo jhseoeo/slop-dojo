@@ -27,7 +27,7 @@ export function UserMenu({ name, image }: { name: string; image: string | null }
       {/* eslint-disable-next-line @next/next/no-img-element -- GitHub 아바타, 작은 고정 크기 */}
       {image && <img src={image} width={24} height={24} alt="" className="size-6 rounded-full" />}
       <span className="max-w-40 truncate">{name}</span>
-      <button type="button" disabled={pending} onClick={logout} className="rounded px-2 py-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+      <button type="button" disabled={pending} onClick={logout} className="rounded-sm px-2 py-1 text-graphite hover:text-ink">
         {t('logout')}
       </button>
     </div>

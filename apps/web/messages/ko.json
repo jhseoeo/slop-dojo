@@ -97,6 +97,10 @@
       "first": "도감에 새 카드: {name}",
       "mastered": "마스터했다: {name}",
       "open": "도감 보기"
+    },
+    "note": {
+      "caught": "잡았다",
+      "missed": "놓친 곳"
     }
   },
   "login": {

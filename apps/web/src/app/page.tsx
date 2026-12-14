@@ -23,13 +23,13 @@ export default async function Home() {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-balance">{t('title')}</h1>
-        <p className="text-zinc-500">{t('intro')}</p>
+        <h1 className="text-headline-lg text-balance">{t('title')}</h1>
+        <p className="text-graphite">{t('intro')}</p>
       </header>
       {target && targetRound && (
         <Link
           href={target.href}
-          className="block rounded-lg bg-zinc-900 px-5 py-4 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          className="block rounded-lg bg-ink px-5 py-4 text-label-md text-surface transition-colors hover:bg-ink/85"
         >
           {t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}
         </Link>
@@ -37,18 +37,18 @@ export default async function Home() {
       {curriculum.units.length === 0 && <p>{t('empty')}</p>}
       {curriculum.units.map((u) => (
         <section key={u.id} className="space-y-3">
-          <h2 className="text-xl font-semibold">{pickText(u.title, locale)}</h2>
+          <h2 className="text-headline-md">{pickText(u.title, locale)}</h2>
           <ol className="space-y-2">
             {u.rounds.map((r) => (
               <li key={r.id}>
                 <Link
                   href={`/learn/${u.id}/${r.id}`}
-                  className="flex items-center gap-3 rounded-lg border border-zinc-200 px-4 py-3 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+                  className="flex items-center gap-3 rounded-lg border border-rule bg-surface px-4 py-3 transition-colors hover:border-graphite"
                 >
-                  <span className="w-6 text-right text-sm text-zinc-400 tabular-nums">{++n}</span>
+                  <span className="w-6 text-right text-sm text-graphite tabular-nums">{++n}</span>
                   <span className="min-w-0 flex-1">{roundLabel(r, concepts, locale)}</span>
                   {done.has(`${u.id}/${r.id}`) && (
-                    <span role="img" aria-label={t('completed')} className="text-emerald-600">
+                    <span role="img" aria-label={t('completed')} className="text-jade">
                       ✓
                     </span>
                   )}

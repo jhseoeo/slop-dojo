@@ -84,15 +84,15 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
     <section className="space-y-6">
       <Markdown source={view.prompt} />
       <PrepareStatus />
-      <div translate="no" className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
-        <div className="flex border-b border-zinc-200 bg-zinc-50 text-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <div translate="no" className="overflow-hidden rounded-lg border border-rule bg-surface">
+        <div className="flex border-b border-rule bg-page text-code-sm">
           {files.map((f, i) => (
             <button
               key={f.name}
               type="button"
               aria-pressed={i === active}
               onClick={() => setActive(i)}
-              className="px-3 py-1 font-mono text-zinc-500 aria-pressed:bg-white aria-pressed:text-zinc-900 dark:aria-pressed:bg-zinc-950 dark:aria-pressed:text-zinc-100"
+              className="px-3 py-1 font-mono text-graphite aria-pressed:bg-surface aria-pressed:text-ink"
             >
               {f.name}
             </button>
@@ -131,17 +131,17 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         </button>
       </div>
       <div aria-live="polite" className="space-y-6">
-      {busy && <p className="text-sm text-zinc-500">{t('running')}</p>}
+      {busy && <p className="text-sm text-graphite">{t('running')}</p>}
       {shown && 'error' in shown && (
-        <div role="alert" className="rounded-lg bg-rose-50 px-4 py-2 text-sm dark:bg-rose-950/40">
+        <div role="alert" className="rounded-lg bg-red-pen-tint px-4 py-2 text-sm">
           {tr(`errors.${runnerErrorKind(shown.error)}`)}{' '}
-          <span className="font-mono text-xs text-zinc-500">{runnerErrorCode(shown.error)}</span>
+          <span className="font-mono text-xs text-graphite">{runnerErrorCode(shown.error)}</span>
         </div>
       )}
       {shown && 'outcome' in shown && <OutcomePanel outcome={shown.outcome} />}
       </div>
       {explain && (
-        <div className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900">
+        <div className="rounded-lg border border-rule bg-surface p-4">
           <Markdown source={view.explanation} />
         </div>
       )}
@@ -154,7 +154,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
   if (outcome.kind === 'compile-error') {
     return (
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-rose-600">{t('compileError')}</p>
+        <p className="text-sm font-semibold text-red-pen">{t('compileError')}</p>
         <pre data-testid="diagnostics" translate="no" className="output">
           {outcome.diagnostics.length > 0
             ? outcome.diagnostics
@@ -174,7 +174,7 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
     <div className="space-y-3">
       {outcome.kind === 'tested' && (
         <div className="space-y-2">
-          <p className={`font-semibold ${outcome.allPassed ? 'text-emerald-600' : 'text-rose-600'}`}>
+          <p className={`font-semibold ${outcome.allPassed ? 'text-jade' : 'text-red-pen'}`}>
             {outcome.allPassed
               ? t('allPassed')
               : t('someFailed', { failed: outcome.tests.filter((c) => !c.passed).length, total: outcome.tests.length })}
@@ -187,8 +187,8 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
                 <li key={c.name} data-testid="test-result" className="light-up text-sm" style={{ '--i': i } as CSSProperties}>
                   <span
                     data-status={status}
-                    className={`mr-2 inline-block w-14 rounded px-1 text-center text-xs ${
-                      status === 'pass' ? 'bg-emerald-100 text-emerald-700' : status === 'skip' ? 'bg-zinc-200' : 'bg-rose-100 text-rose-700'
+                    className={`mr-2 inline-block w-14 rounded-sm px-1 text-center text-xs font-semibold ${
+                      status === 'pass' ? 'bg-jade-tint text-jade' : status === 'skip' ? 'bg-page text-graphite' : 'bg-red-pen-tint text-red-pen'
                     }`}
                   >
                     {t(status === 'pass' ? 'passed' : status === 'skip' ? 'skipped' : 'failed')}
@@ -202,17 +202,17 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
           {/* init panic처럼 테스트별 출력이 없이 실패하면 프로그램 출력 전체로 이유를 보여 준다. */}
           {!outcome.allPassed && !outcome.tests.some((c) => !c.passed && c.output) && (exec.stdout || exec.stderr) && (
             <div className="space-y-1">
-              <p className="text-sm text-zinc-500">{t('rawOutput')}</p>
+              <p className="text-sm text-graphite">{t('rawOutput')}</p>
               <pre translate="no" className="output">{exec.stdout + exec.stderr}</pre>
             </div>
           )}
         </div>
       )}
-      {exec.timedOut && <p className="text-sm text-rose-600">{t('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
-      {exec.truncated && <p className="text-sm text-rose-600">{t('truncated')}</p>}
+      {exec.timedOut && <p className="text-sm text-red-pen">{t('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
+      {exec.truncated && <p className="text-sm text-red-pen">{t('truncated')}</p>}
       {outcome.kind === 'executed' && (
         <div className="space-y-1">
-          <p className="text-sm text-zinc-500">{t('stdout')}</p>
+          <p className="text-sm text-graphite">{t('stdout')}</p>
           <pre data-testid="stdout" translate="no" className="output">
             {exec.stdout}
           </pre>
@@ -220,12 +220,12 @@ function OutcomePanel({ outcome }: { outcome: Outcome }) {
       )}
       {outcome.kind === 'executed' && exec.stderr && (
         <div className="space-y-1">
-          <p className="text-sm text-zinc-500">{t('stderr')}</p>
-          <pre translate="no" className="output text-rose-700 dark:text-rose-400">{exec.stderr}</pre>
+          <p className="text-sm text-graphite">{t('stderr')}</p>
+          <pre translate="no" className="output text-red-pen">{exec.stderr}</pre>
         </div>
       )}
       {outcome.kind === 'executed' && exec.exitCode > 0 && (
-        <p className="text-sm text-zinc-500">{t('exitCode', { code: exec.exitCode })}</p>
+        <p className="text-sm text-graphite">{t('exitCode', { code: exec.exitCode })}</p>
       )}
     </div>
   )

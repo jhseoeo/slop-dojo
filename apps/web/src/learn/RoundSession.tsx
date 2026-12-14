@@ -67,7 +67,7 @@ export function RoundSession({
       {steps.map((s, i) => (
         <div key={s.id} hidden={i !== index} data-step={s.id} data-extra={s.extra || undefined}>
           {s.extra && (
-            <p className="mb-4 inline-block rounded bg-sky-100 px-2 py-0.5 text-sm text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+            <p className="mb-4 inline-block rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">
               {t('round.review')}
             </p>
           )}
@@ -75,31 +75,31 @@ export function RoundSession({
         </div>
       ))}
       {done && (
-        <div className="space-y-4 rounded-lg border border-zinc-200 p-8 text-center dark:border-zinc-800">
-          <p className="text-lg font-semibold">{t('round.done')}</p>
+        <div className="space-y-4 rounded-lg border border-rule bg-surface p-8 text-center">
+          <p className="text-headline-md">{t('round.done')}</p>
           {next ? (
-            <Link href={next} className="inline-block rounded bg-zinc-900 px-4 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">
+            <Link href={next} className="btn btn-primary inline-block">
               {t('round.nextRound')}
             </Link>
           ) : (
-            <Link href="/" className="inline-block rounded bg-zinc-900 px-4 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">
+            <Link href="/" className="btn btn-primary inline-block">
               {t('round.backToList')}
             </Link>
           )}
         </div>
       )}
-      <nav className="flex items-center justify-between border-t border-zinc-200 pt-4 dark:border-zinc-800">
+      <nav className="flex items-center justify-between border-t border-rule pt-4">
         <button
           type="button"
           disabled={index === 0}
           onClick={() => go(index - 1)}
-          className="rounded px-4 py-2 enabled:hover:bg-zinc-100 disabled:opacity-30 dark:enabled:hover:bg-zinc-800"
+          className="btn"
         >
           {t('common.prev')}
         </button>
         <div className="flex items-center gap-3">
           {!done && (
-            <span className="text-sm tabular-nums text-zinc-500">
+            <span className="text-sm tabular-nums text-graphite">
               {index + 1} / {steps.length}
             </span>
           )}
@@ -116,7 +116,7 @@ export function RoundSession({
           type="button"
           disabled={done}
           onClick={() => go(index + 1)}
-          className="rounded bg-zinc-900 px-4 py-2 text-white enabled:hover:bg-zinc-700 disabled:opacity-30 dark:bg-zinc-100 dark:text-zinc-900 dark:enabled:hover:bg-zinc-300"
+          className="btn btn-primary"
         >
           {t('common.next')}
         </button>

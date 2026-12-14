@@ -13,11 +13,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-md space-y-6 py-16">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-balance">{t('title')}</h1>
-        <p className="text-zinc-500">{t('intro')}</p>
+        <h1 className="text-headline-lg text-balance">{t('title')}</h1>
+        <p className="text-graphite">{t('intro')}</p>
       </header>
       {sp.error && (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-red-pen">
           {t('error')}
         </p>
       )}
