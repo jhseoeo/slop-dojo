@@ -1,5 +1,5 @@
 // 앱 테이블 (진도, 시도 기록, 채점 사용량). 인증 테이블은 auth-schema.ts.
-import { bigserial, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
+import { bigserial, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
 import { user } from './auth-schema.ts'
 
 // 회차별 진행. 마지막으로 연 회차(updatedAt 최신)가 "이어서 하기" 위치다.
@@ -33,4 +33,17 @@ export const attempt = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('attempt_user_created_idx').on(t.userId, t.createdAt)],
+)
+
+// 하루 AI 채점 사용량 (설계 5.2 남용 방지). day는 UTC 날짜.
+export const gradingUsage = pgTable(
+  'grading_usage',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    count: integer('count').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
 )

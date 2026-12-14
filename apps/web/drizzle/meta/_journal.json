@@ -15,6 +15,13 @@
       "when": 1797239046478,
       "tag": "0001_rainy_titanium_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797239203251,
+      "tag": "0002_dusty_epoch",
+      "breakpoints": true
     }
   ]
 }
