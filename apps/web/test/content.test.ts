@@ -117,8 +117,8 @@ test('reads structure and idiom pitfalls and a brief problem', async () => {
   const review = b.problems['review.nil-map-write.001']!
   if (review.type !== 'review') throw new Error('not review')
   expect(review.review.issues[0]).toMatchObject({ kind: 'mismatch', pitfall: 'zero-value', lines: [18, 18], hiddenTests: ['TestCountActions'] })
-  // brief는 maps 회차에 아직 넣지 않는다 (Task 6).
-  expect(b.curriculum.units[0]!.rounds[0]!.assessment).toEqual(['review.nil-map-write.001'])
+  // maps 회차 평가는 리뷰 다음에 조건 쓰기다.
+  expect(b.curriculum.units[0]!.rounds[0]!.assessment).toEqual(['review.nil-map-write.001', 'brief.nil-map-write.001'])
 })
 
 test('rejects a pitfall with the old detection field', async () => {

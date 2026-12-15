@@ -4,11 +4,12 @@ import type { ContentBundle } from '../content/build.ts'
 import { pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
 import type { Locale } from '../i18n/locale.ts'
+import { withGradingBudget } from '../grading/budget.ts'
+import { learnedFrom } from '../mastery/learned.ts'
 import { recordAndLearn } from '../mastery/repo.ts'
-import { BilledGraderError, type AiMark, type AiMarkVerdict, type ReviewGrader } from './ai.ts'
+import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
 import { fallbackMarks, prepareReview } from './grade.ts'
 import { issueResults, summarizeMarks, type ReviewGradeResult } from './types.ts'
-import { refundGrading, reserveGrading, utcDay } from './usage.ts'
 
 export type ReviewDeps = { content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
 
@@ -21,32 +22,25 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   // 키 밖 표시는 target 없이 보낸다.
   const toJudge: AiMark[] = marks.map((m, i) => ({ id: i, ...m, target: lineMarks[i]!.issue ?? null }))
 
-  let result: ReviewGradeResult
-  const day = utcDay(now())
-  if (!(await reserveGrading(db, userId, day, limit))) {
-    result = { mode: 'lines', fallback: 'limit', marks: fallbackMarks(lineMarks), issues, learned: [] }
-  } else {
-    try {
-      const verdicts = await grader({
-        files: problem.files.code ?? [],
-        issues: problem.review.issues.map((is, k) => ({
-          file: is.file,
-          lines: is.lines,
-          kind: is.kind,
-          pitfallName: issues[k]!.pitfallName,
-          explanation: pickText(is.explanation, 'en'),
-          instruction: pickText(is.instruction, 'en'),
-        })),
-        marks: toJudge,
-        locale,
-      })
-      result = { mode: 'ai', issues, marks: mergeVerdicts(toJudge, verdicts), learned: [] }
-    } catch (e) {
-      console.error('AI review grading failed, falling back to line positions', e)
-      if (!(e instanceof BilledGraderError)) await refundGrading(db, userId, day)
-      result = { mode: 'lines', fallback: 'error', marks: fallbackMarks(lineMarks), issues, learned: [] }
-    }
-  }
+  const outcome = await withGradingBudget({ db, userId, now: now(), limit }, 'review', () =>
+    grader({
+      files: problem.files.code ?? [],
+      issues: problem.review.issues.map((is, k) => ({
+        file: is.file,
+        lines: is.lines,
+        kind: is.kind,
+        pitfallName: issues[k]!.pitfallName,
+        explanation: pickText(is.explanation, 'en'),
+        instruction: pickText(is.instruction, 'en'),
+      })),
+      marks: toJudge,
+      locale,
+    }),
+  )
+  const result: ReviewGradeResult =
+    'graded' in outcome
+      ? { mode: 'ai', issues, marks: mergeVerdicts(toJudge, outcome.graded), learned: [] }
+      : { mode: 'lines', fallback: outcome.fallback, marks: fallbackMarks(lineMarks), issues, learned: [] }
 
   // 줄 위치로 돌아간 채점도 판정은 판정이라 숙련도에 반영한다.
   const events = await recordAndLearn(
@@ -55,7 +49,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     problem,
     {
       result: summarizeMarks(result.marks, issues.length),
-      issueResults: issueResults(result.marks, issues.length),
+      keyResults: issueResults(result.marks, issues.length),
       detail: {
         mode: result.mode,
         fallback: result.fallback ?? null,
@@ -64,12 +58,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     },
     now(),
   )
-  const names = new Map(content.pitfalls.map((p) => [p.id, pickText(p.name, locale)]))
-  result.learned = events.flatMap((e) =>
-    e.kind === 'pitfall' && (e.event === 'first' || e.event === 'mastered')
-      ? [{ pitfallId: e.tagId, name: names.get(e.tagId) ?? e.tagId, event: e.event }]
-      : [],
-  )
+  result.learned = learnedFrom(events, content, locale)
   return result
 }
 

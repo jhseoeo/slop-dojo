@@ -1,4 +1,6 @@
 // 리뷰 채점의 한도와 결과 타입. 클라이언트(ReviewStep)도 쓰므로 zod 같은 서버 의존성을 두지 않는다.
+import type { LearnedEvent } from '../mastery/learned.ts'
+
 export const MAX_MARKS = 10
 export const MAX_REASON = 200
 
@@ -12,7 +14,7 @@ export type ReviewGradeResult = {
   marks: { verdict: Verdict; issue?: number; feedback?: string }[] // marks[i]는 입력 marks[i]의 판정. feedback은 AI 모드만
   issues: { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string }[]
   // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)
-  learned: { pitfallId: string; name: string; event: 'first' | 'mastered' }[]
+  learned: LearnedEvent[]
 }
 
 export type ReviewSummary = 'correct' | 'partial' | 'wrong'

@@ -8,6 +8,7 @@ import { pickText } from '@/content/text'
 import { toProblemView, type ProblemView } from '@/content/views'
 import { getDb } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
+import { BriefStep } from '@/learn/BriefStep'
 import { CardStep } from '@/learn/CardStep'
 import { QuizStep } from '@/learn/QuizStep'
 import { ReviewStep } from '@/learn/ReviewStep'
@@ -98,5 +99,7 @@ function renderStep(v: ProblemView) {
       return <WriteStep view={v} />
     case 'review':
       return <ReviewStep view={v} />
+    case 'brief':
+      return <BriefStep view={v} />
   }
 }

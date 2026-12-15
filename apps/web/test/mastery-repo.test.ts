@@ -64,7 +64,7 @@ test('returns pitfall events', async () => {
     db,
     uid,
     content.problems['review.nil-map-write.001']!,
-    { result: 'correct', issueResults: ['correct'] },
+    { result: 'correct', keyResults: ['correct'] },
     T0,
   )
   expect(events).toContainEqual({ kind: 'pitfall', tagId: 'zero-value', event: 'first', count: 1 })

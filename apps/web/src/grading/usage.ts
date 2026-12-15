@@ -1,4 +1,4 @@
-// 사용자당 하루 AI 채점 한도 (설계 5.2). 하루는 UTC 날짜다.
+// 사용자당 하루 AI 채점 한도 (설계 5.2). 리뷰와 조건 쓰기가 한도를 같이 쓴다. 하루는 UTC 날짜다.
 import { and, eq, gt, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import { gradingUsage } from '../db/schema.ts'

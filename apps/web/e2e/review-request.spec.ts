@@ -10,7 +10,7 @@ const WRONG = /가장 많이 한 동작/
 
 async function open(page: Page) {
   await page.goto('/learn/basics/maps?step=4')
-  await expect(page.getByText('4 / 4')).toBeVisible()
+  await expect(page.getByText('4 / 5')).toBeVisible()
 }
 
 test('shows the request and counts', async ({ page }) => {

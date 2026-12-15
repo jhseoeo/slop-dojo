@@ -101,3 +101,20 @@ test('review outcomes per issue', () => {
   const quiz = { id: 'quiz.maps.001', type: 'quiz', concepts: ['maps'], pitfalls: [] } as unknown as BundledProblem
   expect(outcomesFor(quiz, 'correct')).toEqual([{ kind: 'concept', tagId: 'maps', result: 'correct' }])
 })
+
+test('brief outcomes per condition; ungraded brief changes nothing', () => {
+  const cond = (pitfall: string) => ({ pitfall, text: { ko: '' }, explanation: { ko: '' } })
+  const p = {
+    id: 'brief.x.001',
+    type: 'brief',
+    concepts: ['maps'],
+    pitfalls: ['zero-value', 'slice-window'],
+    brief: { conditions: [cond('zero-value'), cond('slice-window')] },
+  } as unknown as BundledProblem
+  expect(outcomesFor(p, 'wrong', ['correct', 'wrong'])).toEqual([
+    { kind: 'concept', tagId: 'maps', result: 'wrong' },
+    { kind: 'pitfall', tagId: 'zero-value', result: 'correct' },
+    { kind: 'pitfall', tagId: 'slice-window', result: 'wrong' },
+  ])
+  expect(outcomesFor(p, 'partial').every((o) => o.result === 'partial')).toBe(true)
+})

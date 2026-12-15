@@ -114,6 +114,25 @@
       "missed": "Missed"
     }
   },
+  "brief": {
+    "title": "Before you hand it to the AI",
+    "howTo": "Write the conditions you must state when handing this request to an AI, one per line. Up to {max} lines.",
+    "lineLabel": "Condition {n}",
+    "placeholder": "e.g. Don't change the original slice; collect the results in a new one",
+    "submit": "Submit",
+    "submitting": "Checking…",
+    "empty": "Write at least one condition",
+    "keyHeading": "Conditions to state",
+    "verdict": {
+      "covered": "Covered",
+      "partial": "Almost",
+      "missed": "Missed"
+    },
+    "fallback": {
+      "limit": "You have used today's AI grading, so this was not graded; here are the conditions to state and why. AI grading resumes tomorrow (00:00 UTC).",
+      "error": "AI grading failed, so this was not graded; here are the conditions to state and why."
+    }
+  },
   "login": {
     "title": "Log In",
     "intro": "Read First Go saves your progress with your GitHub account. Log in to start.",

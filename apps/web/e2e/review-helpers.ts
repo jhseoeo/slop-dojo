@@ -7,7 +7,7 @@ export const summary = (page: Page) => step(page).locator('[data-summary]')
 export async function openReview(page: Page) {
   await page.goto('/learn/basics/maps')
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('4 / 4')).toBeVisible()
+  await expect(page.getByText('4 / 5')).toBeVisible()
 }
 
 // 줄 표시는 "이 코드는 무엇을 하나?"를 고른 뒤에 열린다. 아직 안 골랐으면 정답을 고른다(콤보 +1).

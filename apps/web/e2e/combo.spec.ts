@@ -1,4 +1,4 @@
-// 콤보와 정답 순간의 손맛 (설계 3.8). 회차 maps: 1 카드, 2 퀴즈, 3 쓰기, 4 리뷰.
+// 콤보와 정답 순간의 손맛 (설계 3.8). 회차 maps: 1 카드, 2 퀴즈, 3 쓰기, 4 리뷰, 5 조건 쓰기.
 // 리뷰에서는 "무엇을 하나"(mark()가 정답을 고른다)와 줄 채점이 각각 콤보에 들어간다.
 import { expect, test, type Page } from './fixtures'
 import { line, mark, step as reviewStep, submit } from './review-helpers'
@@ -19,7 +19,7 @@ async function quizAnswer(page: Page, right: boolean) {
 async function toReview(page: Page) {
   await page.getByRole('button', { name: '다음' }).click()
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('4 / 4')).toBeVisible()
+  await expect(page.getByText('4 / 5')).toBeVisible()
 }
 
 test('combo grows on consecutive correct answers and resets on wrong', async ({ page }) => {

@@ -6,7 +6,7 @@ import type { Db } from '@/db/client'
 import { BilledGraderError, type ReviewGrader } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 import { gradeReviewForUser, type ReviewDeps } from '@/review/service'
-import { reserveGrading } from '@/review/usage'
+import { reserveGrading } from '@/grading/usage'
 import { testDb } from './helpers/db.ts'
 
 let content: ContentBundle

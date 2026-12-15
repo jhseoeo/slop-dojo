@@ -32,18 +32,24 @@ const HOUR = 3600_000
 const DAY = 24 * HOUR
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY)
 
-// 시도 하나를 태그별 결과로 나눈다. 리뷰의 함정은 issue별 결과(같은 함정 issue가 여럿이면 가장 좋은 것),
-// 개념은 전체 결과. 퀴즈·쓰기는 모든 태그가 전체 결과.
-export function outcomesFor(problem: BundledProblem, result: AttemptResult, issueResults?: AttemptResult[]): TagOutcome[] {
+// 시도 하나를 태그별 결과로 나눈다. 리뷰는 issue별, 조건 쓰기는 조건별 결과(keyResults)로 함정을 나누고
+// (같은 함정이 여럿이면 가장 좋은 것), 개념은 전체 결과. 퀴즈·쓰기, 또는 keyResults가 없으면 모든 태그가 전체 결과.
+export function outcomesFor(problem: BundledProblem, result: AttemptResult, keyResults?: AttemptResult[]): TagOutcome[] {
   const concepts = problem.concepts.map((tagId): TagOutcome => ({ kind: 'concept', tagId, result }))
-  if (problem.type !== 'review' || !issueResults) {
+  const keyPitfalls =
+    problem.type === 'review'
+      ? problem.review.issues.map((is) => is.pitfall)
+      : problem.type === 'brief'
+        ? problem.brief.conditions.map((c) => c.pitfall)
+        : null
+  if (!keyPitfalls || !keyResults) {
     return [...concepts, ...problem.pitfalls.map((tagId): TagOutcome => ({ kind: 'pitfall', tagId, result }))]
   }
   const best = new Map<string, AttemptResult>()
-  problem.review.issues.forEach((is, k) => {
-    const r = issueResults[k] ?? 'wrong'
-    const cur = best.get(is.pitfall)
-    if (cur === undefined || RANK[r] > RANK[cur]) best.set(is.pitfall, r)
+  keyPitfalls.forEach((pitfall, k) => {
+    const r = keyResults[k] ?? 'wrong'
+    const cur = best.get(pitfall)
+    if (cur === undefined || RANK[r] > RANK[cur]) best.set(pitfall, r)
   })
   return [...concepts, ...[...best].map(([tagId, r]): TagOutcome => ({ kind: 'pitfall', tagId, result: r }))]
 }

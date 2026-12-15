@@ -9,9 +9,9 @@ test('current step is in the URL and survives a reload', async ({ page }) => {
   await page.getByRole('button', { name: '다음' }).click()
   await expect(page).toHaveURL(/\?step=2$/)
   await page.reload()
-  await expect(page.getByText('2 / 4')).toBeVisible()
+  await expect(page.getByText('2 / 5')).toBeVisible()
   await page.goto('/learn/basics/maps?step=99')
-  await expect(page.getByText('1 / 4')).toBeVisible() // 범위 밖은 처음으로
+  await expect(page.getByText('1 / 5')).toBeVisible() // 범위 밖은 처음으로
 })
 
 test('moving to the next step scrolls to the top', async ({ page }) => {
@@ -20,7 +20,7 @@ test('moving to the next step scrolls to the top', async ({ page }) => {
   await page.getByRole('button', { name: '다음' }).scrollIntoViewIfNeeded()
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('2 / 4')).toBeVisible()
+  await expect(page.getByText('2 / 5')).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 

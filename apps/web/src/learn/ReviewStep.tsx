@@ -1,7 +1,6 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { useRef, useState, type ReactNode } from 'react'
 import { CodeView, type LineState } from '@/code/CodeView'
 import type { CodeFileView } from '@/code/highlight'
@@ -10,6 +9,7 @@ import { Markdown } from '@/markdown/Markdown'
 import { gradeReview } from '@/review/actions'
 import { MAX_MARKS, MAX_REASON, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo } from './combo'
+import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
 import { MarkRail, type RailItem } from './MarkRail'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
@@ -49,9 +49,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const t = useTranslations('review')
   const [marks, setMarks] = useState<ReviewMark[]>([])
   const [result, setResult] = useState<ReviewGradeResult | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const [expiredNext, setExpiredNext] = useState<string | null>(null)
+  const { submitting, failed, expiredNext, submit: grade } = useGradeSubmit()
   const [showMissing, setShowMissing] = useState(false)
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
   const { report } = useCombo()
@@ -96,21 +94,13 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       document.getElementById(inputId(missing))?.focus()
       return
     }
-    setSubmitting(true)
-    setFailed(false)
-    setExpiredNext(null)
-    try {
-      const r = await gradeReview({ problemId: view.id, marks })
-      if ('error' in r) setExpiredNext(window.location.pathname + window.location.search)
-      else {
+    await grade(
+      () => gradeReview({ problemId: view.id, marks }),
+      (r) => {
         setResult(r)
         report(summarizeMarks(r.marks, r.issues.length))
-      }
-    } catch {
-      setFailed(true)
-    } finally {
-      setSubmitting(false)
-    }
+      },
+    )
   }
 
   // 줄 끝 글자: 잡은 줄에는 초록 도장, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
@@ -175,10 +165,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   return (
     <section className="space-y-6">
       <Markdown source={view.prompt} />
-      <div data-request className="space-y-1 rounded-lg border border-rule bg-surface p-4">
-        <p className="text-label-md text-graphite">{t('request')}</p>
-        <Markdown source={view.request} />
-      </div>
+      <RequestPanel request={view.request} />
       <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
       <div className="space-y-1">
         <p data-counts className="font-semibold">
@@ -209,36 +196,13 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
             {submitting ? t('submitting') : t('submit')}
           </button>
         )}
-        {failed && (
-          <p role="alert" className="text-sm text-red-pen">
-            {t('error')}
-          </p>
-        )}
-        {expiredNext && (
-          <p role="alert" className="text-sm text-red-pen">
-            {t('sessionExpired')}{' '}
-            <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} className="underline">
-              {t('login')}
-            </Link>
-          </p>
-        )}
+        <GradeAlerts failed={failed} expiredNext={expiredNext} />
       </div>
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
         <div role="status" className="space-y-4">
           {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
-          {result.learned.length > 0 && (
-            <div data-learned className="flex items-center gap-3 rounded-lg border border-jade bg-jade-tint px-4 py-3">
-              <ul className="flex-1 space-y-1 font-semibold">
-                {result.learned.map((l) => (
-                  <li key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}</li>
-                ))}
-              </ul>
-              <Link href="/dex" className="text-sm underline">
-                {t('learned.open')}
-              </Link>
-            </div>
-          )}
+          <LearnedBanner learned={result.learned} />
           {result.issues.map((is, k) => (
             <div key={k} className="space-y-2 rounded-lg border border-rule bg-surface p-4">
               <p className="font-semibold">
