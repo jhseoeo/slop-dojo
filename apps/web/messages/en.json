@@ -142,11 +142,13 @@
     "error": "Could not log in. Please try again."
   },
   "dex": {
-    "title": "Pitfall dex",
-    "intro": "Pitfalls that often show up in AI-written code. Catch one in a review problem to open its card; catch it {needed} times in different problems on different days to master it.",
+    "title": "Dex",
+    "intro": "Underlying structures and Go idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
     "summary": "Caught {caught}/{total} · Mastered {mastered}",
     "locked": "Not caught yet",
     "mastered": "Mastered",
-    "progressLabel": "Caught {count} of {needed}"
+    "progressLabel": "Caught {count} of {needed}",
+    "structure": "Structures",
+    "idiom": "Go idioms"
   }
 }

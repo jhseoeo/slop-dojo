@@ -1,4 +1,4 @@
-// 함정 도감 (설계 3.8). 처음 잡으면 카드가 열리고, 마스터하면 카드가 바뀐다.
+// 도감 (설계 3.8). 처음 잡으면 카드가 열리고, 마스터하면 카드가 바뀐다.
 import { expect, test, type Page } from './fixtures'
 import { mark, openReview, step, submit } from './review-helpers'
 
@@ -6,14 +6,18 @@ test.use({ locale: 'ko-KR' })
 
 const card = (page: Page, id: string) => page.locator(`[data-pitfall="${id}"]`)
 
-test('new user sees every pitfall locked', async ({ page }) => {
+test('new user sees every card locked', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: '도감' }).click()
   await expect(page).toHaveURL(/\/dex$/)
-  await expect(page.getByRole('heading', { name: '함정 도감' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '도감', exact: true })).toBeVisible()
   await expect(page.locator('[data-pitfall]')).toHaveCount(3)
   await expect(page.locator('[data-pitfall][data-state="locked"]')).toHaveCount(3)
-  await expect(page.getByText('잡은 함정 0/3 · 마스터 0')).toBeVisible()
+  await expect(page.locator('[data-kind="structure"] [data-pitfall]')).toHaveCount(2)
+  await expect(page.locator('[data-kind="idiom"] [data-pitfall]')).toHaveCount(1)
+  await expect(page.locator('[data-kind="structure"]').getByRole('heading', { name: '밑구조' })).toBeVisible()
+  await expect(page.locator('[data-kind="idiom"]').getByRole('heading', { name: 'Go 관례' })).toBeVisible()
+  await expect(page.getByText('잡은 항목 0/3 · 마스터 0')).toBeVisible()
 })
 
 test('catching a pitfall unlocks its card', async ({ page }) => {
@@ -26,5 +30,5 @@ test('catching a pitfall unlocks its card', async ({ page }) => {
   await expect(card(page, 'zero-value')).toHaveAttribute('data-state', 'caught')
   await expect(card(page, 'zero-value')).toContainText('1/3')
   await expect(card(page, 'slice-window')).toHaveAttribute('data-state', 'locked')
-  await expect(page.getByText('잡은 함정 1/3 · 마스터 0')).toBeVisible()
+  await expect(page.getByText('잡은 항목 1/3 · 마스터 0')).toBeVisible()
 })

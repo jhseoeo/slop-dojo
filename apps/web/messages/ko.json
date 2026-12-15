@@ -142,11 +142,13 @@
     "error": "로그인하지 못했다. 다시 시도하자."
   },
   "dex": {
-    "title": "함정 도감",
-    "intro": "AI가 짠 코드에서 자주 나오는 함정이다. 리뷰 문제에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
-    "summary": "잡은 함정 {caught}/{total} · 마스터 {mastered}",
+    "title": "도감",
+    "intro": "AI가 짠 코드에서 자주 나오는 밑구조와 Go 관례다. 리뷰나 조건 쓰기에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
+    "summary": "잡은 항목 {caught}/{total} · 마스터 {mastered}",
     "locked": "아직 못 잡았다",
     "mastered": "마스터",
-    "progressLabel": "{needed}번 중 {count}번 잡음"
+    "progressLabel": "{needed}번 중 {count}번 잡음",
+    "structure": "밑구조",
+    "idiom": "Go 관례"
   }
 }

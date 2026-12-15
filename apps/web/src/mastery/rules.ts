@@ -10,7 +10,6 @@ export const MASTERY = {
   intervalsDays: [1, 3, 7, 14, 30], // count번째로 센 뒤 다음 복습까지
   wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습
   maxExtras: 2, // 회차 평가에 덧붙이는 복습 문제 수
-  maxNewPitfalls: 1, // 그중 처음 보는 함정
 } as const
 
 export type SkillKind = 'concept' | 'pitfall'
