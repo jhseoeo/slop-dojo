@@ -182,8 +182,9 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
       <div className="space-y-1">
         <p data-counts className="font-semibold">
-          {t('counts.mismatch', { n: view.counts.mismatch })}
-          {view.counts.practice > 0 && <>, {t('counts.practice', { n: view.counts.practice })}</>}
+          {view.counts.practice > 0
+            ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
+            : t('counts.mismatch', { n: view.counts.mismatch })}
         </p>
         <p className="text-sm text-graphite">{unlocked ? t('howTo', { max: MAX_MARKS }) : t('summary.locked')}</p>
       </div>

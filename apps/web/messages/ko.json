@@ -79,7 +79,8 @@
     },
     "counts": {
       "mismatch": "요청과 어긋난 곳 {n}개",
-      "practice": "고칠 만한 곳 {n}개"
+      "practice": "고칠 만한 곳 {n}개",
+      "both": "{mismatch}, {practice}"
     },
     "howTo": "요청과 어긋난 줄을 눌러 표시하고 AI에게 보낼 지시를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
     "instructionHeading": "AI에게 보낼 지시",

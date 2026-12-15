@@ -3,8 +3,24 @@
 import { DEFAULT_TIMEOUT_MS, type RunOutcome, type TestOutcome } from '@prolang/go-runner'
 import { useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
+import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
 
 export type Outcome = Exclude<RunOutcome | TestOutcome, { kind: 'cancelled' }>
+// 마지막 실행의 결과나 실행기 오류(받기 실패 등). 아직 돌리지 않았으면 null.
+export type Shown = { outcome: Outcome } | { error: unknown } | null
+
+// 실행 결과 또는 실행기 오류 안내.
+export function ShownPanel({ shown }: { shown: Shown }) {
+  const t = useTranslations('runner')
+  if (!shown) return null
+  if ('outcome' in shown) return <OutcomePanel outcome={shown.outcome} />
+  return (
+    <div role="alert" className="rounded-lg bg-red-pen-tint px-4 py-2 text-sm">
+      {t(`errors.${runnerErrorKind(shown.error)}`)}{' '}
+      <span className="font-mono text-xs text-graphite">{runnerErrorCode(shown.error)}</span>
+    </div>
+  )
+}
 
 // 실행·테스트 결과 (쓰기 문제의 실행·채점, 리뷰 문제의 보이는 테스트).
 export function OutcomePanel({ outcome }: { outcome: Outcome }) {

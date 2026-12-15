@@ -9,8 +9,7 @@ import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
-import { OutcomePanel, type Outcome } from './OutcomePanel'
-import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
+import { ShownPanel, type Shown } from './OutcomePanel'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
 
@@ -27,12 +26,9 @@ function usePrefersDark(): boolean {
   )
 }
 
-type Shown = { outcome: Outcome } | { error: unknown } | null
-
 // 쓰기 문제: 브라우저에서 실행하고 숨긴 테스트로 채점한다 (설계 3.4, 4.3).
 export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write' }> }) {
   const t = useTranslations('write')
-  const tr = useTranslations('runner')
   const { runner, prepare } = useRunner()
   const [files, setFiles] = useState<SourceFile[]>(view.starter)
   const [active, setActive] = useState(0)
@@ -132,13 +128,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       </div>
       <div aria-live="polite" className="space-y-6">
       {busy && <p className="text-sm text-graphite">{t('running')}</p>}
-      {shown && 'error' in shown && (
-        <div role="alert" className="rounded-lg bg-red-pen-tint px-4 py-2 text-sm">
-          {tr(`errors.${runnerErrorKind(shown.error)}`)}{' '}
-          <span className="font-mono text-xs text-graphite">{runnerErrorCode(shown.error)}</span>
-        </div>
-      )}
-      {shown && 'outcome' in shown && <OutcomePanel outcome={shown.outcome} />}
+      <ShownPanel shown={shown} />
       </div>
       {explain && (
         <div className="rounded-lg border border-rule bg-surface p-4">
