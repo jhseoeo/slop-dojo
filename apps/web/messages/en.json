@@ -99,8 +99,8 @@
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
     "fallback": {
-      "limit": "You have used today's AI grading. Graded by line position only. AI grading resumes tomorrow (00:00 UTC).",
-      "error": "AI grading failed, so this was graded by line position only."
+      "limit": "You have used today's AI grading. Graded by line position only; correct lines count as almost right. AI grading resumes tomorrow (00:00 UTC).",
+      "error": "AI grading failed, so this was graded by line position only; correct lines count as almost right."
     },
     "sessionExpired": "Your session has ended. Please log in again.",
     "login": "Log In",

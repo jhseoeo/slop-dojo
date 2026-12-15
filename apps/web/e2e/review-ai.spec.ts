@@ -22,7 +22,8 @@ test('grader failure falls back to line grading', async ({ page }) => {
   await mark(page, 18, '[fail] x')
   await submit(page)
   await expect(step(page).getByText('AI 채점을 하지 못해 줄 위치로만 채점했다.')).toBeVisible()
-  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
+  await expect(step(page).getByText('거의 맞았다').first()).toBeVisible()
 })
 
 test('fourth grading of the day falls back to lines', async ({ page }) => {
@@ -33,7 +34,7 @@ test('fourth grading of the day falls back to lines', async ({ page }) => {
     await expect(step(page).getByRole('status')).toBeVisible()
   }
   await expect(step(page).getByText('오늘 AI 채점을 다 썼다', { exact: false })).toBeVisible()
-  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
 })
 
 test('expired session on submit shows login link', async ({ page, context }) => {

@@ -6,7 +6,7 @@ import type { Db } from '../db/client.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { recordAndLearn } from '../mastery/repo.ts'
 import { BilledGraderError, type AiMark, type AiMarkVerdict, type ReviewGrader } from './ai.ts'
-import { prepareReview } from './grade.ts'
+import { fallbackMarks, prepareReview } from './grade.ts'
 import { issueResults, summarizeMarks, type ReviewGradeResult } from './types.ts'
 import { refundGrading, reserveGrading, utcDay } from './usage.ts'
 
@@ -24,7 +24,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   let result: ReviewGradeResult
   const day = utcDay(now())
   if (!(await reserveGrading(db, userId, day, limit))) {
-    result = { mode: 'lines', fallback: 'limit', marks: lineMarks, issues, learned: [] }
+    result = { mode: 'lines', fallback: 'limit', marks: fallbackMarks(lineMarks), issues, learned: [] }
   } else {
     try {
       const verdicts = await grader({
@@ -32,8 +32,10 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
         issues: problem.review.issues.map((is, k) => ({
           file: is.file,
           lines: is.lines,
+          kind: is.kind,
           pitfallName: issues[k]!.pitfallName,
           explanation: pickText(is.explanation, 'en'),
+          instruction: pickText(is.instruction, 'en'),
         })),
         marks: toJudge,
         locale,
@@ -42,7 +44,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     } catch (e) {
       console.error('AI review grading failed, falling back to line positions', e)
       if (!(e instanceof BilledGraderError)) await refundGrading(db, userId, day)
-      result = { mode: 'lines', fallback: 'error', marks: lineMarks, issues, learned: [] }
+      result = { mode: 'lines', fallback: 'error', marks: fallbackMarks(lineMarks), issues, learned: [] }
     }
   }
 
@@ -53,7 +55,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     problem,
     {
       result: summarizeMarks(result.marks, issues.length),
-      issueResults: countableIssueResults(result, issues.length),
+      issueResults: issueResults(result.marks, issues.length),
       detail: {
         mode: result.mode,
         fallback: result.fallback ?? null,
@@ -90,12 +92,4 @@ function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): ReviewGrade
     if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, feedback: v.feedback }
     return { verdict: 'neutral', issue: m.target, feedback: v.feedback }
   })
-}
-
-// 줄 위치 채점은 이유를 보지 않으므로, 틀린 표시가 하나라도 있으면 맞힌 issue도 partial로 친다.
-// 아무 줄이나 잔뜩 표시해서 숙련도를 쌓는 것을 막는다 (AI 채점이면 이유가 틀린 표시는 wrong이라 문제없다).
-function countableIssueResults(r: ReviewGradeResult, issueCount: number) {
-  const results = issueResults(r.marks, issueCount)
-  if (r.mode === 'ai' || !r.marks.some((m) => m.verdict === 'wrong')) return results
-  return results.map((x) => (x === 'correct' ? 'partial' : x))
 }

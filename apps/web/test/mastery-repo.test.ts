@@ -132,7 +132,7 @@ test('resuming without stored extras picks new ones', async () => {
   expect(await getRoundExtras(db, uid, 'basics', round.id)).toEqual([])
 })
 
-test('line-only grading with a wrong mark does not count the catch', async () => {
+test('line-only grading never counts the catch', async () => {
   const deps = { content, db, grader: fakeGrader, limit: 0, now: () => T0 } // 한도 0 → 줄 위치 채점
   const marks = [
     { file: 'main.go', line: 18, reason: 'x' },
@@ -142,7 +142,8 @@ test('line-only grading with a wrong mark does not count the catch', async () =>
   expect(r.mode).toBe('lines')
   expect(r.learned).toEqual([])
   expect((await getSkills(db, uid)).filter((s) => s.kind === 'pitfall')).toEqual([])
-  // 틀린 표시가 없으면 줄 위치 채점도 센다
+  // 틀린 표시가 없어도 줄 위치 채점은 partial이라 세지 않는다 (지시를 보지 못했다)
   const only = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks: [marks[0]!] }, 'ko')
-  expect(only.learned).toEqual([{ pitfallId: 'zero-value', name: expect.any(String), event: 'first' }])
+  expect(only.learned).toEqual([])
+  expect((await getSkills(db, uid)).filter((s) => s.kind === 'pitfall')).toEqual([])
 })

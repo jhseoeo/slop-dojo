@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
-import { renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict } from '@/review/ai'
+import { GRADER_SYSTEM, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 
 const req: AiGradeRequest = {
   files: [{ name: 'main.go', content: 'package main\n\nfunc main() {}\n' }],
-  issues: [{ file: 'main.go', lines: [1, 1], pitfallName: 'P', explanation: 'E' }],
+  issues: [{ file: 'main.go', lines: [1, 1], kind: 'mismatch', pitfallName: 'P', explanation: 'E', instruction: 'Tell the AI to make the map' }],
   marks: [
     { id: 0, file: 'main.go', line: 1, reason: 'a', target: 0 },
     { id: 1, file: 'main.go', line: 2, reason: 'b', target: null },
@@ -21,11 +21,17 @@ test('renderGradeInput numbers lines and states feedback language', () => {
   expect(s).toContain('  1| package main')
   expect(s).toContain('  3| func main() {}')
   expect(s).not.toContain('  4|')
-  expect(s).toContain('<issue index="0" file="main.go" lines="1-1" pitfall="P">E</issue>')
+  expect(s).toContain('<issue index="0" file="main.go" lines="1-1" pitfall="P" kind="mismatch">E<instruction-key>Tell the AI to make the map</instruction-key></issue>')
   expect(s).toContain('<mark id="0" file="main.go" line="1" target="0">a</mark>')
   expect(s).toContain('<mark id="1" file="main.go" line="2" target="none">b</mark>')
   expect(s.trimEnd().endsWith('Write feedback in Korean.')).toBe(true)
   expect(renderGradeInput({ ...req, locale: 'en' }).trimEnd().endsWith('Write feedback in English.')).toBe(true)
+})
+
+test('grader system prompt grades marks as instructions to the AI', () => {
+  expect(GRADER_SYSTEM).toContain('instruction')
+  expect(GRADER_SYSTEM).toContain('send this instruction')
+  expect(GRADER_SYSTEM).toContain('<instruction-key>')
 })
 
 test('renderGradeInput escapes learner text', () => {

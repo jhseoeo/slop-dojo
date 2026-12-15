@@ -100,10 +100,15 @@ export function prepareReview(content: ContentBundle, input: unknown, locale: Lo
   }
 }
 
+// 줄 위치로 돌아간 채점은 이유(지시)를 보지 않았으므로, 줄을 맞혀도 correct가 아니라 partial이다.
+export function fallbackMarks(marks: ReviewGradeResult['marks']): ReviewGradeResult['marks'] {
+  return marks.map((m) => (m.verdict === 'correct' ? { ...m, verdict: 'partial' } : m))
+}
+
 // 줄 위치로만 채점한 결과.
 export function gradeReviewInput(content: ContentBundle, input: unknown, locale: Locale): ReviewGradeResult {
   const { lineMarks, issues } = prepareReview(content, input, locale)
-  return { mode: 'lines', marks: lineMarks, issues, learned: [] }
+  return { mode: 'lines', marks: fallbackMarks(lineMarks), issues, learned: [] }
 }
 
 // highlightGo와 같은 규칙: 끝 줄바꿈 뒤에는 줄이 없다.
