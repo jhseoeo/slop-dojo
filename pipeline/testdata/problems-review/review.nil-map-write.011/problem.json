@@ -1,0 +1,17 @@
+{
+  "id": "review.nil-map-write.011",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": ["nil-map-write"],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "review": {
+    "request": {"ko": "x"},
+    "summary": {"choices": [{"ko": "a"}, {"ko": "b"}, {"ko": "c"}], "answer": 0, "explanation": {"ko": "x"}},
+    "issues": [
+      {"kind": "mismatch", "pitfall": "nil-map-write", "file": "main.go", "lines": [7, 10], "explanation": {"ko": "x"}, "instruction": {"ko": "x"}, "hiddenTests": ["TestCountWords"]},
+      {"kind": "practice", "pitfall": "nil-map-write", "file": "main.go", "lines": [5, 5], "explanation": {"ko": "x"}, "instruction": {"ko": "x"}}
+    ]
+  }
+}

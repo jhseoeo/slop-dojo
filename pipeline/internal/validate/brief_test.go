@@ -39,3 +39,10 @@ func TestBriefNilSpec(t *testing.T) {
 		t.Fatalf("codes = %v", got)
 	}
 }
+
+func TestBriefCodeForbiddenImport(t *testing.T) {
+	r := briefResult(t, "brief.nil-map-write.003")
+	if got := codes(r); !reflect.DeepEqual(got, []string{"E_IMPORT"}) || !strings.Contains(r.Findings[0].Message, "example.com/x") {
+		t.Fatalf("findings: %+v", r.Findings)
+	}
+}

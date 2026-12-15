@@ -1,0 +1,15 @@
+{
+  "id": "brief.nil-map-write.003",
+  "type": "brief",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": ["nil-map-write"],
+  "prereqs": [],
+  "prompt": {"ko": "test"},
+  "brief": {
+    "request": {"ko": "x"},
+    "conditions": [
+      {"pitfall": "nil-map-write", "text": {"ko": "x"}, "explanation": {"ko": "x"}}
+    ]
+  }
+}

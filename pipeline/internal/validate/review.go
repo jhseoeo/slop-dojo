@@ -77,17 +77,20 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 		return fs
 	}
 
-	// Rule 3: code builds and passes the visible tests.
-	res, f2 := goIn(ctx, env, p, "code", code, "build", "-o", "/dev/null", ".")
-	switch {
-	case f2 != nil:
-		return append(fs, *f2)
-	case res.TimedOut:
-		return append(fs, Finding{p.ID, "E_TIMEOUT", "code/: compile check exceeded " + env.timeout().String()})
-	case res.ExitCode != 0:
-		return append(fs, Finding{p.ID, "E_SCHEMA", "code/ does not compile:\n" + clip(res.Stdout+res.Stderr)})
+	// Rule 3: code builds, tests/ follow the browser runner's contract and pass.
+	if bs := buildCode(ctx, env, p, code); len(bs) > 0 {
+		return append(fs, bs...)
 	}
-	res, f2 = goIn(ctx, env, p, "tests", merge(code, tests), "test", "-count=1", ".")
+	w, err := gotool.NewWorkspace(merge(code, tests))
+	if err != nil {
+		return append(fs, schema(p, "code+tests: %v", err)...)
+	}
+	cerr := gotool.CheckTestContract(ctx, w, tests)
+	w.Close()
+	if cerr != nil {
+		return append(fs, Finding{p.ID, "E_TEST_CONTRACT", "tests/: " + cerr.Error()})
+	}
+	res, f2 := goIn(ctx, env, p, "tests", merge(code, tests), "test", "-count=1", ".")
 	switch {
 	case f2 != nil:
 		return append(fs, *f2)
@@ -133,6 +136,9 @@ func checkHiddenNames(p *content.Problem, hidden map[string][]byte) []Finding {
 }
 
 func isTestSignature(fn *ast.FuncDecl) bool {
+	if !strings.HasPrefix(fn.Name.Name, "Test") {
+		return false
+	}
 	ps := fn.Type.Params.List
 	if len(ps) != 1 || len(ps[0].Names) > 1 || fn.Type.Results != nil {
 		return false
@@ -309,4 +315,20 @@ func checkFixedClean(ctx context.Context, env Env, p *content.Problem, fixed, al
 			"fixed/ + tests/ + hidden/: go test -race fails:\n" + clip(res.Stdout+res.Stderr)})
 	}
 	return fs
+}
+
+// buildCode checks that the files of code/ compile: E_TIMEOUT on a timeout,
+// E_SCHEMA with the compiler output otherwise. Vet is not run, since some
+// pitfalls make vet fail by design.
+func buildCode(ctx context.Context, env Env, p *content.Problem, code map[string][]byte) []Finding {
+	res, f := goIn(ctx, env, p, "code", code, "build", "-o", "/dev/null", ".")
+	switch {
+	case f != nil:
+		return []Finding{*f}
+	case res.TimedOut:
+		return []Finding{{p.ID, "E_TIMEOUT", "code/: compile check exceeded " + env.timeout().String()}}
+	case res.ExitCode != 0:
+		return []Finding{{p.ID, "E_SCHEMA", "code/ does not compile:\n" + clip(res.Stdout+res.Stderr)}}
+	}
+	return nil
 }

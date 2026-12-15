@@ -167,8 +167,8 @@ content/go/
    `tests/`와 `hidden/`에 같은 파일 이름이 있으면 안 된다 (`E_SCHEMA`).
 2. issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`). `hiddenTests`의 이름마다
    `hidden/`에 `func <이름>(t *testing.T)`가 있어야 한다(`E_SCHEMA`).
-3. `code/`는 import 허용 목록 안이고 컴파일돼야 한다(`E_SCHEMA`). `code/` + `tests/`(보이는 테스트)는
-   `go test`를 통과해야 한다(`E_VISIBLE_FAILS`).
+3. `code/`는 import 허용 목록 안이고 컴파일돼야 한다(`E_SCHEMA`). `tests/`는 write의 `tests/`와 같은 브라우저 테스트 계약을
+   지켜야 하고(`E_TEST_CONTRACT`), `code/` + `tests/`(보이는 테스트)는 `go test`를 통과해야 한다(`E_VISIBLE_FAILS`).
 4. `code/` + `hidden/`을 `go test -json`으로 돌려 실패한 테스트 집합 F를 얻는다 (패닉으로 이름 없이 끝나면
    그때 돌던 테스트).
    - `mismatch` issue마다 `hiddenTests` 중 하나는 F에 있어야 한다(`E_NOT_DETECTED`).
@@ -177,14 +177,14 @@ content/go/
 5. `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `fixed/` + `tests/` + `hidden/`이
    `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
 
-`tests/`는 학습자에게 보이므로 브라우저 실행기 계약의 import 허용 목록과 영어 규칙을 따른다.
+`tests/`는 학습자의 브라우저에서 돌므로 브라우저 실행기 계약(import 허용 목록, 테스트 계약, 영어 규칙)을 따른다.
 `hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
 import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
 검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
 배포되는 것은 `code/`와 `tests/`뿐이다. `hidden/`, `fixed/`, `issues`, `instruction`은 학습자에게 보내지 않는다.
 
 ### brief
-`code/`가 있으면 컴파일만 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
+`code/`가 있으면 위 공통 검사(gofmt, import 허용 목록, `package main`, 영어 규칙)를 하고 컴파일을 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
 
 ### 검증 오류 코드
 

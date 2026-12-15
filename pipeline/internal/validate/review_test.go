@@ -84,7 +84,36 @@ func TestReviewFixedNotClean(t *testing.T) {
 
 // _test.go files in code/, a name shared by tests/ and hidden/.
 func TestReviewFileLayout(t *testing.T) {
-	checkReview(t, rid(7), "_test.go", "E_SCHEMA", "E_SCHEMA")
+	r := checkReview(t, rid(7), "code/extra_test.go: must not be a _test.go file", "E_SCHEMA", "E_SCHEMA")
+	if !strings.Contains(r.Findings[1].Message, "hidden/main_test.go: same file name exists in tests/") {
+		t.Errorf("second finding: %s", r.Findings[1].Message)
+	}
+}
+
+// tests/ runs in the learner's browser, so it must follow the runner's test contract.
+func TestReviewVisibleTestContract(t *testing.T) {
+	checkReview(t, rid(8), "TestMain", "E_TEST_CONTRACT")
+}
+
+// hidden/ runs on the host with network access: only the standard library.
+func TestReviewHiddenStdlibOnly(t *testing.T) {
+	checkReview(t, rid(9), "hidden/hidden_test.go: import not in the standard library: example.com/counts", "E_IMPORT")
+}
+
+func TestReviewCodeDoesNotCompile(t *testing.T) {
+	checkReview(t, rid(10), "undefinedThing", "E_SCHEMA")
+}
+
+func TestReviewMissingFixed(t *testing.T) {
+	checkReview(t, rid(11), "fixed/", "E_SCHEMA")
+}
+
+func TestReviewUnknownPitfall(t *testing.T) {
+	checkReview(t, rid(12), "p-other", "E_REF", "E_REF")
+}
+
+func TestReviewHiddenDoesNotCompile(t *testing.T) {
+	checkReview(t, rid(13), "undefinedHelper", "E_SCHEMA")
 }
 
 func TestReviewNilSpec(t *testing.T) {
@@ -125,5 +154,16 @@ func TestFailedTests(t *testing.T) {
 		if !reflect.DeepEqual(names, tc.want) {
 			t.Errorf("%s: failed = %v, want %v", tc.name, names, tc.want)
 		}
+	}
+}
+
+// A helper in hidden/ is not a test: it cannot be named by hiddenTests.
+func TestCheckHiddenNamesNeedsTestPrefix(t *testing.T) {
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
+	p.Review.Issues[0].HiddenTests = []string{"helper"}
+	src := []byte("package main\n\nimport \"testing\"\n\nfunc helper(t *testing.T) {}\n")
+	fs := checkHiddenNames(p, map[string][]byte{"h_test.go": src})
+	if got := len(fs); got != 1 || fs[0].Code != "E_SCHEMA" {
+		t.Fatalf("findings: %+v", fs)
 	}
 }
