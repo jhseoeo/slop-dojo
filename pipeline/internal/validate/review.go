@@ -107,12 +107,12 @@ func checkIssues(env Env, p *content.Problem, code map[string][]byte) ([]Finding
 			fs = append(fs, Finding{p.ID, "E_LINES_RANGE",
 				fmt.Sprintf("%s: lines %v outside 1..%d of %s", where, is.Lines, n, is.File)})
 		}
-		pf, known := env.Pitfalls[is.Pitfall]
+		_, known := env.Pitfalls[is.Pitfall]
 		if !inProblem[is.Pitfall] || !known {
 			fs = append(fs, Finding{p.ID, "E_REF", fmt.Sprintf("%s: pitfall %q is not in the problem's pitfalls and the catalog", where, is.Pitfall)})
 			continue
 		}
-		kinds[pf.Detection] = append(kinds[pf.Detection], is)
+		kinds[is.Kind] = append(kinds[is.Kind], is) // Task 2 rewrites validation
 	}
 	return fs, kinds
 }

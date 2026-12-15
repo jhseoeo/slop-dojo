@@ -85,7 +85,13 @@ func TestTranslateFillsAll(t *testing.T) {
 	p = loadProblem(t, root, reviewID)
 	m := llm.NewFake(reply(
 		item{"prompt", "Find the problem in `counts`.\n\n```go\nm[k]++\n```"},
+		item{"review.request", "I asked the AI for a word counter."},
+		item{"review.summary.choices[0]", "Returns a map of counts."},
+		item{"review.summary.choices[1]", "Returns the words sorted."},
+		item{"review.summary.choices[2]", "Returns the words deduplicated."},
+		item{"review.summary.explanation", "It tallies words into a map."},
 		item{"review.issues[0].explanation", "counts is a nil map."},
+		item{"review.issues[0].instruction", "Tell the AI to initialise the map with make."},
 	))
 	if err := Translate(context.Background(), m, p); err != nil {
 		t.Fatal(err)
@@ -176,7 +182,7 @@ func TestTranslateRejectsMissingKey(t *testing.T) {
 	path := filepath.Join(p.Dir, "problem.json")
 	before := readFile(t, path)
 	err := Translate(context.Background(), llm.NewFake(reply(item{"prompt", "Find it."})), p)
-	if err == nil || !strings.Contains(err.Error(), "review.issues[0].explanation") {
+	if err == nil || !strings.Contains(err.Error(), "review.request") {
 		t.Fatalf("got %v", err)
 	}
 	if !bytes.Equal(before, readFile(t, path)) {

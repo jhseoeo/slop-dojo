@@ -15,10 +15,10 @@ var reviewEnv = Env{
 	Allowed: map[string]bool{"fmt": true, "sync": true, "unsafe": true},
 	Timeout: 90 * time.Second,
 	Pitfalls: map[string]content.Pitfall{
-		"p-vet":    {ID: "p-vet", Detection: "vet"},
-		"p-race":   {ID: "p-race", Detection: "race"},
-		"p-test":   {ID: "p-test", Detection: "test"},
-		"p-static": {ID: "p-static", Detection: "static"},
+		"p-vet":    {ID: "p-vet", Kind: "vet"},
+		"p-race":   {ID: "p-race", Kind: "race"},
+		"p-test":   {ID: "p-test", Kind: "test"},
+		"p-static": {ID: "p-static", Kind: "static"},
 	},
 }
 

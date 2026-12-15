@@ -20,7 +20,7 @@ type RefError struct {
 
 func (e RefError) Error() string { return e.Where + " " + e.Code + ": " + e.Detail }
 
-var problemID = regexp.MustCompile(`^(card|quiz|write|review)\.[a-z0-9]+(-[a-z0-9]+)*\.[0-9]{3}$`)
+var problemID = regexp.MustCompile(`^(card|quiz|write|review|brief)\.[a-z0-9]+(-[a-z0-9]+)*\.[0-9]{3}$`)
 
 // CheckRefs validates ids, references, specs and enumerations of a catalog.
 func CheckRefs(c *Catalog) []RefError {
@@ -51,10 +51,8 @@ func CheckRefs(c *Catalog) []RefError {
 		if x.Difficulty < 1 || x.Difficulty > 3 {
 			add(where, "E_SCHEMA", "difficulty %d not in 1..3", x.Difficulty)
 		}
-		switch x.Detection {
-		case "vet", "race", "test", "static":
-		default:
-			add(where, "E_SCHEMA", "detection %q not one of vet|race|test|static", x.Detection)
+		if x.Kind != "structure" && x.Kind != "idiom" {
+			add(where, "E_SCHEMA", "kind %q not one of structure|idiom", x.Kind)
 		}
 	}
 
@@ -100,7 +98,7 @@ func CheckRefs(c *Catalog) []RefError {
 				slot("practice", id, "quiz", "write")
 			}
 			for _, id := range r.Assessment {
-				slot("assessment", id, "quiz", "write", "review")
+				slot("assessment", id, "quiz", "write", "review", "brief")
 			}
 		}
 	}
@@ -135,7 +133,7 @@ func checkProblem(p *Problem, concepts, pitfalls map[string]bool, add func(where
 		}
 	}
 
-	specs := map[string]bool{"card": p.Card != nil, "quiz": p.Quiz != nil, "write": p.Write != nil, "review": p.Review != nil}
+	specs := map[string]bool{"card": p.Card != nil, "quiz": p.Quiz != nil, "write": p.Write != nil, "review": p.Review != nil, "brief": p.Brief != nil}
 	var filled []string
 	for name, ok := range specs {
 		if ok {
@@ -150,23 +148,75 @@ func checkProblem(p *Problem, concepts, pitfalls map[string]bool, add func(where
 	}
 
 	if p.Type == "review" && p.Review != nil {
-		if len(p.Review.Issues) == 0 {
-			add(p.ID, "E_SCHEMA", "review needs at least one issue")
+		checkReview(p, pitfalls, add)
+	}
+	if p.Type == "brief" && p.Brief != nil {
+		checkBrief(p, pitfalls, add)
+	}
+}
+
+func listedSet(p *Problem) map[string]bool {
+	listed := map[string]bool{}
+	for _, id := range p.Pitfalls {
+		listed[id] = true
+	}
+	return listed
+}
+
+func checkReview(p *Problem, pitfalls map[string]bool, add func(where, code, format string, args ...any)) {
+	r := p.Review
+	if n := len(r.Summary.Choices); n < 3 || n > 4 {
+		add(p.ID, "E_SCHEMA", "summary needs 3..4 choices, got %d", n)
+	}
+	if r.Summary.Answer < 0 || r.Summary.Answer >= len(r.Summary.Choices) {
+		add(p.ID, "E_SCHEMA", "summary answer %d out of range", r.Summary.Answer)
+	}
+	if len(r.Issues) == 0 {
+		add(p.ID, "E_SCHEMA", "review needs at least one issue")
+	}
+	mismatches := 0
+	issueSet := map[string]bool{}
+	for i, is := range r.Issues {
+		issueSet[is.Pitfall] = true
+		if !pitfalls[is.Pitfall] {
+			add(p.ID, "E_REF", "issue names unknown pitfall %q", is.Pitfall)
 		}
-		issueSet := map[string]bool{}
-		for _, is := range p.Review.Issues {
-			issueSet[is.Pitfall] = true
-			if !pitfalls[is.Pitfall] {
-				add(p.ID, "E_REF", "issue names unknown pitfall %q", is.Pitfall)
+		switch is.Kind {
+		case "mismatch":
+			mismatches++
+			if len(is.HiddenTests) == 0 {
+				add(p.ID, "E_SCHEMA", "issues[%d]: mismatch needs hiddenTests", i)
 			}
+		case "practice":
+			if len(is.HiddenTests) != 0 {
+				add(p.ID, "E_SCHEMA", "issues[%d]: practice must not have hiddenTests", i)
+			}
+		default:
+			add(p.ID, "E_SCHEMA", "issues[%d]: kind %q not one of mismatch|practice", i, is.Kind)
 		}
-		listed := map[string]bool{}
-		for _, id := range p.Pitfalls {
-			listed[id] = true
+	}
+	if len(r.Issues) > 0 && mismatches == 0 {
+		add(p.ID, "E_SCHEMA", "review needs at least one mismatch issue")
+	}
+	if !sameSet(issueSet, listedSet(p)) {
+		add(p.ID, "E_SCHEMA", "pitfalls %v differ from the pitfalls named by issues", p.Pitfalls)
+	}
+}
+
+func checkBrief(p *Problem, pitfalls map[string]bool, add func(where, code, format string, args ...any)) {
+	conds := p.Brief.Conditions
+	if len(conds) < 1 || len(conds) > 5 {
+		add(p.ID, "E_SCHEMA", "brief needs 1..5 conditions, got %d", len(conds))
+	}
+	set := map[string]bool{}
+	for _, c := range conds {
+		set[c.Pitfall] = true
+		if !pitfalls[c.Pitfall] {
+			add(p.ID, "E_REF", "condition names unknown pitfall %q", c.Pitfall)
 		}
-		if !sameSet(issueSet, listed) {
-			add(p.ID, "E_SCHEMA", "pitfalls %v differ from the pitfalls named by issues", p.Pitfalls)
-		}
+	}
+	if !sameSet(set, listedSet(p)) {
+		add(p.ID, "E_SCHEMA", "pitfalls %v differ from the pitfalls named by conditions", p.Pitfalls)
 	}
 }
 

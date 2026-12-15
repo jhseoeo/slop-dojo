@@ -8,7 +8,7 @@
 ```
 content/go/
   concepts.json            개념 목록 (배열)
-  pitfalls.json            함정 목록 (배열)
+  pitfalls.json            Go 구조·관용구 목록 (배열). 내부 이름은 pitfall로 유지한다
   curriculum.json          단원·회차 구성 ({ "units": [...] })
   problems/<문제 ID>/
     problem.json           문제 메타데이터 (아래 Problem)
@@ -29,9 +29,11 @@ content/go/
 | | `solution/` | 정답 코드 | 첫 출시에는 안 보임 (앱이 정답 공개용으로 쓸 수 있다) |
 | | `tests/` | 채점용 테스트. 브라우저에서 `starter/`(학습자가 고친 것)와 함께 돈다 | 숨김, 배포됨 |
 | | `wrong/<n>/` | 흔한 오답(1개 이상). 검증 전용 | 배포 안 함 |
-| `review` | `code/` | 함정을 심은 코드 | 보임 |
-| | `fixed/` | 고친 코드 | 첫 출시에는 안 보임 (답한 뒤 해설용으로 쓸 수 있게 남겨 둔다) |
-| | `detect/` | 버그를 드러내는 테스트 (검출 방식이 `test`/`race`일 때). 호스트 전용 | 배포 안 함 |
+| `review` | `code/` | AI가 짠 코드 (지적할 것이 들어 있다) | 보임 |
+| | `tests/` | 보이는 테스트 | 보임 |
+| | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
+| | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
+| `brief` | (없음) | 코드 없이 `brief` spec만 쓴다 | - |
 
 - 지문(`prompt`)에는 코드를 다시 쓰지 않는다. 앱이 그 유형의 코드 디렉터리(`example/`, `code/`, `starter/`)
   파일을 지문 옆에 보여 준다.
@@ -39,8 +41,8 @@ content/go/
 
 ## ID 규칙
 
-- 문제 ID: `<type>.<topic>.<nnn>`. 예: `review.goroutine-leak.001`.
-  - `type` ∈ `card|quiz|write|review`이고 `problem.json`의 `type`과 같아야 한다.
+- 문제 ID: `<type>.<topic>.<nnn>`. 예: `review.goroutine-leak.001`, `brief.slice-window.001`.
+  - `type` ∈ `card|quiz|write|review|brief`이고 `problem.json`의 `type`과 같아야 한다.
   - `topic`은 함정 id 또는 개념 id (kebab-case 소문자·숫자).
   - `nnn`은 3자리 숫자.
 - 개념·함정 id는 kebab-case이고 각각 목록 안에서 유일해야 한다.
@@ -66,13 +68,12 @@ content/go/
 - `name`, `summary`: 이름과 한 줄 설명 (`Text`).
 - `concepts`: 관련 개념 id 목록. 모두 `concepts.json`에 있어야 한다.
 - `difficulty`: 1..3.
-- `detection`: 이 함정을 도구가 어떻게 드러내는가. `vet` | `race` | `test` | `static`.
-  `static`이면 자동 검증이 어렵다는 뜻이라 사람 검토가 필요하다.
+- `kind`: `structure`(언어 구조) | `idiom`(관용구). 필수. (예전 `detection`은 없앴다.)
 
 ### Curriculum (`curriculum.json`)
 - `units[]`: `id`, `title`(`Text`), `rounds[]`.
 - `Round`: `id`, `concepts`(개념 id), `card`(card 문제 id 하나),
-  `practice`(quiz/write 문제 id 목록), `assessment`(quiz/write/review 문제 id 목록).
+  `practice`(quiz/write 문제 id 목록), `assessment`(quiz/write/review/brief 문제 id 목록).
   각 자리의 문제는 존재해야 하고 유형이 자리에 맞아야 한다 (card 자리에는 card만).
 
 ### Problem (`problem.json`)
@@ -80,10 +81,10 @@ content/go/
 - `concepts`: 문제가 다루는 개념 id. `prereqs`: 선행 개념 id (리뷰 문제가 출제 대상이 되는 조건, 설계 문서 §3.6).
   생성기는 함정 주제면 함정의 `concepts`를 `concepts`와 `prereqs` 둘 다에 넣고, 개념 주제면 `prereqs`를 비워 둔다.
 - `concepts`, `pitfalls`, `prereqs`는 항상 배열이다. 비어 있으면 `[]`이고 `null`은 쓰지 않는다.
-- `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가 가리키는 함정 집합과 정확히 같아야 한다.
+- `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가, brief 문제는 `brief.conditions`가 가리키는 함정 집합과 정확히 같아야 한다.
 - `prompt`: 지문 또는 카드 본문 (Markdown, `Text`).
 - `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
-- `card` / `quiz` / `write` / `review` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
+- `card` / `quiz` / `write` / `review` / `brief` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
 
 ### CardSpec
 - `expectedOutput`: `example/` 실행의 표준 출력 전체. 마지막 줄바꿈까지 바이트 단위로 같아야 한다
@@ -102,10 +103,21 @@ content/go/
 - `mode`: `blank`(빈칸 채우기) | `function`(함수 작성).
 - `explanation`: 해설 (`Text`).
 
-### ReviewSpec / Issue
-- `issues`: 1개 이상. 학습자에게는 개수를 알려 준다.
-- `Issue.pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
-  `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
+### ReviewSpec / SummarySpec / Issue
+- `request`: 학습자가 AI에게 요청했다고 가정한 내용 (`Text`).
+- `summary`: AI 코드가 무엇을 하는지 묻는 객관식.
+  `choices`는 `Text` 3..4개, `answer`는 정답 인덱스(0부터), `explanation`은 해설 (`Text`).
+- `issues`: 1개 이상이고 `mismatch`가 최소 1개. 학습자에게는 개수를 알려 준다.
+  - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
+  - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
+    `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
+  - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준).
+  - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
+
+### BriefSpec / Condition
+- `request`: 학습자가 AI에게 보낼 요청의 상황 (`Text`).
+- `conditions`: 1..5개. 좋은 요청이 밝혀야 하는 조건.
+  각 조건은 `pitfall`(함정 id), `text`(조건, `Text`), `explanation`(해설, `Text`).
 
 ## 교차 참조 검사 (`CheckRefs`)
 
@@ -115,9 +127,11 @@ content/go/
 
 - `E_SCHEMA`: id 중복(개념·함정·문제·단원, 그리고 커리큘럼 전체에서 회차 id), ID 형식·유형 접두사 불일치, 디렉터리 이름 ≠ ID, 알 수 없는 `status`,
   `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합,
-  review에 issue 없음, `difficulty` 범위 밖, `detection` 허용값 아님.
+  review에 issue 없음·`mismatch` 없음, issue `kind` 허용값 아님, `mismatch`에 `hiddenTests` 없음·`practice`에 있음,
+  `summary` 보기가 3..4개 아님·`answer` 범위 밖, brief의 조건이 1..5개 아님·`pitfalls` ≠ 조건 함정 집합,
+  `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님.
 - `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음,
-  review issue의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
+  review issue·brief 조건의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
 
 ## 유형별 검증 규칙 (`prolang validate`)
 
@@ -147,6 +161,8 @@ content/go/
 - `mode`는 `blank` 또는 `function`.
 
 ### review
+> 이 절은 이전 형식(`detect/`, 검출 방식) 기준이다. 검증 재작성(Task 2)에서 `hidden/` 기준으로 고친다.
+
 - `detect/`는 `*_test.go`만, `code/`와 `fixed/`는 `_test.go` 없이. `code/`·`fixed/`와 `detect/`에 같은 파일
   이름이 있으면 안 된다.
 - `code/`는 import 허용 목록 안이고 컴파일돼야 한다 (`vet` 함정은 vet이 실패하는 게 정상이라 빌드만 본다).

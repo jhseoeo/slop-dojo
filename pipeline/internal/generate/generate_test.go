@@ -463,7 +463,7 @@ func TestGenerateReportsHumanReview(t *testing.T) {
 	root, c, env := setup(t)
 	for i := range c.Pitfalls {
 		if c.Pitfalls[i].ID == "goroutine-leak" {
-			c.Pitfalls[i].Detection = "static"
+			c.Pitfalls[i].Kind = "idiom"
 			env.Pitfalls["goroutine-leak"] = c.Pitfalls[i]
 		}
 	}

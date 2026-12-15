@@ -11,7 +11,7 @@
       "maps"
     ],
     "difficulty": 1,
-    "detection": "test"
+    "kind": "structure"
   },
   {
     "id": "goroutine-leak",
@@ -25,6 +25,6 @@
       "goroutines"
     ],
     "difficulty": 2,
-    "detection": "test"
+    "kind": "structure"
   }
 ]

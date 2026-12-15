@@ -149,7 +149,7 @@ func newGenerator(m llm.Model, c *content.Catalog, env validate.Env, root string
 		g.pitfalls = []string{pf.ID}
 		g.concepts = append([]string{}, pf.Concepts...)
 		g.prereqs = append([]string{}, pf.Concepts...)
-		g.data.Pitfall, g.data.Name, g.data.Summary, g.data.Detection = true, pf.Name.Ko, pf.Summary.Ko, pf.Detection
+		g.data.Pitfall, g.data.Name, g.data.Summary, g.data.Detection = true, pf.Name.Ko, pf.Summary.Ko, pf.Kind // Task 2 rewrites the prompts
 		var names []string
 		for _, id := range pf.Concepts {
 			names = append(names, fmt.Sprintf("%s (%s)", id, conceptName[id]))

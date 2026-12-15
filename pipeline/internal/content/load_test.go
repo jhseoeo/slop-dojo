@@ -180,7 +180,6 @@ func TestCheckRefsRules(t *testing.T) {
 		}, "review.nil-map-write.001 E_SCHEMA"},
 		{"difficulty too low", func(c *content.Catalog) { c.Pitfalls[0].Difficulty = 0 }, "pitfall.nil-map-write E_SCHEMA"},
 		{"difficulty too high", func(c *content.Catalog) { c.Pitfalls[0].Difficulty = 4 }, "pitfall.nil-map-write E_SCHEMA"},
-		{"bad detection", func(c *content.Catalog) { c.Pitfalls[0].Detection = "magic" }, "pitfall.nil-map-write E_SCHEMA"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -191,15 +190,188 @@ func TestCheckRefsRules(t *testing.T) {
 	}
 }
 
-func TestCheckRefsAcceptsAllDetections(t *testing.T) {
+func TestCheckRefsAcceptsBothKinds(t *testing.T) {
 	got := mutated(t, func(c *content.Catalog) {
-		c.Pitfalls[0].Detection = "vet"
-		c.Pitfalls[1].Detection = "static"
-		c.Pitfalls[1].Difficulty = 3
+		c.Pitfalls[0].Kind = "structure"
+		c.Pitfalls[1].Kind = "idiom"
 	})
 	if len(got) != 0 {
 		t.Fatalf("unexpected: %v", got)
 	}
+}
+
+func TestPitfallKindRequired(t *testing.T) {
+	for _, kind := range []string{"", "vet", "Structure"} {
+		got := mutated(t, func(c *content.Catalog) { c.Pitfalls[0].Kind = kind })
+		if !got["pitfall.nil-map-write E_SCHEMA"] {
+			t.Errorf("kind %q: want pitfall.nil-map-write E_SCHEMA, got %v", kind, got)
+		}
+	}
+}
+
+const reviewID = "review.nil-map-write.001"
+
+func TestReviewNeedsMismatch(t *testing.T) {
+	got := mutated(t, func(c *content.Catalog) {
+		is := &prob(c, reviewID).Review.Issues[0]
+		is.Kind, is.HiddenTests = "practice", nil
+	})
+	if !got[reviewID+" E_SCHEMA"] {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestIssueHiddenTestsByKind(t *testing.T) {
+	got := mutated(t, func(c *content.Catalog) { prob(c, reviewID).Review.Issues[0].HiddenTests = nil })
+	if !got[reviewID+" E_SCHEMA"] {
+		t.Errorf("mismatch without hiddenTests: got %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) {
+		r := prob(c, reviewID).Review
+		r.Issues = append(r.Issues, content.Issue{Kind: "practice", Pitfall: "nil-map-write", File: "main.go",
+			Lines: [2]int{1, 1}, HiddenTests: []string{"TestX"}})
+	})
+	if !got[reviewID+" E_SCHEMA"] {
+		t.Errorf("practice with hiddenTests: got %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) {
+		prob(c, reviewID).Review.Issues[0].Kind = "bogus"
+	})
+	if !got[reviewID+" E_SCHEMA"] {
+		t.Errorf("bad issue kind: got %v", got)
+	}
+}
+
+func TestSummaryShape(t *testing.T) {
+	text := content.Text{Ko: "x"}
+	cases := map[string]func(s *content.SummarySpec){
+		"two choices":  func(s *content.SummarySpec) { s.Choices = []content.Text{text, text} },
+		"five choices": func(s *content.SummarySpec) { s.Choices = []content.Text{text, text, text, text, text} },
+		"answer high":  func(s *content.SummarySpec) { s.Answer = 3 },
+		"answer low":   func(s *content.SummarySpec) { s.Answer = -1 },
+	}
+	for name, f := range cases {
+		got := mutated(t, func(c *content.Catalog) { f(&prob(c, reviewID).Review.Summary) })
+		if !got[reviewID+" E_SCHEMA"] {
+			t.Errorf("%s: got %v", name, got)
+		}
+	}
+	// 4 choices is allowed.
+	got := mutated(t, func(c *content.Catalog) {
+		s := &prob(c, reviewID).Review.Summary
+		s.Choices = append(s.Choices, text)
+	})
+	if len(got) != 0 {
+		t.Errorf("4 choices: unexpected %v", got)
+	}
+}
+
+const briefID = "brief.nil-map-write.001"
+
+func addBrief(c *content.Catalog, conds ...content.Condition) *content.Problem {
+	pitfalls := []string{}
+	for _, cd := range conds {
+		pitfalls = append(pitfalls, cd.Pitfall)
+	}
+	p := &content.Problem{ID: briefID, Type: "brief", Status: "candidate",
+		Concepts: []string{"maps"}, Pitfalls: pitfalls, Prereqs: []string{},
+		Prompt: content.Text{Ko: "p"},
+		Brief:  &content.BriefSpec{Request: content.Text{Ko: "r"}, Conditions: conds}}
+	c.Problems = append(c.Problems, p)
+	return p
+}
+
+func cond(pitfall string) content.Condition {
+	return content.Condition{Pitfall: pitfall, Text: content.Text{Ko: "t"}, Explanation: content.Text{Ko: "e"}}
+}
+
+func TestBriefShape(t *testing.T) {
+	got := mutated(t, func(c *content.Catalog) { addBrief(c, cond("nil-map-write")) })
+	if len(got) != 0 {
+		t.Fatalf("valid brief: unexpected %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) { addBrief(c) })
+	if !got[briefID+" E_SCHEMA"] {
+		t.Errorf("0 conditions: got %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) {
+		many := make([]content.Condition, 6)
+		for i := range many {
+			many[i] = cond("nil-map-write")
+		}
+		addBrief(c, many...)
+	})
+	if !got[briefID+" E_SCHEMA"] {
+		t.Errorf("6 conditions: got %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) { addBrief(c, cond("nope")) })
+	if !got[briefID+" E_REF"] {
+		t.Errorf("unknown pitfall: got %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) {
+		addBrief(c, cond("nil-map-write")).Pitfalls = []string{"nil-map-write", "goroutine-leak"}
+	})
+	if !got[briefID+" E_SCHEMA"] {
+		t.Errorf("pitfalls differ from conditions: got %v", got)
+	}
+}
+
+func TestBriefOnlyInAssessment(t *testing.T) {
+	got := mutated(t, func(c *content.Catalog) {
+		addBrief(c, cond("nil-map-write"))
+		r := &c.Curriculum.Units[0].Rounds[0]
+		r.Practice = append(r.Practice, briefID)
+	})
+	if !got["curriculum.basics.r1 E_REF"] {
+		t.Errorf("practice slot: got %v", got)
+	}
+	got = mutated(t, func(c *content.Catalog) {
+		addBrief(c, cond("nil-map-write"))
+		r := &c.Curriculum.Units[0].Rounds[0]
+		r.Assessment = append(r.Assessment, briefID)
+	})
+	if len(got) != 0 {
+		t.Errorf("assessment slot should accept brief: %v", got)
+	}
+}
+
+func TestProblemTextsIncludeNewFields(t *testing.T) {
+	c, err := content.Load(okDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := func(p *content.Problem) []string {
+		var ks []string
+		for _, nt := range content.ProblemTexts(p) {
+			ks = append(ks, nt.Key)
+		}
+		return ks
+	}
+	want := []string{"review.request", "review.summary.choices[0]", "review.summary.choices[2]",
+		"review.summary.explanation", "review.issues[0].explanation", "review.issues[0].instruction"}
+	got := keys(prob(c, reviewID))
+	for _, w := range want {
+		if !containsStr(got, w) {
+			t.Errorf("review texts missing %q in %v", w, got)
+		}
+	}
+	b := addBrief(c, cond("nil-map-write"), cond("nil-map-write"))
+	got = keys(b)
+	for _, w := range []string{"brief.request", "brief.conditions[0].text", "brief.conditions[0].explanation",
+		"brief.conditions[1].text", "brief.conditions[1].explanation"} {
+		if !containsStr(got, w) {
+			t.Errorf("brief texts missing %q in %v", w, got)
+		}
+	}
+}
+
+func containsStr(s []string, v string) bool {
+	for _, x := range s {
+		if x == v {
+			return true
+		}
+	}
+	return false
 }
 
 func TestSaveCatalogRoundTrip(t *testing.T) {

@@ -10,7 +10,7 @@ type NamedText struct {
 }
 
 // ProblemTexts lists every Text of p. Keys are field paths such as "prompt",
-// "quiz.explanation", "write.explanation", "review.issues[0].explanation".
+// "quiz.explanation", "write.explanation", "review.issues[0].instruction", "brief.conditions[0].text".
 func ProblemTexts(p *Problem) []NamedText {
 	out := []NamedText{{"prompt", &p.Prompt}}
 	if p.Quiz != nil {
@@ -20,8 +20,24 @@ func ProblemTexts(p *Problem) []NamedText {
 		out = append(out, NamedText{"write.explanation", &p.Write.Explanation})
 	}
 	if p.Review != nil {
-		for i := range p.Review.Issues {
-			out = append(out, NamedText{fmt.Sprintf("review.issues[%d].explanation", i), &p.Review.Issues[i].Explanation})
+		r := p.Review
+		out = append(out, NamedText{"review.request", &r.Request})
+		for i := range r.Summary.Choices {
+			out = append(out, NamedText{fmt.Sprintf("review.summary.choices[%d]", i), &r.Summary.Choices[i]})
+		}
+		out = append(out, NamedText{"review.summary.explanation", &r.Summary.Explanation})
+		for i := range r.Issues {
+			out = append(out,
+				NamedText{fmt.Sprintf("review.issues[%d].explanation", i), &r.Issues[i].Explanation},
+				NamedText{fmt.Sprintf("review.issues[%d].instruction", i), &r.Issues[i].Instruction})
+		}
+	}
+	if p.Brief != nil {
+		out = append(out, NamedText{"brief.request", &p.Brief.Request})
+		for i := range p.Brief.Conditions {
+			out = append(out,
+				NamedText{fmt.Sprintf("brief.conditions[%d].text", i), &p.Brief.Conditions[i].Text},
+				NamedText{fmt.Sprintf("brief.conditions[%d].explanation", i), &p.Brief.Conditions[i].Explanation})
 		}
 	}
 	return out

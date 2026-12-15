@@ -18,7 +18,7 @@ type Pitfall struct {
 	Summary    Text     `json:"summary"`
 	Concepts   []string `json:"concepts"`   // related concept ids
 	Difficulty int      `json:"difficulty"` // 1..3
-	Detection  string   `json:"detection"`  // "vet" | "race" | "test" | "static"
+	Kind       string   `json:"kind"`       // "structure" | "idiom"
 }
 
 type Round struct {
@@ -46,10 +46,10 @@ type Provenance struct {
 
 type Problem struct {
 	ID        string      `json:"id"`
-	Type      string      `json:"type"`   // "card" | "quiz" | "write" | "review"
+	Type      string      `json:"type"`   // "card" | "quiz" | "write" | "review" | "brief"
 	Status    string      `json:"status"` // "candidate" | "approved"
 	Concepts  []string    `json:"concepts"`
-	Pitfalls  []string    `json:"pitfalls"` // for review: must equal the pitfall set of issues
+	Pitfalls  []string    `json:"pitfalls"` // for review: the pitfall set of issues; for brief: of conditions
 	Prereqs   []string    `json:"prereqs"`  // prerequisite concept ids
 	Prompt    Text        `json:"prompt"`   // passage or card body (Markdown)
 	Generated *Provenance `json:"generated,omitempty"`
@@ -57,6 +57,7 @@ type Problem struct {
 	Quiz      *QuizSpec   `json:"quiz,omitempty"`
 	Write     *WriteSpec  `json:"write,omitempty"`
 	Review    *ReviewSpec `json:"review,omitempty"`
+	Brief     *BriefSpec  `json:"brief,omitempty"`
 	Dir       string      `json:"-"` // filled on load
 }
 
@@ -81,16 +82,45 @@ type WriteSpec struct {
 	Explanation Text   `json:"explanation"`
 }
 
-// ReviewSpec: code/ (code with planted pitfalls), fixed/ (corrected code),
-// detect/ (host-only tests exposing the bug when detection is test/race).
+// ReviewSpec: code/ holds AI-written code for Request; fixed/ the corrected
+// code. Summary asks what the code does; Issues are what the learner must
+// judge (and, for mismatches, instruct the AI about).
 type ReviewSpec struct {
-	Issues []Issue `json:"issues"` // at least one; the learner is told the count
+	Request Text        `json:"request"` // what the learner asked the AI for
+	Summary SummarySpec `json:"summary"`
+	Issues  []Issue     `json:"issues"` // at least one "mismatch"
 }
 
+// SummarySpec: a multiple-choice question on what the AI's code does.
+type SummarySpec struct {
+	Choices     []Text `json:"choices"` // 3..4
+	Answer      int    `json:"answer"`
+	Explanation Text   `json:"explanation"`
+}
+
+// Issue: Kind "mismatch" is code that does not do what was asked (needs
+// HiddenTests that expose it); "practice" is code that works but is not
+// idiomatic Go (no HiddenTests).
 type Issue struct {
+	Kind        string   `json:"kind"` // "mismatch" | "practice"
+	Pitfall     string   `json:"pitfall"`
+	File        string   `json:"file"`  // file name inside code/
+	Lines       [2]int   `json:"lines"` // [start, end], 1-based, inclusive
+	Explanation Text     `json:"explanation"`
+	Instruction Text     `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
+	HiddenTests []string `json:"hiddenTests,omitempty"`
+}
+
+// BriefSpec: the learner writes a request to the AI; Conditions are what a
+// good request must state (1..5).
+type BriefSpec struct {
+	Request    Text        `json:"request"`
+	Conditions []Condition `json:"conditions"`
+}
+
+type Condition struct {
 	Pitfall     string `json:"pitfall"`
-	File        string `json:"file"`  // file name inside code/
-	Lines       [2]int `json:"lines"` // [start, end], 1-based, inclusive
+	Text        Text   `json:"text"`
 	Explanation Text   `json:"explanation"`
 }
 
