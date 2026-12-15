@@ -1,30 +1,45 @@
 [
   {
-    "id": "nil-map-write",
+    "id": "zero-value",
     "name": {
-      "ko": "nil 맵에 쓰기"
+      "ko": "영값"
     },
     "summary": {
-      "ko": "make나 리터럴로 만들지 않은 맵은 nil이라 값을 넣는 순간 panic이 난다. 구조체 필드나 중첩 맵의 안쪽 맵처럼 초기화가 눈에 잘 띄지 않는 곳에서 자주 생긴다."
+      "ko": "선언만 한 변수는 타입의 영값으로 시작한다. 맵·슬라이스·포인터·인터페이스·채널의 영값은 nil이다. nil 슬라이스는 len·range·append가 다 되고, nil 맵은 읽기는 되지만 쓰면 panic이 나고, nil 포인터는 필드에 닿는 순간 panic이 난다."
     },
     "concepts": [
-      "maps"
+      "maps",
+      "slices"
     ],
     "difficulty": 1,
     "kind": "structure"
   },
   {
-    "id": "goroutine-leak",
+    "id": "slice-window",
     "name": {
-      "ko": "고루틴 누수"
+      "ko": "슬라이스는 배열 위의 창"
     },
     "summary": {
-      "ko": "아무도 받지 않는 채널에 보내거나 닫히지 않는 채널을 기다리는 고루틴은 끝나지 않고 메모리를 계속 붙잡는다. 타임아웃이나 취소로 먼저 빠져나가는 경로에서 자주 생긴다."
+      "ko": "슬라이스는 밑에 깔린 배열의 한 구간을 가리키는 창이다. 자르면 창만 새로 생기고 배열은 같다. 그래서 잘라 낸 슬라이스에 쓰거나 append하면 원본 슬라이스의 값이 바뀔 수 있다."
     },
     "concepts": [
-      "goroutines"
+      "slices"
     ],
     "difficulty": 2,
     "kind": "structure"
+  },
+  {
+    "id": "slices-pkg",
+    "name": {
+      "ko": "slices 패키지를 쓴다"
+    },
+    "summary": {
+      "ko": "정렬·검색·비교는 sort.Slice나 손으로 짠 루프 대신 표준 slices 패키지(slices.SortFunc, slices.Index, slices.Contains)로 한다. 타입을 컴파일러가 확인하고, 읽는 사람이 의도를 바로 안다."
+    },
+    "concepts": [
+      "slices"
+    ],
+    "difficulty": 1,
+    "kind": "idiom"
   }
 ]

@@ -27,6 +27,25 @@
 - [x] 숙달(서로 다른 문제 3번) + 간격 반복 스케줄러 (설계 3.6, `prereqs` 사용), "먼저 배우면 좋은 것" 안내
 - [x] 도감, 콤보와 손맛 (설계 3.8). 효과음과 점수는 뺌
 
+## 방향 전환: 밑구조·관례로 판단하고 시키기
+설계 문서: `docs/superpowers/specs/2026-12-15-structure-and-instruction-design.md`
+
+### 구조 슬라이스 완료: 계획 `docs/superpowers/plans/2026-12-15-structure-instruction-slice.md`
+- [x] 목록을 밑구조·관례로(`kind`, `detection` 없앰), 리뷰 새 형식(`code/`·`tests/`·`hidden/`·`fixed/`, 무엇을 하나, 지적 종류, 지시 요점)
+- [x] 리뷰: 요청·무엇을 하나·보이는 테스트·AI에게 보낼 지시 채점(못 쓰면 줄 위치 → `partial`), 조건 쓰기(`brief`) 유형
+- [x] 도감 두 칸(밑구조·관례), 스케줄러는 배운 항목만 복습
+- [x] 손으로 쓴 첫 콘텐츠: `zero-value`·`slice-window`·`slices-pkg`, 단원 "리뷰: 밑구조" 회차 `slice-window`(카드 → 리뷰 → 조건 쓰기)
+
+### 다음 계획
+- [ ] 생성 프롬프트를 새 형식으로 (`prolang generate --type review|brief`: hidden/fixed, 무엇을 하나, 지적 종류, 지시 요점, 조건)
+- [ ] `translate`: 새 필드(요청, 무엇을 하나, 지시 요점, 조건) 포함해 손으로 쓴 콘텐츠 영어 채우기 → `approve`
+- [ ] 평가 세트: 리뷰 지시 채점 `grading-eval.json`의 reason이 원인 서술형이고 한 사례는 instruction 키가 틀렸다 (실제 평가 전에 고친다). 조건 쓰기 채점 프롬프트는 평가 세트가 없다
+- [ ] 운영 대책: 하루 한도·비용, AI 채점을 못 쓸 때 대체 채점만으로는 도감이 열리지 않음(partial은 세지 않음, 조건 쓰기는 채점 안 됨)
+- [ ] 내부 이름 정리: `pitfall`(파일·타입·필드·`data-pitfall`) → 밑구조·관례에 맞는 이름
+- [ ] 지적 하나에 목록 항목 여러 개 (설계 4.1: `pitfall` 하나 → 여러 개)
+- [ ] 밑구조 목록 ~12개(관례 3~4개) 고르기, 밑구조마다 리뷰 5개 + 조건 쓰기 1개
+- [ ] 화면에서 본 문제 (Task 8 손 확인): 여러 줄 지적을 `partial`로 맞혀도 나머지 줄이 "놓친 곳"으로 보임(`ReviewStep.tsx`의 `found`가 `correct`만 셈), 조건 쓰기 첫 칸 예시 문구("원본 슬라이스는 바꾸지 말고 새 슬라이스에 담아줘")가 `brief.slice-window.001`의 정답을 알려 줌
+
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)
 - [ ] 기초(문법) 커리큘럼 개요 정하기 (`curriculum.json`)

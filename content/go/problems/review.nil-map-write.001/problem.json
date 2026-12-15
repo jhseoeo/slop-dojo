@@ -6,7 +6,7 @@
     "maps"
   ],
   "pitfalls": [
-    "nil-map-write"
+    "zero-value"
   ],
   "prereqs": [
     "maps"
@@ -38,7 +38,7 @@
     "issues": [
       {
         "kind": "mismatch",
-        "pitfall": "nil-map-write",
+        "pitfall": "zero-value",
         "file": "main.go",
         "lines": [
           18,

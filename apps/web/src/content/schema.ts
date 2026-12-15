@@ -28,7 +28,7 @@ export const IssueSchema = z.strictObject({
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
   explanation: TextSchema,
   instruction: TextSchema,
-  hiddenTests: z.array(z.string()), // mismatch는 1개 이상, practice는 없음 (Go validate가 검사)
+  hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사
 })
 
 export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema })

@@ -140,8 +140,8 @@ func TestCheckRefsRules(t *testing.T) {
 		{"problem unknown prereq", func(c *content.Catalog) { prob(c, "quiz.maps.001").Prereqs = []string{"nope"} }, "quiz.maps.001 E_REF"},
 		{"round unknown problem", func(c *content.Catalog) { c.Curriculum.Units[0].Rounds[0].Practice = []string{"quiz.maps.404"} }, "curriculum.basics.r1 E_REF"},
 		{"round unknown concept", func(c *content.Catalog) { c.Curriculum.Units[0].Rounds[0].Concepts = []string{"nope"} }, "curriculum.basics.r1 E_REF"},
-		{"practice slot rejects review", func(c *content.Catalog) {
-			c.Curriculum.Units[0].Rounds[0].Practice = []string{"review.nil-map-write.001"}
+		{"practice slot rejects card", func(c *content.Catalog) {
+			c.Curriculum.Units[0].Rounds[0].Practice = []string{"card.maps.001"}
 		}, "curriculum.basics.r1 E_REF"},
 		{"assessment slot rejects card", func(c *content.Catalog) {
 			c.Curriculum.Units[0].Rounds[0].Assessment = []string{"card.maps.001"}
@@ -332,6 +332,17 @@ func TestBriefOnlyInAssessment(t *testing.T) {
 	})
 	if len(got) != 0 {
 		t.Errorf("assessment slot should accept brief: %v", got)
+	}
+}
+
+// A review-stage round practises with review problems (card → review → brief).
+func TestReviewInPractice(t *testing.T) {
+	got := mutated(t, func(c *content.Catalog) {
+		r := &c.Curriculum.Units[0].Rounds[0]
+		r.Practice = append(r.Practice, "review.nil-map-write.001")
+	})
+	if len(got) != 0 {
+		t.Errorf("practice slot should accept review: %v", got)
 	}
 }
 

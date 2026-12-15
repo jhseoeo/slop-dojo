@@ -73,7 +73,7 @@ content/go/
 ### Curriculum (`curriculum.json`)
 - `units[]`: `id`, `title`(`Text`), `rounds[]`.
 - `Round`: `id`, `concepts`(개념 id), `card`(card 문제 id 하나),
-  `practice`(quiz/write 문제 id 목록), `assessment`(quiz/write/review/brief 문제 id 목록).
+  `practice`(quiz/write/review 문제 id 목록. 리뷰 단원 회차는 카드 → 리뷰 → 조건 쓰기다), `assessment`(quiz/write/review/brief 문제 id 목록).
   각 자리의 문제는 존재해야 하고 유형이 자리에 맞아야 한다 (card 자리에는 card만).
 
 ### Problem (`problem.json`)

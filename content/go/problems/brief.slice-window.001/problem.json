@@ -1,0 +1,43 @@
+{
+  "id": "brief.slice-window.001",
+  "type": "brief",
+  "status": "candidate",
+  "concepts": [
+    "slices"
+  ],
+  "pitfalls": [
+    "slice-window",
+    "zero-value"
+  ],
+  "prereqs": [
+    "slices"
+  ],
+  "prompt": {
+    "ko": "AI에게 함수 하나를 맡기려 한다. 코드를 받기 전에, 요청에 꼭 밝혀야 할 조건을 한 줄에 하나씩 쓰자."
+  },
+  "brief": {
+    "request": {
+      "ko": "로그 줄 목록(`[]string`)에서 오류 줄만 골라 따로 돌려주는 함수를 AI에게 요청한다. 넘기는 로그 목록은 화면에 전체 로그로 계속 보여 주고, 골라낸 오류 줄은 JSON으로 알림 서버에 보낸다."
+    },
+    "conditions": [
+      {
+        "pitfall": "slice-window",
+        "text": {
+          "ko": "넘겨받은 로그 목록은 바꾸지 말고, 고른 줄은 새 슬라이스에 담기"
+        },
+        "explanation": {
+          "ko": "`lines[:0]`처럼 원본을 잘라 거르면 결과가 원본 배열의 앞칸부터 덮어써 화면의 전체 로그가 망가진다. 슬라이스는 배열 위의 창이라, 새로 만들지 않으면 원본과 배열을 같이 쓴다."
+        }
+      },
+      {
+        "pitfall": "zero-value",
+        "text": {
+          "ko": "오류 줄이 하나도 없을 때 nil을 줄지 빈 슬라이스를 줄지 정하기"
+        },
+        "explanation": {
+          "ko": "`var errs []string`에서 `append`로 모으면 오류가 없을 때 슬라이스의 영값인 nil이 나온다. Go 안에서는 nil 슬라이스도 길이 0인 목록처럼 쓰지만, `encoding/json`은 nil을 `null`로, 빈 슬라이스를 `[]`로 보낸다. 알림 서버가 무엇을 기대하는지 요청에 적어야 한다."
+        }
+      }
+    ]
+  }
+}

@@ -121,6 +121,20 @@ test('reads structure and idiom pitfalls and a brief problem', async () => {
   expect(b.curriculum.units[0]!.rounds[0]!.assessment).toEqual(['review.nil-map-write.001', 'brief.nil-map-write.001'])
 })
 
+// Go는 hiddenTests를 omitempty로 저장한다: practice issue에는 키가 없다.
+test('reads a practice issue saved without hiddenTests', async () => {
+  const p = 'problems/review.nil-map-write.001/problem.json'
+  const dir = copyFixture((d) =>
+    editJson(join(d, p), (v) =>
+      v.review.issues.push({ ...v.review.issues[0], kind: 'practice', pitfall: 'slices-pkg', hiddenTests: undefined }),
+    ),
+  )
+  const b = await buildContentBundle(dir, { includeCandidates: false })
+  const review = b.problems['review.nil-map-write.001']!
+  if (review.type !== 'review') throw new Error('not review')
+  expect(review.review.issues[1]).toMatchObject({ kind: 'practice', hiddenTests: [] })
+})
+
 test('rejects a pitfall with the old detection field', async () => {
   const dir = copyFixture((d) => editJson(join(d, 'pitfalls.json'), (ps) => (ps[0].detection = 'test')))
   await expect(buildContentBundle(dir, { includeCandidates: false })).rejects.toThrow(/pitfalls\.json/)
