@@ -30,6 +30,13 @@ export function summarizeMarks(marks: ReviewGradeResult['marks'], issueCount: nu
   return 'partial'
 }
 
+// 표시가 짚은 issue 번호 집합: correct나 partial로 맞춘 표시가 하나라도 있으면 찾은 것이다 (화면의 "놓친 곳" 판정용).
+export function foundIssues(marks: ReviewGradeResult['marks']): Set<number> {
+  const found = new Set<number>()
+  for (const m of marks) if ((m.verdict === 'correct' || m.verdict === 'partial') && m.issue !== undefined) found.add(m.issue)
+  return found
+}
+
 // issue별 결과: correct 표시가 있으면 correct, partial이면 partial, 없으면 wrong (숙련도용).
 export function issueResults(marks: ReviewGradeResult['marks'], issueCount: number): ReviewSummary[] {
   return Array.from({ length: issueCount }, (_, k) => {

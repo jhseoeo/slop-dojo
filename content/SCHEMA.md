@@ -33,7 +33,7 @@ content/go/
 | | `tests/` | 보이는 테스트 | 보임 |
 | | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
 | | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
-| `brief` | (없음) | 코드 없이 `brief` spec만 쓴다 | - |
+| `brief` | `code/` (선택) | 읽기만 하는 주변 코드 | 보임 |
 
 - 지문(`prompt`)에는 코드를 다시 쓰지 않는다. 앱이 그 유형의 코드 디렉터리(`example/`, `code/`, `starter/`)
   파일을 지문 옆에 보여 준다.

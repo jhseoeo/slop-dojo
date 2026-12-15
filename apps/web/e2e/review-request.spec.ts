@@ -40,7 +40,7 @@ test('lines are locked until the summary is answered', async ({ page }) => {
 
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'selected')
-  await expect(step(page).getByLabel('main.go:18')).toHaveAttribute('placeholder', '예: 원본은 건드리지 말고 새 슬라이스를 만들어 담아줘')
+  await expect(step(page).getByLabel('main.go:18')).toHaveAttribute('placeholder', 'AI에게 그대로 보낼 지시 한 줄: 무엇을 어떻게 바꿀지')
   await expect(step(page).getByText('AI에게 보낼 지시', { exact: true })).toBeVisible()
 })
 

@@ -1,6 +1,7 @@
-import { beforeAll, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { gradeByLines, gradeReviewInput, MAX_MARKS, MAX_REASON } from '@/review/grade'
+import { foundIssues } from '@/review/types'
 
 let b: ContentBundle
 beforeAll(async () => {
@@ -82,4 +83,13 @@ test.each([
   ['not an object', 'hello'],
 ])('rejects forged input: %s', (_, input) => {
   expect(() => gradeReviewInput(b, input, 'ko')).toThrow('E_BAD_INPUT')
+})
+
+describe('foundIssues', () => {
+  test('counts partial and correct marks, not wrong or neutral', async () => {
+    
+    expect([...foundIssues([{ verdict: 'partial', issue: 0 }])]).toEqual([0])
+    expect([...foundIssues([{ verdict: 'correct', issue: 1 }, { verdict: 'partial', issue: 2 }])].sort()).toEqual([1, 2])
+    expect(foundIssues([{ verdict: 'wrong' }, { verdict: 'neutral', issue: 3 }]).size).toBe(0)
+  })
 })

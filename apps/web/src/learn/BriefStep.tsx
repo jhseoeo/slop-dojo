@@ -67,7 +67,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
               autoComplete="off"
               value={l}
               maxLength={MAX_REASON}
-              disabled={result !== null}
+              disabled={result !== null || submitting}
               aria-invalid={showEmpty && i === 0}
               aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
               placeholder={i === 0 ? t('placeholder') : undefined}

@@ -7,7 +7,7 @@ import type { CodeFileView } from '@/code/highlight'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { gradeReview } from '@/review/actions'
-import { MAX_MARKS, MAX_REASON, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
+import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo } from './combo'
 import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
 import { MarkRail, type RailItem } from './MarkRail'
@@ -65,19 +65,19 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
 
   function toggle(file: string, line: number) {
-    if (result || !unlocked) return
+    if (result || !unlocked || submitting) return // 채점 중에는 표시를 바꾸지 않는다 (결과 marks[i]와 줄이 어긋난다)
     const i = markIndex(file, line)
     if (i >= 0) setMarks((ms) => ms.filter((_, j) => j !== i))
     else if (marks.length < MAX_MARKS) setMarks((ms) => [...ms, { file, line, reason: '' }])
   }
 
   function lineState(file: string) {
+    const found = result ? foundIssues(result.marks) : new Set<number>()
     return (line: number): LineState => {
       const i = markIndex(file, line)
       if (!result) return i >= 0 ? 'selected' : 'none'
       if (i >= 0) return VERDICT_STATE[result.marks[i]?.verdict ?? 'wrong']
       // 아무도 맞히지 못한 issue의 줄을 정답으로 보여 준다.
-      const found = new Set(result.marks.filter((m) => m.verdict === 'correct').map((m) => m.issue))
       return result.issues.some((is, k) => !found.has(k) && is.file === file && is.lines[0] <= line && line <= is.lines[1])
         ? 'answer'
         : 'none'
@@ -130,7 +130,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
               {verdict === 'neutral' && graded?.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${verdict}`)}
             </span>
           ) : (
-            <button type="button" onClick={() => toggle(m.file, m.line)} className="btn px-2 py-0.5 text-xs">
+            <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="btn px-2 py-0.5 text-xs">
               {t('remove')}
             </button>
           )}
@@ -143,7 +143,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           aria-describedby={empty ? `${id}-missing` : undefined}
           value={m.reason}
           maxLength={MAX_REASON}
-          disabled={result !== null}
+          disabled={result !== null || submitting}
           placeholder={t('instructionPlaceholder')}
           onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
           className="w-full rounded-sm border border-rule bg-surface px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:bg-page"

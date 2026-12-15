@@ -35,7 +35,7 @@ pnpm --filter @prolang/web test   # Vitest: 콘텐츠 번들, 화면 언어, 하
 pnpm --filter @prolang/web e2e    # Playwright(Chromium): next build && next start, test/fixtures/content/go 사용
 ```
 
-e2e는 `test/fixtures/content/go`(승인된 문제 4개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
+e2e는 `test/fixtures/content/go`(승인된 문제 5개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
 실행기를 쓰는 테스트는 컨텍스트마다 산출물(~73MB)을 새로 받는다.
 
 ## 구조와 규칙
