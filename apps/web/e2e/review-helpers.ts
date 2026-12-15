@@ -2,6 +2,7 @@ import { expect, type Page } from './fixtures'
 
 export const step = (page: Page) => page.locator('[data-step="review.nil-map-write.001"]')
 export const line = (page: Page, n: number) => step(page).locator(`[data-line="${n}"]`)
+export const summary = (page: Page) => step(page).locator('[data-summary]')
 
 export async function openReview(page: Page) {
   await page.goto('/learn/basics/maps')
@@ -9,7 +10,15 @@ export async function openReview(page: Page) {
   await expect(page.getByText('4 / 4')).toBeVisible()
 }
 
+// 줄 표시는 "이 코드는 무엇을 하나?"를 고른 뒤에 열린다. 아직 안 골랐으면 정답을 고른다(콤보 +1).
+export async function unlock(page: Page) {
+  const right = summary(page).getByRole('button', { name: /중첩 맵으로 돌려준다/ })
+  if ((await right.getAttribute('data-result')) === 'none') await right.click()
+  await expect(right).not.toHaveAttribute('data-result', 'none')
+}
+
 export async function mark(page: Page, n: number, reason: string) {
+  await unlock(page)
   await line(page, n).click()
   await step(page).getByLabel(`main.go:${n}`).fill(reason)
 }

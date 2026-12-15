@@ -1,14 +1,15 @@
 'use client'
 
 import { go } from '@codemirror/lang-go'
-import { DEFAULT_TIMEOUT_MS, type RunOutcome, type SourceFile, type TestOutcome } from '@prolang/go-runner'
+import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/go-runner'
 import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
+import { OutcomePanel, type Outcome } from './OutcomePanel'
 import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
@@ -26,7 +27,6 @@ function usePrefersDark(): boolean {
   )
 }
 
-type Outcome = Exclude<RunOutcome | TestOutcome, { kind: 'cancelled' }>
 type Shown = { outcome: Outcome } | { error: unknown } | null
 
 // 쓰기 문제: 브라우저에서 실행하고 숨긴 테스트로 채점한다 (설계 3.4, 4.3).
@@ -146,87 +146,5 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         </div>
       )}
     </section>
-  )
-}
-
-function OutcomePanel({ outcome }: { outcome: Outcome }) {
-  const t = useTranslations('write')
-  if (outcome.kind === 'compile-error') {
-    return (
-      <div className="space-y-1">
-        <p className="text-sm font-semibold text-red-pen">{t('compileError')}</p>
-        <pre data-testid="diagnostics" translate="no" className="output">
-          {outcome.diagnostics.length > 0
-            ? outcome.diagnostics
-                .map((d) =>
-                  d.code === 'unavailable-package'
-                    ? `${d.file}:${d.line}:${d.column}: ${t('unavailablePackage', { pkg: d.pkg ?? '' })}`
-                    : `${d.file}:${d.line}:${d.column}: ${d.message}`,
-                )
-                .join('\n')
-            : outcome.raw}
-        </pre>
-      </div>
-    )
-  }
-  const { exec } = outcome
-  return (
-    <div className="space-y-3">
-      {outcome.kind === 'tested' && (
-        <div className="space-y-2">
-          <p className={`font-semibold ${outcome.allPassed ? 'text-jade' : 'text-red-pen'}`}>
-            {outcome.allPassed
-              ? t('allPassed')
-              : t('someFailed', { failed: outcome.tests.filter((c) => !c.passed).length, total: outcome.tests.length })}
-          </p>
-          <ul className="space-y-1">
-            {outcome.tests.map((c, i) => {
-              const status = c.passed ? 'pass' : c.skipped ? 'skip' : 'fail'
-              return (
-                // 테스트 항목이 하나씩 켜진다 (설계 3.8)
-                <li key={c.name} data-testid="test-result" className="light-up text-sm" style={{ '--i': i } as CSSProperties}>
-                  <span
-                    data-status={status}
-                    className={`mr-2 inline-block w-14 rounded-sm px-1 text-center text-xs font-semibold ${
-                      status === 'pass' ? 'bg-jade-tint text-jade' : status === 'skip' ? 'bg-page text-graphite' : 'bg-red-pen-tint text-red-pen'
-                    }`}
-                  >
-                    {t(status === 'pass' ? 'passed' : status === 'skip' ? 'skipped' : 'failed')}
-                  </span>
-                  <span className="font-mono">{c.name}</span>
-                  {!c.passed && c.output && <pre translate="no" className="output mt-1">{c.output}</pre>}
-                </li>
-              )
-            })}
-          </ul>
-          {/* init panic처럼 테스트별 출력이 없이 실패하면 프로그램 출력 전체로 이유를 보여 준다. */}
-          {!outcome.allPassed && !outcome.tests.some((c) => !c.passed && c.output) && (exec.stdout || exec.stderr) && (
-            <div className="space-y-1">
-              <p className="text-sm text-graphite">{t('rawOutput')}</p>
-              <pre translate="no" className="output">{exec.stdout + exec.stderr}</pre>
-            </div>
-          )}
-        </div>
-      )}
-      {exec.timedOut && <p className="text-sm text-red-pen">{t('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
-      {exec.truncated && <p className="text-sm text-red-pen">{t('truncated')}</p>}
-      {outcome.kind === 'executed' && (
-        <div className="space-y-1">
-          <p className="text-sm text-graphite">{t('stdout')}</p>
-          <pre data-testid="stdout" translate="no" className="output">
-            {exec.stdout}
-          </pre>
-        </div>
-      )}
-      {outcome.kind === 'executed' && exec.stderr && (
-        <div className="space-y-1">
-          <p className="text-sm text-graphite">{t('stderr')}</p>
-          <pre translate="no" className="output text-red-pen">{exec.stderr}</pre>
-        </div>
-      )}
-      {outcome.kind === 'executed' && exec.exitCode > 0 && (
-        <p className="text-sm text-graphite">{t('exitCode', { code: exec.exitCode })}</p>
-      )}
-    </div>
   )
 }

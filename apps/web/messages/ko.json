@@ -72,9 +72,19 @@
     }
   },
   "review": {
-    "issueCount": "이 코드에는 문제가 {count}개 있다",
-    "howTo": "문제가 있는 줄을 눌러 표시하고 이유를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
-    "reasonPlaceholder": "예: 안쪽 맵을 만들지 않아 쓰는 순간 panic이 난다…",
+    "request": "요청",
+    "summary": {
+      "question": "이 코드는 무엇을 하나?",
+      "locked": "먼저 무엇을 하는 코드인지 고르자"
+    },
+    "counts": {
+      "mismatch": "요청과 어긋난 곳 {n}개",
+      "practice": "고칠 만한 곳 {n}개"
+    },
+    "howTo": "요청과 어긋난 줄을 눌러 표시하고 AI에게 보낼 지시를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
+    "instructionHeading": "AI에게 보낼 지시",
+    "instructionPlaceholder": "예: 원본은 건드리지 말고 새 슬라이스를 만들어 담아줘",
+    "runTests": "보이는 테스트 실행",
     "remove": "지우기",
     "submit": "제출",
     "error": "채점하지 못했다. 다시 제출하자.",
@@ -85,7 +95,7 @@
       "neutral": "이미 잡은 문제다",
       "goodCatch": "좋은 지적이다. 이번 문제의 목표는 아니다"
     },
-    "missingReason": "이유를 한 줄 써 주자",
+    "missingReason": "AI에게 보낼 지시를 한 줄 써 주자",
     "submitting": "채점 중…",
     "fallback": {
       "limit": "오늘 AI 채점을 다 썼다. 줄 위치로만 채점했다. 내일(UTC 0시) 다시 AI가 채점한다.",

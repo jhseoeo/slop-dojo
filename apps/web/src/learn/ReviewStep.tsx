@@ -11,32 +11,40 @@ import { gradeReview } from '@/review/actions'
 import { MAX_MARKS, MAX_REASON, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo } from './combo'
 import { MarkRail, type RailItem } from './MarkRail'
+import { SummaryQuestion } from './SummaryQuestion'
+import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
 const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-jade', partial: 'text-ink', wrong: 'text-red-pen', neutral: 'text-graphite' }
 
-// 코드 패널과 그 옆 표시 칸 (DESIGN.md Layout: 리뷰 코멘트가 diff 줄 옆에 붙는 자리).
+// 코드 패널과 그 옆 "AI에게 보낼 지시" 칸 (DESIGN.md Layout: 리뷰 코멘트가 diff 줄 옆에 붙는 자리).
 function ReviewFile({
   file,
   items,
+  heading,
   ...code
 }: {
   file: CodeFileView
   items: RailItem[]
+  heading: string
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
   onLineClick?: (line: number) => void
 }) {
   const ref = useRef<HTMLElement>(null)
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-x-6 gap-y-2">
+      <span aria-hidden />
+      <p className="text-label-md text-graphite">{heading}</p>
       <CodeView ref={ref} file={file} {...code} />
       <MarkRail code={ref} items={items} />
     </div>
   )
 }
 
-// 리뷰 문제: 문제 있는 줄을 눌러 표시하고 한 줄 이유를 쓴다 (설계 3.4, 3.7).
+// 리뷰 문제 (설계 구조·지시 4.1): 요청을 읽고, 코드가 무엇을 하는지 고른 뒤에(①) 요청과 어긋난 줄을 눌러
+// AI에게 보낼 지시를 한 줄씩 쓴다(②). 보이는 테스트는 언제든 돌려 볼 수 있다(늘 통과한다).
+// ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
 export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'review' }> }) {
   const t = useTranslations('review')
   const [marks, setMarks] = useState<ReviewMark[]>([])
@@ -45,12 +53,21 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const [failed, setFailed] = useState(false)
   const [expiredNext, setExpiredNext] = useState<string | null>(null)
   const [showMissing, setShowMissing] = useState(false)
+  const [summaryPick, setSummaryPick] = useState<number | null>(null)
   const { report } = useCombo()
+  const tests = useVisibleTests(view.files, view.tests)
+  const unlocked = summaryPick !== null
+
+  function pickSummary(i: number) {
+    if (summaryPick !== null) return
+    setSummaryPick(i)
+    report(i === view.summary.answer ? 'correct' : 'wrong')
+  }
 
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
 
   function toggle(file: string, line: number) {
-    if (result) return
+    if (result || !unlocked) return
     const i = markIndex(file, line)
     if (i >= 0) setMarks((ms) => ms.filter((_, j) => j !== i))
     else if (marks.length < MAX_MARKS) setMarks((ms) => [...ms, { file, line, reason: '' }])
@@ -137,7 +154,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           value={m.reason}
           maxLength={MAX_REASON}
           disabled={result !== null}
-          placeholder={t('reasonPlaceholder')}
+          placeholder={t('instructionPlaceholder')}
           onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
           className="w-full rounded-sm border border-rule bg-surface px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:bg-page"
         />
@@ -158,38 +175,54 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   return (
     <section className="space-y-6">
       <Markdown source={view.prompt} />
-      <p className="font-semibold">{t('issueCount', { count: view.counts.mismatch + view.counts.practice })}</p>
-      <p className="text-sm text-graphite">{t('howTo', { max: MAX_MARKS })}</p>
+      <div data-request className="space-y-1 rounded-lg border border-rule bg-surface p-4">
+        <p className="text-label-md text-graphite">{t('request')}</p>
+        <Markdown source={view.request} />
+      </div>
+      <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
+      <div className="space-y-1">
+        <p data-counts className="font-semibold">
+          {t('counts.mismatch', { n: view.counts.mismatch })}
+          {view.counts.practice > 0 && <>, {t('counts.practice', { n: view.counts.practice })}</>}
+        </p>
+        <p className="text-sm text-graphite">{unlocked ? t('howTo', { max: MAX_MARKS }) : t('summary.locked')}</p>
+      </div>
       {view.code.map((f) => (
         <ReviewFile
           key={f.name}
           file={f}
+          heading={t('instructionHeading')}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
-          onLineClick={result ? undefined : (n) => toggle(f.name, n)}
+          // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
+          onLineClick={result || !unlocked ? undefined : (n) => toggle(f.name, n)}
           items={marks.flatMap((m, i) => (m.file === f.name ? [{ line: m.line, key: `${m.file}:${m.line}`, node: markItem(m, i) }] : [])).sort((a, b) => a.line - b.line)}
         />
       ))}
-      {!result && (
-        <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3">
+        <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
+          {t('runTests')}
+        </button>
+        {!result && (
           <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
             {submitting ? t('submitting') : t('submit')}
           </button>
-          {failed && (
-            <p role="alert" className="text-sm text-red-pen">
-              {t('error')}
-            </p>
-          )}
-          {expiredNext && (
-            <p role="alert" className="text-sm text-red-pen">
-              {t('sessionExpired')}{' '}
-              <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} className="underline">
-                {t('login')}
-              </Link>
-            </p>
-          )}
-        </div>
-      )}
+        )}
+        {failed && (
+          <p role="alert" className="text-sm text-red-pen">
+            {t('error')}
+          </p>
+        )}
+        {expiredNext && (
+          <p role="alert" className="text-sm text-red-pen">
+            {t('sessionExpired')}{' '}
+            <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} className="underline">
+              {t('login')}
+            </Link>
+          </p>
+        )}
+      </div>
+      <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
         <div role="status" className="space-y-4">
           {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}

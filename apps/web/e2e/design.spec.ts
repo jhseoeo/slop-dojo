@@ -1,6 +1,6 @@
 // DESIGN.md 토큰이 화면에 적용됐는지 (색, 글꼴, 줄 상태).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, submit } from './review-helpers'
+import { line, mark, submit, summary, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -46,6 +46,10 @@ test('line states use the pen colors', async ({ page }) => {
 
 test('code line focus ring stays inside the line', async ({ page }) => {
   await page.goto('/learn/basics/maps?step=4')
+  // 줄은 무엇을 하는 코드인지 고른 뒤에 버튼이 된다. 키보드로 골라야 뒤이은 focus()에 :focus-visible이 붙는다.
+  await summary(page).getByRole('button', { name: /중첩 맵으로 돌려준다/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(line(page, 18)).toHaveAttribute('aria-pressed', 'false')
   await line(page, 18).focus()
   expect(await line(page, 18).evaluate((e) => getComputedStyle(e).outlineOffset)).toBe('-2px')
 })
@@ -59,6 +63,7 @@ test('reduced motion turns off transitions too', async ({ page }) => {
 
 test('utilities on a component class win (small remove button)', async ({ page }) => {
   await page.goto('/learn/basics/maps?step=4')
+  await unlock(page)
   await line(page, 18).click()
   const remove = page.locator('[data-rail-item="18"]').getByRole('button', { name: '지우기' })
   expect(await remove.evaluate((e) => getComputedStyle(e).fontSize)).toBe('12px')

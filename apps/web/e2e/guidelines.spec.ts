@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { unlock } from './review-helpers'
 
 // Vercel Web Interface Guidelines 검수에서 나온 동작들.
 test.use({ locale: 'ko-KR' })
@@ -25,17 +26,19 @@ test('moving to the next step scrolls to the top', async ({ page }) => {
 
 test('review submit explains a missing reason instead of staying disabled', async ({ page }) => {
   await page.goto('/learn/basics/maps?step=4')
+  await unlock(page)
   const step = page.locator('[data-step="review.nil-map-write.001"]')
   await step.locator('[data-line="18"]').click()
   const submit = step.getByRole('button', { name: '제출' })
   await expect(submit).toBeEnabled()
   await submit.click()
-  await expect(step.getByText('이유를 한 줄 써 주자')).toBeVisible()
+  await expect(step.getByText('AI에게 보낼 지시를 한 줄 써 주자')).toBeVisible()
   await expect(step.getByLabel('main.go:18')).toBeFocused()
 })
 
 test('review code lines are real buttons', async ({ page }) => {
   await page.goto('/learn/basics/maps?step=4')
+  await unlock(page) // 줄은 무엇을 하는 코드인지 고른 뒤에 버튼이 된다
   const line = page.locator('[data-step="review.nil-map-write.001"] [data-line="18"]')
   expect(await line.evaluate((e) => e.tagName)).toBe('BUTTON')
   await line.focus()
