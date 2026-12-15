@@ -4,7 +4,6 @@
 함정 `{{.ID}}`: {{.Name}}
 - 설명: {{.Summary}}
 - 관련 개념: {{.Concepts}}
-- 검출 방식: {{.Detection}}
 {{- else -}}
 개념 `{{.ID}}`: {{.Name}}
 {{- end}}

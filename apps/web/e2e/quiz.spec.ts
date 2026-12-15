@@ -4,8 +4,8 @@ test.use({ locale: 'ko-KR' })
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/learn/basics/maps')
-  await page.getByRole('button', { name: '다음' }).click() // 2 / 4: quiz.maps.001
-  await expect(page.getByText('2 / 4')).toBeVisible()
+  await page.getByRole('button', { name: '다음' }).click() // 2 / 5: quiz.maps.001
+  await expect(page.getByText('2 / 5')).toBeVisible()
 })
 
 const step = (page: import('@playwright/test').Page) => page.locator('[data-step="quiz.maps.001"]')

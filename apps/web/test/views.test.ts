@@ -21,12 +21,26 @@ test('highlightGo keeps blank lines and a missing final newline', async () => {
   expect(lines.map((l) => l.tokens.map((t) => t.content).join(''))).toEqual(['package main', '', 'func main() {}'])
 })
 
-test('review view hides the answer key', async () => {
+test('views never leak the answer key', async () => {
   const v = await toProblemView(b.problems['review.nil-map-write.001']!, 'ko')
-  expect(v).toMatchObject({ type: 'review', issueCount: 1 })
+  expect(v).toMatchObject({ type: 'review', counts: { mismatch: 1, practice: 0 } })
+  if (v.type !== 'review') throw new Error('not review')
+  expect(v.summary.choices).toHaveLength(3)
+  expect(v.summary.answer).toBe(0)
+  expect(v.request).toContain('AI')
+  expect(v.tests.map((f) => f.name)).toEqual(['main_test.go'])
+  expect(v.files.map((f) => f.name)).toEqual(['main.go']) // 보이는 테스트를 돌릴 원본 code/
+  expect(v.files[0]!.content).toContain('counts[e.User][e.Action]++')
   const json = JSON.stringify(v)
-  expect(json).not.toContain('issues')
-  expect(json).not.toContain('actions, ok := counts[e.User]') // 해설 속 코드
+  for (const s of ['issues', 'instruction', 'hiddenTests', 'hidden_test.go', 'TestCountActions"', 'actions, ok := counts[e.User]'])
+    expect(json).not.toContain(s)
+  expect(json).not.toContain('zero-value') // issue의 함정 id
+
+  const brief = await toProblemView(b.problems['brief.nil-map-write.001']!, 'ko')
+  expect(brief).toMatchObject({ type: 'brief', conditionCount: 2, maxLines: 5 })
+  const bjson = JSON.stringify(brief)
+  expect(bjson).not.toContain('conditions')
+  expect(bjson).not.toContain('zero-value')
 })
 
 test('view text follows locale', async () => {

@@ -1,0 +1,85 @@
+// 조건 쓰기 채점 흐름 (설계 구조·지시 4.2, 5): 검증 → 하루 한도 예약 → AI 판정 → 시도 기록 → 정답 키와 함께 답한다.
+// 한도를 넘었거나 AI가 실패하면 채점하지 않고 키와 해설만 보여 준다. 숙련도·콤보에는 반영하지 않고 시도는 "채점 안 됨"으로 남긴다.
+import { z } from 'zod'
+import type { ContentBundle } from '../content/build.ts'
+import { pickText } from '../content/text.ts'
+import type { Db } from '../db/client.ts'
+import { withGradingBudget } from '../grading/budget.ts'
+import type { Locale } from '../i18n/locale.ts'
+import { learnedFrom } from '../mastery/learned.ts'
+import { recordAndLearn } from '../mastery/repo.ts'
+import type { BriefGrader } from './ai.ts'
+import { MAX_LINES, MAX_REASON, summarizeBrief, VERDICT_RESULT, type BriefGradeResult, type BriefVerdict } from './types.ts'
+
+export type BriefDeps = { content: ContentBundle; db: Db; grader: BriefGrader; limit: number; now: () => Date }
+
+export class BriefInputError extends Error {
+  constructor() {
+    super('E_BAD_INPUT')
+  }
+}
+
+const InputSchema = z.strictObject({
+  problemId: z.string(),
+  lines: z.array(z.string().trim().min(1).max(MAX_REASON)).min(1).max(MAX_LINES),
+})
+
+export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: unknown, locale: Locale): Promise<BriefGradeResult> {
+  const { content, db, grader, limit, now } = deps
+  const parsed = InputSchema.safeParse(input)
+  if (!parsed.success) throw new BriefInputError()
+  const { problemId, lines } = parsed.data
+  const problem = Object.hasOwn(content.problems, problemId) ? content.problems[problemId] : undefined
+  if (!problem || problem.type !== 'brief') throw new BriefInputError()
+
+  const conditions = problem.brief.conditions
+  const names = conditions.map((c) => {
+    const p = content.pitfalls.find((x) => x.id === c.pitfall)
+    return p ? pickText(p.name, locale) : c.pitfall
+  })
+
+  const outcome = await withGradingBudget({ db, userId, now: now(), limit }, 'brief', () =>
+    grader({
+      request: pickText(problem.brief.request, 'en'),
+      conditions: conditions.map((c, k) => ({
+        name: names[k]!,
+        text: pickText(c.text, 'en'),
+        explanation: pickText(c.explanation, 'en'),
+      })),
+      lines,
+      locale,
+    }),
+  )
+  const fallback = 'fallback' in outcome ? outcome.fallback : null
+  // 키의 조건 순서대로. 채점하지 않았으면 null.
+  const graded = 'graded' in outcome ? conditions.map((_, k) => outcome.graded.find((v) => v.condition === k)) : null
+  const verdicts = graded?.map((v): BriefVerdict => v?.verdict ?? 'missed') ?? null
+
+  // 채점했으면 조건별 결과로 숙련도를 갱신한다. 대체 채점은 partial이라 아무것도 바뀌지 않는다(설계 3.7).
+  const events = await recordAndLearn(
+    db,
+    userId,
+    problem,
+    verdicts
+      ? {
+          result: summarizeBrief(verdicts),
+          keyResults: verdicts.map((v) => VERDICT_RESULT[v]),
+          detail: { lines, conditions: verdicts.map((verdict, k) => ({ verdict, line: graded![k]?.line ?? null })) },
+        }
+      : { result: 'partial', detail: { lines, ungraded: true, fallback } },
+    now(),
+  )
+
+  return {
+    conditions: conditions.map((c, k) => ({
+      name: names[k]!,
+      text: pickText(c.text, locale),
+      explanation: pickText(c.explanation, locale),
+      verdict: verdicts?.[k] ?? null,
+      line: graded?.[k]?.line ?? null,
+      feedback: graded?.[k]?.feedback ?? '',
+    })),
+    fallback,
+    learned: learnedFrom(events, content, locale),
+  }
+}

@@ -2,17 +2,15 @@ package main
 
 import "fmt"
 
-type Counts struct{ m map[string]int }
-
-func (c *Counts) Add(k string) {
-	if c.m == nil {
-		c.m = map[string]int{}
+// CountWords returns how many times each word occurs.
+func CountWords(words []string) map[string]int {
+	counts := make(map[string]int)
+	for _, w := range words {
+		counts[w]++
 	}
-	c.m[k]++
+	return counts
 }
 
 func main() {
-	c := &Counts{}
-	c.Add("a")
-	fmt.Println(c.m)
+	fmt.Println(len(CountWords(nil)))
 }

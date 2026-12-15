@@ -72,9 +72,20 @@
     }
   },
   "review": {
-    "issueCount": "{count, plural, one {This code has # problem} other {This code has # problems}}",
-    "howTo": "Click each line with a problem and give a one-line reason. You can mark up to {max} lines.",
-    "reasonPlaceholder": "e.g. The inner map is never created, so writing to it panics…",
+    "request": "Request",
+    "summary": {
+      "question": "What does this code do?",
+      "locked": "First pick what the code does"
+    },
+    "counts": {
+      "mismatch": "{n, plural, one {# place that doesn't match the request} other {# places that don't match the request}}",
+      "practice": "{n, plural, one {# place worth fixing} other {# places worth fixing}}",
+      "both": "{mismatch}, {practice}"
+    },
+    "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI. You can mark up to {max} lines.",
+    "instructionHeading": "Instruction to the AI",
+    "instructionPlaceholder": "One instruction you'd send the AI as is: what to change and how",
+    "runTests": "Run visible tests",
     "remove": "Remove",
     "submit": "Submit",
     "error": "Could not check your answer. Please submit again.",
@@ -85,11 +96,11 @@
       "neutral": "Already caught",
       "goodCatch": "Good catch, but not this problem's target"
     },
-    "missingReason": "Add a one-line reason",
+    "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
     "fallback": {
-      "limit": "You have used today's AI grading. Graded by line position only. AI grading resumes tomorrow (00:00 UTC).",
-      "error": "AI grading failed, so this was graded by line position only."
+      "limit": "You have used today's AI grading. Graded by line position only; correct lines count as almost right. AI grading resumes tomorrow (00:00 UTC).",
+      "error": "AI grading failed, so this was graded by line position only; correct lines count as almost right."
     },
     "sessionExpired": "Your session has ended. Please log in again.",
     "login": "Log In",
@@ -103,6 +114,25 @@
       "missed": "Missed"
     }
   },
+  "brief": {
+    "title": "Before you hand it to the AI",
+    "howTo": "Write the conditions you must state when handing this request to an AI, one per line. Up to {max} lines.",
+    "lineLabel": "Condition {n}",
+    "placeholder": "One condition per line: what must hold, what must not happen",
+    "submit": "Submit",
+    "submitting": "Checking…",
+    "empty": "Write at least one condition",
+    "keyHeading": "Conditions to state",
+    "verdict": {
+      "covered": "Covered",
+      "partial": "Almost",
+      "missed": "Missed"
+    },
+    "fallback": {
+      "limit": "You have used today's AI grading, so this was not graded; here are the conditions to state and why. AI grading resumes tomorrow (00:00 UTC).",
+      "error": "AI grading failed, so this was not graded; here are the conditions to state and why."
+    }
+  },
   "login": {
     "title": "Log In",
     "intro": "Read First Go saves your progress with your GitHub account. Log in to start.",
@@ -112,11 +142,13 @@
     "error": "Could not log in. Please try again."
   },
   "dex": {
-    "title": "Pitfall dex",
-    "intro": "Pitfalls that often show up in AI-written code. Catch one in a review problem to open its card; catch it {needed} times in different problems on different days to master it.",
+    "title": "Dex",
+    "intro": "Underlying structures and Go idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
     "summary": "Caught {caught}/{total} · Mastered {mastered}",
     "locked": "Not caught yet",
     "mastered": "Mastered",
-    "progressLabel": "Caught {count} of {needed}"
+    "progressLabel": "Caught {count} of {needed}",
+    "structure": "Structures",
+    "idiom": "Go idioms"
   }
 }

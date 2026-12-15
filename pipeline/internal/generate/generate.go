@@ -52,7 +52,7 @@ type Options struct {
 // Outcome lists the written problem ids and the candidates that failed.
 type Outcome struct {
 	Written     []string
-	HumanReview []string // subset of Written whose pitfall needs a human (static detection)
+	HumanReview []string // subset of Written that needs a human to read (always empty today)
 	Failed      []FailedItem
 }
 
@@ -75,6 +75,9 @@ func Generate(ctx context.Context, m llm.Model, c *content.Catalog, env validate
 		opt.Attempts = defaultAttempts
 	}
 	switch {
+	case opt.Type == "review" || opt.Type == "brief":
+		// The prompts and reply schema still describe the old review format.
+		return Outcome{}, fmt.Errorf("generating %s problems is not yet migrated to the structure/instruction format", opt.Type)
 	case ResponseSchema(opt.Type) == nil:
 		return Outcome{}, fmt.Errorf("unknown problem type %q (want card|quiz|write|review)", opt.Type)
 	case opt.Count < 1:
@@ -113,14 +116,13 @@ func Generate(ctx context.Context, m llm.Model, c *content.Catalog, env validate
 
 // promptData fills the prompt templates.
 type promptData struct {
-	ID        string
-	Name      string
-	Pitfall   bool
-	Summary   string
-	Concepts  string
-	Detection string
-	Allowed   string
-	Existing  []string
+	ID       string
+	Name     string
+	Pitfall  bool
+	Summary  string
+	Concepts string
+	Allowed  string
+	Existing []string
 }
 
 type generator struct {
@@ -149,7 +151,7 @@ func newGenerator(m llm.Model, c *content.Catalog, env validate.Env, root string
 		g.pitfalls = []string{pf.ID}
 		g.concepts = append([]string{}, pf.Concepts...)
 		g.prereqs = append([]string{}, pf.Concepts...)
-		g.data.Pitfall, g.data.Name, g.data.Summary, g.data.Detection = true, pf.Name.Ko, pf.Summary.Ko, pf.Detection
+		g.data.Pitfall, g.data.Name, g.data.Summary = true, pf.Name.Ko, pf.Summary.Ko
 		var names []string
 		for _, id := range pf.Concepts {
 			names = append(names, fmt.Sprintf("%s (%s)", id, conceptName[id]))

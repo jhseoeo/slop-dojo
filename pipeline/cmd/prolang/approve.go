@@ -9,7 +9,7 @@ import (
 )
 
 // runApprove marks problems approved after the full validation (with English
-// text required). A problem needing human review (static detection) can be
+// text required). A problem needing human review (every review and brief) can be
 // approved: running approve is the human review. Nothing is written for a
 // refused problem.
 func runApprove(args []string, stdout, stderr io.Writer) int {

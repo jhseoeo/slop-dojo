@@ -65,7 +65,7 @@ func runGenerate(args []string, stdout, stderr io.Writer) int {
 	}
 	for _, id := range out.Written {
 		if human[id] {
-			fmt.Fprintf(stdout, "WROTE %s (needs human review: static pitfall)\n", id)
+			fmt.Fprintf(stdout, "WROTE %s (needs human review)\n", id)
 		} else {
 			fmt.Fprintf(stdout, "WROTE %s\n", id)
 		}

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import { dailyLimit, refundGrading, reserveGrading, utcDay } from '@/review/usage'
+import { dailyLimit, refundGrading, reserveGrading, utcDay } from '@/grading/usage'
 import { testDb } from './helpers/db.ts'
 
 let db: Db

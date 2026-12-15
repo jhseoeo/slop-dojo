@@ -169,7 +169,7 @@ var allowedDirs = map[string][]string{
 	"card":   {"example"},
 	"quiz":   {"code"},
 	"write":  {"starter", "solution", "tests"},
-	"review": {"code", "fixed", "detect"},
+	"review": {"code", "tests", "hidden", "fixed"},
 }
 
 var (

@@ -99,20 +99,8 @@ func fillEn(t *testing.T, root, id string) {
 		if p.ID != id {
 			continue
 		}
-		texts := []*content.Text{&p.Prompt}
-		if p.Quiz != nil {
-			texts = append(texts, &p.Quiz.Explanation)
-		}
-		if p.Write != nil {
-			texts = append(texts, &p.Write.Explanation)
-		}
-		if p.Review != nil {
-			for i := range p.Review.Issues {
-				texts = append(texts, &p.Review.Issues[i].Explanation)
-			}
-		}
-		for _, x := range texts {
-			x.En = "English text"
+		for _, nt := range content.ProblemTexts(p) {
+			nt.Text.En = "English text"
 		}
 		if err := content.SaveProblem(p); err != nil {
 			t.Fatal(err)
@@ -128,10 +116,14 @@ func TestCLIValidateExitCodes(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("clean catalog: exit %d\n%s%s", code, out, errOut)
 	}
-	for _, id := range []string{"card.maps.001", "quiz.maps.001", "review.nil-map-write.001", "write.maps.001"} {
+	for _, id := range []string{"card.maps.001", "quiz.maps.001", "write.maps.001"} {
 		if !strings.Contains(out, "PASS "+id+"\n") {
 			t.Errorf("missing PASS %s in:\n%s", id, out)
 		}
+	}
+	// A review passes but always waits for a human to read its summary question.
+	if !strings.Contains(out, "HUMAN review.nil-map-write.001\n") {
+		t.Errorf("missing HUMAN review.nil-map-write.001 in:\n%s", out)
 	}
 
 	// Break the review: line range past the end of the file.
@@ -150,7 +142,6 @@ func TestCLIValidateExitCodes(t *testing.T) {
 
 func TestCLIValidateHumanReview(t *testing.T) {
 	root := copyCatalog(t)
-	replaceInFile(t, filepath.Join(root, "pitfalls.json"), `"detection": "test"`, `"detection": "static"`)
 	code, out, errOut := cli(t, "validate", "--root", root, "--manifest", manifest)
 	if code != 0 || !strings.Contains(out, "HUMAN review.nil-map-write.001\n") {
 		t.Fatalf("exit %d, want 0 with HUMAN line:\n%s%s", code, out, errOut)
@@ -344,9 +335,8 @@ func TestCLIApproveRefusals(t *testing.T) {
 	}
 }
 
-func TestCLIApproveStaticNeedsHumanButApproves(t *testing.T) {
+func TestCLIApproveReviewNeedsHumanButApproves(t *testing.T) {
 	root := copyCatalog(t)
-	replaceInFile(t, filepath.Join(root, "pitfalls.json"), `"detection": "test"`, `"detection": "static"`)
 	fillEn(t, root, "review.nil-map-write.001")
 	code, out, errOut := cli(t, "approve", "--root", root, "--manifest", manifest, "review.nil-map-write.001")
 	if code != 0 || out != "APPROVED review.nil-map-write.001\n" {
@@ -429,6 +419,9 @@ func TestCLIGenerate(t *testing.T) {
 	}
 	if c, _, errOut := cli(t, "generate", "--root", root, "--manifest", manifest, "--type", "quiz", "--topic", "nope"); c != 1 || !strings.Contains(errOut, "unknown topic") {
 		t.Fatalf("unknown topic: exit %d, %q", c, errOut)
+	}
+	if c, _, errOut := cli(t, "generate", "--root", root, "--manifest", manifest, "--type", "review", "--topic", "goroutine-leak"); c != 1 || !strings.Contains(errOut, "not yet migrated") {
+		t.Fatalf("review: exit %d, %q", c, errOut)
 	}
 }
 

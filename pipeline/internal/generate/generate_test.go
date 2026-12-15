@@ -85,18 +85,6 @@ func mustJSON(t *testing.T, v any) json.RawMessage {
 	return b
 }
 
-// leakReview is a valid review.goroutine-leak reply built from testdata/gen-review.
-func leakReview(t *testing.T) map[string]any {
-	return map[string]any{
-		"prompt": "가장 빠른 응답 하나를 돌려주는 함수다. 이 코드의 문제를 찾아라.",
-		"files":  files(t, filepath.Join(testdata, "gen-review"), "code", "fixed", "detect"),
-		"issues": []map[string]any{{
-			"pitfall": "goroutine-leak", "file": "main.go", "startLine": 7, "endLine": 13,
-			"explanation": "버퍼 없는 채널이라 첫 값 하나만 받으면 나머지 고루틴은 보내기에서 영원히 막힌다.",
-		}},
-	}
-}
-
 func cardReply(t *testing.T) json.RawMessage {
 	return mustJSON(t, map[string]any{
 		"prompt":         "맵은 키로 값을 찾는다. 없는 키를 읽으면 영값이 나온다.",
@@ -155,30 +143,24 @@ func assertClean(t *testing.T, root string, want ...string) {
 
 func TestGenerateWritesValidCandidate(t *testing.T) {
 	root, c, env := setup(t)
-	m := llm.NewFake(mustJSON(t, leakReview(t)))
+	m := llm.NewFake(cardReply(t))
 	out, err := Generate(context.Background(), m, c, env, root,
-		Options{Type: "review", Topic: "goroutine-leak", Count: 1})
+		Options{Type: "card", Topic: "goroutine-leak", Count: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out.Written) != 1 || out.Written[0] != "review.goroutine-leak.001" || len(out.Failed) != 0 {
+	if len(out.Written) != 1 || out.Written[0] != "card.goroutine-leak.001" || len(out.Failed) != 0 {
 		t.Fatalf("outcome %+v", out)
 	}
-	p := load(t, root, "review.goroutine-leak.001")
+	p := load(t, root, "card.goroutine-leak.001")
 	if p.Status != "candidate" || p.Generated == nil || p.Generated.Model != "fake" || p.Generated.At == "" {
 		t.Fatalf("status %q, generated %+v", p.Status, p.Generated)
 	}
 	// A pitfall topic's concepts are both what the problem covers and what the
-	// learner must already know (spec §3.6).
+	// learner must already know (spec section 3.6).
 	if strings.Join(p.Pitfalls, ",") != "goroutine-leak" || strings.Join(p.Concepts, ",") != "goroutines" ||
 		strings.Join(p.Prereqs, ",") != "goroutines" {
 		t.Fatalf("metadata concepts=%v pitfalls=%v prereqs=%v", p.Concepts, p.Pitfalls, p.Prereqs)
-	}
-	if is := p.Review.Issues[0]; is.Lines != [2]int{7, 13} || is.Explanation.Ko == "" {
-		t.Fatalf("issue %+v", is)
-	}
-	if _, err := os.Stat(filepath.Join(p.Dir, "detect", "main_test.go")); err != nil {
-		t.Fatal(err)
 	}
 	if errs := content.CheckRefs(&content.Catalog{Concepts: c.Concepts, Pitfalls: c.Pitfalls, Problems: []*content.Problem{p}}); len(errs) != 0 {
 		t.Fatalf("ref errors: %v", errs)
@@ -191,20 +173,19 @@ func TestGenerateWritesValidCandidate(t *testing.T) {
 	if !strings.Contains(req.System, englishCode) || !strings.Contains(req.User, englishCode) {
 		t.Fatalf("system prompt and request must ask for English code comments and literals")
 	}
-	assertClean(t, root, "review.goroutine-leak.001")
+	assertClean(t, root, "card.goroutine-leak.001")
 }
 
 func TestGenerateRetriesWithFindings(t *testing.T) {
 	root, c, env := setup(t)
-	dirty := leakReview(t)
-	for _, f := range dirty["files"].([]map[string]string) {
-		if f["path"] == "fixed/main.go" {
-			f["content"] += "\nfunc unused() {}\n" // staticcheck U1000
-		}
+	var wrong map[string]any
+	if err := json.Unmarshal(cardReply(t), &wrong); err != nil {
+		t.Fatal(err)
 	}
-	m := llm.NewFake(mustJSON(t, dirty), mustJSON(t, leakReview(t)))
+	wrong["expectedOutput"] = "not what the example prints\n"
+	m := llm.NewFake(mustJSON(t, wrong), cardReply(t))
 	out, err := Generate(context.Background(), m, c, env, root,
-		Options{Type: "review", Topic: "goroutine-leak", Count: 1, Attempts: 2})
+		Options{Type: "card", Topic: "maps", Count: 1, Attempts: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -215,24 +196,27 @@ func TestGenerateRetriesWithFindings(t *testing.T) {
 	if len(reqs) != 2 {
 		t.Fatalf("%d requests", len(reqs))
 	}
-	if !strings.Contains(reqs[1].User, "E_FIXED_NOT_CLEAN") || !strings.HasPrefix(reqs[1].User, reqs[0].User) {
+	if !strings.Contains(reqs[1].User, "E_OUTPUT_MISMATCH") || !strings.HasPrefix(reqs[1].User, reqs[0].User) {
 		t.Fatalf("retry message lacks the findings:\n%s", reqs[1].User)
 	}
-	assertClean(t, root, "review.goroutine-leak.001")
+	assertClean(t, root, "card.maps.002")
 }
 
 func TestGenerateRejectsEscapingPaths(t *testing.T) {
 	root, c, env := setup(t)
 	parent := filepath.Dir(root)
-	evil := leakReview(t)
-	evil["files"] = append(evil["files"].([]map[string]string),
-		map[string]string{"path": "../evil.go", "content": "package main\n"})
-	abs := leakReview(t)
-	abs["files"] = append(abs["files"].([]map[string]string),
-		map[string]string{"path": filepath.Join(parent, "abs.go"), "content": "package main\n"})
+	evil := map[string]any{}
+	abs := map[string]any{}
+	for _, r := range []map[string]any{evil, abs} {
+		if err := json.Unmarshal(cardReply(t), &r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	evil["files"] = append(evil["files"].([]any), map[string]any{"path": "../evil.go", "content": "package main\n"})
+	abs["files"] = append(abs["files"].([]any), map[string]any{"path": filepath.Join(parent, "abs.go"), "content": "package main\n"})
 	m := llm.NewFake(mustJSON(t, evil), mustJSON(t, abs))
 	out, err := Generate(context.Background(), m, c, env, root,
-		Options{Type: "review", Topic: "goroutine-leak", Count: 1, Attempts: 2})
+		Options{Type: "card", Topic: "maps", Count: 1, Attempts: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -252,6 +236,24 @@ func TestGenerateRejectsEscapingPaths(t *testing.T) {
 	for _, p := range []string{"evil.go", "problems/evil.go", "abs.go"} {
 		if _, err := os.Stat(filepath.Join(root, p)); err == nil {
 			t.Errorf("%s written", p)
+		}
+	}
+	assertClean(t, root)
+}
+
+// Review and brief prompts are rewritten in a later task; until then asking
+// for them must fail before any model call.
+func TestGenerateReviewNotYetMigrated(t *testing.T) {
+	root, c, env := setup(t)
+	for _, typ := range []string{"review", "brief"} {
+		m := llm.NewFake()
+		_, err := Generate(context.Background(), m, c, env, root,
+			Options{Type: typ, Topic: "goroutine-leak", Count: 1})
+		if err == nil || !strings.Contains(err.Error(), "not yet migrated") {
+			t.Errorf("%s: err = %v, want \"not yet migrated\"", typ, err)
+		}
+		if len(m.Requests()) != 0 {
+			t.Errorf("%s: model called", typ)
 		}
 	}
 	assertClean(t, root)
@@ -389,13 +391,13 @@ func TestCheckPath(t *testing.T) {
 		"card":   {"example/main.go"},
 		"quiz":   {"code/main.go", "code/util-2.go"},
 		"write":  {"starter/main.go", "solution/main.go", "tests/main_test.go", "wrong/1/main.go", "wrong/12/main.go"},
-		"review": {"code/main.go", "fixed/main.go", "detect/main_test.go"},
+		"review": {"code/main.go", "fixed/main.go", "tests/main_test.go", "hidden/hidden_test.go"},
 	}
 	bad := map[string][]string{
 		"card":   {"", "main.go", "code/main.go", "example/sub/main.go", "example/main.txt", "example/.go", "example/_x.go"},
 		"quiz":   {"../code/main.go", "/code/main.go", `code\main.go`, "code//main.go", "code/./main.go", "./code/main.go", "code/..", "code/"},
 		"write":  {"wrong/main.go", "wrong/a/main.go", "wrong/1/2/main.go", "wrong/../main.go", "tests/x/main_test.go"},
-		"review": {"code/../../evil.go", "detect/a b.go", "fixed/main.go\x00"},
+		"review": {"code/../../evil.go", "hidden/a b.go", "fixed/main.go\x00"},
 	}
 	for typ, paths := range ok {
 		for _, p := range paths {
@@ -417,7 +419,6 @@ func TestGenerateRejectsBadTopic(t *testing.T) {
 	root, c, env := setup(t)
 	for _, opt := range []Options{
 		{Type: "card", Topic: "nope", Count: 1},
-		{Type: "review", Topic: "maps", Count: 1}, // concept, not a pitfall
 		{Type: "essay", Topic: "maps", Count: 1},
 		{Type: "card", Topic: "maps", Count: 0},
 	} {
@@ -432,22 +433,6 @@ func TestGenerateRejectsBadTopic(t *testing.T) {
 	assertClean(t, root)
 }
 
-func TestGenerateRequiresTopicPitfallInIssues(t *testing.T) {
-	root, c, env := setup(t)
-	r := leakReview(t)
-	r["issues"].([]map[string]any)[0]["pitfall"] = "nil-map-write"
-	m := llm.NewFake(mustJSON(t, r))
-	out, err := Generate(context.Background(), m, c, env, root,
-		Options{Type: "review", Topic: "goroutine-leak", Count: 1, Attempts: 1})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(out.Failed) != 1 || !strings.Contains(out.Failed[0].Reason, "E_REF") {
-		t.Fatalf("outcome %+v", out)
-	}
-	assertClean(t, root)
-}
-
 func TestLoadIgnoresGenTempDir(t *testing.T) {
 	root, _, _ := setup(t)
 	if err := os.MkdirAll(filepath.Join(root, ".gen-123", "card.maps.009"), 0o755); err != nil {
@@ -456,28 +441,6 @@ func TestLoadIgnoresGenTempDir(t *testing.T) {
 	c, err := content.Load(root)
 	if err != nil || len(c.Problems) != 4 {
 		t.Fatalf("load: %v, %d problems", err, len(c.Problems))
-	}
-}
-
-func TestGenerateReportsHumanReview(t *testing.T) {
-	root, c, env := setup(t)
-	for i := range c.Pitfalls {
-		if c.Pitfalls[i].ID == "goroutine-leak" {
-			c.Pitfalls[i].Detection = "static"
-			env.Pitfalls["goroutine-leak"] = c.Pitfalls[i]
-		}
-	}
-	m := llm.NewFake(mustJSON(t, leakReview(t)))
-	out, err := Generate(context.Background(), m, c, env, root,
-		Options{Type: "review", Topic: "goroutine-leak", Count: 1})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Join(out.Written, ",") != "review.goroutine-leak.001" || strings.Join(out.HumanReview, ",") != "review.goroutine-leak.001" {
-		t.Fatalf("outcome %+v", out)
-	}
-	if !strings.Contains(m.Requests()[0].User, "static") {
-		t.Fatal("prompt does not state the static detection rule")
 	}
 }
 

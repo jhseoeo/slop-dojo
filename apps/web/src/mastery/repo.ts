@@ -27,10 +27,11 @@ export async function recordAndLearn(
   db: Db,
   userId: string,
   problem: BundledProblem,
-  a: { result: AttemptResult; detail?: unknown; issueResults?: AttemptResult[] },
+  // keyResults: 리뷰 issue별·조건 쓰기 조건별 결과 (outcomesFor)
+  a: { result: AttemptResult; detail?: unknown; keyResults?: AttemptResult[] },
   now = new Date(),
 ): Promise<SkillEvent[]> {
-  const outcomes = outcomesFor(problem, a.result, a.issueResults)
+  const outcomes = outcomesFor(problem, a.result, a.keyResults)
   return db.transaction(async (tx) => {
     // 사용자마다 한 번에 하나씩. 아직 없는 skill 행은 FOR UPDATE로 잠글 수 없어서, 탭 두 개에서 동시에 처음 기록하면
     // 한쪽 갱신이 사라질 수 있다.

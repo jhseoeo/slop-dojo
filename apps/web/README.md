@@ -35,19 +35,23 @@ pnpm --filter @prolang/web test   # Vitest: 콘텐츠 번들, 화면 언어, 하
 pnpm --filter @prolang/web e2e    # Playwright(Chromium): next build && next start, test/fixtures/content/go 사용
 ```
 
-e2e는 `test/fixtures/content/go`(승인된 문제 4개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
+e2e는 `test/fixtures/content/go`(승인된 문제 5개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
 실행기를 쓰는 테스트는 컨텍스트마다 산출물(~73MB)을 새로 받는다.
 
 ## 구조와 규칙
 
 - **콘텐츠 번들** (`src/content/build.ts`, `scripts/build-content.ts`): `content/go`를 zod로 엄격하게 읽어
   `src/generated/content-go.json`(git 제외) 하나로 만든다. 모르는 필드, `null` 배열, `type`과 맞지 않는 spec은 빌드 실패다.
-  - 싣는 코드 디렉터리는 `example/`, `code/`, `starter/`, `tests/`뿐이다. `solution/`, `wrong/`, `fixed/`, `detect/`는 싣지 않는다.
+  - 싣는 코드 디렉터리는 `example/`, `code/`, `starter/`, `tests/`뿐이다. `solution/`, `wrong/`, `hidden/`, `fixed/`는 싣지 않는다.
+  - 리뷰 문제는 요청, "무엇을 하나" 객관식, `code/`(AI가 짠 코드), `tests/`(학습자가 돌려 보는 보이는 테스트)를 보여 준다.
+    조건 쓰기(`brief`)는 요청만 보여 준다. 형식은 `content/SCHEMA.md`.
   - 승인되지 않은 문제가 빠지면 커리큘럼에서도 그 자리가 빠지고, 카드가 빠진 회차와 회차가 없는 단원은 목록에서 사라진다.
 - **서버 전용**: 번들은 `src/content/server.ts`(`server-only`)로만 읽는다. 페이지가 문제를 `ProblemView`(`src/content/views.ts`)로
   바꿔 클라이언트에 넘긴다. 리뷰 정답 키(`review.issues`)는 넘기지 않고, 제출하면 서버 액션 `gradeReview`가 판정과 함께 처음 돌려준다.
-- **리뷰 채점** (`src/review/grade.ts`): 지금은 줄 위치로만 판정한다. issue 줄 범위 안의 첫 표시는 `correct`, 같은 issue를 또 맞히면
-  `neutral`, 범위 밖은 `wrong`. 입력(문제 id, 파일, 줄, 이유 1~200자, 표시 1~10개, 중복 없음)이 어긋나면 `E_BAD_INPUT`.
+- **리뷰 채점** (`src/review/`): 줄 위치로 겨냥한 issue를 정하고(`grade.ts`), AI에게 보낼 지시를 issue의 해설·지시 요점과 함께
+  AI가 판정한다(`service.ts`). AI 채점을 못 쓰면(키 없음, 실패, 하루 한도) 줄 위치로만 채점하고 맞힌 줄은 `partial`이다.
+  조건 쓰기(`src/brief/`)는 AI가 조건마다 판정하고, 못 쓰면 채점하지 않고 정답 키와 해설만 보여 준다.
+  입력(문제 id, 파일, 줄, 지시 1~200자, 표시 1~10개, 중복 없음)이 어긋나면 `E_BAD_INPUT`.
 - **실행기**: `src/runner/RunnerProvider.tsx`가 탭마다 `GoRunner` 하나를 들고 있다 (학습 화면 레이아웃). 쓰기 문제가 있는 회차를 열면
   바로 받기 시작한다. 실행 제한은 실행기 기본값(5초, 출력 64 KiB).
 - **숙련도·복습** (`src/mastery/`): 시도마다 개념·함정별로 센다(`rules.ts`). 숫자(마스터 3번, 최소 간격 20시간, 복습 간격,

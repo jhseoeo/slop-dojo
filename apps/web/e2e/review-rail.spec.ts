@@ -1,6 +1,6 @@
 // 리뷰 이유 칸이 표시한 줄 바로 옆에 붙는다 (DESIGN.md Layout).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, step, submit } from './review-helpers'
+import { line, mark, step, submit, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -10,6 +10,7 @@ const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!
 async function open(page: Page) {
   await page.goto('/learn/basics/maps?step=4')
   await page.evaluate(() => document.fonts.ready)
+  await unlock(page)
 }
 
 test('rail item sits beside its line', async ({ page }) => {

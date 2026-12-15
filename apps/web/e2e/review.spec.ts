@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { line, openReview, step } from './review-helpers'
+import { line, openReview, step, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -10,7 +10,8 @@ test('answer key is not in the page before submit', async ({ page }) => {
 
 test('shows issue count and grades a correct mark', async ({ page }) => {
   await openReview(page)
-  await expect(step(page).getByText('이 코드에는 문제가 1개 있다')).toBeVisible()
+  await expect(step(page).getByText('요청과 어긋난 곳 1개')).toBeVisible()
+  await unlock(page)
   await line(page, 18).click()
   await step(page).getByLabel('main.go:18').fill('안쪽 맵을 만들지 않아 nil 맵에 쓴다')
   await step(page).getByRole('button', { name: '제출' }).click()
@@ -23,6 +24,7 @@ test('shows issue count and grades a correct mark', async ({ page }) => {
 
 test('wrong mark is marked and answer lines are revealed', async ({ page }) => {
   await openReview(page)
+  await unlock(page)
   await line(page, 5).click()
   await step(page).getByLabel('main.go:5').fill('import가 이상하다')
   await step(page).getByRole('button', { name: '제출' }).click()
@@ -32,12 +34,13 @@ test('wrong mark is marked and answer lines are revealed', async ({ page }) => {
 
 test('submit asks for every missing reason', async ({ page }) => {
   await openReview(page)
+  await unlock(page)
   await line(page, 18).click()
   await line(page, 16).click()
   await step(page).getByLabel('main.go:18').fill('nil 맵')
   await step(page).getByRole('button', { name: '제출' }).click()
   await expect(step(page).getByLabel('main.go:16')).toBeFocused()
-  await expect(step(page).getByText('이유를 한 줄 써 주자')).toHaveCount(1)
+  await expect(step(page).getByText('AI에게 보낼 지시를 한 줄 써 주자')).toHaveCount(1)
   await step(page).getByLabel('main.go:16').fill('여기도')
   await step(page).getByRole('button', { name: '제출' }).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
@@ -45,6 +48,7 @@ test('submit asks for every missing reason', async ({ page }) => {
 
 test('clicking a marked line removes the mark', async ({ page }) => {
   await openReview(page)
+  await unlock(page)
   await line(page, 18).click()
   await expect(step(page).getByLabel('main.go:18')).toBeVisible()
   await line(page, 18).click()

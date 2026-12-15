@@ -2,8 +2,10 @@ package validate
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -12,13 +14,10 @@ import (
 )
 
 var reviewEnv = Env{
-	Allowed: map[string]bool{"fmt": true, "sync": true, "unsafe": true},
+	Allowed: map[string]bool{"fmt": true, "sync": true, "testing": true, "unsafe": true},
 	Timeout: 90 * time.Second,
 	Pitfalls: map[string]content.Pitfall{
-		"p-vet":    {ID: "p-vet", Detection: "vet"},
-		"p-race":   {ID: "p-race", Detection: "race"},
-		"p-test":   {ID: "p-test", Detection: "test"},
-		"p-static": {ID: "p-static", Detection: "static"},
+		"nil-map-write": {ID: "nil-map-write", Kind: "structure"},
 	},
 }
 
@@ -53,87 +52,118 @@ func checkReview(t *testing.T, id, sub string, want ...string) Result {
 	return r
 }
 
-func TestReviewVetOK(t *testing.T) {
-	if r := checkReview(t, "review.vet-pitfall.001", ""); r.NeedsHumanReview {
-		t.Error("vet detection needs no human review")
+func rid(n int) string { return fmt.Sprintf("review.nil-map-write.%03d", n) }
+
+// Visible tests pass on code/, the hidden test fails on it, fixed/ is clean.
+// A review always needs a human to read the summary question.
+func TestReviewOK(t *testing.T) {
+	if r := checkReview(t, rid(1), ""); !r.NeedsHumanReview {
+		t.Error("review must always set NeedsHumanReview")
 	}
 }
 
-func TestReviewTestOK(t *testing.T) { checkReview(t, "review.nil-map-write.001", "") }
-
-// Host-only dirs skip the browser allow-list, but a module download would run
-// third-party code here: only standard-library imports are allowed. Nothing
-// is built or run (had fixed/ been vetted, the unresolvable import would add
-// E_FIXED_NOT_CLEAN).
-func TestReviewHostOnlyDirsStdlibOnly(t *testing.T) {
-	r := checkReview(t, "review.nil-map-write.005", "fixed/main.go: import not in the standard library: example.com/counts", "E_IMPORT", "E_IMPORT")
-	if !strings.Contains(r.Findings[1].Message, "detect/main_test.go") || !strings.Contains(r.Findings[1].Message, "github.com/stretchr/testify/require") {
-		t.Errorf("second finding should name detect/main_test.go and its import: %s", r.Findings[1].Message)
-	}
-}
-func TestReviewRaceOK(t *testing.T) { checkReview(t, "review.data-race.001", "") }
-func TestReviewVetOutsideRange(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.002", "main.go:5-6", "E_DETECTED_OUTSIDE")
-}
-func TestReviewLinesOutOfRange(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.004", "1..8", "E_LINES_RANGE")
-}
-func TestReviewUnknownPitfall(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.005", "p-other", "E_REF")
-}
-func TestReviewCodeDoesNotCompile(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.006", "undefinedThing", "E_SCHEMA")
-}
-func TestReviewMissingFixed(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.007", "fixed/", "E_SCHEMA")
-}
-func TestReviewDetectFileNaming(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.010", "_test.go", "E_SCHEMA", "E_SCHEMA", "E_SCHEMA")
+func TestReviewVisibleFails(t *testing.T) {
+	checkReview(t, rid(2), "TestCountWordsNil", "E_VISIBLE_FAILS")
 }
 
-func TestReviewStaticNeedsHuman(t *testing.T) {
-	if r := checkReview(t, "review.static-pitfall.001", ""); !r.NeedsHumanReview {
-		t.Error("static detection must set NeedsHumanReview")
-	}
+func TestReviewHiddenPasses(t *testing.T) {
+	checkReview(t, rid(3), "TestCountWords", "E_NOT_DETECTED")
 }
 
-func TestReviewNotDetected(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.003", "reports nothing", "E_NOT_DETECTED")
+func TestReviewUnknownHiddenName(t *testing.T) {
+	checkReview(t, rid(4), "TestNoSuchTest", "E_SCHEMA")
 }
-func TestReviewTestNotDetected(t *testing.T) {
-	checkReview(t, "review.nil-map-write.002", "", "E_NOT_DETECTED")
-}
-func TestReviewRaceNotDetected(t *testing.T) {
-	checkReview(t, "review.data-race.002", "", "E_NOT_DETECTED")
-}
-func TestReviewRaceFailsWithoutRace(t *testing.T) {
-	checkReview(t, "review.data-race.003", "no data race", "E_NOT_DETECTED")
-}
-func TestReviewDetectDoesNotCompile(t *testing.T) {
-	checkReview(t, "review.nil-map-write.003", "does not compile with code/", "E_SCHEMA", "E_FIXED_NOT_CLEAN")
-}
-func TestReviewMissingDetect(t *testing.T) {
-	checkReview(t, "review.nil-map-write.004", "detect/", "E_SCHEMA")
-}
-func TestReviewMissingDetectRace(t *testing.T) {
-	checkReview(t, "review.data-race.004", "detect/", "E_SCHEMA")
+
+func TestReviewUnmappedFailure(t *testing.T) {
+	checkReview(t, rid(5), "TestCountTriples", "E_UNMAPPED_FAILURE")
 }
 
 func TestReviewFixedNotClean(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.008", "staticcheck", "E_FIXED_NOT_CLEAN")
+	checkReview(t, rid(6), "staticcheck", "E_FIXED_NOT_CLEAN")
 }
-func TestReviewFixedVetNotClean(t *testing.T) {
-	checkReview(t, "review.vet-pitfall.009", "go vet", "E_FIXED_NOT_CLEAN")
+
+// _test.go files in code/, a name shared by tests/ and hidden/.
+func TestReviewFileLayout(t *testing.T) {
+	r := checkReview(t, rid(7), "code/extra_test.go: must not be a _test.go file", "E_SCHEMA", "E_SCHEMA")
+	if !strings.Contains(r.Findings[1].Message, "hidden/main_test.go: same file name exists in tests/") {
+		t.Errorf("second finding: %s", r.Findings[1].Message)
+	}
 }
-func TestReviewFixedStillRaces(t *testing.T) {
-	checkReview(t, "review.data-race.005", "DATA RACE", "E_FIXED_NOT_CLEAN")
+
+// tests/ runs in the learner's browser, so it must follow the runner's test contract.
+func TestReviewVisibleTestContract(t *testing.T) {
+	checkReview(t, rid(8), "TestMain", "E_TEST_CONTRACT")
+}
+
+// hidden/ runs on the host with network access: only the standard library.
+func TestReviewHiddenStdlibOnly(t *testing.T) {
+	checkReview(t, rid(9), "hidden/hidden_test.go: import not in the standard library: example.com/counts", "E_IMPORT")
+}
+
+func TestReviewCodeDoesNotCompile(t *testing.T) {
+	checkReview(t, rid(10), "undefinedThing", "E_SCHEMA")
+}
+
+func TestReviewMissingFixed(t *testing.T) {
+	checkReview(t, rid(11), "fixed/", "E_SCHEMA")
+}
+
+func TestReviewUnknownPitfall(t *testing.T) {
+	checkReview(t, rid(12), "p-other", "E_REF", "E_REF")
+}
+
+func TestReviewHiddenDoesNotCompile(t *testing.T) {
+	checkReview(t, rid(13), "undefinedHelper", "E_SCHEMA")
 }
 
 func TestReviewNilSpec(t *testing.T) {
-	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", "review.vet-pitfall.001"))
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
 	p.Review = nil
 	r := ValidateProblem(context.Background(), reviewEnv, p)
 	if got := codes(r); !reflect.DeepEqual(got, []string{"E_SCHEMA"}) {
 		t.Fatalf("codes = %v", got)
+	}
+}
+
+func TestFailedTests(t *testing.T) {
+	lines := func(ev ...string) string { return strings.Join(ev, "\n") + "\n" }
+	cases := []struct {
+		name string
+		out  string
+		exit int
+		want []string
+	}{
+		{"fails", lines(
+			`{"Action":"run","Test":"TestA"}`, `{"Action":"fail","Test":"TestA"}`,
+			`{"Action":"run","Test":"TestB"}`, `{"Action":"pass","Test":"TestB"}`,
+			`{"Action":"fail"}`), 1, []string{"TestA"}},
+		{"all pass", lines(`{"Action":"run","Test":"TestA"}`, `{"Action":"pass","Test":"TestA"}`, `{"Action":"pass"}`), 0, nil},
+		{"panic without a fail event takes the last run", lines(
+			`{"Action":"run","Test":"TestA"}`, `{"Action":"pass","Test":"TestA"}`,
+			`{"Action":"run","Test":"TestB"}`, `{"Action":"output","Test":"TestB","Output":"panic: boom\n"}`,
+			`{"Action":"fail"}`), 1, []string{"TestB"}},
+		{"non-JSON lines are skipped", "FAIL\tprolang [build failed]\n" + lines(`{"Action":"fail"}`), 1, nil},
+	}
+	for _, tc := range cases {
+		got := failedTests(tc.out, tc.exit)
+		var names []string
+		for n := range got {
+			names = append(names, n)
+		}
+		sort.Strings(names)
+		if !reflect.DeepEqual(names, tc.want) {
+			t.Errorf("%s: failed = %v, want %v", tc.name, names, tc.want)
+		}
+	}
+}
+
+// A helper in hidden/ is not a test: it cannot be named by hiddenTests.
+func TestCheckHiddenNamesNeedsTestPrefix(t *testing.T) {
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
+	p.Review.Issues[0].HiddenTests = []string{"helper"}
+	src := []byte("package main\n\nimport \"testing\"\n\nfunc helper(t *testing.T) {}\n")
+	fs := checkHiddenNames(p, map[string][]byte{"h_test.go": src})
+	if got := len(fs); got != 1 || fs[0].Code != "E_SCHEMA" {
+		t.Fatalf("findings: %+v", fs)
 	}
 }

@@ -21,6 +21,27 @@
           ]
         }
       ]
+    },
+    {
+      "id": "review",
+      "title": {
+        "ko": "리뷰: 밑구조"
+      },
+      "rounds": [
+        {
+          "id": "slice-window",
+          "concepts": [
+            "slices"
+          ],
+          "card": "card.slice-window.001",
+          "practice": [
+            "review.slice-window.001"
+          ],
+          "assessment": [
+            "brief.slice-window.001"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -17,7 +17,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -52,7 +54,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -87,7 +91,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "en",
@@ -122,7 +128,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -157,7 +165,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "en",
@@ -192,7 +202,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -227,7 +239,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -262,7 +276,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "en",
@@ -297,7 +313,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -332,7 +350,9 @@
               18
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether."
+            "explanation": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`). With even one event, it blows up on the first one.\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\nIf you don't really need the nested structure, a struct key such as `map[Event]int` removes the inner map altogether.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -367,7 +387,9 @@
               12
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "`var out map[string]int` declares a nil map and nothing ever creates it with `make`. The first `out[r] = n` panics with `assignment to entry in nil map`. Create it first: `out := make(map[string]int, len(raw))`."
+            "explanation": "`var out map[string]int` declares a nil map and nothing ever creates it with `make`. The first `out[r] = n` panics with `assignment to entry in nil map`. Create it first: `out := make(map[string]int, len(raw))`.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "ko",
@@ -410,7 +432,9 @@
               12
             ],
             "pitfallName": "Writing to a nil map",
-            "explanation": "`var out map[string]int` declares a nil map and nothing ever creates it with `make`. The first `out[r] = n` panics with `assignment to entry in nil map`. Create it first: `out := make(map[string]int, len(raw))`."
+            "explanation": "`var out map[string]int` declares a nil map and nothing ever creates it with `make`. The first `out[r] = n` panics with `assignment to entry in nil map`. Create it first: `out := make(map[string]int, len(raw))`.",
+            "kind": "mismatch",
+            "instruction": "Tell the AI to create the inner map with make before writing to it, and mention that it panics on the first event."
           }
         ],
         "locale": "en",

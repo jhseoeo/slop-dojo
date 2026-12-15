@@ -1,0 +1,49 @@
+{
+  "id": "brief.nil-map-write.001",
+  "type": "brief",
+  "status": "approved",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [
+    "zero-value",
+    "slice-window"
+  ],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "활동 로그를 사용자별로 세고 최근 N개만 남기는 함수를 AI에게 시킨다. 어떤 조건을 요청에 밝혀야 하는지 쓰자.",
+    "en": "You ask an AI for a function that counts an activity log per user and keeps only the last N entries. Write which conditions the request must state."
+  },
+  "brief": {
+    "request": {
+      "ko": "활동 로그에서 사용자별 동작 횟수를 세고, 이벤트가 많으면 최근 항목만 남기는 함수를 AI에게 요청한다.",
+      "en": "You ask the AI for a function that counts actions per user from an activity log and keeps only recent entries when there are many events."
+    },
+    "conditions": [
+      {
+        "pitfall": "zero-value",
+        "text": {
+          "ko": "처음 보는 사용자의 안쪽 맵을 만들어 쓰기",
+          "en": "Create the inner map for a user seen for the first time"
+        },
+        "explanation": {
+          "ko": "안쪽 맵을 만들지 않으면 nil 맵에 써서 panic이 난다.",
+          "en": "Without creating it, the write goes to a nil map and panics."
+        }
+      },
+      {
+        "pitfall": "slice-window",
+        "text": {
+          "ko": "잘라 낸 슬라이스에 append해도 원본을 덮어쓰지 않기",
+          "en": "Appending to a sub-slice must not overwrite the original"
+        },
+        "explanation": {
+          "ko": "잘라 낸 슬라이스는 원래 배열을 공유해 append가 원본을 덮어쓸 수 있다.",
+          "en": "A sub-slice shares the original array, so append can overwrite it."
+        }
+      }
+    ]
+  }
+}

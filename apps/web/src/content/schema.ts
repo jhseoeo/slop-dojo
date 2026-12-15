@@ -14,7 +14,7 @@ export const PitfallSchema = z.strictObject({
   summary: TextSchema,
   concepts: ids,
   difficulty: z.number().int().min(1).max(3),
-  detection: z.enum(['vet', 'race', 'test', 'static']),
+  kind: z.enum(['structure', 'idiom']),
 })
 
 export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, practice: ids, assessment: ids })
@@ -22,11 +22,16 @@ export const UnitSchema = z.strictObject({ id, title: TextSchema, rounds: z.arra
 export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema) })
 
 export const IssueSchema = z.strictObject({
+  kind: z.enum(['mismatch', 'practice']),
   pitfall: id,
   file: z.string().min(1),
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
   explanation: TextSchema,
+  instruction: TextSchema,
+  hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사
 })
+
+export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema })
 
 const common = {
   id,
@@ -55,12 +60,30 @@ export const ProblemSchema = z.discriminatedUnion('type', [
     type: z.literal('write'),
     write: z.strictObject({ mode: z.enum(['blank', 'function']), explanation: TextSchema }),
   }),
-  z.strictObject({ ...common, type: z.literal('review'), review: z.strictObject({ issues: z.array(IssueSchema).min(1) }) }),
+  z.strictObject({
+    ...common,
+    type: z.literal('review'),
+    review: z.strictObject({
+      request: TextSchema,
+      summary: z.strictObject({
+        choices: z.array(TextSchema).min(3).max(4),
+        answer: z.number().int().min(0),
+        explanation: TextSchema,
+      }),
+      issues: z.array(IssueSchema).min(1),
+    }),
+  }),
+  z.strictObject({
+    ...common,
+    type: z.literal('brief'),
+    brief: z.strictObject({ request: TextSchema, conditions: z.array(ConditionSchema).min(1).max(5) }),
+  }),
 ])
 
 export type Text = z.infer<typeof TextSchema>
 export type Concept = z.infer<typeof ConceptSchema>
 export type Pitfall = z.infer<typeof PitfallSchema>
+export type Condition = z.infer<typeof ConditionSchema>
 export type Issue = z.infer<typeof IssueSchema>
 export type Round = z.infer<typeof RoundSchema>
 export type Unit = z.infer<typeof UnitSchema>

@@ -6,7 +6,7 @@ import type { Db } from '@/db/client'
 import { BilledGraderError, type ReviewGrader } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 import { gradeReviewForUser, type ReviewDeps } from '@/review/service'
-import { reserveGrading } from '@/review/usage'
+import { reserveGrading } from '@/grading/usage'
 import { testDb } from './helpers/db.ts'
 
 let content: ContentBundle
@@ -54,7 +54,7 @@ test('AI wrong on a targeted mark drops the issue link', async () => {
 test('falls back to lines and refunds when grader fails', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
   const r = await gradeReviewForUser(deps({ grader: async () => Promise.reject(new Error('boom')) }), uid, input(mk(18, 'x')), 'ko')
-  expect(r).toMatchObject({ mode: 'lines', fallback: 'error', marks: [{ verdict: 'correct', issue: 0 }] })
+  expect(r).toMatchObject({ mode: 'lines', fallback: 'error', marks: [{ verdict: 'partial', issue: 0 }] })
   expect(error).toHaveBeenCalled()
   error.mockRestore()
   for (let i = 0; i < 3; i++) expect(await reserveGrading(db, uid, DAY, 3)).toBe(true)
@@ -73,7 +73,14 @@ test('limit reached grades by lines without calling the grader', async () => {
   const grader = vi.fn(fakeGrader)
   const r = await gradeReviewForUser(deps({ grader, limit: 0 }), uid, input(mk(18, 'x')), 'ko')
   expect(grader).not.toHaveBeenCalled()
-  expect(r).toMatchObject({ mode: 'lines', fallback: 'limit', marks: [{ verdict: 'correct', issue: 0 }] })
+  expect(r).toMatchObject({ mode: 'lines', fallback: 'limit', marks: [{ verdict: 'partial', issue: 0 }] })
+})
+
+test('fallback marks are partial and recorded as partial', async () => {
+  await gradeReviewForUser(deps({ limit: 0 }), uid, input(mk(18, 'x')), 'ko')
+  const [a] = await rows<{ result: string }>(sql`select result from attempt`)
+  expect(a!.result).toBe('partial')
+  expect(await rows(sql`select * from skill`)).toEqual([])
 })
 
 function wideContent(): ContentBundle {

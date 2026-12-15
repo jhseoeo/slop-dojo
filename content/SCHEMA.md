@@ -8,7 +8,7 @@
 ```
 content/go/
   concepts.json            개념 목록 (배열)
-  pitfalls.json            함정 목록 (배열)
+  pitfalls.json            Go 구조·관용구 목록 (배열). 내부 이름은 pitfall로 유지한다
   curriculum.json          단원·회차 구성 ({ "units": [...] })
   problems/<문제 ID>/
     problem.json           문제 메타데이터 (아래 Problem)
@@ -29,9 +29,11 @@ content/go/
 | | `solution/` | 정답 코드 | 첫 출시에는 안 보임 (앱이 정답 공개용으로 쓸 수 있다) |
 | | `tests/` | 채점용 테스트. 브라우저에서 `starter/`(학습자가 고친 것)와 함께 돈다 | 숨김, 배포됨 |
 | | `wrong/<n>/` | 흔한 오답(1개 이상). 검증 전용 | 배포 안 함 |
-| `review` | `code/` | 함정을 심은 코드 | 보임 |
-| | `fixed/` | 고친 코드 | 첫 출시에는 안 보임 (답한 뒤 해설용으로 쓸 수 있게 남겨 둔다) |
-| | `detect/` | 버그를 드러내는 테스트 (검출 방식이 `test`/`race`일 때). 호스트 전용 | 배포 안 함 |
+| `review` | `code/` | AI가 짠 코드 (지적할 것이 들어 있다) | 보임 |
+| | `tests/` | 보이는 테스트 | 보임 |
+| | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
+| | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
+| `brief` | `code/` (선택) | 읽기만 하는 주변 코드 | 보임 |
 
 - 지문(`prompt`)에는 코드를 다시 쓰지 않는다. 앱이 그 유형의 코드 디렉터리(`example/`, `code/`, `starter/`)
   파일을 지문 옆에 보여 준다.
@@ -39,8 +41,8 @@ content/go/
 
 ## ID 규칙
 
-- 문제 ID: `<type>.<topic>.<nnn>`. 예: `review.goroutine-leak.001`.
-  - `type` ∈ `card|quiz|write|review`이고 `problem.json`의 `type`과 같아야 한다.
+- 문제 ID: `<type>.<topic>.<nnn>`. 예: `review.goroutine-leak.001`, `brief.slice-window.001`.
+  - `type` ∈ `card|quiz|write|review|brief`이고 `problem.json`의 `type`과 같아야 한다.
   - `topic`은 함정 id 또는 개념 id (kebab-case 소문자·숫자).
   - `nnn`은 3자리 숫자.
 - 개념·함정 id는 kebab-case이고 각각 목록 안에서 유일해야 한다.
@@ -66,13 +68,12 @@ content/go/
 - `name`, `summary`: 이름과 한 줄 설명 (`Text`).
 - `concepts`: 관련 개념 id 목록. 모두 `concepts.json`에 있어야 한다.
 - `difficulty`: 1..3.
-- `detection`: 이 함정을 도구가 어떻게 드러내는가. `vet` | `race` | `test` | `static`.
-  `static`이면 자동 검증이 어렵다는 뜻이라 사람 검토가 필요하다.
+- `kind`: `structure`(언어 구조) | `idiom`(관용구). 필수. (예전 `detection`은 없앴다.)
 
 ### Curriculum (`curriculum.json`)
 - `units[]`: `id`, `title`(`Text`), `rounds[]`.
 - `Round`: `id`, `concepts`(개념 id), `card`(card 문제 id 하나),
-  `practice`(quiz/write 문제 id 목록), `assessment`(quiz/write/review 문제 id 목록).
+  `practice`(quiz/write/review 문제 id 목록. 리뷰 단원 회차는 카드 → 리뷰 → 조건 쓰기다), `assessment`(quiz/write/review/brief 문제 id 목록).
   각 자리의 문제는 존재해야 하고 유형이 자리에 맞아야 한다 (card 자리에는 card만).
 
 ### Problem (`problem.json`)
@@ -80,10 +81,10 @@ content/go/
 - `concepts`: 문제가 다루는 개념 id. `prereqs`: 선행 개념 id (리뷰 문제가 출제 대상이 되는 조건, 설계 문서 §3.6).
   생성기는 함정 주제면 함정의 `concepts`를 `concepts`와 `prereqs` 둘 다에 넣고, 개념 주제면 `prereqs`를 비워 둔다.
 - `concepts`, `pitfalls`, `prereqs`는 항상 배열이다. 비어 있으면 `[]`이고 `null`은 쓰지 않는다.
-- `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가 가리키는 함정 집합과 정확히 같아야 한다.
+- `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가, brief 문제는 `brief.conditions`가 가리키는 함정 집합과 정확히 같아야 한다.
 - `prompt`: 지문 또는 카드 본문 (Markdown, `Text`).
 - `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
-- `card` / `quiz` / `write` / `review` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
+- `card` / `quiz` / `write` / `review` / `brief` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
 
 ### CardSpec
 - `expectedOutput`: `example/` 실행의 표준 출력 전체. 마지막 줄바꿈까지 바이트 단위로 같아야 한다
@@ -102,10 +103,21 @@ content/go/
 - `mode`: `blank`(빈칸 채우기) | `function`(함수 작성).
 - `explanation`: 해설 (`Text`).
 
-### ReviewSpec / Issue
-- `issues`: 1개 이상. 학습자에게는 개수를 알려 준다.
-- `Issue.pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
-  `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
+### ReviewSpec / SummarySpec / Issue
+- `request`: 학습자가 AI에게 요청했다고 가정한 내용 (`Text`).
+- `summary`: AI 코드가 무엇을 하는지 묻는 객관식.
+  `choices`는 `Text` 3..4개, `answer`는 정답 인덱스(0부터), `explanation`은 해설 (`Text`).
+- `issues`: 1개 이상이고 `mismatch`가 최소 1개. 학습자에게는 개수를 알려 준다.
+  - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
+  - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
+    `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
+  - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준).
+  - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
+
+### BriefSpec / Condition
+- `request`: 학습자가 AI에게 보낼 요청의 상황 (`Text`).
+- `conditions`: 1..5개. 좋은 요청이 밝혀야 하는 조건.
+  각 조건은 `pitfall`(함정 id), `text`(조건, `Text`), `explanation`(해설, `Text`).
 
 ## 교차 참조 검사 (`CheckRefs`)
 
@@ -115,9 +127,11 @@ content/go/
 
 - `E_SCHEMA`: id 중복(개념·함정·문제·단원, 그리고 커리큘럼 전체에서 회차 id), ID 형식·유형 접두사 불일치, 디렉터리 이름 ≠ ID, 알 수 없는 `status`,
   `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합,
-  review에 issue 없음, `difficulty` 범위 밖, `detection` 허용값 아님.
+  review에 issue 없음·`mismatch` 없음, issue `kind` 허용값 아님, `mismatch`에 `hiddenTests` 없음·`practice`에 있음,
+  `summary` 보기가 3..4개 아님·`answer` 범위 밖, brief의 조건이 1..5개 아님·`pitfalls` ≠ 조건 함정 집합,
+  `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님.
 - `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음,
-  review issue의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
+  review issue·brief 조건의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
 
 ## 유형별 검증 규칙 (`prolang validate`)
 
@@ -125,7 +139,7 @@ content/go/
 `package main`이어야 한다(`E_SCHEMA`). 이 공통 검사에 걸린 코드는 빌드하거나 실행하지 않는다.
 학습자에게 보이거나 배포되는 디렉터리(`example/`, `code/`, `starter/`, `solution/`, `tests/`, `fixed/`)의
 주석과 문자열·문자 리터럴에는 한글을 쓰지 않는다(`E_I18N`, 파일:줄 표시). 코드는 화면 언어와 상관없이
-하나이므로 영어로 쓴다 (설계 문서 §7.5). 식별자와 배포하지 않는 `wrong/`, `detect/`는 보지 않는다.
+하나이므로 영어로 쓴다 (설계 문서 §7.5). 식별자와 배포하지 않는 `wrong/`, `hidden/`은 보지 않는다.
 
 ### card
 - `example/`: import 허용 목록(아래 브라우저 실행기 계약) 안. `go run .`이 정상 종료하고 표준 출력이
@@ -147,21 +161,30 @@ content/go/
 - `mode`는 `blank` 또는 `function`.
 
 ### review
-- `detect/`는 `*_test.go`만, `code/`와 `fixed/`는 `_test.go` 없이. `code/`·`fixed/`와 `detect/`에 같은 파일
-  이름이 있으면 안 된다.
-- `code/`는 import 허용 목록 안이고 컴파일돼야 한다 (`vet` 함정은 vet이 실패하는 게 정상이라 빌드만 본다).
-- issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`).
-- 함정의 검출 방식별 검사:
-  - `vet`: `go vet` 진단이 issue 줄 범위 안에 있어야 한다. 아무것도 없으면 `E_NOT_DETECTED`,
-    범위 밖에만 있으면 `E_DETECTED_OUTSIDE`.
-  - `test`: `code/` + `detect/`의 테스트가 실패해야 한다(`E_NOT_DETECTED`).
-  - `race`: `go test -race`가 실패하고 출력에 `WARNING: DATA RACE`가 있어야 한다.
-  - `static`: 자동 검출 없음. 결과에 `HUMAN`으로 표시되고 사람이 확인한다.
-- `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `detect/`가 있으면 `fixed/` + `detect/`가
-  `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
-- `fixed/`와 `detect/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
-  import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
-  검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
+아래 규칙을 차례로 적용하고, 앞 규칙에서 걸리면 거기서 멈춘다. 결과는 늘 `HUMAN`이다(요약 문제를 사람이 읽는다).
+
+1. 파일 규칙: `code/`·`fixed/`에는 `_test.go`가 없고, `tests/`·`hidden/`에는 `_test.go`만 있다.
+   `tests/`와 `hidden/`에 같은 파일 이름이 있으면 안 된다 (`E_SCHEMA`).
+2. issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`). `hiddenTests`의 이름마다
+   `hidden/`에 `func <이름>(t *testing.T)`가 있어야 한다(`E_SCHEMA`).
+3. `code/`는 import 허용 목록 안이고 컴파일돼야 한다(`E_SCHEMA`). `tests/`는 write의 `tests/`와 같은 브라우저 테스트 계약을
+   지켜야 하고(`E_TEST_CONTRACT`), `code/` + `tests/`(보이는 테스트)는 `go test`를 통과해야 한다(`E_VISIBLE_FAILS`).
+4. `code/` + `hidden/`을 `go test -json`으로 돌려 실패한 테스트 집합 F를 얻는다 (패닉으로 이름 없이 끝나면
+   그때 돌던 테스트).
+   - `mismatch` issue마다 `hiddenTests` 중 하나는 F에 있어야 한다(`E_NOT_DETECTED`).
+   - F에 있는데 어느 issue의 `hiddenTests`에도 없는 테스트가 있으면 `E_UNMAPPED_FAILURE`.
+   - `practice` issue는 숨은 테스트가 없다.
+5. `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `fixed/` + `tests/` + `hidden/`이
+   `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
+
+`tests/`는 학습자의 브라우저에서 돌므로 브라우저 실행기 계약(import 허용 목록, 테스트 계약, 영어 규칙)을 따른다.
+`hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
+import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
+검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
+배포되는 것은 `code/`와 `tests/`뿐이다. `hidden/`, `fixed/`, `issues`, `instruction`은 학습자에게 보내지 않는다.
+
+### brief
+`code/`가 있으면 위 공통 검사(gofmt, import 허용 목록, `package main`, 영어 규칙)를 하고 컴파일을 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
 
 ### 검증 오류 코드
 
@@ -179,8 +202,10 @@ content/go/
 | `E_SOLUTION_FAILS` | `solution/`이 테스트에 실패함 |
 | `E_WRONG_BROKEN` / `E_WRONG_PASSES` | 오답이 컴파일 안 됨 / 테스트를 통과함 |
 | `E_LINES_RANGE` | issue의 파일이나 줄 범위가 `code/` 밖 |
-| `E_NOT_DETECTED` / `E_DETECTED_OUTSIDE` | 함정이 드러나지 않음 / vet이 줄 범위 밖에서만 보고함 |
-| `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트에서 깨끗하지 않음 |
+| `E_VISIBLE_FAILS` | `code/`가 `tests/`(보이는 테스트)에서 실패함 |
+| `E_NOT_DETECTED` | `mismatch` issue의 숨은 테스트가 `code/`에서 하나도 실패하지 않음 |
+| `E_UNMAPPED_FAILURE` | 어느 issue에도 적히지 않은 숨은 테스트가 `code/`에서 실패함 |
+| `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트(`tests/` + `hidden/`)에서 깨끗하지 않음 |
 | `E_NO_MANIFEST` | 브라우저 툴체인 manifest가 없음 (`pnpm toolchain:build`) |
 
 ## 브라우저 실행기 계약

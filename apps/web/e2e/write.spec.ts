@@ -13,7 +13,7 @@ async function openWrite(page: Page) {
   await page.goto('/learn/basics/maps')
   await page.getByRole('button', { name: '다음' }).click()
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('3 / 4')).toBeVisible()
+  await expect(page.getByText('3 / 5')).toBeVisible()
 }
 
 async function setCode(page: Page, code: string) {

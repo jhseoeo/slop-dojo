@@ -5,7 +5,7 @@ import { applyOutcome, outcomesFor, type SkillState, type TagOutcome } from '@/m
 const T0 = new Date('2026-12-14T00:00:00Z')
 const at = (hours: number) => new Date(T0.getTime() + hours * 3600_000)
 const days = (d: number) => at(d * 24)
-const pit = (result: TagOutcome['result']): TagOutcome => ({ kind: 'pitfall', tagId: 'nil-map-write', result })
+const pit = (result: TagOutcome['result']): TagOutcome => ({ kind: 'pitfall', tagId: 'zero-value', result })
 
 // 결과를 차례로 적용한다. [문제 id, 결과, 시각]
 function run(steps: [string, TagOutcome['result'], Date][]) {
@@ -23,7 +23,7 @@ test('first correct counts and schedules +1 day', () => {
   const out = applyOutcome(undefined, pit('correct'), 'p1', T0)
   expect(out.changed).toBe(true)
   expect(out.next).toMatchObject({ count: 1, problems: ['p1'], lastCountedAt: T0, dueAt: days(1), firstCaughtAt: T0, masteredAt: null })
-  expect(out.event).toEqual({ kind: 'pitfall', tagId: 'nil-map-write', event: 'first', count: 1 })
+  expect(out.event).toEqual({ kind: 'pitfall', tagId: 'zero-value', event: 'first', count: 1 })
 })
 
 test('same problem counts once', () => {
@@ -89,15 +89,32 @@ test('review outcomes per issue', () => {
     id: 'review.x.001',
     type: 'review',
     concepts: ['maps', 'goroutines'],
-    pitfalls: ['nil-map-write', 'goroutine-leak'],
-    review: { issues: [issue('nil-map-write'), issue('goroutine-leak'), issue('nil-map-write')] },
+    pitfalls: ['zero-value', 'goroutine-leak'],
+    review: { issues: [issue('zero-value'), issue('goroutine-leak'), issue('zero-value')] },
   } as unknown as BundledProblem
   expect(outcomesFor(p, 'partial', ['wrong', 'wrong', 'correct'])).toEqual([
     { kind: 'concept', tagId: 'maps', result: 'partial' },
     { kind: 'concept', tagId: 'goroutines', result: 'partial' },
-    { kind: 'pitfall', tagId: 'nil-map-write', result: 'correct' },
+    { kind: 'pitfall', tagId: 'zero-value', result: 'correct' },
     { kind: 'pitfall', tagId: 'goroutine-leak', result: 'wrong' },
   ])
   const quiz = { id: 'quiz.maps.001', type: 'quiz', concepts: ['maps'], pitfalls: [] } as unknown as BundledProblem
   expect(outcomesFor(quiz, 'correct')).toEqual([{ kind: 'concept', tagId: 'maps', result: 'correct' }])
+})
+
+test('brief outcomes per condition; ungraded brief changes nothing', () => {
+  const cond = (pitfall: string) => ({ pitfall, text: { ko: '' }, explanation: { ko: '' } })
+  const p = {
+    id: 'brief.x.001',
+    type: 'brief',
+    concepts: ['maps'],
+    pitfalls: ['zero-value', 'slice-window'],
+    brief: { conditions: [cond('zero-value'), cond('slice-window')] },
+  } as unknown as BundledProblem
+  expect(outcomesFor(p, 'wrong', ['correct', 'wrong'])).toEqual([
+    { kind: 'concept', tagId: 'maps', result: 'wrong' },
+    { kind: 'pitfall', tagId: 'zero-value', result: 'correct' },
+    { kind: 'pitfall', tagId: 'slice-window', result: 'wrong' },
+  ])
+  expect(outcomesFor(p, 'partial').every((o) => o.result === 'partial')).toBe(true)
 })

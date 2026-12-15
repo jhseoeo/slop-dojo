@@ -1,4 +1,5 @@
-// 콤보와 정답 순간의 손맛 (설계 3.8). 회차 maps: 1 카드, 2 퀴즈, 3 쓰기, 4 리뷰.
+// 콤보와 정답 순간의 손맛 (설계 3.8). 회차 maps: 1 카드, 2 퀴즈, 3 쓰기, 4 리뷰, 5 조건 쓰기.
+// 리뷰에서는 "무엇을 하나"(mark()가 정답을 고른다)와 줄 채점이 각각 콤보에 들어간다.
 import { expect, test, type Page } from './fixtures'
 import { line, mark, step as reviewStep, submit } from './review-helpers'
 
@@ -18,7 +19,7 @@ async function quizAnswer(page: Page, right: boolean) {
 async function toReview(page: Page) {
   await page.getByRole('button', { name: '다음' }).click()
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('4 / 4')).toBeVisible()
+  await expect(page.getByText('4 / 5')).toBeVisible()
 }
 
 test('combo grows on consecutive correct answers and resets on wrong', async ({ page }) => {
@@ -27,7 +28,7 @@ test('combo grows on consecutive correct answers and resets on wrong', async ({ 
   await toReview(page)
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)
-  await expect(combo(page)).toHaveText('콤보 ×2')
+  await expect(combo(page)).toHaveText('콤보 ×3') // 퀴즈, 무엇을 하나, 리뷰
   await quizAnswer(page, false) // 다시 열어도 콤보는 남아 있다가 오답에 끊긴다
   await expect(combo(page)).toHaveCount(0)
 })
@@ -39,10 +40,10 @@ test('combo survives reload and partial keeps it', async ({ page }) => {
   await page.reload()
   await expect(combo(page)).toHaveText('콤보 ×2')
   await toReview(page)
-  await mark(page, 18, '[partial] 여기서 panic')
+  await mark(page, 18, '[partial] 여기서 panic') // 무엇을 하나 정답으로 ×3
   await submit(page)
   await expect(reviewStep(page).getByRole('status')).toBeVisible()
-  await expect(combo(page)).toHaveText('콤보 ×2')
+  await expect(combo(page)).toHaveText('콤보 ×3')
 })
 
 async function catchLine(page: Page) {

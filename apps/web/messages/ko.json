@@ -72,9 +72,20 @@
     }
   },
   "review": {
-    "issueCount": "이 코드에는 문제가 {count}개 있다",
-    "howTo": "문제가 있는 줄을 눌러 표시하고 이유를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
-    "reasonPlaceholder": "예: 안쪽 맵을 만들지 않아 쓰는 순간 panic이 난다…",
+    "request": "요청",
+    "summary": {
+      "question": "이 코드는 무엇을 하나?",
+      "locked": "먼저 무엇을 하는 코드인지 고르자"
+    },
+    "counts": {
+      "mismatch": "요청과 어긋난 곳 {n}개",
+      "practice": "고칠 만한 곳 {n}개",
+      "both": "{mismatch}, {practice}"
+    },
+    "howTo": "요청과 어긋나거나 고칠 만한 줄을 눌러 표시하고 AI에게 보낼 지시를 한 줄로 쓰자. 최대 {max}줄까지 표시할 수 있다.",
+    "instructionHeading": "AI에게 보낼 지시",
+    "instructionPlaceholder": "AI에게 그대로 보낼 지시 한 줄: 무엇을 어떻게 바꿀지",
+    "runTests": "보이는 테스트 실행",
     "remove": "지우기",
     "submit": "제출",
     "error": "채점하지 못했다. 다시 제출하자.",
@@ -85,11 +96,11 @@
       "neutral": "이미 잡은 문제다",
       "goodCatch": "좋은 지적이다. 이번 문제의 목표는 아니다"
     },
-    "missingReason": "이유를 한 줄 써 주자",
+    "missingReason": "AI에게 보낼 지시를 한 줄 써 주자",
     "submitting": "채점 중…",
     "fallback": {
-      "limit": "오늘 AI 채점을 다 썼다. 줄 위치로만 채점했다. 내일(UTC 0시) 다시 AI가 채점한다.",
-      "error": "AI 채점을 하지 못해 줄 위치로만 채점했다."
+      "limit": "오늘 AI 채점을 다 썼다. 줄 위치로만 채점했다. 맞힌 줄은 거의 맞았다로 친다. 내일(UTC 0시) 다시 AI가 채점한다.",
+      "error": "AI 채점을 하지 못해 줄 위치로만 채점했다. 맞힌 줄은 거의 맞았다로 친다."
     },
     "sessionExpired": "로그인이 풀렸다. 다시 로그인하자.",
     "login": "로그인",
@@ -103,6 +114,25 @@
       "missed": "놓친 곳"
     }
   },
+  "brief": {
+    "title": "AI에게 맡기기 전에",
+    "howTo": "이 요청을 AI에게 맡길 때 꼭 적어야 할 조건을 한 줄에 하나씩 쓰자. 최대 {max}줄.",
+    "lineLabel": "조건 {n}",
+    "placeholder": "조건 하나를 한 문장으로: 무엇을 지키고 무엇을 하지 말지",
+    "submit": "제출",
+    "submitting": "채점 중…",
+    "empty": "조건을 한 줄 이상 쓰자",
+    "keyHeading": "꼭 적어야 할 조건",
+    "verdict": {
+      "covered": "잡았다",
+      "partial": "거의",
+      "missed": "빠졌다"
+    },
+    "fallback": {
+      "limit": "오늘 AI 채점을 다 썼다. 채점하지 않고 꼭 적어야 할 조건과 해설만 보여 준다. 내일(UTC 0시) 다시 AI가 채점한다.",
+      "error": "AI 채점을 하지 못해 꼭 적어야 할 조건과 해설만 보여 준다."
+    }
+  },
   "login": {
     "title": "로그인",
     "intro": "읽기 먼저 Go는 GitHub 계정으로 진도를 저장한다. 로그인하고 시작하자.",
@@ -112,11 +142,13 @@
     "error": "로그인하지 못했다. 다시 시도하자."
   },
   "dex": {
-    "title": "함정 도감",
-    "intro": "AI가 짠 코드에서 자주 나오는 함정이다. 리뷰 문제에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
-    "summary": "잡은 함정 {caught}/{total} · 마스터 {mastered}",
+    "title": "도감",
+    "intro": "AI가 짠 코드에서 자주 나오는 밑구조와 Go 관례다. 리뷰나 조건 쓰기에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
+    "summary": "잡은 항목 {caught}/{total} · 마스터 {mastered}",
     "locked": "아직 못 잡았다",
     "mastered": "마스터",
-    "progressLabel": "{needed}번 중 {count}번 잡음"
+    "progressLabel": "{needed}번 중 {count}번 잡음",
+    "structure": "밑구조",
+    "idiom": "Go 관례"
   }
 }
