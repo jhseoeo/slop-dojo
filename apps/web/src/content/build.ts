@@ -25,12 +25,13 @@ export type ContentBundle = {
   problems: Record<string, BundledProblem>
 }
 
-// 번들에 싣는 코드 디렉터리. solution/, wrong/, fixed/, detect/는 싣지 않는다 (SCHEMA.md 유형별 파일 배치).
+// 번들에 싣는 코드 디렉터리. solution/, wrong/, hidden/, fixed/는 싣지 않는다 (SCHEMA.md 유형별 파일 배치).
 const SHIPPED_DIRS: Record<ProblemType, CodeDir[]> = {
   card: ['example'],
   quiz: ['code'],
   write: ['starter', 'tests'],
-  review: ['code'],
+  review: ['code', 'tests'],
+  brief: ['code'],
 }
 
 export async function buildContentBundle(dir: string, opts: { includeCandidates: boolean }): Promise<ContentBundle> {
@@ -45,7 +46,8 @@ export async function buildContentBundle(dir: string, opts: { includeCandidates:
     const problem = await readJson(join(pdir, 'problem.json'), ProblemSchema)
     if (problem.status !== 'approved' && !opts.includeCandidates) continue
     const files: BundledProblem['files'] = {}
-    for (const d of SHIPPED_DIRS[problem.type]) files[d] = await readGoFiles(join(pdir, d))
+    // brief는 코드 없이 spec만 쓴다 (SCHEMA.md). 없는 디렉터리는 빈 목록이다.
+    for (const d of SHIPPED_DIRS[problem.type]) files[d] = await readGoFiles(join(pdir, d), problem.type === 'brief')
     problems[problem.id] = { ...problem, files }
   }
 
@@ -79,7 +81,11 @@ async function readJson<T extends z.ZodType>(path: string, schema: T): Promise<z
   return r.data
 }
 
-async function readGoFiles(dir: string): Promise<SourceFile[]> {
-  const names = (await readdir(dir)).filter((n) => n.endsWith('.go')).sort()
+async function readGoFiles(dir: string, optional = false): Promise<SourceFile[]> {
+  const entries = await readdir(dir).catch((e: NodeJS.ErrnoException) => {
+    if (optional && e.code === 'ENOENT') return []
+    throw e
+  })
+  const names = entries.filter((n) => n.endsWith('.go')).sort()
   return Promise.all(names.map(async (name) => ({ name, content: await readFile(join(dir, name), 'utf8') })))
 }

@@ -158,7 +158,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   return (
     <section className="space-y-6">
       <Markdown source={view.prompt} />
-      <p className="font-semibold">{t('issueCount', { count: view.issueCount })}</p>
+      <p className="font-semibold">{t('issueCount', { count: view.counts.mismatch + view.counts.practice })}</p>
       <p className="text-sm text-graphite">{t('howTo', { max: MAX_MARKS })}</p>
       {view.code.map((f) => (
         <ReviewFile

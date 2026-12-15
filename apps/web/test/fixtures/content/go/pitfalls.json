@@ -1,34 +1,50 @@
 [
   {
-    "id": "nil-map-write",
+    "id": "zero-value",
     "name": {
       "ko": "nil 맵에 쓰기",
       "en": "Writing to a nil map"
     },
     "summary": {
-      "ko": "make나 리터럴로 만들지 않은 맵은 nil이라 값을 넣는 순간 panic이 난다. 구조체 필드나 중첩 맵의 안쪽 맵처럼 초기화가 눈에 잘 띄지 않는 곳에서 자주 생긴다.",
-      "en": "A map that was never created with make or a literal is nil, and writing to it panics. It often hides in struct fields or the inner map of a nested map, where the missing initialization is easy to miss."
+      "ko": "맵, 슬라이스, 포인터의 영값은 nil이다. 만들지 않은 nil 맵에 쓰면 panic이 난다. 구조체 필드나 중첩 맵의 안쪽 맵처럼 초기화가 눈에 잘 띄지 않는 곳에서 자주 생긴다.",
+      "en": "The zero value of a map, slice or pointer is nil. Writing to a nil map that was never created panics. It often hides in struct fields or the inner map of a nested map."
     },
     "concepts": [
       "maps"
     ],
     "difficulty": 1,
-    "detection": "test"
+    "kind": "structure"
   },
   {
-    "id": "goroutine-leak",
+    "id": "slice-window",
     "name": {
-      "ko": "고루틴 누수",
-      "en": "Goroutine leak"
+      "ko": "슬라이스 창",
+      "en": "Slice window"
     },
     "summary": {
-      "ko": "아무도 받지 않는 채널에 보내거나 닫히지 않는 채널을 기다리는 고루틴은 끝나지 않고 메모리를 계속 붙잡는다. 타임아웃이나 취소로 먼저 빠져나가는 경로에서 자주 생긴다.",
-      "en": "A goroutine that sends on a channel nobody receives from, or waits on a channel nobody closes, never finishes and keeps holding memory. It often happens on early-exit paths such as timeouts or cancellation."
+      "ko": "슬라이스는 배열의 한 구간을 가리킨다. 잘라 낸 슬라이스에 append하면 원래 배열을 덮어쓸 수 있다.",
+      "en": "A slice is a window onto an array. Appending to a sub-slice can overwrite the original array."
     },
     "concepts": [
       "goroutines"
     ],
     "difficulty": 2,
-    "detection": "test"
+    "kind": "structure"
+  },
+  {
+    "id": "slices-pkg",
+    "name": {
+      "ko": "slices 패키지",
+      "en": "The slices package"
+    },
+    "summary": {
+      "ko": "정렬, 검색, 복사는 직접 루프를 짜지 말고 표준 slices 패키지를 쓴다.",
+      "en": "Prefer the standard slices package over hand-written loops for sorting, searching and copying."
+    },
+    "concepts": [
+      "errors"
+    ],
+    "difficulty": 1,
+    "kind": "idiom"
   }
 ]

@@ -9,7 +9,7 @@ const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86400_000)
 
 const prob = (id: string, concepts: string[], prereqs: string[] = []): BundledProblem => {
   const [type, topic] = id.split('.') as [BundledProblem['type'], string]
-  const pitfalls = type === 'review' ? [topic] : []
+  const pitfalls = type === 'review' ? [topic === 'nil-map-write' ? 'zero-value' : topic] : [] // 함정 id는 문제 id의 topic과 다르다
   return { id, type, status: 'approved', concepts, pitfalls, prereqs, prompt: { ko: '' }, files: {} } as unknown as BundledProblem
 }
 const problems = [
@@ -25,11 +25,11 @@ const problems = [
   prob('review.goroutine-leak.001', ['goroutines'], ['goroutines']),
   prob('review.slice-alias.001', ['slices'], ['slices']),
 ]
-const pitfall = (id: string, difficulty: number) => ({ id, name: { ko: id }, summary: { ko: '' }, concepts: [], difficulty, detection: 'test' })
+const pitfall = (id: string, difficulty: number) => ({ id, name: { ko: id }, summary: { ko: '' }, concepts: [], difficulty, kind: 'structure' })
 const mapsRound: Round = { id: 'maps', concepts: ['maps'], card: 'card.maps.001', practice: ['quiz.maps.001'], assessment: ['review.nil-map-write.001'] }
 const content = {
   concepts: [],
-  pitfalls: [pitfall('goroutine-leak', 2), pitfall('nil-map-write', 1), pitfall('slice-alias', 1)],
+  pitfalls: [pitfall('goroutine-leak', 2), pitfall('zero-value', 1), pitfall('slice-alias', 1)],
   curriculum: {
     units: [
       {
@@ -57,13 +57,13 @@ const sk = (kind: SkillKind, tagId: string, dueAt: Date | null): SkillState => (
   masteredAt: null,
 })
 // 모든 함정을 "이미 봄, 아직 복습 때 아님"으로 둔다 (새 함정 소개를 빼고 보려고).
-const seenPitfalls = ['goroutine-leak', 'nil-map-write', 'slice-alias'].map((id) => sk('pitfall', id, daysAgo(-10)))
+const seenPitfalls = ['goroutine-leak', 'zero-value', 'slice-alias'].map((id) => sk('pitfall', id, daysAgo(-10)))
 
 const pick = (skills: SkillState[], learned: string[], lastAttempt = new Map<string, Date>(), round = mapsRound) =>
   pickExtras({ content, round, skills, lastAttempt, learned: new Set(learned), now: NOW })
 
 test('picks a due pitfall problem not in the round', () => {
-  const skills = [...seenPitfalls.filter((s) => s.tagId !== 'nil-map-write'), sk('pitfall', 'nil-map-write', daysAgo(1))]
+  const skills = [...seenPitfalls.filter((s) => s.tagId !== 'zero-value'), sk('pitfall', 'zero-value', daysAgo(1))]
   expect(pick(skills, ['maps'])).toEqual(['review.nil-map-write.002'])
 })
 
@@ -94,16 +94,16 @@ test('a due tag that brings in a new pitfall uses up the new-pitfall slot', () =
     ['quiz.maps.002', daysAgo(1)],
     ['quiz.maps.003', daysAgo(1)],
   ])
-  // 개념 maps 복습으로 처음 보는 함정 nil-map-write의 리뷰가 들어오면, slice-alias를 또 소개하지 않는다.
+  // 개념 maps 복습으로 처음 보는 함정 zero-value의 리뷰가 들어오면, slice-alias를 또 소개하지 않는다.
   expect(pick([sk('concept', 'maps', daysAgo(1))], ['maps', 'slices'], tried)).toEqual(['review.nil-map-write.002'])
 })
 
 test('never returns cards, writes or round problems; caps at 2', () => {
   const skills = [
-    ...seenPitfalls.filter((s) => s.tagId !== 'nil-map-write'),
+    ...seenPitfalls.filter((s) => s.tagId !== 'zero-value'),
     sk('concept', 'structs', daysAgo(9)),
     sk('concept', 'maps', daysAgo(5)),
-    sk('pitfall', 'nil-map-write', daysAgo(3)),
+    sk('pitfall', 'zero-value', daysAgo(3)),
     sk('concept', 'slices', daysAgo(2)),
   ]
   expect(pick(skills, ['maps', 'slices', 'structs'])).toEqual(['quiz.maps.002', 'review.nil-map-write.002'])

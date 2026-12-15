@@ -67,14 +67,14 @@ test('returns pitfall events', async () => {
     { result: 'correct', issueResults: ['correct'] },
     T0,
   )
-  expect(events).toContainEqual({ kind: 'pitfall', tagId: 'nil-map-write', event: 'first', count: 1 })
+  expect(events).toContainEqual({ kind: 'pitfall', tagId: 'zero-value', event: 'first', count: 1 })
 })
 
 test('review service reports learned', async () => {
   const deps = { content, db, grader: fakeGrader, limit: 3, now: () => T0 }
   const input = { problemId: 'review.nil-map-write.001', marks: [{ file: 'main.go', line: 18, reason: 'nil map write panics' }] }
   const r = await gradeReviewForUser(deps, uid, input, 'ko')
-  expect(r.learned).toEqual([{ pitfallId: 'nil-map-write', name: expect.any(String), event: 'first' }])
+  expect(r.learned).toEqual([{ pitfallId: 'zero-value', name: expect.any(String), event: 'first' }])
   const again = await gradeReviewForUser(deps, uid, input, 'ko')
   expect(again.learned).toEqual([])
 })
@@ -144,5 +144,5 @@ test('line-only grading with a wrong mark does not count the catch', async () =>
   expect((await getSkills(db, uid)).filter((s) => s.kind === 'pitfall')).toEqual([])
   // 틀린 표시가 없으면 줄 위치 채점도 센다
   const only = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks: [marks[0]!] }, 'ko')
-  expect(only.learned).toEqual([{ pitfallId: 'nil-map-write', name: expect.any(String), event: 'first' }])
+  expect(only.learned).toEqual([{ pitfallId: 'zero-value', name: expect.any(String), event: 'first' }])
 })

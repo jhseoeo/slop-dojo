@@ -33,7 +33,8 @@ test('loads approved problems with only shipped code dirs', async () => {
   expect(Object.keys(w.files).sort()).toEqual(['starter', 'tests'])
   expect(w.files.starter![0]!.name).toBe('main.go')
   expect(w.files.starter![0]!.content).toContain('func GroupByLen')
-  expect(Object.keys(b.problems['review.nil-map-write.001']!.files)).toEqual(['code'])
+  expect(Object.keys(b.problems['review.nil-map-write.001']!.files).sort()).toEqual(['code', 'tests'])
+  expect(Object.keys(b.problems['brief.nil-map-write.001']!.files)).toEqual(['code'])
   expect(Object.keys(b.problems['card.maps.001']!.files)).toEqual(['example'])
   expect(Object.keys(b.problems['quiz.maps.001']!.files)).toEqual(['code'])
 })
@@ -101,4 +102,26 @@ test('nextRound walks rounds then units', () => {
   expect(nextRound(c, 'u1', 'r2')).toEqual({ unitId: 'u2', roundId: 'r3' })
   expect(nextRound(c, 'u2', 'r3')).toBeNull()
   expect(nextRound(c, 'u1', 'nope')).toBeNull()
+})
+
+test('reads structure and idiom pitfalls and a brief problem', async () => {
+  const b = await buildContentBundle(DIR, { includeCandidates: false })
+  expect(b.pitfalls.map((p) => [p.id, p.kind])).toEqual([
+    ['zero-value', 'structure'],
+    ['slice-window', 'structure'],
+    ['slices-pkg', 'idiom'],
+  ])
+  const brief = b.problems['brief.nil-map-write.001']!
+  if (brief.type !== 'brief') throw new Error('not brief')
+  expect(brief.brief.conditions.map((c) => c.pitfall)).toEqual(['zero-value', 'slice-window'])
+  const review = b.problems['review.nil-map-write.001']!
+  if (review.type !== 'review') throw new Error('not review')
+  expect(review.review.issues[0]).toMatchObject({ kind: 'mismatch', pitfall: 'zero-value', lines: [18, 18], hiddenTests: ['TestCountActions'] })
+  // brief는 maps 회차에 아직 넣지 않는다 (Task 6).
+  expect(b.curriculum.units[0]!.rounds[0]!.assessment).toEqual(['review.nil-map-write.001'])
+})
+
+test('rejects a pitfall with the old detection field', async () => {
+  const dir = copyFixture((d) => editJson(join(d, 'pitfalls.json'), (ps) => (ps[0].detection = 'test')))
+  await expect(buildContentBundle(dir, { includeCandidates: false })).rejects.toThrow(/pitfalls\.json/)
 })

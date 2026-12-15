@@ -14,7 +14,7 @@ test('mark inside the issue range is correct and reveals the key', () => {
   const r = gradeReviewInput(b, { problemId: ID, marks: [m(18), m(16)] }, 'en')
   expect(r.marks).toEqual([{ verdict: 'correct', issue: 0 }, { verdict: 'wrong' }])
   expect(r.mode).toBe('lines')
-  expect(r.issues).toEqual([expect.objectContaining({ file: 'main.go', lines: [18, 18], pitfallId: 'nil-map-write' })])
+  expect(r.issues).toEqual([expect.objectContaining({ file: 'main.go', lines: [18, 18], pitfallId: 'zero-value' })])
   expect(r.issues[0]!.pitfallName).toBe('Writing to a nil map')
   expect(r.issues[0]!.explanation).toContain('The outer map is created with `make`')
 })
@@ -25,7 +25,7 @@ test('feedback language follows locale', () => {
 })
 
 test('second mark on the same issue is neutral', () => {
-  const issues = [{ pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], explanation: { ko: '' } }]
+  const issues = [{ pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] }]
   expect(gradeByLines(issues, [m(10), m(11), m(13)])).toEqual([
     { verdict: 'correct', issue: 0 },
     { verdict: 'neutral', issue: 0 },
@@ -35,8 +35,8 @@ test('second mark on the same issue is neutral', () => {
 
 test('overlapping ranges credit each issue once, whatever the mark order', () => {
   const issues = [
-    { pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], explanation: { ko: '' } },
-    { pitfall: 'q', file: 'main.go', lines: [12, 12] as [number, number], explanation: { ko: '' } },
+    { pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
+    { pitfall: 'q', file: 'main.go', lines: [12, 12] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
   ]
   expect(gradeByLines(issues, [m(11), m(12)])).toEqual([
     { verdict: 'correct', issue: 0 },
@@ -55,8 +55,8 @@ test('overlapping ranges credit each issue once, whatever the mark order', () =>
 
 test('marks match issues by file too', () => {
   const issues = [
-    { pitfall: 'p', file: 'a.go', lines: [3, 3] as [number, number], explanation: { ko: '' } },
-    { pitfall: 'q', file: 'b.go', lines: [3, 3] as [number, number], explanation: { ko: '' } },
+    { pitfall: 'p', file: 'a.go', lines: [3, 3] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
+    { pitfall: 'q', file: 'b.go', lines: [3, 3] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
   ]
   expect(gradeByLines(issues, [{ file: 'b.go', line: 3, reason: 'x' }])).toEqual([{ verdict: 'correct', issue: 1 }])
 })
