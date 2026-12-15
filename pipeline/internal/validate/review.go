@@ -1,99 +1,247 @@
 package validate
 
 import (
+	"bufio"
 	"context"
+	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
-	"regexp"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"sort"
-	"strconv"
 	"strings"
 
 	"prolang/internal/content"
 	"prolang/internal/gotool"
 )
 
-// vetPos matches a vet diagnostic position such as `./main.go:12:2:`.
-var vetPos = regexp.MustCompile(`(?m)^(?:vet: )?(\S+?\.go):(\d+):`)
-
-// validateReview checks a review problem: code/ compiles, every issue points
-// at real lines and a known pitfall, each pitfall is detectable at the marked
-// lines (vet/race/test; static needs a human), and fixed/ is clean.
+// validateReview checks a review problem against the rules below, in order;
+// the first group that fails ends the run. The second result is always true:
+// a human must read the summary question.
+//
+//  1. code/ and fixed/ hold no _test.go file; tests/ and hidden/ hold only
+//     _test.go files, with no file name shared between them.
+//  2. Issues point at real lines and known pitfalls, and every hiddenTests
+//     name is a `func Name(t *testing.T)` in hidden/.
+//  3. code/ builds and code/ + tests/ pass (E_VISIBLE_FAILS otherwise).
+//  4. code/ + hidden/ fail: every mismatch issue is exposed by at least one of
+//     its hidden tests (E_NOT_DETECTED) and no failing test is unlisted
+//     (E_UNMAPPED_FAILURE).
+//  5. fixed/ is clean under vet and staticcheck and passes tests/ + hidden/
+//     with the race detector (E_FIXED_NOT_CLEAN).
 func validateReview(ctx context.Context, env Env, p *content.Problem) ([]Finding, bool) {
-	var fs []Finding
-	if len(p.Review.Issues) == 0 {
-		fs = append(fs, schema(p, "review has no issues")...)
-	}
+	fs := reviewFindings(ctx, env, p)
+	return fs, true
+}
 
+func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding {
+	var fs []Finding
 	code, f := checkDir(env, p, dirCheck{name: "code", imports: true, learner: true})
+	fs = append(fs, f...)
+	tests, f := checkDir(env, p, dirCheck{name: "tests", imports: true, learner: true})
+	fs = append(fs, f...)
+	hidden, f := checkDir(env, p, dirCheck{name: "hidden"})
 	fs = append(fs, f...)
 	fixed, f := checkDir(env, p, dirCheck{name: "fixed", learner: true})
 	fs = append(fs, f...)
-	detect, f := readDetect(env, p)
-	fs = append(fs, f...)
 
-	// File naming: detect/ holds only _test.go files, code and fixed none.
-	for _, name := range sortedKeys(detect) {
-		if !strings.HasSuffix(name, "_test.go") {
-			fs = append(fs, schema(p, "detect/%s: test files must end in _test.go", name)...)
-		}
-	}
+	// Rule 1: file naming.
 	for _, d := range []struct {
 		dir   string
 		files map[string][]byte
-	}{{"code", code}, {"fixed", fixed}} {
-		dir, files := d.dir, d.files
-		for _, name := range sortedKeys(files) {
-			if strings.HasSuffix(name, "_test.go") {
-				fs = append(fs, schema(p, "%s/%s: must not be a _test.go file", dir, name)...)
-			}
-			if _, clash := detect[name]; clash {
-				fs = append(fs, schema(p, "%s/%s: same file name exists in detect/", dir, name)...)
+		test  bool
+	}{{"tests", tests, true}, {"hidden", hidden, true}, {"code", code, false}, {"fixed", fixed, false}} {
+		for _, name := range sortedKeys(d.files) {
+			isTest := strings.HasSuffix(name, "_test.go")
+			switch {
+			case d.test && !isTest:
+				fs = append(fs, schema(p, "%s/%s: test files must end in _test.go", d.dir, name)...)
+			case !d.test && isTest:
+				fs = append(fs, schema(p, "%s/%s: must not be a _test.go file", d.dir, name)...)
 			}
 		}
 	}
+	for _, name := range sortedKeys(hidden) {
+		if _, clash := tests[name]; clash {
+			fs = append(fs, schema(p, "hidden/%s: same file name exists in tests/", name)...)
+		}
+	}
 	if rejected(fs) {
-		return fs, false
+		return fs
 	}
 
-	// code/ must compile (not vet: vet pitfalls make vet fail by design).
+	// Rule 2: issues and hidden test names.
+	fs = append(fs, checkIssues(env, p, code)...)
+	fs = append(fs, checkHiddenNames(p, hidden)...)
+	if rejected(fs) {
+		return fs
+	}
+
+	// Rule 3: code builds and passes the visible tests.
 	res, f2 := goIn(ctx, env, p, "code", code, "build", "-o", "/dev/null", ".")
 	switch {
 	case f2 != nil:
-		return append(fs, *f2), false
+		return append(fs, *f2)
 	case res.TimedOut:
-		return append(fs, Finding{p.ID, "E_TIMEOUT", "code/: compile check exceeded " + env.timeout().String()}), false
+		return append(fs, Finding{p.ID, "E_TIMEOUT", "code/: compile check exceeded " + env.timeout().String()})
 	case res.ExitCode != 0:
-		return append(fs, Finding{p.ID, "E_SCHEMA", "code/ does not compile:\n" + clip(res.Stdout+res.Stderr)}), false
+		return append(fs, Finding{p.ID, "E_SCHEMA", "code/ does not compile:\n" + clip(res.Stdout+res.Stderr)})
+	}
+	res, f2 = goIn(ctx, env, p, "tests", merge(code, tests), "test", "-count=1", ".")
+	switch {
+	case f2 != nil:
+		return append(fs, *f2)
+	case res.TimedOut:
+		return append(fs, Finding{p.ID, "E_TIMEOUT", "code/ + tests/: go test exceeded " + env.timeout().String()})
+	case res.ExitCode != 0:
+		return append(fs, Finding{p.ID, "E_VISIBLE_FAILS", "code/ fails the visible tests in tests/:\n" + clip(res.Stdout+res.Stderr)})
 	}
 
-	issueFs, kinds := checkIssues(env, p, code)
-	fs = append(fs, issueFs...)
-	if len(issueFs) == 0 {
-		fs = append(fs, detectPitfalls(ctx, env, p, code, detect, kinds)...)
+	// Rule 4: the hidden tests expose each mismatch, and only those.
+	if hs := checkHidden(ctx, env, p, code, hidden); len(hs) > 0 {
+		return append(fs, hs...)
 	}
-	fs = append(fs, checkFixedClean(ctx, env, p, fixed, detect)...)
-	return fs, len(kinds["static"]) > 0
+
+	// Rule 5.
+	return append(fs, checkFixedClean(ctx, env, p, fixed, merge(tests, hidden))...)
 }
 
-// readDetect loads detect/ if it exists and has .go files; otherwise nil.
-func readDetect(env Env, p *content.Problem) (map[string][]byte, []Finding) {
-	files, err := gotool.ReadDir(filepath.Join(p.Dir, "detect"))
-	if err != nil && !os.IsNotExist(err) {
-		return nil, schema(p, "detect/: cannot read directory: %v", err)
+// checkHiddenNames requires every hiddenTests name to be a top-level
+// `func Name(t *testing.T)` in hidden/.
+func checkHiddenNames(p *content.Problem, hidden map[string][]byte) []Finding {
+	have := map[string]bool{}
+	for _, name := range sortedKeys(hidden) {
+		f, err := parser.ParseFile(token.NewFileSet(), name, hidden[name], 0)
+		if err != nil {
+			return schema(p, "hidden/%s: cannot parse: %v", name, err)
+		}
+		for _, d := range f.Decls {
+			if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv == nil && isTestSignature(fn) {
+				have[fn.Name.Name] = true
+			}
+		}
 	}
-	if len(files) == 0 {
-		return nil, nil
-	}
-	return checkDir(env, p, dirCheck{name: "detect"})
-}
-
-// checkIssues validates each issue's file, line range and pitfall references,
-// and returns the issues grouped by detection kind.
-func checkIssues(env Env, p *content.Problem, code map[string][]byte) ([]Finding, map[string][]content.Issue) {
 	var fs []Finding
-	kinds := map[string][]content.Issue{}
+	for i, is := range p.Review.Issues {
+		for _, n := range is.HiddenTests {
+			if !have[n] {
+				fs = append(fs, schema(p, "issues[%d]: hidden test %q is not a func %s(t *testing.T) in hidden/", i, n, n)...)
+			}
+		}
+	}
+	return fs
+}
+
+func isTestSignature(fn *ast.FuncDecl) bool {
+	ps := fn.Type.Params.List
+	if len(ps) != 1 || len(ps[0].Names) > 1 || fn.Type.Results != nil {
+		return false
+	}
+	star, ok := ps[0].Type.(*ast.StarExpr)
+	if !ok {
+		return false
+	}
+	sel, ok := star.X.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	return ok && pkg.Name == "testing" && sel.Sel.Name == "T"
+}
+
+// checkHidden runs code/ + hidden/ and compares the failing tests with the
+// issues' hiddenTests.
+func checkHidden(ctx context.Context, env Env, p *content.Problem, code, hidden map[string][]byte) []Finding {
+	res, f := goIn(ctx, env, p, "hidden", merge(code, hidden), "test", "-count=1", "-json", ".")
+	switch {
+	case f != nil:
+		return []Finding{*f}
+	case res.TimedOut:
+		return []Finding{{p.ID, "E_TIMEOUT", "code/ + hidden/: go test exceeded " + env.timeout().String()}}
+	case res.Overflow:
+		return schema(p, "code/ + hidden/: test output exceeds %d bytes; hidden tests must be quiet", gotool.MaxOutputBytes)
+	}
+	failed := failedTests(res.Stdout, res.ExitCode)
+	if len(failed) == 0 && res.ExitCode != 0 {
+		return schema(p, "code/ + hidden/: go test failed without a failing test (does hidden/ compile?):\n%s", clip(res.Stdout+res.Stderr))
+	}
+
+	var fs []Finding
+	listed := map[string]bool{}
+	for i, is := range p.Review.Issues {
+		hit := false
+		for _, n := range is.HiddenTests {
+			listed[n] = true
+			hit = hit || failed[n]
+		}
+		if is.Kind == "mismatch" && !hit {
+			fs = append(fs, Finding{p.ID, "E_NOT_DETECTED", fmt.Sprintf(
+				"issues[%d]: none of the hidden tests %v fails on code/ (pitfall %s)", i, is.HiddenTests, is.Pitfall)})
+		}
+	}
+	var unmapped []string
+	for n := range failed {
+		if !listed[n] {
+			unmapped = append(unmapped, n)
+		}
+	}
+	sort.Strings(unmapped)
+	if len(unmapped) > 0 {
+		fs = append(fs, Finding{p.ID, "E_UNMAPPED_FAILURE", fmt.Sprintf(
+			"hidden tests fail on code/ but no issue lists them: %s", strings.Join(unmapped, ", "))})
+	}
+	return fs
+}
+
+// testEvent is the part of a `go test -json` line that matters here.
+type testEvent struct {
+	Action string
+	Test   string
+}
+
+// failedTests returns the top-level tests that failed in `go test -json`
+// output. Subtests are left out: their parent fails with them. If the binary
+// died (a panic) without any test being reported failed, the test that was
+// running last is the one that failed. Lines that are not JSON are skipped.
+func failedTests(out string, exitCode int) map[string]bool {
+	failed := map[string]bool{}
+	var running []string
+	sc := bufio.NewScanner(strings.NewReader(out))
+	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
+	for sc.Scan() {
+		var ev testEvent
+		if json.Unmarshal(sc.Bytes(), &ev) != nil || ev.Test == "" || strings.Contains(ev.Test, "/") {
+			continue
+		}
+		switch ev.Action {
+		case "run":
+			running = append(running, ev.Test)
+		case "fail":
+			failed[ev.Test] = true
+			running = removeName(running, ev.Test)
+		case "pass", "skip":
+			running = removeName(running, ev.Test)
+		}
+	}
+	if len(failed) == 0 && exitCode != 0 && len(running) > 0 {
+		failed[running[len(running)-1]] = true
+	}
+	return failed
+}
+
+func removeName(s []string, name string) []string {
+	out := s[:0]
+	for _, x := range s {
+		if x != name {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// checkIssues validates each issue's file, line range and pitfall references.
+func checkIssues(env Env, p *content.Problem, code map[string][]byte) []Finding {
+	var fs []Finding
 	inProblem := map[string]bool{}
 	for _, id := range p.Pitfalls {
 		inProblem[id] = true
@@ -110,11 +258,9 @@ func checkIssues(env Env, p *content.Problem, code map[string][]byte) ([]Finding
 		_, known := env.Pitfalls[is.Pitfall]
 		if !inProblem[is.Pitfall] || !known {
 			fs = append(fs, Finding{p.ID, "E_REF", fmt.Sprintf("%s: pitfall %q is not in the problem's pitfalls and the catalog", where, is.Pitfall)})
-			continue
 		}
-		kinds[is.Kind] = append(kinds[is.Kind], is) // Task 2 rewrites validation
 	}
-	return fs, kinds
+	return fs
 }
 
 func lineCount(b []byte) int {
@@ -125,111 +271,9 @@ func lineCount(b []byte) int {
 	return n
 }
 
-// detectPitfalls runs one detection per kind present among the issues.
-func detectPitfalls(ctx context.Context, env Env, p *content.Problem, code, detect map[string][]byte, kinds map[string][]content.Issue) []Finding {
-	var fs []Finding
-	for _, kind := range sortedIssueKinds(kinds) {
-		switch kind {
-		case "vet":
-			fs = append(fs, detectVet(ctx, env, p, code, kinds[kind])...)
-		case "race", "test":
-			fs = append(fs, detectByTest(ctx, env, p, code, detect, kind)...)
-		case "static":
-			// No automatic detection; a human confirms it.
-		default:
-			fs = append(fs, schema(p, "unknown detection %q", kind)...)
-		}
-	}
-	return fs
-}
-
-func sortedIssueKinds(m map[string][]content.Issue) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
-func detectVet(ctx context.Context, env Env, p *content.Problem, code map[string][]byte, issues []content.Issue) []Finding {
-	res, f := goIn(ctx, env, p, "code", code, "vet", ".")
-	if f != nil {
-		return []Finding{*f}
-	}
-	if res.TimedOut {
-		return []Finding{{p.ID, "E_TIMEOUT", "code/: go vet exceeded " + env.timeout().String()}}
-	}
-	out := res.Stdout + res.Stderr
-	type pos struct {
-		file string
-		line int
-	}
-	var positions []pos
-	for _, m := range vetPos.FindAllStringSubmatch(out, -1) {
-		n, _ := strconv.Atoi(m[2])
-		positions = append(positions, pos{filepath.Base(m[1]), n})
-	}
-	var fs []Finding
-	for _, is := range issues {
-		inside := false
-		for _, ps := range positions {
-			if ps.file == is.File && ps.line >= is.Lines[0] && ps.line <= is.Lines[1] {
-				inside = true
-			}
-		}
-		switch {
-		case inside:
-		case len(positions) > 0:
-			fs = append(fs, Finding{p.ID, "E_DETECTED_OUTSIDE",
-				fmt.Sprintf("go vet reports outside %s:%d-%d (pitfall %s):\n%s", is.File, is.Lines[0], is.Lines[1], is.Pitfall, clip(out))})
-		default:
-			fs = append(fs, Finding{p.ID, "E_NOT_DETECTED",
-				fmt.Sprintf("go vet reports nothing for %s:%d-%d (pitfall %s)", is.File, is.Lines[0], is.Lines[1], is.Pitfall)})
-		}
-	}
-	return fs
-}
-
-// detectByTest runs code/ + detect/ for a race or test pitfall: the tests must
-// fail (and, for race, the race detector must say so).
-func detectByTest(ctx context.Context, env Env, p *content.Problem, code, detect map[string][]byte, kind string) []Finding {
-	if len(detect) == 0 {
-		return schema(p, "detect/ is required for %s detection but has no files", kind)
-	}
-	files := merge(code, detect)
-	res, f := goIn(ctx, env, p, "detect", files, "test", "-count=1", "-run", "^$", ".")
-	switch {
-	case f != nil:
-		return []Finding{*f}
-	case res.TimedOut:
-		return []Finding{{p.ID, "E_TIMEOUT", "detect/: compile check exceeded " + env.timeout().String()}}
-	case res.ExitCode != 0:
-		return schema(p, "detect/ does not compile with code/:\n%s", clip(res.Stdout+res.Stderr))
-	}
-	args := []string{"test", "-count=1", "."}
-	if kind == "race" {
-		args = []string{"test", "-race", "-count=1", "."}
-	}
-	res, f = goIn(ctx, env, p, "detect", files, args...)
-	if f != nil {
-		return []Finding{*f}
-	}
-	out := res.Stdout + res.Stderr
-	switch {
-	case res.TimedOut:
-		return []Finding{{p.ID, "E_TIMEOUT", fmt.Sprintf("detect/: go %s exceeded %s", strings.Join(args, " "), env.timeout())}}
-	case res.ExitCode == 0:
-		return []Finding{{p.ID, "E_NOT_DETECTED", fmt.Sprintf("detect/ tests pass on code/ (%s pitfall not exposed)", kind)}}
-	case kind == "race" && !strings.Contains(out, "WARNING: DATA RACE"):
-		return []Finding{{p.ID, "E_NOT_DETECTED", "detect/ tests fail on code/ but no data race was reported:\n" + clip(out)}}
-	}
-	return nil
-}
-
 // checkFixedClean requires fixed/ to pass vet and staticcheck silently and,
-// when detect/ exists, to pass the detect tests under the race detector.
-func checkFixedClean(ctx context.Context, env Env, p *content.Problem, fixed, detect map[string][]byte) []Finding {
+// together with the visible and hidden tests, the race detector.
+func checkFixedClean(ctx context.Context, env Env, p *content.Problem, fixed, allTests map[string][]byte) []Finding {
 	var fs []Finding
 	dirty := func(step string, res gotool.CmdResult) {
 		switch {
@@ -253,18 +297,16 @@ func checkFixedClean(ctx context.Context, env Env, p *content.Problem, fixed, de
 	dirty("staticcheck", w.Staticcheck(ctx, env.timeout()))
 	w.Close()
 
-	if len(detect) > 0 {
-		res, f := goIn(ctx, env, p, "fixed", merge(fixed, detect), "test", "-race", "-count=1", ".")
-		if f != nil {
-			return append(fs, *f)
-		}
-		switch {
-		case res.TimedOut:
-			fs = append(fs, Finding{p.ID, "E_TIMEOUT", "fixed/ + detect/: go test -race exceeded " + env.timeout().String()})
-		case res.ExitCode != 0:
-			fs = append(fs, Finding{p.ID, "E_FIXED_NOT_CLEAN",
-				"fixed/ + detect/: go test -race fails:\n" + clip(res.Stdout+res.Stderr)})
-		}
+	res, f := goIn(ctx, env, p, "fixed", merge(fixed, allTests), "test", "-race", "-count=1", ".")
+	if f != nil {
+		return append(fs, *f)
+	}
+	switch {
+	case res.TimedOut:
+		fs = append(fs, Finding{p.ID, "E_TIMEOUT", "fixed/ + tests/ + hidden/: go test -race exceeded " + env.timeout().String()})
+	case res.ExitCode != 0:
+		fs = append(fs, Finding{p.ID, "E_FIXED_NOT_CLEAN",
+			"fixed/ + tests/ + hidden/: go test -race fails:\n" + clip(res.Stdout+res.Stderr)})
 	}
 	return fs
 }

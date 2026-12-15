@@ -50,12 +50,19 @@ func TestCLITranslateProblems(t *testing.T) {
 	}
 }
 
+// reviewItems translates every Text of the catalog's review problem.
+func reviewItems() [][2]string {
+	return [][2]string{{"prompt", "d"}, {"review.request", "r"},
+		{"review.summary.choices[0]", "c0"}, {"review.summary.choices[1]", "c1"}, {"review.summary.choices[2]", "c2"},
+		{"review.summary.explanation", "s"}, {"review.issues[0].explanation", "e"}, {"review.issues[0].instruction", "i"}}
+}
+
 func TestCLITranslateDefaultsToMissing(t *testing.T) {
 	root := copyCatalog(t)
 	fillEn(t, root, "quiz.maps.001")
 	m := llm.NewFakeSteps(
 		llm.FakeStep{Resp: tr([2]string{"prompt", "a"})},
-		llm.FakeStep{Resp: tr([2]string{"prompt", "d"}, [2]string{"review.issues[0].explanation", "e"})},
+		llm.FakeStep{Resp: tr(reviewItems()...)},
 		llm.FakeStep{Resp: tr([2]string{"prompt", "b"}, [2]string{"write.explanation", "c"})},
 	)
 	useModel(t, m)

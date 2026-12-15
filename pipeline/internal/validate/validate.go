@@ -56,7 +56,7 @@ type Finding struct {
 type Result struct {
 	ProblemID        string    `json:"problemId"`
 	Findings         []Finding `json:"findings"`
-	NeedsHumanReview bool      `json:"needsHumanReview"` // detection == "static"
+	NeedsHumanReview bool      `json:"needsHumanReview"` // review (summary question) and brief (conditions) need a human
 }
 
 // ValidateProblem dispatches on the problem type.
@@ -86,6 +86,12 @@ func ValidateProblem(ctx context.Context, env Env, p *content.Problem) Result {
 			r.Findings = schema(p, "review problem has no review spec")
 		} else {
 			r.Findings, r.NeedsHumanReview = validateReview(ctx, env, p)
+		}
+	case "brief":
+		if p.Brief == nil {
+			r.Findings = schema(p, "brief problem has no brief spec")
+		} else {
+			r.Findings, r.NeedsHumanReview = validateBrief(ctx, env, p)
 		}
 	default:
 		r.Findings = schema(p, "unknown problem type %q", p.Type)

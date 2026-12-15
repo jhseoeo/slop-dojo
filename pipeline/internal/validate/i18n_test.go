@@ -14,10 +14,13 @@ import (
 func i18nProblem(prompt, expl content.Text) *content.Problem {
 	return &content.Problem{
 		ID: "review.x.001", Type: "review", Prompt: prompt,
-		Review: &content.ReviewSpec{Issues: []content.Issue{
-			{Explanation: content.Text{Ko: "첫째", En: "first"}},
-			{Explanation: expl},
-		}},
+		Review: &content.ReviewSpec{
+			Request: content.Text{Ko: "요청", En: "request"},
+			Summary: content.SummarySpec{Explanation: content.Text{Ko: "요약", En: "summary"}},
+			Issues: []content.Issue{
+				{Explanation: content.Text{Ko: "첫째", En: "first"}, Instruction: content.Text{Ko: "지시", En: "instruct"}},
+				{Explanation: expl, Instruction: content.Text{Ko: "지시", En: "instruct"}},
+			}},
 	}
 }
 

@@ -3,8 +3,14 @@
   "type": "review",
   "status": "candidate",
   "concepts": [],
-  "pitfalls": ["p-test"],
+  "pitfalls": ["nil-map-write"],
   "prereqs": [],
   "prompt": {"ko": "test"},
-  "review": {"issues": [{"pitfall": "p-test", "file": "main.go", "lines": [10, 10], "explanation": {"ko": "x"}}]}
+  "review": {
+    "request": {"ko": "x"},
+    "summary": {"choices": [{"ko": "a"}, {"ko": "b"}, {"ko": "c"}], "answer": 0, "explanation": {"ko": "x"}},
+    "issues": [
+      {"kind": "mismatch", "pitfall": "nil-map-write", "file": "main.go", "lines": [7, 10], "explanation": {"ko": "x"}, "instruction": {"ko": "x"}, "hiddenTests": ["TestCountWords"]}
+    ]
+  }
 }

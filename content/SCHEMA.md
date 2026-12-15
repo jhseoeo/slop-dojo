@@ -139,7 +139,7 @@ content/go/
 `package main`이어야 한다(`E_SCHEMA`). 이 공통 검사에 걸린 코드는 빌드하거나 실행하지 않는다.
 학습자에게 보이거나 배포되는 디렉터리(`example/`, `code/`, `starter/`, `solution/`, `tests/`, `fixed/`)의
 주석과 문자열·문자 리터럴에는 한글을 쓰지 않는다(`E_I18N`, 파일:줄 표시). 코드는 화면 언어와 상관없이
-하나이므로 영어로 쓴다 (설계 문서 §7.5). 식별자와 배포하지 않는 `wrong/`, `detect/`는 보지 않는다.
+하나이므로 영어로 쓴다 (설계 문서 §7.5). 식별자와 배포하지 않는 `wrong/`, `hidden/`은 보지 않는다.
 
 ### card
 - `example/`: import 허용 목록(아래 브라우저 실행기 계약) 안. `go run .`이 정상 종료하고 표준 출력이
@@ -161,23 +161,30 @@ content/go/
 - `mode`는 `blank` 또는 `function`.
 
 ### review
-> 이 절은 이전 형식(`detect/`, 검출 방식) 기준이다. 검증 재작성(Task 2)에서 `hidden/` 기준으로 고친다.
+아래 규칙을 차례로 적용하고, 앞 규칙에서 걸리면 거기서 멈춘다. 결과는 늘 `HUMAN`이다(요약 문제를 사람이 읽는다).
 
-- `detect/`는 `*_test.go`만, `code/`와 `fixed/`는 `_test.go` 없이. `code/`·`fixed/`와 `detect/`에 같은 파일
-  이름이 있으면 안 된다.
-- `code/`는 import 허용 목록 안이고 컴파일돼야 한다 (`vet` 함정은 vet이 실패하는 게 정상이라 빌드만 본다).
-- issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`).
-- 함정의 검출 방식별 검사:
-  - `vet`: `go vet` 진단이 issue 줄 범위 안에 있어야 한다. 아무것도 없으면 `E_NOT_DETECTED`,
-    범위 밖에만 있으면 `E_DETECTED_OUTSIDE`.
-  - `test`: `code/` + `detect/`의 테스트가 실패해야 한다(`E_NOT_DETECTED`).
-  - `race`: `go test -race`가 실패하고 출력에 `WARNING: DATA RACE`가 있어야 한다.
-  - `static`: 자동 검출 없음. 결과에 `HUMAN`으로 표시되고 사람이 확인한다.
-- `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `detect/`가 있으면 `fixed/` + `detect/`가
-  `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
-- `fixed/`와 `detect/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
-  import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
-  검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
+1. 파일 규칙: `code/`·`fixed/`에는 `_test.go`가 없고, `tests/`·`hidden/`에는 `_test.go`만 있다.
+   `tests/`와 `hidden/`에 같은 파일 이름이 있으면 안 된다 (`E_SCHEMA`).
+2. issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`). `hiddenTests`의 이름마다
+   `hidden/`에 `func <이름>(t *testing.T)`가 있어야 한다(`E_SCHEMA`).
+3. `code/`는 import 허용 목록 안이고 컴파일돼야 한다(`E_SCHEMA`). `code/` + `tests/`(보이는 테스트)는
+   `go test`를 통과해야 한다(`E_VISIBLE_FAILS`).
+4. `code/` + `hidden/`을 `go test -json`으로 돌려 실패한 테스트 집합 F를 얻는다 (패닉으로 이름 없이 끝나면
+   그때 돌던 테스트).
+   - `mismatch` issue마다 `hiddenTests` 중 하나는 F에 있어야 한다(`E_NOT_DETECTED`).
+   - F에 있는데 어느 issue의 `hiddenTests`에도 없는 테스트가 있으면 `E_UNMAPPED_FAILURE`.
+   - `practice` issue는 숨은 테스트가 없다.
+5. `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `fixed/` + `tests/` + `hidden/`이
+   `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
+
+`tests/`는 학습자에게 보이므로 브라우저 실행기 계약의 import 허용 목록과 영어 규칙을 따른다.
+`hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
+import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
+검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
+배포되는 것은 `code/`와 `tests/`뿐이다. `hidden/`, `fixed/`, `issues`, `instruction`은 학습자에게 보내지 않는다.
+
+### brief
+`code/`가 있으면 컴파일만 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
 
 ### 검증 오류 코드
 
@@ -195,8 +202,10 @@ content/go/
 | `E_SOLUTION_FAILS` | `solution/`이 테스트에 실패함 |
 | `E_WRONG_BROKEN` / `E_WRONG_PASSES` | 오답이 컴파일 안 됨 / 테스트를 통과함 |
 | `E_LINES_RANGE` | issue의 파일이나 줄 범위가 `code/` 밖 |
-| `E_NOT_DETECTED` / `E_DETECTED_OUTSIDE` | 함정이 드러나지 않음 / vet이 줄 범위 밖에서만 보고함 |
-| `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트에서 깨끗하지 않음 |
+| `E_VISIBLE_FAILS` | `code/`가 `tests/`(보이는 테스트)에서 실패함 |
+| `E_NOT_DETECTED` | `mismatch` issue의 숨은 테스트가 `code/`에서 하나도 실패하지 않음 |
+| `E_UNMAPPED_FAILURE` | 어느 issue에도 적히지 않은 숨은 테스트가 `code/`에서 실패함 |
+| `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트(`tests/` + `hidden/`)에서 깨끗하지 않음 |
 | `E_NO_MANIFEST` | 브라우저 툴체인 manifest가 없음 (`pnpm toolchain:build`) |
 
 ## 브라우저 실행기 계약
