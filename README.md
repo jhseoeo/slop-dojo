@@ -85,7 +85,7 @@ pnpm web:dev           # http://localhost:3000
 
 개발 모드는 설정 없이 돈다: DB는 프로세스 안 PGlite, 로그인은 "개발용 계정"으로 한다.
 AI 채점은 `apps/web/.env.local`에 `ANTHROPIC_API_KEY`를 넣으면 켜지고, 없으면 줄 위치 채점으로 동작한다.
-자세한 설정과 환경변수는 [`apps/web/README.md`](apps/web/README.md), 파이프라인은 [`pipeline/README.md`](pipeline/README.md)에 있다.
+자세한 설정과 환경변수는 [`apps/web/README.md`](apps/web/README.md), 파이프라인은 [`pipeline/README.md`](pipeline/README.md), 배포는 [`docs/DEPLOY.md`](docs/DEPLOY.md)에 있다.
 
 ```sh
 pnpm test                          # 단위 테스트

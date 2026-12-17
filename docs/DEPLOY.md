@@ -1,0 +1,78 @@
+# 배포
+
+구성: **Vercel**(사이트) + **Neon**(Postgres) + **Cloudflare R2**(브라우저 Go 실행기 파일) + GitHub OAuth(로그인) + Anthropic API(AI 채점, 없어도 됨).
+모두 무료 구간 안에서 돈다. Vercel Hobby는 비상업용만 허용한다.
+
+실행기 파일(약 73MB)을 R2에 두는 이유: Vercel 빌드에서는 Go 툴체인을 만들 수 없고, 학습자마다 처음에 20~73MB를 받아 가므로
+전송량 요금이 없는 R2가 맞다. 사이트는 `NEXT_PUBLIC_GO_ARTIFACTS_URL`이 가리키는 곳에서 실행기를 받는다.
+
+## 1. 실행기 파일을 R2에 올리기
+
+로컬에서 한 번 한다. Go 툴체인 버전이 바뀔 때만 다시 한다.
+
+```sh
+pnpm toolchain:build                       # toolchain/go/dist/go1.27.4/ 만들기 (Go 필요)
+pnpm dlx wrangler@4 login                  # Cloudflare 로그인 (브라우저)
+pnpm dlx wrangler@4 r2 bucket create slop-dojo-runner
+pnpm artifacts:publish slop-dojo-runner    # 업로드 + CORS 설정 (toolchain/go/r2-cors.json)
+pnpm dlx wrangler@4 r2 bucket dev-url enable slop-dojo-runner   # 공개 주소 켜기, 주소를 출력한다
+pnpm artifacts:check https://<공개 주소>/go1.27.4/              # 브라우저가 받는 방식 그대로 검사
+```
+
+- `artifacts:check`는 파일마다 sha256, CORS 헤더, `Content-Encoding`을 확인한다. `std.tar.gz`에 `Content-Encoding: gzip`이 붙으면
+  브라우저가 풀어 버려 실행기가 `E_HASH_MISMATCH`로 멈춘다. 업로드 스크립트는 이 헤더를 붙이지 않는다.
+- r2.dev 주소는 속도 제한이 있는 개발용 주소다. Cloudflare에 연결된 도메인이 있으면 대시보드에서 버킷에 사용자 도메인을 붙이는 편이 낫다.
+- CORS는 모든 출처(`*`)를 허용한다. 공개 정적 파일이고 쿠키를 쓰지 않으므로 괜찮다.
+
+## 2. Vercel 프로젝트
+
+1. vercel.com에서 GitHub로 로그인 → **Add New → Project** → `slop-dojo` 저장소 가져오기.
+2. **Root Directory**를 `apps/web`으로 바꾼다. 프레임워크는 Next.js로 잡힌다. 빌드 명령은 기본값(`pnpm build`) 그대로 둔다.
+   - `prebuild`가 콘텐츠 번들을 만들고(`../../content/go`를 읽는다) DB 마이그레이션을 적용한다.
+   - "Include files outside the root directory"는 켜져 있어야 한다 (기본값). 콘텐츠와 `packages/go-runner`를 읽는다.
+3. 첫 배포는 환경변수가 없어 로그인에서 실패해도 된다. 도메인(`https://<프로젝트>.vercel.app`)을 확인하는 용도다.
+
+## 3. Neon (Postgres)
+
+Vercel 프로젝트의 **Storage → Create Database → Neon**. 프로젝트에 연결하면 `DATABASE_URL`이 들어간다.
+마이그레이션은 빌드 때 `prebuild`가 적용하므로 따로 할 일이 없다.
+
+## 4. GitHub OAuth 앱
+
+GitHub → Settings → Developer settings → **OAuth Apps → New OAuth App**.
+
+- Homepage URL: `https://<프로젝트>.vercel.app`
+- Authorization callback URL: `https://<프로젝트>.vercel.app/api/auth/callback/github`
+
+만든 뒤 Client ID와 새로 만든 Client secret을 아래 환경변수에 넣는다. 로컬 개발용 OAuth 앱과는 따로 만든다 (콜백이 다르다).
+
+## 5. 환경변수 (Vercel → Settings → Environment Variables, Production)
+
+| 이름 | 값 | 비고 |
+| --- | --- | --- |
+| `DATABASE_URL` | Neon 연결이 넣어 줌 | |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`로 만든 값 | 필수 |
+| `BETTER_AUTH_URL` | `https://<프로젝트>.vercel.app` | 필수. 끝에 `/` 없이 |
+| `GITHUB_CLIENT_ID` | OAuth 앱 Client ID | 필수 |
+| `GITHUB_CLIENT_SECRET` | OAuth 앱 Client secret | 필수 |
+| `NEXT_PUBLIC_GO_ARTIFACTS_URL` | `https://<공개 주소>/go1.27.4/` | 빌드 때 박힌다. 바꾸면 다시 배포 |
+| `PROLANG_INCLUDE_CANDIDATES` | `1` | 지금 콘텐츠가 모두 `candidate`라 없으면 문제가 하나도 안 보인다. 승인을 마치면 지운다 |
+| `ANTHROPIC_API_KEY` | API 키 | 없으면 줄 위치로만 채점한다 |
+| `PROLANG_DAILY_GRADES` | 예: `30` | 사용자당 하루 AI 채점 횟수 (기본 100) |
+
+넣은 뒤 **Deployments → Redeploy**. `BETTER_AUTH_*`·`GITHUB_*`가 하나라도 없으면 로그인을 처리하는 첫 요청에서 바로 오류가 난다 (조용히 기본값으로 뜨지 않는다).
+
+Preview 배포(브랜치·PR)도 쓰려면 같은 값을 Preview 환경에도 넣어야 한다. 다만 GitHub 로그인 콜백은 운영 도메인 하나만 등록돼 있어 Preview에서는 로그인이 안 된다.
+지금은 Production만 쓴다.
+
+## 6. AI 채점 비용 상한
+
+Anthropic Console에서 월 사용 한도를 건다 (예: $10). 한도에 걸리면 채점 호출이 실패하고, 사이트는 줄 위치 채점으로 계속 돈다.
+채점 1회는 Haiku 기준 약 $0.001이다.
+
+## 7. 배포 뒤 확인
+
+1. 사이트에서 GitHub로 로그인한다.
+2. "리뷰: 밑구조" 단원 → 회차 하나를 끝까지 푼다. 보이는 테스트 실행이 돌면 실행기가 R2에서 제대로 내려온 것이다.
+3. 쓰기 문제가 있는 회차에서 코드를 실행해 본다.
+4. 브라우저 개발자 도구 Network 탭에서 `compile.wasm` 등이 R2 주소에서 200으로 오는지 본다 (두 번째부터는 Cache Storage에서 읽는다).
