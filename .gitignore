@@ -14,3 +14,14 @@ apps/web/playwright-report/
 apps/web/.data/
 apps/web/.env*.local
 apps/web/tsconfig.tsbuildinfo
+# local tools (Vercel CLI link, wrangler state, pipeline binary)
+.vercel/
+.wrangler/
+pipeline/bin/
+# secrets and machine-local files anywhere in the repo
+.env*.local
+.claude/settings.local.json
+.DS_Store
+*.log
+# agent workspace (plans in progress)
+.superpowers/
