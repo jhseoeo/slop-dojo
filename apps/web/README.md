@@ -1,6 +1,6 @@
 # @prolang/web
 
-학습 화면 웹 앱 (Next.js 16 App Router). 설계 문서 `docs/superpowers/specs/2026-11-30-read-first-go-learning-design.md`의
+학습 화면 웹 앱 (Next.js 16 App Router). 설계 문서는 `docs/superpowers/specs/2026-11-30-read-first-go-learning-design.md`.
 단원 목록 → 회차(설명 카드 → 실습 → 평가), 로그인·진도 저장, AI 채점, 숙련도·도감, 한국어/영어, 데스크톱 전용.
 리뷰·조건 쓰기는 `docs/superpowers/specs/2026-12-15-structure-and-instruction-design.md`를 따른다.
 
