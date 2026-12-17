@@ -6,6 +6,9 @@
   "scripts": {
     "toolchain:build": "bash toolchain/go/build.sh go1.27.4",
     "web:dev": "pnpm --filter @prolang/web dev",
-    "test": "pnpm -r test"
-  }
+    "test": "pnpm -r test",
+    "artifacts:publish": "bash toolchain/go/publish-r2.sh",
+    "artifacts:check": "node toolchain/go/check-artifacts.mjs"
+  },
+  "packageManager": "pnpm@10.30.3"
 }

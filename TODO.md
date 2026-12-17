@@ -51,11 +51,12 @@
 - [ ] 함정마다 리뷰 문제 5개 안팎 생성 (총 ~75) → 검토 → `translate` → `approve`
 
 ## 7. 배포
-- [ ] Vercel 배포, 실행기 파일 호스팅 (std.tar.gz는 Content-Encoding 없이, CORS)
+- [x] 배포 준비: 절차 `docs/DEPLOY.md`, 실행기 R2 업로드·검사 스크립트 (`pnpm artifacts:publish`·`artifacts:check`), 공개 저장소 `jhseoeo/slop-dojo` (AGPL-3.0)
+- [ ] 실제 배포: R2 업로드 → Vercel 프로젝트(Root `apps/web`) → Neon → GitHub OAuth 앱 → 환경변수 → 로그인·회차 확인
+- [ ] 배포 뒤: README에 데모 링크·스크린샷, 후원 링크(Fairy) 검토
 
 ## 미뤄 둔 것
 - [ ] AI 채점 평가 세트 실제 실행 (키 필요, 비용 약간): `PROLANG_LIVE=1 pnpm --filter @prolang/web exec vitest run test/review-ai.live.test.ts`
-- [ ] 배포 때: Postgres(Neon) 연결 + `pnpm db:migrate`, GitHub OAuth 운영 콜백, `BETTER_AUTH_SECRET`·`BETTER_AUTH_URL`
 - [ ] 웹 앱 2 남은 작은 문제: 프록시가 `next-action` 헤더를 모두 통과시킴(POST 한정 등으로 좁히기), 매처 경계(`/loginx`가 검사를 건너뜀), 페이지마다 세션 두 번 조회, 시도 기록 저장 실패 시 채점 결과도 버려짐, GitHub 재시도 때 `next` 잃음, 빠른 "다음"에 단계 저장 순서 뒤바뀜, 완료한 회차를 다시 열면 "이어서 하기"가 다음 회차를 가리킴, 채점 최악 대기 ~40초, 키 없을 때 채점마다 오류 로그, README에 3000 외 포트면 `BETTER_AUTH_URL` 필요 안내
 - [ ] 파이프라인: stdout+stderr 합계 64 KiB 검사 (브라우저는 합계로 자름)
 - [ ] 파이프라인: concepts/pitfalls/prereqs가 null이면 거부
