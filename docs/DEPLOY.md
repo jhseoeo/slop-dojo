@@ -1,6 +1,6 @@
 # 배포
 
-구성: **Vercel**(사이트) + **Neon**(Postgres) + **Cloudflare R2**(브라우저 Go 실행기 파일) + GitHub OAuth(로그인) + Anthropic API(AI 채점, 없어도 됨).
+구성: **Vercel**(사이트) + **Neon**(Postgres) + **Cloudflare R2**(브라우저 Go 실행기 파일) + GitHub OAuth(로그인) + Anthropic API(AI 채점, 권장).
 모두 무료 구간 안에서 돈다. Vercel Hobby는 비상업용만 허용한다.
 
 실행기 파일(약 73MB)을 R2에 두는 이유: Vercel 빌드에서는 Go 툴체인을 만들 수 없고, 학습자마다 처음에 20~73MB를 받아 가므로
@@ -57,7 +57,7 @@ GitHub → Settings → Developer settings → **OAuth Apps → New OAuth App**.
 | `GITHUB_CLIENT_SECRET` | OAuth 앱 Client secret | 필수 |
 | `NEXT_PUBLIC_GO_ARTIFACTS_URL` | `https://<공개 주소>/go1.27.4/` | 빌드 때 박힌다. 바꾸면 다시 배포 |
 | `PROLANG_INCLUDE_CANDIDATES` | `1` | 지금 콘텐츠가 모두 `candidate`라 없으면 문제가 하나도 안 보인다. 승인을 마치면 지운다 |
-| `ANTHROPIC_API_KEY` | API 키 | 없으면 줄 위치로만 채점한다 |
+| `ANTHROPIC_API_KEY` | API 키 | 권장. 없으면 리뷰는 줄 위치로만 채점하고(맞혀도 `partial`), 조건 쓰기는 채점하지 않아 도감이 열리지 않는다 |
 | `PROLANG_DAILY_GRADES` | 예: `30` | 사용자당 하루 AI 채점 횟수 (기본 100) |
 
 넣은 뒤 **Deployments → Redeploy**. `BETTER_AUTH_*`·`GITHUB_*`가 하나라도 없으면 로그인을 처리하는 첫 요청에서 바로 오류가 난다 (조용히 기본값으로 뜨지 않는다).
