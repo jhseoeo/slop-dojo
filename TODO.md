@@ -54,6 +54,7 @@
 - [x] 배포 준비: 절차 `docs/DEPLOY.md`, 실행기 R2 업로드·검사 스크립트 (`pnpm artifacts:publish`·`artifacts:check`), 공개 저장소 `jhseoeo/slop-dojo` (AGPL-3.0)
 - [ ] 실제 배포: R2 업로드 → Vercel 프로젝트(Root `apps/web`) → Neon → GitHub OAuth 앱 → 환경변수 → 로그인·회차 확인
 - [ ] 배포 뒤: README에 데모 링크·스크린샷, 후원 링크(Fairy) 검토
+- [ ] 실행기 파일을 GitHub Pages(`jhseoeo/slop-dojo-runner`)에서 Cloudflare R2로 옮기기: 대시보드에서 R2 켜기(결제수단 등록 필요) → `docs/DEPLOY.md` 1절 "R2로 옮길 때" → `NEXT_PUBLIC_GO_ARTIFACTS_URL` 바꾸고 다시 배포. wrangler 로그인은 `wrangler login --device`면 브라우저가 다른 기기여도 된다
 
 ## 미뤄 둔 것
 - [ ] 채점 모델 전환 검토: 결정 모델(Jev, `gemini-decision-2`)은 1,000회당 약 $0.02, 0.2초 안팎이지만 학습자 답에 맞춘 피드백 문장이 없다. 비용·속도가 문제 되면 `grading-eval.json`으로 Haiku와 나란히 비교한 뒤 바꾼다. 임베딩 유사도는 반대 의미("푼다"/"안 푼다")를 못 가려 제외 (2026-12-17 결정: 출시는 Haiku + 콘솔 월 한도)
