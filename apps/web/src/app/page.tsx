@@ -15,9 +15,9 @@ export default async function Home() {
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('home')
   const { curriculum, concepts } = getContent()
-  const progress = await getHomeProgress(getDb(), user.id)
+  const progress = await getHomeProgress(getDb(), user.id, 'go')
   const done = new Set(progress.completed)
-  const target = continueTarget(curriculum, progress.last)
+  const target = continueTarget('go', curriculum, progress.last)
   const targetRound = target && findRound(target.unitId, target.roundId)
   let n = 0
   return (

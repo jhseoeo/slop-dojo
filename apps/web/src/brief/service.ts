@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { ContentBundle } from '../content/build.ts'
 import { pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
+import type { LanguageId } from '../languages.ts'
 import { withGradingBudget } from '../grading/budget.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { learnedFrom } from '../mastery/learned.ts'
@@ -11,7 +12,7 @@ import { recordAndLearn } from '../mastery/repo.ts'
 import type { BriefGrader } from './ai.ts'
 import { MAX_LINES, MAX_REASON, summarizeBrief, VERDICT_RESULT, type BriefGradeResult, type BriefVerdict } from './types.ts'
 
-export type BriefDeps = { content: ContentBundle; db: Db; grader: BriefGrader; limit: number; now: () => Date }
+export type BriefDeps = { language: LanguageId; content: ContentBundle; db: Db; grader: BriefGrader; limit: number; now: () => Date }
 
 export class BriefInputError extends Error {
   constructor() {
@@ -25,7 +26,7 @@ const InputSchema = z.strictObject({
 })
 
 export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: unknown, locale: Locale): Promise<BriefGradeResult> {
-  const { content, db, grader, limit, now } = deps
+  const { language, content, db, grader, limit, now } = deps
   const parsed = InputSchema.safeParse(input)
   if (!parsed.success) throw new BriefInputError()
   const { problemId, lines } = parsed.data
@@ -59,6 +60,7 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
   const events = await recordAndLearn(
     db,
     userId,
+    language,
     problem,
     verdicts
       ? {

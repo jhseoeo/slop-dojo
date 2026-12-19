@@ -113,7 +113,7 @@ test('nothing due gives nothing', () => {
 
 test('missingPrereqs links to the round that teaches the concept', () => {
   const alias = content.curriculum.units[0]!.rounds[2]!
-  expect(missingPrereqs(content, alias, new Set())).toEqual([{ conceptId: 'slices', href: '/learn/basics/slices' }])
-  expect(missingPrereqs(content, alias, new Set(['slices']))).toEqual([])
-  expect(missingPrereqs(content, mapsRound, new Set())).toEqual([]) // 회차 자신의 개념은 빼고 본다
+  expect(missingPrereqs('go', content, alias, new Set())).toEqual([{ conceptId: 'slices', href: '/learn/go/basics/slices' }])
+  expect(missingPrereqs('go', content, alias, new Set(['slices']))).toEqual([])
+  expect(missingPrereqs('go', content, mapsRound, new Set())).toEqual([]) // 회차 자신의 개념은 빼고 본다
 })

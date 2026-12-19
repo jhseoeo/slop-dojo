@@ -35,10 +35,10 @@ const count = async (table: string) =>
   Number(((await db.execute(sql.raw(`select count(*) as n from ${table}`))) as unknown as { rows: { n: number }[] }).rows[0]!.n)
 
 test('recordAndLearn writes attempt and skills', async () => {
-  const events = await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'correct' }, T0)
+  const events = await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'correct' }, T0)
   expect(await count('attempt')).toBe(1)
   expect(events).toEqual([{ kind: 'concept', tagId: 'maps', event: 'first', count: 1 }])
-  const skills = await getSkills(db, uid)
+  const skills = await getSkills(db, uid, 'go')
   expect(skills).toEqual([
     {
       kind: 'concept',
@@ -54,15 +54,16 @@ test('recordAndLearn writes attempt and skills', async () => {
 })
 
 test('partial on a new tag writes no skill row', async () => {
-  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'partial' }, T0)
+  await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'partial' }, T0)
   expect(await count('attempt')).toBe(1)
-  expect(await getSkills(db, uid)).toEqual([])
+  expect(await getSkills(db, uid, 'go')).toEqual([])
 })
 
 test('returns pitfall events', async () => {
   const events = await recordAndLearn(
     db,
     uid,
+    'go',
     content.problems['review.nil-map-write.001']!,
     { result: 'correct', keyResults: ['correct'] },
     T0,
@@ -71,7 +72,7 @@ test('returns pitfall events', async () => {
 })
 
 test('review service reports learned', async () => {
-  const deps = { content, db, grader: fakeGrader, limit: 3, now: () => T0 }
+  const deps = { language: 'go' as const, content, db, grader: fakeGrader, limit: 3, now: () => T0 }
   const input = { problemId: 'review.nil-map-write.001', marks: [{ file: 'main.go', line: 18, reason: 'nil map write panics' }] }
   const r = await gradeReviewForUser(deps, uid, input, 'ko')
   expect(r.learned).toEqual([{ pitfallId: 'zero-value', name: expect.any(String), event: 'first' }])
@@ -80,13 +81,13 @@ test('review service reports learned', async () => {
 })
 
 test('round extras round-trip and stay per round', async () => {
-  expect(await getRoundExtras(db, uid, 'basics', 'maps')).toBeNull()
-  await setRoundExtras(db, uid, 'basics', 'maps', ['quiz.maps.002'])
-  await setRoundExtras(db, uid, 'basics', 'maps', ['review.nil-map-write.001', 'quiz.maps.002'])
-  expect(await getRoundExtras(db, uid, 'basics', 'maps')).toEqual(['review.nil-map-write.001', 'quiz.maps.002'])
-  expect(await getRoundExtras(db, uid, 'basics', 'maps-draft')).toBeNull()
+  expect(await getRoundExtras(db, uid, 'go', 'basics', 'maps')).toBeNull()
+  await setRoundExtras(db, uid, 'go', 'basics', 'maps', ['quiz.maps.002'])
+  await setRoundExtras(db, uid, 'go', 'basics', 'maps', ['review.nil-map-write.001', 'quiz.maps.002'])
+  expect(await getRoundExtras(db, uid, 'go', 'basics', 'maps')).toEqual(['review.nil-map-write.001', 'quiz.maps.002'])
+  expect(await getRoundExtras(db, uid, 'go', 'basics', 'maps-draft')).toBeNull()
   // 덧붙인 문제를 고르는 것만으로는 "이어서 하기" 위치가 생기지 않는다
-  expect((await getHomeProgress(db, uid)).last).toBeNull()
+  expect((await getHomeProgress(db, uid, 'go')).last).toBeNull()
 })
 
 test('learned concepts include completed rounds, the current round and counted concepts', async () => {
@@ -95,45 +96,45 @@ test('learned concepts include completed rounds, the current round and counted c
     ...content,
     curriculum: { units: [{ id: 'u', title: { ko: '' }, rounds: [round('a', ['slices']), round('b', ['structs']), round('c', ['errors'])] }] },
   } as ContentBundle
-  await completeRound(db, uid, 'u', 'a')
-  await saveStep(db, uid, 'u', 'b', 1) // 열기만 하고 안 끝냄
-  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'correct' }, T0)
+  await completeRound(db, uid, 'go', 'u', 'a')
+  await saveStep(db, uid, 'go', 'u', 'b', 1) // 열기만 하고 안 끝냄
+  await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'correct' }, T0)
   const goQuiz = { ...content.problems['quiz.maps.001']!, id: 'quiz.goroutines.001', concepts: ['goroutines'] }
-  await recordAndLearn(db, uid, goQuiz, { result: 'wrong' }, T0) // 틀리기만 한 개념(count 0)은 아님
-  const learned = await getLearnedConcepts(db, uid, c, round('c', ['errors']))
+  await recordAndLearn(db, uid, 'go', goQuiz, { result: 'wrong' }, T0) // 틀리기만 한 개념(count 0)은 아님
+  const learned = await getLearnedConcepts(db, uid, 'go', c, round('c', ['errors']))
   expect([...learned].sort()).toEqual(['errors', 'maps', 'slices'])
 })
 
 test('last attempts keep the latest time per problem', async () => {
   const later = new Date(T0.getTime() + 3600_000)
-  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'wrong' }, T0)
-  await recordAndLearn(db, uid, content.problems['quiz.maps.001']!, { result: 'correct' }, later)
-  expect(await getLastAttempts(db, uid)).toEqual(new Map([['quiz.maps.001', later]]))
+  await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'wrong' }, T0)
+  await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'correct' }, later)
+  expect(await getLastAttempts(db, uid, 'go')).toEqual(new Map([['quiz.maps.001', later]]))
 })
 
 test('openRoundExtras picks and stores on a fresh open and reuses on resume', async () => {
   const round = content.curriculum.units[0]!.rounds[0]!
   const learned = new Set(['maps'])
   // 회차에 없는 승인된 문제가 없으므로 새로 고르면 빈 목록이다. 저장된 목록을 심어 재사용을 본다.
-  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
-  expect(await getRoundExtras(db, uid, 'basics', round.id)).toEqual([])
-  await setRoundExtras(db, uid, 'basics', round.id, ['quiz.maps.001', 'quiz.gone.001'])
+  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
+  expect(await getRoundExtras(db, uid, 'go', 'basics', round.id)).toEqual([])
+  await setRoundExtras(db, uid, 'go', 'basics', round.id, ['quiz.maps.001', 'quiz.gone.001'])
   // 이어서 하기: 저장한 것을 그대로 (콘텐츠에서 빠진 문제는 버림)
-  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: true, learned, now: T0 })).toEqual(['quiz.maps.001'])
-  expect(await storedRoundExtras(db, uid, content, 'basics', round.id)).toEqual(['quiz.maps.001'])
+  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: true, learned, now: T0 })).toEqual(['quiz.maps.001'])
+  expect(await storedRoundExtras(db, uid, 'go', content, 'basics', round.id)).toEqual(['quiz.maps.001'])
   // 새로 열기: 다시 고르고 덮어쓴다
-  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
-  expect(await storedRoundExtras(db, uid, content, 'basics', round.id)).toEqual([])
+  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
+  expect(await storedRoundExtras(db, uid, 'go', content, 'basics', round.id)).toEqual([])
 })
 
 test('resuming without stored extras picks new ones', async () => {
   const round = content.curriculum.units[0]!.rounds[0]!
-  expect(await openRoundExtras(db, uid, content, 'basics', round, { resuming: true, learned: new Set(), now: T0 })).toEqual([])
-  expect(await getRoundExtras(db, uid, 'basics', round.id)).toEqual([])
+  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: true, learned: new Set(), now: T0 })).toEqual([])
+  expect(await getRoundExtras(db, uid, 'go', 'basics', round.id)).toEqual([])
 })
 
 test('line-only grading never counts the catch', async () => {
-  const deps = { content, db, grader: fakeGrader, limit: 0, now: () => T0 } // 한도 0 → 줄 위치 채점
+  const deps = { language: 'go' as const, content, db, grader: fakeGrader, limit: 0, now: () => T0 } // 한도 0 → 줄 위치 채점
   const marks = [
     { file: 'main.go', line: 18, reason: 'x' },
     { file: 'main.go', line: 5, reason: 'y' },
@@ -141,9 +142,9 @@ test('line-only grading never counts the catch', async () => {
   const r = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks }, 'ko')
   expect(r.mode).toBe('lines')
   expect(r.learned).toEqual([])
-  expect((await getSkills(db, uid)).filter((s) => s.kind === 'pitfall')).toEqual([])
+  expect((await getSkills(db, uid, 'go')).filter((s) => s.kind === 'pitfall')).toEqual([])
   // 틀린 표시가 없어도 줄 위치 채점은 partial이라 세지 않는다 (지시를 보지 못했다)
   const only = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks: [marks[0]!] }, 'ko')
   expect(only.learned).toEqual([])
-  expect((await getSkills(db, uid)).filter((s) => s.kind === 'pitfall')).toEqual([])
+  expect((await getSkills(db, uid, 'go')).filter((s) => s.kind === 'pitfall')).toEqual([])
 })

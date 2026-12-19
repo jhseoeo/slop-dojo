@@ -3,6 +3,7 @@
 import type { ContentBundle } from '../content/build.ts'
 import { pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
+import type { LanguageId } from '../languages.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { withGradingBudget } from '../grading/budget.ts'
 import { learnedFrom } from '../mastery/learned.ts'
@@ -11,10 +12,10 @@ import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
 import { fallbackMarks, prepareReview } from './grade.ts'
 import { issueResults, summarizeMarks, type ReviewGradeResult } from './types.ts'
 
-export type ReviewDeps = { content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
+export type ReviewDeps = { language: LanguageId; content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
 
 export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input: unknown, locale: Locale): Promise<ReviewGradeResult> {
-  const { content, db, grader, limit, now } = deps
+  const { language, content, db, grader, limit, now } = deps
   const prep = prepareReview(content, input, locale)
   const { problem, marks, lineMarks, issues } = prep
 
@@ -46,6 +47,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   const events = await recordAndLearn(
     db,
     userId,
+    language,
     problem,
     {
       result: summarizeMarks(result.marks, issues.length),

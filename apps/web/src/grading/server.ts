@@ -5,5 +5,5 @@ import { getDb } from '@/db/client'
 import { dailyLimit } from './usage'
 
 export function gradingDeps() {
-  return { content: getContent(), db: getDb(), limit: dailyLimit(), now: () => new Date() }
+  return { language: 'go' as const, content: getContent(), db: getDb(), limit: dailyLimit(), now: () => new Date() }
 }

@@ -13,7 +13,7 @@ export default async function DexPage() {
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('dex')
   const { pitfalls } = getContent()
-  const skills = new Map((await getSkills(getDb(), user.id)).filter((s) => s.kind === 'pitfall').map((s) => [s.tagId, s]))
+  const skills = new Map((await getSkills(getDb(), user.id, 'go')).filter((s) => s.kind === 'pitfall').map((s) => [s.tagId, s]))
   const stateOf = (id: string) => {
     const s = skills.get(id)
     return s?.masteredAt ? 'mastered' : s && s.count > 0 ? 'caught' : 'locked'

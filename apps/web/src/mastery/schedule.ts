@@ -1,6 +1,8 @@
 // 간격 반복 스케줄러 (설계 3.3, 3.6). 회차 평가 뒤에 복습할 때가 된 개념·함정의 문제만 덧붙인다 (처음 보는 항목은 소개하지 않는다). 순수 함수라 같은 입력이면 같은 문제를 고른다.
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
 import type { Round } from '../content/schema.ts'
+import type { LanguageId } from '../languages.ts'
+import { roundPath } from '../paths.ts'
 import { MASTERY, type SkillState } from './rules.ts'
 
 const roundProblemIds = (r: Round) => [r.card, ...r.practice, ...r.assessment]
@@ -42,7 +44,12 @@ export function pickExtras(input: {
 }
 
 // 회차 문제들의 선행 개념 중 아직 안 배운 것 (설계 3.6 "먼저 배우면 좋은 것"). href는 그 개념을 다루는 첫 회차.
-export function missingPrereqs(content: ContentBundle, round: Round, learned: Set<string>): { conceptId: string; href: string | null }[] {
+export function missingPrereqs(
+  language: LanguageId,
+  content: ContentBundle,
+  round: Round,
+  learned: Set<string>,
+): { conceptId: string; href: string | null }[] {
   const own = new Set(round.concepts)
   const missing = new Set<string>()
   for (const id of roundProblemIds(round)) {
@@ -51,7 +58,7 @@ export function missingPrereqs(content: ContentBundle, round: Round, learned: Se
   return [...missing].map((conceptId) => {
     for (const u of content.curriculum.units) {
       const r = u.rounds.find((r) => r.concepts.includes(conceptId))
-      if (r) return { conceptId, href: `/learn/${u.id}/${r.id}` }
+      if (r) return { conceptId, href: roundPath(language, u.id, r.id) }
     }
     return { conceptId, href: null }
   })

@@ -35,6 +35,7 @@ beforeEach(async () => {
 })
 
 const deps = (over: Partial<BriefDeps> = {}): BriefDeps => ({
+  language: 'go',
   content,
   db,
   grader: fakeBriefGrader,
@@ -106,7 +107,7 @@ describe('grading', () => {
 
   test('covered counts the condition structure once', async () => {
     const r = await gradeBriefForUser(deps(), uid, input('[ok] a', 'b'), 'ko')
-    const skills = await getSkills(db, uid)
+    const skills = await getSkills(db, uid, 'go')
     expect(skills.find((s) => s.tagId === 'zero-value')?.count).toBe(1)
     // missed → wrong: 세지 않고 복습만 당긴다
     expect(skills.find((s) => s.tagId === 'slice-window')).toMatchObject({ count: 0 })
@@ -136,7 +137,7 @@ describe('fallback', () => {
     ])
     expect(r.conditions[0]!.explanation).toBe('안쪽 맵을 만들지 않으면 nil 맵에 써서 panic이 난다.')
     expect(r.learned).toEqual([])
-    expect(await getSkills(db, uid)).toEqual([])
+    expect(await getSkills(db, uid, 'go')).toEqual([])
     const [a] = await rows<{ result: string; detail: { ungraded: boolean } }>(sql`select result, detail from attempt`)
     expect(a!.result).toBe('partial')
     expect(a!.detail.ungraded).toBe(true)

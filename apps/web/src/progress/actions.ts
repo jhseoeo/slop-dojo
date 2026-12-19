@@ -22,7 +22,7 @@ function stepCount(unitId: unknown, roundId: unknown): number {
 // 스케줄러가 덧붙인 복습 단계까지 센다.
 async function stepCountWithExtras(userId: string, unitId: string, roundId: string): Promise<number> {
   const base = stepCount(unitId, roundId)
-  return base + (await storedRoundExtras(getDb(), userId, getContent(), unitId, roundId)).length
+  return base + (await storedRoundExtras(getDb(), userId, 'go', getContent(), unitId, roundId)).length
 }
 
 // 회차의 현재 단계(1부터). 학습 화면이 단계를 옮길 때마다 부른다.
@@ -30,13 +30,13 @@ export async function saveStepAction(unitId: string, roundId: string, step: numb
   const user = await requireUser()
   const count = await stepCountWithExtras(user.id, unitId, roundId)
   if (!Number.isInteger(step) || step < 1 || step > count) throw badInput()
-  await saveStep(getDb(), user.id, unitId, roundId, step)
+  await saveStep(getDb(), user.id, 'go', unitId, roundId, step)
 }
 
 export async function completeRoundAction(unitId: string, roundId: string): Promise<void> {
   const user = await requireUser()
   stepCount(unitId, roundId)
-  await completeRound(getDb(), user.id, unitId, roundId)
+  await completeRound(getDb(), user.id, 'go', unitId, roundId)
 }
 
 // 퀴즈·쓰기 결과는 브라우저가 채점하므로 클라이언트가 알린다. 리뷰는 서버 채점이 직접 남긴다.
@@ -46,5 +46,5 @@ export async function recordAttemptAction(a: { problemId: string; result: 'corre
   const problem = typeof a?.problemId === 'string' ? getProblem(a.problemId) : undefined
   if (!problem || (problem.type !== 'quiz' && problem.type !== 'write')) throw badInput()
   if (a.result !== 'correct' && a.result !== 'wrong') throw badInput()
-  return recordAndLearn(getDb(), user.id, problem, { result: a.result })
+  return recordAndLearn(getDb(), user.id, 'go', problem, { result: a.result })
 }

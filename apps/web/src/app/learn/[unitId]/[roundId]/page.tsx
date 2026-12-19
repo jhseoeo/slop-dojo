@@ -38,9 +38,9 @@ export default async function RoundPage({
   const db = getDb()
 
   // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
-  const learned = await getLearnedConcepts(db, user.id, content, round)
-  const extras = await openRoundExtras(db, user.id, content, unit.id, round, { resuming, learned, now: new Date() })
-  const missing = missingPrereqs(content, round, learned)
+  const learned = await getLearnedConcepts(db, user.id, 'go', content, round)
+  const extras = await openRoundExtras(db, user.id, 'go', content, unit.id, round, { resuming, learned, now: new Date() })
+  const missing = missingPrereqs('go', content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
   const base = [round.card, ...round.practice, ...round.assessment]

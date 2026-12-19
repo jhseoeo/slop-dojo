@@ -23,6 +23,7 @@ beforeEach(async () => {
 })
 
 const deps = (over: Partial<ReviewDeps> = {}): ReviewDeps => ({
+  language: 'go',
   content,
   db,
   grader: fakeGrader,

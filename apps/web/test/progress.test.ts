@@ -4,7 +4,7 @@ import type { Curriculum } from '@/content/schema'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import { continueTarget } from '@/progress/continue'
-import { completeRound, getHomeProgress, saveStep } from '@/progress/repo'
+import { completeRound, getHomeProgress, getLastPosition, saveStep } from '@/progress/repo'
 import { testDb } from './helpers/db.ts'
 
 let db: Db
@@ -21,14 +21,14 @@ beforeEach(async () => {
 })
 
 test('saveStep then getHomeProgress returns last position', async () => {
-  await saveStep(db, uid, 'basics', 'maps', 3, t(0))
-  expect(await getHomeProgress(db, uid)).toEqual({ last: { unitId: 'basics', roundId: 'maps', step: 3, completed: false }, completed: [] })
+  await saveStep(db, uid, 'go', 'basics', 'maps', 3, t(0))
+  expect(await getHomeProgress(db, uid, 'go')).toEqual({ last: { unitId: 'basics', roundId: 'maps', step: 3, completed: false }, completed: [] })
 })
 
 test('completeRound keeps first completedAt and marks completed', async () => {
-  await completeRound(db, uid, 'basics', 'maps', t(1))
-  await completeRound(db, uid, 'basics', 'maps', t(2))
-  const p = await getHomeProgress(db, uid)
+  await completeRound(db, uid, 'go', 'basics', 'maps', t(1))
+  await completeRound(db, uid, 'go', 'basics', 'maps', t(2))
+  const p = await getHomeProgress(db, uid, 'go')
   expect(p.completed).toEqual(['basics/maps'])
   expect(p.last).toMatchObject({ unitId: 'basics', roundId: 'maps', completed: true })
   const r = (await db.execute(sql`select completed_at from round_progress`)) as unknown as { rows: { completed_at: Date }[] }
@@ -36,24 +36,46 @@ test('completeRound keeps first completedAt and marks completed', async () => {
 })
 
 test('saveStep after completion keeps it completed', async () => {
-  await completeRound(db, uid, 'basics', 'maps', t(1))
-  await saveStep(db, uid, 'basics', 'maps', 2, t(2))
-  const p = await getHomeProgress(db, uid)
+  await completeRound(db, uid, 'go', 'basics', 'maps', t(1))
+  await saveStep(db, uid, 'go', 'basics', 'maps', 2, t(2))
+  const p = await getHomeProgress(db, uid, 'go')
   expect(p.completed).toEqual(['basics/maps'])
   expect(p.last).toEqual({ unitId: 'basics', roundId: 'maps', step: 2, completed: true })
 })
 
 test('last is the most recently updated round', async () => {
-  await saveStep(db, uid, 'basics', 'maps', 2, t(5))
-  await saveStep(db, uid, 'basics', 'slices', 1, t(3))
-  expect((await getHomeProgress(db, uid)).last).toMatchObject({ roundId: 'maps', step: 2 })
-  await saveStep(db, uid, 'basics', 'slices', 4, t(6))
-  expect((await getHomeProgress(db, uid)).last).toMatchObject({ roundId: 'slices', step: 4 })
+  await saveStep(db, uid, 'go', 'basics', 'maps', 2, t(5))
+  await saveStep(db, uid, 'go', 'basics', 'slices', 1, t(3))
+  expect((await getHomeProgress(db, uid, 'go')).last).toMatchObject({ roundId: 'maps', step: 2 })
+  await saveStep(db, uid, 'go', 'basics', 'slices', 4, t(6))
+  expect((await getHomeProgress(db, uid, 'go')).last).toMatchObject({ roundId: 'slices', step: 4 })
 })
 
 test('progress is per user', async () => {
-  await saveStep(db, uid, 'basics', 'maps', 3, t(0))
-  expect(await getHomeProgress(db, other)).toEqual({ last: null, completed: [] })
+  await saveStep(db, uid, 'go', 'basics', 'maps', 3, t(0))
+  expect(await getHomeProgress(db, other, 'go')).toEqual({ last: null, completed: [] })
+})
+
+test('progress is per language; the same unit/round ids do not collide', async () => {
+  await completeRound(db, uid, 'go', 'basics', 'maps', t(1))
+  await saveStep(db, uid, 'python', 'basics', 'maps', 2, t(2))
+  expect(await getHomeProgress(db, uid, 'go')).toEqual({
+    last: { unitId: 'basics', roundId: 'maps', step: 1, completed: true },
+    completed: ['basics/maps'],
+  })
+  expect(await getHomeProgress(db, uid, 'python')).toEqual({
+    last: { unitId: 'basics', roundId: 'maps', step: 2, completed: false },
+    completed: [],
+  })
+})
+
+test('getLastPosition is the latest round across languages', async () => {
+  expect(await getLastPosition(db, uid)).toBeNull()
+  await saveStep(db, uid, 'go', 'basics', 'maps', 2, t(1))
+  await saveStep(db, uid, 'python', 'intro', 'lists', 1, t(2))
+  expect(await getLastPosition(db, uid)).toEqual({ language: 'python', unitId: 'intro', roundId: 'lists', step: 1, completed: false })
+  await saveStep(db, uid, 'go', 'basics', 'maps', 3, t(3))
+  expect(await getLastPosition(db, uid)).toMatchObject({ language: 'go', step: 3 })
 })
 
 const round = (id: string) => ({ id, concepts: [], card: `card.${id}`, practice: [], assessment: [] })
@@ -61,10 +83,10 @@ const curriculum: Curriculum = { units: [{ id: 'basics', title: { ko: '기초' }
 
 test.each([
   ['no last', null, null],
-  ['unfinished round resumes at step', { unitId: 'basics', roundId: 'maps', step: 2, completed: false }, '/learn/basics/maps?step=2'],
-  ['completed round goes to next round', { unitId: 'basics', roundId: 'maps', step: 4, completed: true }, '/learn/basics/slices'],
+  ['unfinished round resumes at step', { unitId: 'basics', roundId: 'maps', step: 2, completed: false }, '/learn/go/basics/maps?step=2'],
+  ['completed round goes to next round', { unitId: 'basics', roundId: 'maps', step: 4, completed: true }, '/learn/go/basics/slices'],
   ['completed last round has no target', { unitId: 'basics', roundId: 'slices', step: 1, completed: true }, null],
   ['round removed from curriculum', { unitId: 'gone', roundId: 'x', step: 1, completed: false }, null],
 ] as const)('continueTarget: %s', (_, last, href) => {
-  expect(continueTarget(curriculum, last)?.href ?? null).toBe(href)
+  expect(continueTarget('go', curriculum, last)?.href ?? null).toBe(href)
 })
