@@ -20,7 +20,7 @@
     "title": "Practice spotting the wrong line in code AI wrote",
     "intro": "You don't need to write a new language from scratch. Read the code AI wrote in it, point at the lines that don't match the request, and write the instruction that fixes them.",
     "soon": "Coming soon",
-    "continue": "Continue: {language} · {round}",
+    "continue": "Continue: {language} {round}",
     "continueLabel": "Continue",
     "tracks": "Tracks",
     "progress": "{done} / {total} rounds",
@@ -34,7 +34,8 @@
     "title": "Units",
     "continue": "Continue: {round}",
     "completed": "Done",
-    "otherLanguages": "Other languages"
+    "otherLanguages": "Other languages",
+    "upNext": "Up next"
   },
   "round": {
     "done": "Round Complete",
@@ -162,7 +163,7 @@
   "dex": {
     "title": "Dex",
     "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
-    "summary": "Caught {caught}/{total} · Mastered {mastered}",
+    "summary": "Caught {caught}/{total}, mastered {mastered}",
     "locked": "Not caught yet",
     "mastered": "Mastered",
     "progressLabel": "Caught {count} of {needed}",

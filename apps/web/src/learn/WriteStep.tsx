@@ -117,7 +117,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         <ShownPanel shown={shown} />
       </div>
       {explain && (
-        <div className="border-l-2 border-blue-pencil pl-4">
+        <div className="rounded-md bg-surface p-4">
           <Markdown source={view.explanation} />
         </div>
       )}

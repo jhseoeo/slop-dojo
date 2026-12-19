@@ -18,9 +18,9 @@
   },
   "picker": {
     "title": "AI가 짠 코드에서 이상한 줄을 짚는 연습",
-    "intro": "새 언어를 처음부터 다 쓸 줄 몰라도 된다. AI가 그 언어로 짠 코드를 읽고, 요청과 어긋난 줄을 짚고, 고칠 지시를 쓴다.",
+    "intro": "새 언어를 처음부터 다 쓸 줄 몰라도 된다. AI가 그 언어로 짠 코드를 읽고 요청과 어긋난 줄을 짚은 다음 고칠 지시를 쓴다.",
     "soon": "준비 중",
-    "continue": "이어서 하기: {language} · {round}",
+    "continue": "이어서 하기: {language} {round}",
     "continueLabel": "이어서 하기",
     "tracks": "트랙",
     "progress": "{done} / {total} 회차",
@@ -29,12 +29,13 @@
     "sampleCaption": "이런 줄을 찾아 형광펜을 긋는다"
   },
   "home": {
-    "intro": "순서대로 풀면 좋지만, 이미 아는 회차는 건너뛰어도 된다.",
+    "intro": "순서대로 풀면 좋다. 이미 아는 회차는 건너뛰어도 된다.",
     "empty": "아직 공개된 회차가 없다.",
     "title": "학습 단원",
     "continue": "이어서 하기: {round}",
     "completed": "완료",
-    "otherLanguages": "다른 언어"
+    "otherLanguages": "다른 언어",
+    "upNext": "다음"
   },
   "round": {
     "done": "회차를 마쳤다",
@@ -44,7 +45,7 @@
     "prereqHint": "먼저 배우면 좋은 것:",
     "combo": "콤보 ×{n}",
     "breadcrumb": "회차 위치",
-    "doneBody": "{n}단계를 모두 지났다. 잡은 함정은 도감에 쌓이고, 날을 달리해 다시 잡으면 마스터가 된다.",
+    "doneBody": "{n}단계를 모두 지났다. 잡은 함정은 도감에 쌓인다. 날을 달리해 다시 잡으면 마스터가 된다.",
     "openDex": "도감 보기"
   },
   "card": {
@@ -161,8 +162,8 @@
   },
   "dex": {
     "title": "도감",
-    "intro": "AI가 짠 코드에서 자주 나오는 밑구조와 {language} 관례다. 리뷰나 조건 쓰기에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
-    "summary": "잡은 항목 {caught}/{total} · 마스터 {mastered}",
+    "intro": "AI가 짠 코드에서 자주 나오는 밑구조와 {language} 관례다. 리뷰나 조건 쓰기에서 잡으면 카드가 열린다. 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
+    "summary": "잡은 항목 {caught}/{total}, 마스터 {mastered}",
     "locked": "아직 못 잡았다",
     "mastered": "마스터",
     "progressLabel": "{needed}번 중 {count}번 잡음",

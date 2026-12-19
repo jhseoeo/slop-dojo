@@ -43,11 +43,10 @@ export default async function LanguagePicker() {
           {resume && (
             <div className="space-y-2">
               <h2 className="text-label-md text-graphite">{t('continueLabel')}</h2>
-              <Link href={resume.href} className="btn btn-primary w-full justify-between py-3">
+              <Link href={resume.href} className="btn btn-primary w-full justify-start py-3">
                 <span>
-                  {resume.languageId} · {resume.round}
+                  {resume.languageId} / {resume.round}
                 </span>
-                <span aria-hidden>▸</span>
                 <span className="sr-only">{t('continue', { language: resume.language, round: resume.round })}</span>
               </Link>
             </div>

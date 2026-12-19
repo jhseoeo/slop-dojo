@@ -42,9 +42,8 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
           <p className="max-w-prose text-graphite">{t('intro')}</p>
         </header>
         {target && targetRound && (
-          <Link href={target.href} className="btn btn-primary w-full justify-between py-3">
+          <Link href={target.href} className="btn btn-primary w-full justify-start py-3">
             <span>{t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}</span>
-            <span aria-hidden>▸</span>
           </Link>
         )}
         {curriculum.units.length === 0 && <p>{t('empty')}</p>}
@@ -64,6 +63,7 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
                     >
                       <span className="w-8 shrink-0 text-right font-mono text-label-md text-graphite tabular-nums">{++n}</span>
                       <span className="min-w-0 flex-1">{roundLabel(r, concepts, locale)}</span>
+                      {key === targetKey && !isDone && <span className="font-mono text-label-md text-highlighter">{t('upNext')}</span>}
                       {isDone && (
                         <span role="img" aria-label={t('completed')} className="font-mono text-label-md text-jade">
                           {t('completed')}

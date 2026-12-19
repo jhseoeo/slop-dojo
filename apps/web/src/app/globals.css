@@ -62,7 +62,6 @@
   --container-content: 1280px;
   --spacing-header: 52px;
   --ease-out-expo: cubic-bezier(0.2, 0, 0, 1);
-  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* 어두운 테마 하나: 스크롤바와 입력칸도 어둡게 */
@@ -229,7 +228,6 @@
     inset: 0;
     z-index: -1;
     background: var(--c-highlighter-tint);
-    box-shadow: inset 3px 0 0 var(--c-highlighter);
     transform-origin: left;
     animation: stroke 180ms var(--ease-out-expo);
   }
@@ -273,7 +271,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1;
-    animation: catch-stamp 320ms var(--ease-overshoot) both;
+    animation: catch-stamp 240ms var(--ease-out-expo) both;
   }
   @keyframes catch-stamp {
     from {
@@ -296,7 +294,7 @@
     }
   }
   .pop {
-    animation: pop 320ms var(--ease-overshoot);
+    animation: pop 240ms var(--ease-out-expo);
   }
   @keyframes light-up {
     from {
@@ -384,7 +382,7 @@
 }
 
 @layer components {
-  /* 트랙 표 한 줄: 언어 이름 · 진도, 밑에 진도 막대 (DESIGN.md Layout 홈) */
+  /* 트랙 표 한 줄: 언어 이름과 진도, 밑에 진도 막대 (DESIGN.md Layout 홈) */
   .track-row {
     position: relative;
     display: flex;
@@ -427,19 +425,15 @@
 }
 
 @layer components {
-  /* 단원 목록의 회차 한 줄. 다음에 할 회차만 왼쪽에 형광펜 막대 */
+  /* 단원 목록의 회차 한 줄. 다음에 할 회차는 줄 끝에 '다음' 글자로 알린다 */
   .round-row {
     display: flex;
     align-items: center;
     gap: 1rem;
     padding: 0.75rem 0.5rem 0.75rem 0;
-    box-shadow: inset 0 0 0 transparent;
   }
   .round-row:hover {
     background: var(--c-surface);
-  }
-  .round-row[data-next] {
-    box-shadow: inset 3px 0 0 var(--c-highlighter);
   }
 }
 

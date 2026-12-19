@@ -216,7 +216,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
           {result.issues.map((is, k) => (
-            <div key={k} className="space-y-2 border-l-2 border-blue-pencil pl-4">
+            <div key={k} className="space-y-2 rounded-md bg-surface p-4">
               <p className="font-semibold">
                 {is.pitfallName}{' '}
                 <span className="font-mono text-sm font-normal text-graphite">

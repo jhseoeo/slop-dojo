@@ -51,7 +51,7 @@ export function ChoiceButton({
 export function ChoiceFeedback({ correct, explanation, ...props }: { correct: boolean; explanation: string } & ComponentProps<'div'>) {
   const t = useTranslations('quiz')
   return (
-    <div {...props} className="space-y-3 border-l-2 border-rule pl-4">
+    <div {...props} className="space-y-3 rounded-md bg-surface p-4">
       <p className={`font-semibold ${correct ? 'text-jade' : 'text-red-pen'}`}>{correct ? t('correct') : t('wrong')}</p>
       <Markdown source={explanation} />
     </div>

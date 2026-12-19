@@ -28,7 +28,7 @@ export async function Hero() {
       </div>
       <figure aria-label={t('sampleCaption')} className="space-y-3">
         <HeroSample name="users.go" lines={sample} marked={SAMPLE_LINE} stamp={tr('note.caught')} />
-        <figcaption className="flex gap-3 border-l-2 border-highlighter pl-3 text-sm">
+        <figcaption className="flex gap-3 text-sm">
           <span className="shrink-0 font-mono text-graphite">users.go:{SAMPLE_LINE}</span>
           <span>{t('sampleNote')}</span>
         </figcaption>
