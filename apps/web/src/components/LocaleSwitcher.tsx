@@ -12,7 +12,7 @@ export function LocaleSwitcher() {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   return (
-    <div role="group" aria-label={t('localeSwitcher')} className="flex gap-1 text-sm">
+    <div role="group" aria-label={t('localeSwitcher')} className="flex gap-0.5">
       {LOCALES.map((l) => (
         <button
           key={l}
@@ -25,7 +25,7 @@ export function LocaleSwitcher() {
               router.refresh()
             })
           }
-          className="rounded-sm px-2 py-1 text-graphite hover:text-ink aria-pressed:bg-page aria-pressed:text-ink"
+          className="rounded-sm px-2 py-1 text-graphite hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink"
         >
           {t(`localeName.${l}`)}
         </button>

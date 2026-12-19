@@ -15,7 +15,7 @@ export function ShownPanel({ shown }: { shown: Shown }) {
   if (!shown) return null
   if ('outcome' in shown) return <OutcomePanel outcome={shown.outcome} />
   return (
-    <div role="alert" className="rounded-lg bg-red-pen-tint px-4 py-2 text-sm">
+    <div role="alert" className="rounded-md bg-red-pen-tint px-4 py-2 text-sm">
       {t(`errors.${runnerErrorKind(shown.error)}`)}{' '}
       <span className="font-mono text-xs text-graphite">{runnerErrorCode(shown.error)}</span>
     </div>

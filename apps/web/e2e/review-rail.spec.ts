@@ -33,12 +33,14 @@ test('adjacent marks stack', async ({ page }) => {
   expect(b.y).toBeGreaterThanOrEqual(a.y + a.height)
 })
 
-test('rail grows past the code', async ({ page }) => {
+test('rail grows past the code and stays reachable', async ({ page }) => {
   await open(page)
   for (const n of [32, 33, 34]) await line(page, n).click()
-  const last = await box(item(page, 34))
-  const button = await box(step(page).getByRole('button', { name: '제출' }))
-  expect(button.y).toBeGreaterThanOrEqual(last.y + last.height)
+  const rail = step(page).locator('[data-rail]')
+  const code = await box(step(page).getByTestId('code-view'))
+  expect((await box(rail)).height).toBeGreaterThan(code.height)
+  await item(page, 34).scrollIntoViewIfNeeded()
+  await expect(item(page, 34)).toBeInViewport()
 })
 
 test('rail items never overlap after grading', async ({ page }) => {

@@ -10,15 +10,13 @@ const bodyColors = (page: Page) =>
     return [s.backgroundColor, s.color]
   })
 
-test('light tokens', async ({ page }) => {
-  await page.goto('/')
-  expect(await bodyColors(page)).toEqual(['rgb(243, 245, 247)', 'rgb(28, 39, 51)'])
-})
-
-test('dark tokens', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/')
-  expect(await bodyColors(page)).toEqual(['rgb(18, 23, 29)', 'rgb(230, 234, 238)'])
+// 어두운 테마 하나만 둔다 (DESIGN.md Colors): OS가 밝은 테마여도 같은 색이다.
+test('night tokens regardless of OS scheme', async ({ page }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/')
+    expect(await bodyColors(page)).toEqual(['rgb(21, 23, 27)', 'rgb(236, 234, 228)'])
+  }
 })
 
 test('fonts', async ({ page }) => {
@@ -38,10 +36,10 @@ test('line states use the pen colors', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   const marker = () => line(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
-  expect(await marker()).toBe('rgb(255, 224, 102)')
+  expect(await marker()).toBe('rgb(74, 65, 32)') // highlighter-tint
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(221, 243, 234)')
+  expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(22, 54, 40)') // jade-tint
 })
 
 test('code line focus ring stays inside the line', async ({ page }) => {

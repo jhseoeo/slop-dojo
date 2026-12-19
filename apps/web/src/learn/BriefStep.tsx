@@ -10,6 +10,7 @@ import { Markdown } from '@/markdown/Markdown'
 import { useCombo } from './combo'
 import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
 import { useLanguage } from './LanguageProvider'
+import { Workspace } from './Workspace'
 
 const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-jade', partial: 'text-ink', missed: 'text-red-pen' }
 const VERDICT_BORDER: Record<BriefVerdict, string> = { covered: 'border-jade', partial: 'border-rule', missed: 'border-red-pen' }
@@ -47,20 +48,23 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
   }
 
   return (
-    <section className="space-y-6">
+    <Workspace
+      code={
+        view.code.length > 0
+          ? view.code.map((f) => <CodeView key={f.name} file={f} />)
+          : undefined
+      }
+    >
       <Markdown source={view.prompt} />
       <RequestPanel request={view.request} />
-      {view.code.map((f) => (
-        <CodeView key={f.name} file={f} />
-      ))}
       <div className="space-y-1">
         <h2 className="text-headline-md">{t('title')}</h2>
         <p className="text-sm text-graphite">{t('howTo', { max: view.maxLines })}</p>
       </div>
-      <ol className="max-w-prose space-y-2">
+      <ol className="space-y-2">
         {lines.map((l, i) => (
           <li key={i} className="flex items-center gap-3">
-            <label htmlFor={inputId(i)} className="w-16 shrink-0 text-label-md text-graphite">
+            <label htmlFor={inputId(i)} className="w-12 shrink-0 font-mono text-label-md text-graphite">
               {t('lineLabel', { n: i + 1 })}
             </label>
             <input
@@ -74,7 +78,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
               aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
               placeholder={i === 0 ? t('placeholder') : undefined}
               onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
-              className="w-full rounded-sm border border-rule bg-surface px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:bg-page"
+              className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
             />
           </li>
         ))}
@@ -129,6 +133,6 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
           </ol>
         </div>
       )}
-    </section>
+    </Workspace>
   )
 }

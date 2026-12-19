@@ -18,7 +18,7 @@ import { RoundSession, type RoundStep } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { getLearnedConcepts, openRoundExtras } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
-import { roundPath } from '@/paths'
+import { learnPath, roundPath } from '@/paths'
 
 export default async function RoundPage({
   params,
@@ -58,14 +58,19 @@ export default async function RoundPage({
   const steps: RoundStep[] = views.map((v, i) => ({ id: v.id, type: v.type, node: renderStep(v), extra: i >= base.length }))
   const nr = nextRound(content.curriculum, unit.id, round.id)
 
-  return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-sm text-graphite">{pickText(unit.title, locale)}</p>
-        <h1 className="text-headline-lg text-balance">{roundLabel(round, content.concepts, locale)}</h1>
-      </header>
+  const heading = (
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+      <nav aria-label={t('breadcrumb')} className="flex min-w-0 items-baseline gap-2 font-mono text-label-md text-graphite">
+        <Link href={learnPath(language)} className="hover:text-ink">
+          {language}
+        </Link>
+        <span aria-hidden>/</span>
+        <span className="truncate">{pickText(unit.title, locale)}</span>
+        <span aria-hidden>/</span>
+      </nav>
+      <h1 className="truncate text-headline-md">{roundLabel(round, content.concepts, locale)}</h1>
       {missing.length > 0 && (
-        <aside data-prereq-hint className="max-w-prose rounded-lg border border-blue-pencil/40 bg-blue-pencil-tint px-4 py-3 text-sm">
+        <p data-prereq-hint className="text-sm text-blue-pencil">
           {t('prereqHint')}{' '}
           {missing.map((m, i) => (
             <span key={m.conceptId}>
@@ -79,16 +84,20 @@ export default async function RoundPage({
               )}
             </span>
           ))}
-        </aside>
+        </p>
       )}
-      <RoundSession
-        unitId={unit.id}
-        roundId={round.id}
-        steps={steps}
-        next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
-        initialStep={Number(typeof step === 'string' ? step : 1)}
-      />
     </div>
+  )
+
+  return (
+    <RoundSession
+      heading={heading}
+      unitId={unit.id}
+      roundId={round.id}
+      steps={steps}
+      next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
+      initialStep={Number(typeof step === 'string' ? step : 1)}
+    />
   )
 }
 

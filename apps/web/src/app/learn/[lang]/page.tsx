@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { requirePageUser } from '@/auth/server'
+import { PageFrame } from '@/components/PageFrame'
 import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
 import { getDb } from '@/db/client'
@@ -24,50 +25,58 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const target = continueTarget(language, curriculum, progress.last)
   const targetRound = target && findRound(language, target.unitId, target.roundId)
   let n = 0
+  const targetKey = target ? `${target.unitId}/${target.roundId}` : null
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <p className="text-sm text-graphite">
-          {languageName(language)} ·{' '}
-          <Link href="/" className="underline">
-            {t('otherLanguages')}
+    <PageFrame narrow>
+      <div className="space-y-10">
+        <header className="space-y-3">
+          <nav className="flex items-baseline gap-2 font-mono text-label-md text-graphite">
+            <Link href="/" className="hover:text-ink">
+              {t('otherLanguages')}
+            </Link>
+            <span aria-hidden>/</span>
+          </nav>
+          <h1 className="text-headline-lg">
+            <span aria-label={languageName(language)}>{language}</span>
+          </h1>
+          <p className="max-w-prose text-graphite">{t('intro')}</p>
+        </header>
+        {target && targetRound && (
+          <Link href={target.href} className="btn btn-primary w-full justify-between py-3">
+            <span>{t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}</span>
+            <span aria-hidden>▸</span>
           </Link>
-        </p>
-        <h1 className="text-headline-lg text-balance">{t('title')}</h1>
-        <p className="text-graphite">{t('intro')}</p>
-      </header>
-      {target && targetRound && (
-        <Link
-          href={target.href}
-          className="block rounded-lg bg-ink px-5 py-4 text-label-md text-surface transition-colors hover:bg-ink/85"
-        >
-          {t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}
-        </Link>
-      )}
-      {curriculum.units.length === 0 && <p>{t('empty')}</p>}
-      {curriculum.units.map((u) => (
-        <section key={u.id} className="space-y-3">
-          <h2 className="text-headline-md">{pickText(u.title, locale)}</h2>
-          <ol className="space-y-2">
-            {u.rounds.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={roundPath(language, u.id, r.id)}
-                  className="flex items-center gap-3 rounded-lg border border-rule bg-surface px-4 py-3 transition-colors hover:border-graphite"
-                >
-                  <span className="w-6 text-right text-sm text-graphite tabular-nums">{++n}</span>
-                  <span className="min-w-0 flex-1">{roundLabel(r, concepts, locale)}</span>
-                  {done.has(`${u.id}/${r.id}`) && (
-                    <span role="img" aria-label={t('completed')} className="text-jade">
-                      ✓
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
+        )}
+        {curriculum.units.length === 0 && <p>{t('empty')}</p>}
+        {curriculum.units.map((u) => (
+          <section key={u.id} className="space-y-3">
+            <h2 className="text-headline-md">{pickText(u.title, locale)}</h2>
+            <ol className="border-t border-rule">
+              {u.rounds.map((r) => {
+                const key = `${u.id}/${r.id}`
+                const isDone = done.has(key)
+                return (
+                  <li key={r.id} className="border-b border-rule">
+                    <Link
+                      href={roundPath(language, u.id, r.id)}
+                      data-next={key === targetKey || undefined}
+                      className="round-row"
+                    >
+                      <span className="w-8 shrink-0 text-right font-mono text-label-md text-graphite tabular-nums">{++n}</span>
+                      <span className="min-w-0 flex-1">{roundLabel(r, concepts, locale)}</span>
+                      {isDone && (
+                        <span role="img" aria-label={t('completed')} className="font-mono text-label-md text-jade">
+                          {t('completed')}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </PageFrame>
   )
 }

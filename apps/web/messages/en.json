@@ -17,10 +17,16 @@
     "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
   },
   "picker": {
-    "title": "Pick a Language",
-    "intro": "Practice reading and fixing code AI wrote in that language. Languages marked coming soon open one by one.",
+    "title": "Practice spotting the wrong line in code AI wrote",
+    "intro": "You don't need to write a new language from scratch. Read the code AI wrote in it, point at the lines that don't match the request, and write the instruction that fixes them.",
     "soon": "Coming soon",
-    "continue": "Continue: {language} · {round}"
+    "continue": "Continue: {language} · {round}",
+    "continueLabel": "Continue",
+    "tracks": "Tracks",
+    "progress": "{done} / {total} rounds",
+    "start": "Not started",
+    "sampleNote": "The error is thrown away. If the query fails, rows is nil and the next line panics.",
+    "sampleCaption": "Find lines like this and mark them"
   },
   "home": {
     "intro": "Going in order works best, but feel free to skip rounds you already know.",
@@ -36,7 +42,8 @@
     "backToList": "Back to Units",
     "review": "Recap",
     "prereqHint": "Good to learn first:",
-    "combo": "Combo ×{n}"
+    "combo": "Combo ×{n}",
+    "breadcrumb": "Round location"
   },
   "card": {
     "output": "Output"

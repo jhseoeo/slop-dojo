@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { requirePageUser } from '@/auth/server'
+import { PageFrame } from '@/components/PageFrame'
 import { getContent } from '@/content/server'
 import { pickText } from '@/content/text'
 import { getDb } from '@/db/client'
@@ -28,12 +29,15 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
   const mastered = pitfalls.filter((p) => stateOf(p.id) === 'mastered').length
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-sm text-graphite">{name}</p>
-        <h1 className="text-headline-lg text-balance">{t('title')}</h1>
+    <PageFrame>
+    <div className="space-y-10">
+      <header className="space-y-3">
+        <p className="font-mono text-label-md text-graphite" aria-label={name}>
+          {language}
+        </p>
+        <h1 className="text-headline-lg">{t('title')}</h1>
         <p className="max-w-prose text-graphite">{t('intro', { language: name, needed: MASTERY.needed })}</p>
-        <p className="font-semibold tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
+        <p className="font-mono text-label-md tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
       </header>
       {(['structure', 'idiom'] as const).map((kind) => {
         const items = pitfalls.filter((p) => p.kind === kind)
@@ -41,7 +45,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
         return (
           <section key={kind} data-kind={kind} className="space-y-3">
             <h2 className="text-headline-md">{t(kind, { language: name })}</h2>
-            <ul className="grid grid-cols-2 gap-4">
+            <ul className="grid grid-cols-3 gap-3">
               {items.map((p) => {
               const state = stateOf(p.id)
               const count = Math.min(skills.get(p.id)?.count ?? 0, MASTERY.needed)
@@ -50,7 +54,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
                   key={p.id}
                   data-pitfall={p.id}
                   data-state={state}
-                  className={`space-y-2 rounded-lg border p-4 ${
+                  className={`space-y-2 rounded-md border p-4 ${
                     state === 'locked' ? 'border-dashed border-rule text-graphite' : state === 'mastered' ? 'border-jade bg-surface' : 'border-rule bg-surface'
                   }`}
                 >
@@ -70,7 +74,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
                           <span
                             key={i}
                             aria-hidden
-                            className={`size-2.5 rounded-full ${i < count ? 'bg-jade' : 'bg-rule'}`}
+                            className={`h-1.5 w-4 ${i < count ? 'bg-jade' : 'bg-rule'}`}
                           />
                         ))}
                         <span aria-hidden className="ml-1 text-graphite">
@@ -87,5 +91,6 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
         )
       })}
     </div>
+    </PageFrame>
   )
 }

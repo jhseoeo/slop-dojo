@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
 import { learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
@@ -18,12 +18,14 @@ export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode
 // 현재 단계는 URL(?step=, 1부터)에 담는다: 새로고침해도 그 자리에서 이어 간다. 단계 수 + 1은 마친 화면, 범위 밖이면 처음.
 // 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 서버가 덧붙인 복습 문제를 다시 고르지 않는다.
 export function RoundSession({
+  heading,
   unitId,
   roundId,
   steps,
   next,
   initialStep,
 }: {
+  heading: ReactNode
   unitId: string
   roundId: string
   steps: RoundStep[]
@@ -55,72 +57,82 @@ export function RoundSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 열 때 한 번
   }, [])
 
+  // 숨겨 둔 단계를 바꿔 보여 주므로 스크롤이 그대로 남지 않게: 새로 보인 단계의 두 열을 맨 위로.
+  // 숨겨진(display:none) 동안에는 스크롤을 바꿀 수 없어 보인 뒤에 한다.
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    document.querySelectorAll<HTMLElement>(`[data-step-index="${index}"] [data-scroll]`).forEach((el) => el.scrollTo({ top: 0 }))
+  }, [index])
+
   function go(to: number) {
     setIndex(to)
     save(to)
     const url = new URL(window.location.href)
     url.searchParams.set('step', String(to + 1))
     window.history.replaceState(null, '', url)
-    window.scrollTo({ top: 0 }) // 숨겨 둔 단계를 바꿔 보여 주므로 스크롤이 그대로 남지 않게
   }
 
   const done = index >= steps.length
   return (
-    <div className="space-y-6">
-      {steps.map((s, i) => (
-        <div key={s.id} hidden={i !== index} data-step={s.id} data-extra={s.extra || undefined}>
-          {s.extra && (
-            <p className="mb-4 inline-block rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">
-              {t('round.review')}
-            </p>
+    <div className="flex h-[calc(100dvh-var(--spacing-header))] flex-col">
+      <div className="flex min-h-12 items-center gap-6 border-b border-rule px-6 py-2">
+        <div className="min-w-0 flex-1">{heading}</div>
+        <span aria-live="polite">
+          {combo >= 2 && (
+            // key로 숫자가 바뀔 때마다 다시 붙여 pop 애니메이션을 다시 튼다
+            <span key={combo} data-combo className={`combo ${combo >= 10 ? 'combo-blaze' : combo >= 5 ? 'combo-hot' : ''}`}>
+              {t('round.combo', { n: combo })}
+            </span>
           )}
-          {s.node}
-        </div>
-      ))}
-      {done && (
-        <div className="space-y-4 rounded-lg border border-rule bg-surface p-8 text-center">
-          <p className="text-headline-md">{t('round.done')}</p>
-          {next ? (
-            <Link href={next} className="btn btn-primary inline-block">
-              {t('round.nextRound')}
-            </Link>
-          ) : (
-            <Link href={learnPath(language)} className="btn btn-primary inline-block">
-              {t('round.backToList')}
-            </Link>
-          )}
-        </div>
-      )}
-      <nav className="flex items-center justify-between border-t border-rule pt-4">
-        <button
-          type="button"
-          disabled={index === 0}
-          onClick={() => go(index - 1)}
-          className="btn"
-        >
-          {t('common.prev')}
-        </button>
+        </span>
         <div className="flex items-center gap-3">
+          <span aria-hidden className="step-meter">
+            {steps.map((s, i) => (
+              <span key={s.id} data-filled={i < index || done || undefined} data-current={i === index || undefined} />
+            ))}
+          </span>
           {!done && (
-            <span className="text-sm tabular-nums text-graphite">
+            <span className="font-mono text-label-md tabular-nums text-graphite">
               {index + 1} / {steps.length}
             </span>
           )}
-          <span aria-live="polite">
-            {combo >= 2 && (
-              // key로 숫자가 바뀔 때마다 다시 붙여 pop 애니메이션을 다시 튼다
-              <span key={combo} data-combo className={`combo ${combo >= 10 ? 'combo-blaze' : combo >= 5 ? 'combo-hot' : ''}`}>
-                {t('round.combo', { n: combo })}
-              </span>
-            )}
-          </span>
         </div>
-        <button
-          type="button"
-          disabled={done}
-          onClick={() => go(index + 1)}
-          className="btn btn-primary"
-        >
+      </div>
+      <div className="relative min-h-0 flex-1">
+        {steps.map((s, i) => (
+          <div key={s.id} hidden={i !== index} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="h-full">
+            {s.node}
+          </div>
+        ))}
+        {done && (
+          <div className="flex h-full items-start px-8 py-16">
+            <div className="space-y-6">
+              <p className="font-mono text-headline-lg">{t('round.done')}</p>
+              {next ? (
+                <Link href={next} className="btn btn-primary">
+                  {t('round.nextRound')}
+                </Link>
+              ) : (
+                <Link href={learnPath(language)} className="btn btn-primary">
+                  {t('round.backToList')}
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      <nav className="flex items-center justify-between border-t border-rule px-6 py-3">
+        <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
+          {t('common.prev')}
+        </button>
+        {steps[index]?.extra && (
+          <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 font-mono text-label-md text-blue-pencil">{t('round.review')}</span>
+        )}
+        <button type="button" disabled={done} onClick={() => go(index + 1)} className="btn">
           {t('common.next')}
         </button>
       </nav>

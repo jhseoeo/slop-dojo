@@ -14,6 +14,7 @@ import { MarkRail, type RailItem } from './MarkRail'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 import { useLanguage } from './LanguageProvider'
+import { Workspace } from './Workspace'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
 const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-jade', partial: 'text-ink', wrong: 'text-red-pen', neutral: 'text-graphite' }
@@ -34,9 +35,9 @@ function ReviewFile({
 }) {
   const ref = useRef<HTMLElement>(null)
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-x-6 gap-y-2">
+    <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-x-5 gap-y-2">
       <span aria-hidden />
-      <p className="text-label-md text-graphite">{heading}</p>
+      <p className="font-mono text-label-md text-graphite">{heading}</p>
       <CodeView ref={ref} file={file} {...code} />
       <MarkRail code={ref} items={items} />
     </div>
@@ -148,7 +149,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           disabled={result !== null || submitting}
           placeholder={t('instructionPlaceholder')}
           onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
-          className="w-full rounded-sm border border-rule bg-surface px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:bg-page"
+          className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
         />
         {empty && (
           <p id={`${id}-missing`} className="text-sm text-red-pen">
@@ -165,19 +166,8 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   }
 
   return (
-    <section className="space-y-6">
-      <Markdown source={view.prompt} />
-      <RequestPanel request={view.request} />
-      <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
-      <div className="space-y-1">
-        <p data-counts className="font-semibold">
-          {view.counts.practice > 0
-            ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
-            : t('counts.mismatch', { n: view.counts.mismatch })}
-        </p>
-        <p className="text-sm text-graphite">{unlocked ? t('howTo', { max: MAX_MARKS }) : t('summary.locked')}</p>
-      </div>
-      {view.code.map((f) => (
+    <Workspace
+      code={view.code.map((f) => (
         <ReviewFile
           key={f.name}
           file={f}
@@ -189,15 +179,27 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           items={marks.flatMap((m, i) => (m.file === f.name ? [{ line: m.line, key: `${m.file}:${m.line}`, node: markItem(m, i) }] : [])).sort((a, b) => a.line - b.line)}
         />
       ))}
-      <div className="flex items-center gap-3">
-        <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
-          {t('runTests')}
-        </button>
+    >
+      <Markdown source={view.prompt} />
+      <RequestPanel request={view.request} />
+      <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
+      <div className="space-y-1">
+        <p data-counts className="font-mono text-headline-md">
+          {view.counts.practice > 0
+            ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
+            : t('counts.mismatch', { n: view.counts.mismatch })}
+        </p>
+        <p className="text-sm text-graphite">{unlocked ? t('howTo', { max: MAX_MARKS }) : t('summary.locked')}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
         {!result && (
           <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
             {submitting ? t('submitting') : t('submit')}
           </button>
         )}
+        <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
+          {t('runTests')}
+        </button>
         <GradeAlerts failed={failed} expiredNext={expiredNext} />
       </div>
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
@@ -206,7 +208,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
           {result.issues.map((is, k) => (
-            <div key={k} className="space-y-2 rounded-lg border border-rule bg-surface p-4">
+            <div key={k} className="space-y-2 border-l-2 border-blue-pencil pl-4">
               <p className="font-semibold">
                 {is.pitfallName}{' '}
                 <span className="font-mono text-sm font-normal text-graphite">
@@ -218,6 +220,6 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           ))}
         </div>
       )}
-    </section>
+    </Workspace>
   )
 }

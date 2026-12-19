@@ -14,8 +14,8 @@ import { useLanguage } from './LanguageProvider'
 export function RequestPanel({ request }: { request: string }) {
   const t = useTranslations('review')
   return (
-    <div data-request className="space-y-1 rounded-lg border border-rule bg-surface p-4">
-      <p className="text-label-md text-graphite">{t('request')}</p>
+    <div data-request className="space-y-1 rounded-md border border-rule bg-surface p-4">
+      <p className="font-mono text-label-md text-graphite">{t('request')}</p>
       <Markdown source={request} />
     </div>
   )
@@ -74,7 +74,7 @@ export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
   const language = useLanguage()
   if (learned.length === 0) return null
   return (
-    <div data-learned className="flex items-center gap-3 rounded-lg border border-jade bg-jade-tint px-4 py-3">
+    <div data-learned className="flex items-center gap-3 rounded-md border border-jade bg-jade-tint px-4 py-3">
       <ul className="flex-1 space-y-1 font-semibold">
         {learned.map((l) => (
           <li key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}</li>

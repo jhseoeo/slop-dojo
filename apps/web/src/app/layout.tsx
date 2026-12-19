@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-sans-kr/500.css'
 import '@fontsource/ibm-plex-sans-kr/600.css'
 import '@fontsource/ibm-plex-sans-kr/700.css'
 import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
 import '@fontsource/ibm-plex-mono/600.css'
 import './globals.css'
 
@@ -18,10 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f5f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#12171d' },
-  ],
+  themeColor: '#15171b',
+  colorScheme: 'dark',
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -40,14 +39,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="max-lg:hidden">
             <a
               href="#main"
-              className="sr-only rounded-sm bg-ink px-3 py-2 text-surface focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+              className="sr-only rounded-sm bg-highlighter px-3 py-2 text-on-highlighter focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
             >
               {tc('skipToMain')}
             </a>
             <Header />
-            <main id="main" className="mx-auto max-w-6xl px-6 py-8">
-              {children}
-            </main>
+            {/* 너비는 화면마다 정한다: 목록 화면은 PageFrame, 회차는 화면 전체를 쓰는 작업대 */}
+            <main id="main">{children}</main>
           </div>
         </NextIntlClientProvider>
       </body>

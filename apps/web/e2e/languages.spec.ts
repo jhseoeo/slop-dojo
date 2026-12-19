@@ -6,13 +6,13 @@ test.use({ locale: 'ko-KR' })
 
 test('picker shows Go open and coming-soon languages that cannot be entered', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('어떤 언어를 읽을까')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI가 짠 코드에서 이상한 줄을 짚는 연습')
   const go = page.locator('[data-language="go"]')
   await expect(go).toHaveAttribute('data-status', 'open')
   await expect(go.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/learn/go')
   const python = page.locator('[data-language="python"]')
   await expect(python).toHaveAttribute('data-status', 'soon')
-  await expect(python).toContainText('Python')
+  await expect(python).toContainText('python')
   await expect(python).toContainText('준비 중')
   await expect(python.getByRole('link')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /이어서 하기/ })).toHaveCount(0) // 새 사용자
