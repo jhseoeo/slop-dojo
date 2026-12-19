@@ -17,8 +17,8 @@
     "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
   },
   "picker": {
-    "title": "Practice spotting the wrong line in code AI wrote",
-    "intro": "You don't need to write a new language from scratch. Read the code AI wrote in it, point at the lines that don't match the request, and write the instruction that fixes them.",
+    "title": "Read a new language before you write it",
+    "intro": "With AI writing the code, you don't have to write a new language from scratch. You need to spot what's wrong in the code it hands you and say how to fix it. This is where you practice that.",
     "soon": "Coming soon",
     "continue": "Continue: {language} {round}",
     "continueLabel": "Continue",
@@ -154,7 +154,7 @@
   },
   "login": {
     "title": "Log In",
-    "intro": "Slop Dojo saves your progress with your GitHub account. Log in to start.",
+    "intro": "Log in with GitHub to keep your progress.",
     "github": "Continue with GitHub",
     "dev": "Log In with Dev Account",
     "pending": "Logging in…",
