@@ -24,11 +24,13 @@ function ReviewFile({
   file,
   items,
   heading,
+  empty,
   ...code
 }: {
   file: CodeFileView
   items: RailItem[]
   heading: string
+  empty: string
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
   onLineClick?: (line: number) => void
@@ -39,7 +41,12 @@ function ReviewFile({
       <span aria-hidden />
       <p className="font-mono text-label-md text-graphite">{heading}</p>
       <CodeView ref={ref} file={file} {...code} />
-      <MarkRail code={ref} items={items} />
+      {items.length > 0 ? (
+        <MarkRail code={ref} items={items} />
+      ) : (
+        // 빈 칸으로 두지 않는다 (DESIGN.md Layout): 이 칸이 무엇을 하는 자리인지 알려 준다.
+        <p className="rounded-md border border-dashed border-rule p-3 text-sm text-graphite">{empty}</p>
+      )}
     </div>
   )
 }
@@ -172,6 +179,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           key={f.name}
           file={f}
           heading={t('instructionHeading')}
+          empty={unlocked ? t('railEmpty') : t('railLocked')}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
           // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).

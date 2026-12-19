@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
-import { learnPath } from '@/paths'
+import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
 import { useCombo } from './combo'
@@ -109,18 +109,24 @@ export function RoundSession({
           </div>
         ))}
         {done && (
-          <div className="flex h-full items-start px-8 py-16">
-            <div className="space-y-6">
-              <p className="font-mono text-headline-lg">{t('round.done')}</p>
-              {next ? (
-                <Link href={next} className="btn btn-primary">
-                  {t('round.nextRound')}
+          <div className="h-full overflow-y-auto px-8 py-16">
+            <div className="max-w-xl space-y-6">
+              <h2 className="text-headline-lg">{t('round.done')}</h2>
+              <p className="text-graphite">{t('round.doneBody', { n: steps.length })}</p>
+              <div className="flex flex-wrap gap-3">
+                {next ? (
+                  <Link href={next} className="btn btn-primary">
+                    {t('round.nextRound')}
+                  </Link>
+                ) : (
+                  <Link href={learnPath(language)} className="btn btn-primary">
+                    {t('round.backToList')}
+                  </Link>
+                )}
+                <Link href={dexPath(language)} className="btn">
+                  {t('round.openDex')}
                 </Link>
-              ) : (
-                <Link href={learnPath(language)} className="btn btn-primary">
-                  {t('round.backToList')}
-                </Link>
-              )}
+              </div>
             </div>
           </div>
         )}
@@ -132,7 +138,13 @@ export function RoundSession({
         {steps[index]?.extra && (
           <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 font-mono text-label-md text-blue-pencil">{t('round.review')}</span>
         )}
-        <button type="button" disabled={done} onClick={() => go(index + 1)} className="btn">
+        {/* 설명 카드에는 따로 누를 것이 없어 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
+        <button
+          type="button"
+          disabled={done}
+          onClick={() => go(index + 1)}
+          className={`btn ${steps[index]?.type === 'card' ? 'btn-primary' : ''}`}
+        >
           {t('common.next')}
         </button>
       </nav>

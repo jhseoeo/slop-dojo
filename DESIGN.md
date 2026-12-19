@@ -6,7 +6,7 @@ description: AI가 짠 코드를 읽고 문제를 짚는 훈련장의 디자인 
 
 # DESIGN.md — Slop Dojo
 
-> 상태: **개편 중 (2026-12-19)**. 이전 판("Review Desk", 밝은 기본)은 Tailwind 기본값처럼 보여 버렸다.
+> 상태: **적용됨 (2026-12-19)**. 이전 판("Review Desk", 밝은 기본)은 Tailwind 기본값처럼 보여 버렸다.
 > 필기구 은유(형광펜·빨간 펜·파란 연필·초록 도장)는 그대로 두고, 톤을 **어두운 터미널 하나**로, 화면 구성을 **코드 중심 2단**으로 바꾼다.
 > 토큰은 `apps/web/src/app/globals.css`에 있다(색은 `--c-*` 변수와 `bg-page`·`text-ink` 같은 유틸리티).
 > 이 문서를 고치면 `globals.css`도 같이 고친다. Tailwind 기본 색과 `dark:` 변형은 `test/design-tokens.test.ts`가 막는다.

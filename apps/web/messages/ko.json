@@ -43,7 +43,9 @@
     "review": "복습",
     "prereqHint": "먼저 배우면 좋은 것:",
     "combo": "콤보 ×{n}",
-    "breadcrumb": "회차 위치"
+    "breadcrumb": "회차 위치",
+    "doneBody": "{n}단계를 모두 지났다. 잡은 함정은 도감에 쌓이고, 날을 달리해 다시 잡으면 마스터가 된다.",
+    "openDex": "도감 보기"
   },
   "card": {
     "output": "실행 결과"
@@ -126,7 +128,9 @@
     "note": {
       "caught": "잡았다",
       "missed": "놓친 곳"
-    }
+    },
+    "railEmpty": "줄을 누르면 그 줄 옆에 AI에게 보낼 지시 칸이 생긴다.",
+    "railLocked": "오른쪽에서 이 코드가 무엇을 하는지 먼저 고르자. 그러면 줄을 누를 수 있다."
   },
   "brief": {
     "title": "AI에게 맡기기 전에",

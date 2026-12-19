@@ -43,7 +43,9 @@
     "review": "Recap",
     "prereqHint": "Good to learn first:",
     "combo": "Combo ×{n}",
-    "breadcrumb": "Round location"
+    "breadcrumb": "Round location",
+    "doneBody": "You went through all {n} steps. Pitfalls you caught go into the dex; catch them again on other days to master them.",
+    "openDex": "Open dex"
   },
   "card": {
     "output": "Output"
@@ -126,7 +128,9 @@
     "note": {
       "caught": "Caught",
       "missed": "Missed"
-    }
+    },
+    "railEmpty": "Click a line and a box for your instruction to the AI appears next to it.",
+    "railLocked": "First pick what this code does on the right. Then you can click lines."
   },
   "brief": {
     "title": "Before you hand it to the AI",
