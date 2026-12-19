@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Read First Go",
+    "appName": "Slop Dojo",
     "next": "Next",
     "prev": "Back",
     "localeName": {
@@ -135,7 +135,7 @@
   },
   "login": {
     "title": "Log In",
-    "intro": "Read First Go saves your progress with your GitHub account. Log in to start.",
+    "intro": "Slop Dojo saves your progress with your GitHub account. Log in to start.",
     "github": "Continue with GitHub",
     "dev": "Log In with Dev Account",
     "pending": "Logging in…",

@@ -5,12 +5,12 @@ test.describe('English browser', () => {
 
   test('gets English UI and can switch to Korean', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('link', { name: 'Read First Go' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Slop Dojo' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await page.getByRole('button', { name: '한국어' }).click()
-    await expect(page.getByRole('link', { name: '읽기 먼저 Go' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '한국어' })).toHaveAttribute('aria-pressed', 'true')
     await page.reload()
-    await expect(page.getByRole('link', { name: '읽기 먼저 Go' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '한국어' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
   })
 })

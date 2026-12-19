@@ -1,10 +1,10 @@
 ---
 version: alpha
-name: Read First Go — Review Desk
+name: Slop Dojo — Review Desk
 description: 코드를 읽고 문제를 짚는 훈련장의 디자인 시스템. 형광펜·빨간 펜·파란 연필로 코드 출력물을 검토하는 책상을 모티프로 한다.
 ---
 
-# DESIGN.md — 읽기 먼저 Go
+# DESIGN.md — Slop Dojo
 
 > 상태: **적용됨 (2026-12-15)**. 토큰은 `apps/web/src/app/globals.css`에 있다(색은 `--c-*` 변수와 `bg-page`·`text-ink` 같은 유틸리티).
 > 이 문서를 고치면 `globals.css`도 같이 고친다. Tailwind 기본 색과 `dark:` 변형은 `test/design-tokens.test.ts`가 막는다.
