@@ -36,7 +36,7 @@ pnpm artifacts:check https://<공개 주소>/go1.27.4/              # 브라우�
 
 1. vercel.com에서 GitHub로 로그인 → **Add New → Project** → `slop-dojo` 저장소 가져오기.
 2. **Root Directory**를 `apps/web`으로 바꾼다. 프레임워크는 Next.js로 잡힌다. 빌드 명령은 기본값(`pnpm build`) 그대로 둔다.
-   - `prebuild`가 콘텐츠 번들을 만들고(`../../content/go`를 읽는다) DB 마이그레이션을 적용한다.
+   - `prebuild`가 콘텐츠 번들을 만들고(`../../content/<언어>`를 언어마다 읽는다) DB 마이그레이션을 적용한다.
    - "Include files outside the root directory"는 켜져 있어야 한다 (기본값). 콘텐츠와 `packages/go-runner`를 읽는다.
 3. 첫 배포는 환경변수가 없어 로그인에서 실패해도 된다. 도메인(`https://<프로젝트>.vercel.app`)을 확인하는 용도다.
 

@@ -12,7 +12,7 @@ export default async function DexPage() {
   const user = await requirePageUser('/dex')
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('dex')
-  const { pitfalls } = getContent()
+  const { pitfalls } = getContent('go')
   const skills = new Map((await getSkills(getDb(), user.id, 'go')).filter((s) => s.kind === 'pitfall').map((s) => [s.tagId, s]))
   const stateOf = (id: string) => {
     const s = skills.get(id)

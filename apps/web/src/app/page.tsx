@@ -14,11 +14,11 @@ export default async function Home() {
   const user = await requirePageUser('/')
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('home')
-  const { curriculum, concepts } = getContent()
+  const { curriculum, concepts } = getContent('go')
   const progress = await getHomeProgress(getDb(), user.id, 'go')
   const done = new Set(progress.completed)
   const target = continueTarget('go', curriculum, progress.last)
-  const targetRound = target && findRound(target.unitId, target.roundId)
+  const targetRound = target && findRound('go', target.unitId, target.roundId)
   let n = 0
   return (
     <div className="space-y-8">

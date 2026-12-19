@@ -16,7 +16,7 @@ pnpm web:dev           # http://localhost:3000
 
 | 환경변수 | 기본값 | 뜻 |
 | --- | --- | --- |
-| `PROLANG_CONTENT_DIR` | `../../content/go` (`apps/web` 기준) | 콘텐츠 폴더 |
+| `PROLANG_CONTENT_DIR` | `../../content` (`apps/web` 기준) | 언어 폴더(`go/` 등)들의 부모 폴더. 언어 폴더를 바로 가리키면 빌드 실패 |
 | `PROLANG_INCLUDE_CANDIDATES` | `dev`에서는 `1`, 그 밖에는 없음 | `1`이면 `candidate` 문제도 싣는다. 없으면 `approved`만 |
 | `NEXT_PUBLIC_GO_ARTIFACTS_URL` | `/artifacts/go1.27.4/` | 실행기 산출물 주소 (빌드 때 정해진다) |
 | `PROLANG_E2E` | 없음 | `1`이면 `/runner-check` 스모크 페이지를 연다 (e2e 전용) |
@@ -32,21 +32,21 @@ pnpm web:dev           # http://localhost:3000
 
 ```sh
 pnpm --filter @prolang/web test   # Vitest: 콘텐츠 번들, 화면 언어, 하이라이트, 리뷰 채점
-pnpm --filter @prolang/web e2e    # Playwright(Chromium): next build && next start, test/fixtures/content/go 사용
+pnpm --filter @prolang/web e2e    # Playwright(Chromium): next build && next start, test/fixtures/content 사용
 ```
 
-e2e는 `test/fixtures/content/go`(승인된 문제 5개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
+e2e는 `PROLANG_CONTENT_DIR=test/fixtures/content`로 그 안의 `go/`(승인된 문제 5개 + 영어 번역, 일부러 넣은 candidate 2개)로 빌드한다.
 실행기를 쓰는 테스트는 컨텍스트마다 산출물(~73MB)을 새로 받는다.
 
 ## 구조와 규칙
 
-- **콘텐츠 번들** (`src/content/build.ts`, `scripts/build-content.ts`): `content/go`를 zod로 엄격하게 읽어
-  `src/generated/content-go.json`(git 제외) 하나로 만든다. 모르는 필드, `null` 배열, `type`과 맞지 않는 spec은 빌드 실패다.
+- **콘텐츠 번들** (`src/content/build.ts`, `scripts/build-content.ts`): `content/<언어>/`를 zod로 엄격하게 읽어
+  언어마다 `src/generated/content-<언어>.json`(git 제외) 하나로 만든다. 언어 목록은 `src/languages.ts`이고, 열린 언어의 폴더가 없으면 빌드 실패다. 모르는 필드, `null` 배열, `type`과 맞지 않는 spec은 빌드 실패다.
   - 싣는 코드 디렉터리는 `example/`, `code/`, `starter/`, `tests/`뿐이다. `solution/`, `wrong/`, `hidden/`, `fixed/`는 싣지 않는다.
   - 리뷰 문제는 요청, "무엇을 하나" 객관식, `code/`(AI가 짠 코드), `tests/`(학습자가 돌려 보는 보이는 테스트)를 보여 준다.
     조건 쓰기(`brief`)는 요청만 보여 준다. 형식은 `content/SCHEMA.md`.
   - 승인되지 않은 문제가 빠지면 커리큘럼에서도 그 자리가 빠지고, 카드가 빠진 회차와 회차가 없는 단원은 목록에서 사라진다.
-- **서버 전용**: 번들은 `src/content/server.ts`(`server-only`)로만 읽는다. 페이지가 문제를 `ProblemView`(`src/content/views.ts`)로
+- **서버 전용**: 번들은 `src/content/server.ts`(`server-only`, `getContent(lang)`)로만 읽는다. 페이지가 문제를 `ProblemView`(`src/content/views.ts`)로
   바꿔 클라이언트에 넘긴다. 리뷰 정답 키(`review.issues`)는 넘기지 않고, 제출하면 서버 액션 `gradeReview`가 판정과 함께 처음 돌려준다.
 - **리뷰 채점** (`src/review/`): 줄 위치로 겨냥한 issue를 정하고(`grade.ts`), AI에게 보낼 지시를 issue의 해설·지시 요점과 함께
   AI가 판정한다(`service.ts`). AI 채점을 못 쓰면(키 없음, 실패, 하루 한도) 줄 위치로만 채점하고 맞힌 줄은 `partial`이다.

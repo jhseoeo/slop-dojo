@@ -29,12 +29,12 @@ export default async function RoundPage({
   const { step } = await searchParams
   const resuming = typeof step === 'string'
   const user = await requirePageUser(`/learn/${unitId}/${roundId}${resuming ? `?step=${encodeURIComponent(step)}` : ''}`)
-  const found = findRound(unitId, roundId)
+  const found = findRound('go', unitId, roundId)
   if (!found) notFound()
   const { unit, round } = found
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('round')
-  const content = getContent()
+  const content = getContent('go')
   const db = getDb()
 
   // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
@@ -47,7 +47,7 @@ export default async function RoundPage({
   const ids = [...base, ...extras]
   const views = await Promise.all(
     ids.map((id) => {
-      const p = getProblem(id)
+      const p = getProblem('go', id)
       if (!p) throw new Error(`round ${unit.id}/${round.id} points to missing problem ${id}`)
       return toProblemView(p, locale)
     }),

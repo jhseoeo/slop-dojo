@@ -13,7 +13,7 @@ function badInput(): Error {
 
 function stepCount(unitId: unknown, roundId: unknown): number {
   if (typeof unitId !== 'string' || typeof roundId !== 'string') throw badInput()
-  const found = findRound(unitId, roundId)
+  const found = findRound('go', unitId, roundId)
   if (!found) throw badInput()
   const { round } = found
   return 1 + round.practice.length + round.assessment.length
@@ -22,7 +22,7 @@ function stepCount(unitId: unknown, roundId: unknown): number {
 // 스케줄러가 덧붙인 복습 단계까지 센다.
 async function stepCountWithExtras(userId: string, unitId: string, roundId: string): Promise<number> {
   const base = stepCount(unitId, roundId)
-  return base + (await storedRoundExtras(getDb(), userId, 'go', getContent(), unitId, roundId)).length
+  return base + (await storedRoundExtras(getDb(), userId, 'go', getContent('go'), unitId, roundId)).length
 }
 
 // 회차의 현재 단계(1부터). 학습 화면이 단계를 옮길 때마다 부른다.
@@ -43,7 +43,7 @@ export async function completeRoundAction(unitId: string, roundId: string): Prom
 // 숙련도 변화(SkillEvent)를 돌려준다.
 export async function recordAttemptAction(a: { problemId: string; result: 'correct' | 'wrong' }): Promise<SkillEvent[]> {
   const user = await requireUser()
-  const problem = typeof a?.problemId === 'string' ? getProblem(a.problemId) : undefined
+  const problem = typeof a?.problemId === 'string' ? getProblem('go', a.problemId) : undefined
   if (!problem || (problem.type !== 'quiz' && problem.type !== 'write')) throw badInput()
   if (a.result !== 'correct' && a.result !== 'wrong') throw badInput()
   return recordAndLearn(getDb(), user.id, 'go', problem, { result: a.result })
