@@ -6,7 +6,7 @@ test.use({ locale: 'ko-KR' })
 
 test('picker shows Go open and coming-soon languages that cannot be entered', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('새 언어는 읽기부터')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI 시대의 언어 공부는 쓰기보다 읽기다')
   const go = page.locator('[data-language="go"]')
   await expect(go).toHaveAttribute('data-status', 'open')
   await expect(go.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/learn/go')

@@ -17,16 +17,26 @@
     "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
   },
   "picker": {
-    "title": "Read a new language before you write it",
-    "intro": "With AI writing the code, you don't have to write a new language from scratch. You need to spot what's wrong in the code it hands you and say how to fix it. This is where you practice that.",
+    "title": "In the AI era, learn a language by reading it",
+    "intro": "You don't need 100% of a new language. Once you know how it works underneath, the line in AI code that misses your request stands out, and you can tell the AI how to fix it in one line. This is where you learn exactly that much, fast.",
     "soon": "Coming soon",
     "continue": "Continue: {language} {round}",
     "continueLabel": "Continue",
     "tracks": "Tracks",
     "progress": "{done} / {total} rounds",
     "start": "Not started",
-    "sampleNote": "The error is thrown away. If the query fails, rows is nil and the next line panics.",
-    "sampleCaption": "Find lines like this and mark them"
+    "sample": {
+      "caption": "One review problem",
+      "request": "Request",
+      "requestText": "Build a new list without the canceled orders, sorted by creation time. The list you get is used elsewhere too.",
+      "code": "Code the AI wrote",
+      "passed": "Tests pass",
+      "structure": "Underneath",
+      "structureName": "A slice is a window on an array",
+      "structureText": "<c>orders[:0]</c> makes a new window over the same array as orders, so append and the sort overwrite the caller's list.",
+      "instruction": "What you tell the AI",
+      "instructionText": "Put the result in a new slice, not <c>orders[:0]</c>. Right now it shares the array with orders and changes the caller's list."
+    }
   },
   "home": {
     "intro": "Going in order works best, but feel free to skip rounds you already know.",

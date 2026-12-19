@@ -1,37 +1,61 @@
+import type { ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { highlightGo } from '@/code/highlight'
 import { HeroSample } from './HeroSample'
 
-// 첫 화면 왼쪽: 무엇을 하는 곳인지 보여 주는 실제 슬롭 한 조각 (DESIGN.md Layout 홈). 홈과 로그인이 같이 쓴다.
-// 예시는 첫 트랙(Go)의 코드지만 문구는 언어를 전제하지 않는다.
-const SAMPLE = `func loadUsers(db *sql.DB) []User {
-	rows, _ := db.Query("SELECT id, name FROM users")
-	var users []User
-	for rows.Next() {
-		var u User
-		rows.Scan(&u.ID, &u.Name)
-		users = append(users, u)
+// 첫 화면 왼쪽: 이 사이트가 무엇을 연습시키는지 실제 리뷰 문제 하나로 보여 준다 (DESIGN.md Layout 홈). 홈과 로그인이 같이 쓴다.
+// 도구가 잡는 버그가 아니라 테스트는 통과하는데 요청과 다르게 동작하는 코드를 보여 준다.
+// 코드는 content/go/problems/review.slice-window.001의 activeOrders다.
+const SAMPLE = `func activeOrders(orders []Order) []Order {
+	active := orders[:0]
+	for _, o := range orders {
+		if !o.Canceled {
+			active = append(active, o)
+		}
 	}
-	return users
+	sort.Slice(active, func(i, j int) bool {
+		return active[i].CreatedAt < active[j].CreatedAt
+	})
+	return active
 }`
 const SAMPLE_LINE = 2
+
+const code = (chunks: ReactNode) => <code className="font-mono text-ink">{chunks}</code>
 
 export async function Hero() {
   const t = await getTranslations('picker')
   const tr = await getTranslations('review')
   const sample = await highlightGo(SAMPLE)
   return (
-    <section className="space-y-8">
+    <section className="space-y-10">
       <div className="space-y-4">
-        <h1 className="max-w-[18ch] text-display">{t('title')}</h1>
+        <h1 className="max-w-[16ch] text-display">{t('title')}</h1>
         <p className="max-w-prose text-graphite">{t('intro')}</p>
       </div>
-      <figure aria-label={t('sampleCaption')} className="space-y-3">
-        <HeroSample name="users.go" lines={sample} marked={SAMPLE_LINE} stamp={tr('note.caught')} />
-        <figcaption className="flex gap-3 text-sm">
-          <span className="shrink-0 font-mono text-graphite">users.go:{SAMPLE_LINE}</span>
-          <span>{t('sampleNote')}</span>
-        </figcaption>
+      <figure aria-label={t('sample.caption')} className="space-y-4">
+        <div className="space-y-1.5">
+          <p className="font-mono text-label-md text-graphite">{t('sample.request')}</p>
+          <p className="rounded-md bg-surface px-4 py-3">{t('sample.requestText')}</p>
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between">
+            <p className="font-mono text-label-md text-graphite">{t('sample.code')}</p>
+            <p className="font-mono text-label-md text-jade">{t('sample.passed')}</p>
+          </div>
+          <HeroSample name="orders.go" lines={sample} marked={SAMPLE_LINE} stamp={tr('note.caught')} />
+        </div>
+        <div className="grid grid-cols-2 gap-6 text-sm">
+          <div className="space-y-1.5">
+            <p className="font-mono text-label-md text-graphite">
+              {t('sample.structure')}: <span className="text-blue-pencil">{t('sample.structureName')}</span>
+            </p>
+            <p>{t.rich('sample.structureText', { c: code })}</p>
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-mono text-label-md text-graphite">{t('sample.instruction')}</p>
+            <p className="rounded-md border border-highlighter/40 px-3 py-2">{t.rich('sample.instructionText', { c: code })}</p>
+          </div>
+        </div>
       </figure>
     </section>
   )
