@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Markdown } from '@/markdown/Markdown'
 import type { LearnedEvent } from '@/mastery/learned'
+import { dexPath } from '@/paths'
+import { useLanguage } from './LanguageProvider'
 
 // 서버가 채점하는 단계(리뷰, 조건 쓰기)가 같이 쓰는 조각. 문구는 review 네임스페이스에 있다.
 
@@ -69,6 +71,7 @@ export function GradeAlerts({ failed, expiredNext }: { failed: boolean; expiredN
 // 이번 채점으로 도감이 바뀐 함정.
 export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
   const t = useTranslations('review')
+  const language = useLanguage()
   if (learned.length === 0) return null
   return (
     <div data-learned className="flex items-center gap-3 rounded-lg border border-jade bg-jade-tint px-4 py-3">
@@ -77,7 +80,7 @@ export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
           <li key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}</li>
         ))}
       </ul>
-      <Link href="/dex" className="text-sm underline">
+      <Link href={dexPath(language)} className="text-sm underline">
         {t('learned.open')}
       </Link>
     </div>

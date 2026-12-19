@@ -16,12 +16,19 @@
     "title": "Please use a desktop browser",
     "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
   },
+  "picker": {
+    "title": "Pick a Language",
+    "intro": "Practice reading and fixing code AI wrote in that language. Languages marked coming soon open one by one.",
+    "soon": "Coming soon",
+    "continue": "Continue: {language} · {round}"
+  },
   "home": {
     "intro": "Going in order works best, but feel free to skip rounds you already know.",
     "empty": "No rounds are published yet.",
     "title": "Units",
     "continue": "Continue: {round}",
-    "completed": "Done"
+    "completed": "Done",
+    "otherLanguages": "Other languages"
   },
   "round": {
     "done": "Round Complete",
@@ -62,10 +69,10 @@
     "rawOutput": "Program Output"
   },
   "runner": {
-    "preparing": "Downloading the Go environment {percent}%",
+    "preparing": "Downloading the {language} environment {percent}%",
     "retry": "Try Again",
     "errors": {
-      "download": "Could not download the Go environment. Check your network and try again.",
+      "download": "Could not download the {language} environment. Check your network and try again.",
       "buildTimeout": "Compiling took too long and was stopped. Try again.",
       "outOfMemory": "The compiler ran out of memory. Close other tabs and try again.",
       "internal": "Something went wrong in the runner. Reload the page and try again."
@@ -143,12 +150,12 @@
   },
   "dex": {
     "title": "Dex",
-    "intro": "Underlying structures and Go idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
+    "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
     "summary": "Caught {caught}/{total} · Mastered {mastered}",
     "locked": "Not caught yet",
     "mastered": "Mastered",
     "progressLabel": "Caught {count} of {needed}",
     "structure": "Structures",
-    "idiom": "Go idioms"
+    "idiom": "{language} idioms"
   }
 }

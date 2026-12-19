@@ -22,7 +22,7 @@ test('dark tokens', async ({ page }) => {
 })
 
 test('fonts', async ({ page }) => {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"IBM Plex Sans KR"/)
   const code = page.getByTestId('code-view').first().locator('code').first()
   expect(await code.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"IBM Plex Mono"/)
@@ -35,7 +35,7 @@ test('fonts', async ({ page }) => {
 })
 
 test('line states use the pen colors', async ({ page }) => {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   const marker = () => line(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
   expect(await marker()).toBe('rgb(255, 224, 102)')
@@ -45,7 +45,7 @@ test('line states use the pen colors', async ({ page }) => {
 })
 
 test('code line focus ring stays inside the line', async ({ page }) => {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   // 줄은 무엇을 하는 코드인지 고른 뒤에 버튼이 된다. 키보드로 골라야 뒤이은 focus()에 :focus-visible이 붙는다.
   await summary(page).getByRole('button', { name: /중첩 맵으로 돌려준다/ }).focus()
   await page.keyboard.press('Enter')
@@ -56,13 +56,13 @@ test('code line focus ring stays inside the line', async ({ page }) => {
 
 test('reduced motion turns off transitions too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/learn/go')
   const link = page.getByRole('link', { name: /맵/ }).first()
   expect(await link.evaluate((e) => getComputedStyle(e).transitionDuration)).toBe('0s')
 })
 
 test('utilities on a component class win (small remove button)', async ({ page }) => {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   await unlock(page)
   await line(page, 18).click()
   const remove = page.locator('[data-rail-item="18"]').getByRole('button', { name: '지우기' })

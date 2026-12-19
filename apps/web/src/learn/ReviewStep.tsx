@@ -13,6 +13,7 @@ import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './Grad
 import { MarkRail, type RailItem } from './MarkRail'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
+import { useLanguage } from './LanguageProvider'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
 const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-jade', partial: 'text-ink', wrong: 'text-red-pen', neutral: 'text-graphite' }
@@ -46,6 +47,7 @@ function ReviewFile({
 // AI에게 보낼 지시를 한 줄씩 쓴다(②). 보이는 테스트는 언제든 돌려 볼 수 있다(늘 통과한다).
 // ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
 export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'review' }> }) {
+  const language = useLanguage()
   const t = useTranslations('review')
   const [marks, setMarks] = useState<ReviewMark[]>([])
   const [result, setResult] = useState<ReviewGradeResult | null>(null)
@@ -95,7 +97,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       return
     }
     await grade(
-      () => gradeReview({ problemId: view.id, marks }),
+      () => gradeReview(language, { problemId: view.id, marks }),
       (r) => {
         setResult(r)
         report(summarizeMarks(r.marks, r.issues.length))

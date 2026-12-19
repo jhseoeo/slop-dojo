@@ -5,18 +5,18 @@ import { unlock } from './review-helpers'
 test.use({ locale: 'ko-KR' })
 
 test('current step is in the URL and survives a reload', async ({ page }) => {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '다음' }).click()
   await expect(page).toHaveURL(/\?step=2$/)
   await page.reload()
   await expect(page.getByText('2 / 5')).toBeVisible()
-  await page.goto('/learn/basics/maps?step=99')
+  await page.goto('/learn/go/basics/maps?step=99')
   await expect(page.getByText('1 / 5')).toBeVisible() // 범위 밖은 처음으로
 })
 
 test('moving to the next step scrolls to the top', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 })
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '다음' }).scrollIntoViewIfNeeded()
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
   await page.getByRole('button', { name: '다음' }).click()
@@ -25,7 +25,7 @@ test('moving to the next step scrolls to the top', async ({ page }) => {
 })
 
 test('review submit explains a missing reason instead of staying disabled', async ({ page }) => {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   await unlock(page)
   const step = page.locator('[data-step="review.nil-map-write.001"]')
   await step.locator('[data-line="18"]').click()
@@ -37,7 +37,7 @@ test('review submit explains a missing reason instead of staying disabled', asyn
 })
 
 test('review code lines are real buttons', async ({ page }) => {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   await unlock(page) // 줄은 무엇을 하는 코드인지 고른 뒤에 버튼이 된다
   const line = page.locator('[data-step="review.nil-map-write.001"] [data-line="18"]')
   expect(await line.evaluate((e) => e.tagName)).toBe('BUTTON')
@@ -47,7 +47,7 @@ test('review code lines are real buttons', async ({ page }) => {
 })
 
 test('code is excluded from automatic translation', async ({ page }) => {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   await expect(page.getByTestId('code-view').first()).toHaveAttribute('translate', 'no')
   await expect(page.getByTestId('expected-output')).toHaveAttribute('translate', 'no')
   await expect(page.locator('.markdown code').first()).toHaveAttribute('translate', 'no')

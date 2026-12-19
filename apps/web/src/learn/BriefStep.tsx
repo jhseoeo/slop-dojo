@@ -9,6 +9,7 @@ import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { useCombo } from './combo'
 import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
+import { useLanguage } from './LanguageProvider'
 
 const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-jade', partial: 'text-ink', missed: 'text-red-pen' }
 const VERDICT_BORDER: Record<BriefVerdict, string> = { covered: 'border-jade', partial: 'border-rule', missed: 'border-red-pen' }
@@ -16,6 +17,7 @@ const VERDICT_BORDER: Record<BriefVerdict, string> = { covered: 'border-jade', p
 // 조건 쓰기 (설계 구조·지시 4.2): 요청(과 읽기 전용 코드)을 보고, AI에게 맡기기 전에 꼭 적을 조건을 한 줄에 하나씩 쓴다.
 // 빈 칸은 보내지 않는다. 꼭 적어야 할 조건(정답 키)은 채점한 뒤에 서버가 보낸다.
 export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief' }> }) {
+  const language = useLanguage()
   const t = useTranslations('brief')
   const [lines, setLines] = useState<string[]>(() => Array.from({ length: view.maxLines }, () => ''))
   const [result, setResult] = useState<BriefGradeResult | null>(null)
@@ -35,7 +37,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
     }
     setShowEmpty(false)
     await grade(
-      () => gradeBrief({ problemId: view.id, lines: filled.map((i) => lines[i]!.trim()) }),
+      () => gradeBrief(language, { problemId: view.id, lines: filled.map((i) => lines[i]!.trim()) }),
       (r) => {
         setResult(r)
         // 대체 채점(한도·실패)은 채점하지 않았으므로 콤보에 넣지 않는다.

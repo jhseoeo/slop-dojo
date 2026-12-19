@@ -4,8 +4,8 @@ anonTest.use({ locale: 'ko-KR' })
 test.use({ locale: 'ko-KR' })
 
 anonTest('logged-out visit redirects to login with next', async ({ page }) => {
-  await page.goto('/learn/basics/maps')
-  await expect(page).toHaveURL(/\/login\?next=%2Flearn%2Fbasics%2Fmaps$/)
+  await page.goto('/learn/go/basics/maps')
+  await expect(page).toHaveURL(/\/login\?next=%2Flearn%2Fgo%2Fbasics%2Fmaps$/)
   await expect(page.getByRole('button', { name: 'GitHub로 계속하기' })).toBeVisible()
 })
 
@@ -15,9 +15,9 @@ anonTest('login page shows error message', async ({ page }) => {
 })
 
 anonTest('dev login enters the app and returns to next', async ({ page }) => {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '개발용 계정으로 로그인' }).click()
-  await expect(page).toHaveURL(/\/learn\/basics\/maps$/)
+  await expect(page).toHaveURL(/\/learn\/go\/basics\/maps$/)
 })
 
 test('logged-in user sees name and can log out', async ({ page }) => {

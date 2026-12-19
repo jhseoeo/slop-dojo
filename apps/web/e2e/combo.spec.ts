@@ -9,7 +9,7 @@ const quiz = (page: Page) => page.locator('[data-step="quiz.maps.001"]')
 const combo = (page: Page) => page.locator('[data-combo]')
 
 async function quizAnswer(page: Page, right: boolean) {
-  await page.goto('/learn/basics/maps?step=2')
+  await page.goto('/learn/go/basics/maps?step=2')
   await quiz(page)
     .getByRole('button', { name: right ? '3 0 true 0 false' : '2 0 false 0 false' })
     .click()
@@ -47,7 +47,7 @@ test('combo survives reload and partial keeps it', async ({ page }) => {
 })
 
 async function catchLine(page: Page) {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')

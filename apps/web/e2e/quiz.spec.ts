@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 test.use({ locale: 'ko-KR' })
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '다음' }).click() // 2 / 5: quiz.maps.001
   await expect(page.getByText('2 / 5')).toBeVisible()
 })

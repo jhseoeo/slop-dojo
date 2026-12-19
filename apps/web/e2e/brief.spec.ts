@@ -8,7 +8,7 @@ const lineInput = (page: Page, n: number) => step(page).getByLabel(`조건 ${n}`
 const ZERO_VALUE_EXPLANATION = '안쪽 맵을 만들지 않으면 nil 맵에 써서 panic이 난다.'
 
 async function open(page: Page) {
-  await page.goto('/learn/basics/maps?step=5')
+  await page.goto('/learn/go/basics/maps?step=5')
   await expect(page.getByText('5 / 5')).toBeVisible()
   await expect(step(page).getByRole('heading', { name: 'AI에게 맡기기 전에' })).toBeVisible()
 }

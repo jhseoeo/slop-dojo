@@ -10,7 +10,7 @@ const SOLUTION = readFileSync(`${FIXTURE}/solution/main.go`, 'utf8')
 const step = (page: Page) => page.locator('[data-step="write.maps.001"]')
 
 async function openWrite(page: Page) {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '다음' }).click()
   await page.getByRole('button', { name: '다음' }).click()
   await expect(page.getByText('3 / 5')).toBeVisible()
@@ -71,7 +71,7 @@ test('prepare failure shows retry and recovers', async ({ page, context }) => {
   const stdTarGz = (u: URL) => u.pathname.endsWith('/std.tar.gz')
   await context.route(stdTarGz, (r) => r.abort())
   await openWrite(page)
-  await expect(step(page).getByText('실행 환경을 받지 못했다')).toBeVisible({ timeout: 30_000 })
+  await expect(step(page).getByText('Go 실행 환경을 받지 못했다')).toBeVisible({ timeout: 30_000 })
   await context.unroute(stdTarGz)
   await step(page).getByRole('button', { name: '다시 시도' }).click()
   await step(page).getByRole('button', { name: '채점' }).click()

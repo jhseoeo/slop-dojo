@@ -5,7 +5,7 @@ test.each([
   [undefined, '/'],
   [null, '/'],
   ['', '/'],
-  ['/learn/basics/maps?step=2', '/learn/basics/maps?step=2'],
+  ['/learn/go/basics/maps?step=2', '/learn/go/basics/maps?step=2'],
   ['//evil.example', '/'],
   ['/\\evil.example', '/'],
   ['https://evil.example', '/'],

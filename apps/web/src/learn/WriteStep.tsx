@@ -12,6 +12,7 @@ import { useCombo } from './combo'
 import { ShownPanel, type Shown } from './OutcomePanel'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
+import { useLanguage } from './LanguageProvider'
 
 // CodeMirror 테마를 OS 색 설정에 맞춘다.
 function usePrefersDark(): boolean {
@@ -28,6 +29,7 @@ function usePrefersDark(): boolean {
 
 // 쓰기 문제: 브라우저에서 실행하고 숨긴 테스트로 채점한다 (설계 3.4, 4.3).
 export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write' }> }) {
+  const language = useLanguage()
   const t = useTranslations('write')
   const { runner, prepare } = useRunner()
   const [files, setFiles] = useState<SourceFile[]>(view.starter)
@@ -59,7 +61,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       // "테스트" 결과만 시도로 남긴다. 실행기 오류(받기 실패 등)는 남기지 않는다.
       if (tested && (r.kind === 'tested' || r.kind === 'compile-error')) {
         const result = r.kind === 'tested' && r.allPassed ? 'correct' : 'wrong'
-        recordAttemptAction({ problemId: view.id, result }).catch((e: unknown) => console.warn('attempt not saved', e))
+        recordAttemptAction({ language, problemId: view.id, result }).catch((e: unknown) => console.warn('attempt not saved', e))
       }
       if (r.kind === 'tested' && r.allPassed) {
         setExplain(true)

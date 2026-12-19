@@ -5,7 +5,7 @@ export const line = (page: Page, n: number) => step(page).locator(`[data-line="$
 export const summary = (page: Page) => step(page).locator('[data-summary]')
 
 export async function openReview(page: Page) {
-  await page.goto('/learn/basics/maps')
+  await page.goto('/learn/go/basics/maps')
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '다음' }).click()
   await expect(page.getByText('4 / 5')).toBeVisible()
 }

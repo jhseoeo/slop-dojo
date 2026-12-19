@@ -8,7 +8,7 @@ const item = (page: Page, n: number) => step(page).locator(`[data-rail-item="${n
 const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!
 
 async function open(page: Page) {
-  await page.goto('/learn/basics/maps?step=4')
+  await page.goto('/learn/go/basics/maps?step=4')
   await page.evaluate(() => document.fonts.ready)
   await unlock(page)
 }

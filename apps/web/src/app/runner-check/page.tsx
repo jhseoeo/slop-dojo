@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export default function RunnerCheckPage() {
   if (process.env.PROLANG_E2E !== '1') notFound()
   return (
-    <RunnerProvider>
+    <RunnerProvider language="go">
       <RunnerCheck />
     </RunnerProvider>
   )

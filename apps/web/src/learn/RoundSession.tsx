@@ -4,9 +4,11 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
+import { learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
 import { useCombo } from './combo'
+import { useLanguage } from './LanguageProvider'
 
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
 export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode; extra?: boolean }
@@ -31,6 +33,7 @@ export function RoundSession({
   const t = useTranslations()
   const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length + 1 ? initialStep - 1 : 0))
   const { prepare } = useRunner()
+  const language = useLanguage()
   const { combo } = useCombo()
   const hasWrite = steps.some((s) => s.type === 'write')
 
@@ -41,7 +44,7 @@ export function RoundSession({
 
   // 진도 저장 (웹 앱 2). 실패해도 학습은 막지 않는다.
   function save(to: number) {
-    const p = to < steps.length ? saveStepAction(unitId, roundId, to + 1) : completeRoundAction(unitId, roundId)
+    const p = to < steps.length ? saveStepAction(language, unitId, roundId, to + 1) : completeRoundAction(language, unitId, roundId)
     p.catch((e: unknown) => console.warn('progress not saved', e))
   }
 
@@ -82,7 +85,7 @@ export function RoundSession({
               {t('round.nextRound')}
             </Link>
           ) : (
-            <Link href="/" className="btn btn-primary inline-block">
+            <Link href={learnPath(language)} className="btn btn-primary inline-block">
               {t('round.backToList')}
             </Link>
           )}

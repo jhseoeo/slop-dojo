@@ -9,7 +9,7 @@ const card = (page: Page, id: string) => page.locator(`[data-pitfall="${id}"]`)
 test('new user sees every card locked', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: '도감' }).click()
-  await expect(page).toHaveURL(/\/dex$/)
+  await expect(page).toHaveURL(/\/dex\/go$/)
   await expect(page.getByRole('heading', { name: '도감', exact: true })).toBeVisible()
   await expect(page.locator('[data-pitfall]')).toHaveCount(3)
   await expect(page.locator('[data-pitfall][data-state="locked"]')).toHaveCount(3)

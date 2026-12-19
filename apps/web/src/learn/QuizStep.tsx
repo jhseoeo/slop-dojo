@@ -8,16 +8,18 @@ import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
 import { useCombo } from './combo'
+import { useLanguage } from './LanguageProvider'
 
 // 출력 예측 퀴즈. 한 번 고르면 잠그고 정답·해설을 보여 준다.
 export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }> }) {
+  const language = useLanguage()
   const t = useTranslations('quiz')
   const [picked, setPicked] = useState<number | null>(null)
   const { report } = useCombo()
   function pick(i: number) {
     setPicked(i)
     report(i === view.answer ? 'correct' : 'wrong')
-    recordAttemptAction({ problemId: view.id, result: i === view.answer ? 'correct' : 'wrong' }).catch((e: unknown) =>
+    recordAttemptAction({ language, problemId: view.id, result: i === view.answer ? 'correct' : 'wrong' }).catch((e: unknown) =>
       console.warn('attempt not saved', e),
     )
   }

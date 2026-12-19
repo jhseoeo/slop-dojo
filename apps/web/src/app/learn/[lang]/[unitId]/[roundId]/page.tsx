@@ -8,6 +8,7 @@ import { pickText } from '@/content/text'
 import { toProblemView, type ProblemView } from '@/content/views'
 import { getDb } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
+import { requireOpenLanguage } from '@/language-param'
 import { BriefStep } from '@/learn/BriefStep'
 import { CardStep } from '@/learn/CardStep'
 import { QuizStep } from '@/learn/QuizStep'
@@ -17,37 +18,39 @@ import { RoundSession, type RoundStep } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { getLearnedConcepts, openRoundExtras } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
+import { roundPath } from '@/paths'
 
 export default async function RoundPage({
   params,
   searchParams,
 }: {
-  params: Promise<{ unitId: string; roundId: string }>
+  params: Promise<{ lang: string; unitId: string; roundId: string }>
   searchParams: Promise<{ step?: string | string[] }>
 }) {
-  const { unitId, roundId } = await params
+  const { lang, unitId, roundId } = await params
+  const language = requireOpenLanguage(lang)
   const { step } = await searchParams
   const resuming = typeof step === 'string'
-  const user = await requirePageUser(`/learn/${unitId}/${roundId}${resuming ? `?step=${encodeURIComponent(step)}` : ''}`)
-  const found = findRound('go', unitId, roundId)
+  const user = await requirePageUser(roundPath(language, unitId, roundId, resuming ? step : undefined))
+  const found = findRound(language, unitId, roundId)
   if (!found) notFound()
   const { unit, round } = found
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('round')
-  const content = getContent('go')
+  const content = getContent(language)
   const db = getDb()
 
   // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
-  const learned = await getLearnedConcepts(db, user.id, 'go', content, round)
-  const extras = await openRoundExtras(db, user.id, 'go', content, unit.id, round, { resuming, learned, now: new Date() })
-  const missing = missingPrereqs('go', content, round, learned)
+  const learned = await getLearnedConcepts(db, user.id, language, content, round)
+  const extras = await openRoundExtras(db, user.id, language, content, unit.id, round, { resuming, learned, now: new Date() })
+  const missing = missingPrereqs(language, content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
   const base = [round.card, ...round.practice, ...round.assessment]
   const ids = [...base, ...extras]
   const views = await Promise.all(
     ids.map((id) => {
-      const p = getProblem('go', id)
+      const p = getProblem(language, id)
       if (!p) throw new Error(`round ${unit.id}/${round.id} points to missing problem ${id}`)
       return toProblemView(p, locale)
     }),
@@ -82,7 +85,7 @@ export default async function RoundPage({
         unitId={unit.id}
         roundId={round.id}
         steps={steps}
-        next={nr ? `/learn/${nr.unitId}/${nr.roundId}` : null}
+        next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
         initialStep={Number(typeof step === 'string' ? step : 1)}
       />
     </div>

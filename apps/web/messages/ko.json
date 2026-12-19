@@ -16,12 +16,19 @@
     "title": "데스크톱에서 이용해 주세요",
     "body": "코드를 읽고 고치는 서비스라 넓은 화면이 필요하다. 창을 넓히거나 컴퓨터로 접속하자."
   },
+  "picker": {
+    "title": "어떤 언어를 읽을까",
+    "intro": "AI가 그 언어로 짠 코드를 읽고 고치는 연습을 한다. 준비 중인 언어는 차례로 연다.",
+    "soon": "준비 중",
+    "continue": "이어서 하기: {language} · {round}"
+  },
   "home": {
     "intro": "순서대로 풀면 좋지만, 이미 아는 회차는 건너뛰어도 된다.",
     "empty": "아직 공개된 회차가 없다.",
     "title": "학습 단원",
     "continue": "이어서 하기: {round}",
-    "completed": "완료"
+    "completed": "완료",
+    "otherLanguages": "다른 언어"
   },
   "round": {
     "done": "회차를 마쳤다",
@@ -62,10 +69,10 @@
     "rawOutput": "실행 출력"
   },
   "runner": {
-    "preparing": "Go 실행 환경을 받는 중 {percent}%",
+    "preparing": "{language} 실행 환경을 받는 중 {percent}%",
     "retry": "다시 시도",
     "errors": {
-      "download": "실행 환경을 받지 못했다. 네트워크를 확인하고 다시 시도하자.",
+      "download": "{language} 실행 환경을 받지 못했다. 네트워크를 확인하고 다시 시도하자.",
       "buildTimeout": "컴파일이 너무 오래 걸려 멈췄다. 다시 시도하자.",
       "outOfMemory": "컴파일러가 메모리 부족으로 멈췄다. 다른 탭을 닫고 다시 시도하자.",
       "internal": "실행기에 문제가 생겼다. 새로고침하고 다시 시도하자."
@@ -143,12 +150,12 @@
   },
   "dex": {
     "title": "도감",
-    "intro": "AI가 짠 코드에서 자주 나오는 밑구조와 Go 관례다. 리뷰나 조건 쓰기에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
+    "intro": "AI가 짠 코드에서 자주 나오는 밑구조와 {language} 관례다. 리뷰나 조건 쓰기에서 잡으면 카드가 열리고, 서로 다른 문제에서 날을 달리해 {needed}번 잡으면 마스터다.",
     "summary": "잡은 항목 {caught}/{total} · 마스터 {mastered}",
     "locked": "아직 못 잡았다",
     "mastered": "마스터",
     "progressLabel": "{needed}번 중 {count}번 잡음",
     "structure": "밑구조",
-    "idiom": "Go 관례"
+    "idiom": "{language} 관례"
   }
 }
