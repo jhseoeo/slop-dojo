@@ -63,7 +63,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
       <RequestPanel request={view.request} />
       <div className="space-y-1">
         <h2 className="text-headline-md">{t('title')}</h2>
-        <p className="text-sm text-graphite">{t('howTo', { max: view.maxLines })}</p>
+        <p className="text-sm text-graphite">{t('howTo')}</p>
       </div>
       <ol className="space-y-2">
         {shown.map((i) => (

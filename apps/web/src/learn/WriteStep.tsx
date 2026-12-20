@@ -1,6 +1,7 @@
 'use client'
 
 import { go } from '@codemirror/lang-go'
+import { editorHighlight } from '@/code/editorTheme'
 import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/go-runner'
 import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
@@ -71,27 +72,32 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
     <Workspace
       code={
         <div translate="no" className="overflow-hidden rounded-md border border-rule bg-screen">
-          <div className="flex border-b border-rule text-code-sm">
-            {files.map((f, i) => (
-              <button
-                key={f.name}
-                type="button"
-                aria-pressed={i === active}
-                onClick={() => setActive(i)}
-                className="px-3 py-1.5 font-mono text-graphite aria-pressed:bg-surface aria-pressed:text-ink"
-              >
-                {f.name}
-              </button>
-            ))}
-          </div>
+          {/* 파일이 하나면 읽기 화면의 코드 패널과 같은 파일 이름 줄, 여럿일 때만 탭 */}
+          {files.length === 1 ? (
+            <p className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{files[0]!.name}</p>
+          ) : (
+            <div className="flex border-b border-rule text-code-sm">
+              {files.map((f, i) => (
+                <button
+                  key={f.name}
+                  type="button"
+                  aria-pressed={i === active}
+                  onClick={() => setActive(i)}
+                  className="px-3 py-1.5 font-mono text-graphite aria-pressed:bg-surface aria-pressed:text-ink"
+                >
+                  {f.name}
+                </button>
+              ))}
+            </div>
+          )}
           {file && (
             <CodeMirror
               value={file.content}
               onChange={(content) => setFiles((fs) => fs.map((f, i) => (i === active ? { ...f, content } : f)))}
-              extensions={[go()]}
-              theme="dark"
+              extensions={[go(), editorHighlight]}
+              theme="none"
               // 괄호 자동 닫기와 자동 완성은 끈다: 학습자가 친 그대로 들어가야 한다.
-              basicSetup={{ closeBrackets: false, autocompletion: false }}
+              basicSetup={{ closeBrackets: false, autocompletion: false, foldGutter: false, syntaxHighlighting: false }}
               minHeight="24rem"
               className="cm-night text-sm"
             />

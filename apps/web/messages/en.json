@@ -10,7 +10,7 @@
     "localeSwitcher": "Language",
     "skipToMain": "Skip to main content",
     "logout": "Log out",
-    "dex": "Dex"
+    "dex": "Field guide"
   },
   "desktopOnly": {
     "title": "This needs a desktop browser",
@@ -50,7 +50,7 @@
     "prereqHint": "Good to see first:",
     "combo": "Streak {n}",
     "breadcrumb": "Lesson location",
-    "openDex": "Open dex",
+    "openDex": "Open field guide",
     "stepType": {
       "card": "Explanation",
       "quiz": "Predict the output",
@@ -113,7 +113,7 @@
       "question": "What does this code do?"
     },
     "counts": {
-      "mismatch": "{n, plural, one {One thing misses the request} other {# things miss the request}}",
+      "mismatch": "{n, plural, one {One spot misses the request} other {# spots miss the request}}",
       "practice": "{n, plural, one {one more worth fixing} other {# more worth fixing}}",
       "both": "{mismatch}, {practice}"
     },
@@ -139,9 +139,9 @@
     "sessionExpired": "Your session has ended. Please log in again.",
     "login": "Log in",
     "learned": {
-      "first": "{name} is in your dex now",
+      "first": "{name} is in your field guide now",
       "mastered": "You've mastered {name}",
-      "open": "Open dex"
+      "open": "Open field guide"
     },
     "note": {
       "caught": "Caught",
@@ -153,7 +153,7 @@
   },
   "brief": {
     "title": "Before you hand it to the AI",
-    "howTo": "Write the conditions you must state when handing this request to an AI, one per box. Filling a box opens the next, up to {max}.",
+    "howTo": "Write the conditions you must state when handing this request to an AI, one per box.",
     "lineLabel": "Condition {n}",
     "placeholder": "e.g. When a key repeats, keep the last value",
     "submit": "Submit",
@@ -178,7 +178,7 @@
     "error": "Could not log in. Please try again."
   },
   "dex": {
-    "title": "Dex",
+    "title": "field guide",
     "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
     "summary": "Caught {caught}/{total}, mastered {mastered}",
     "mastered": "Mastered",

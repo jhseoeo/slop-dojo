@@ -16,6 +16,9 @@ importers:
       '@codemirror/lang-go':
         specifier: 6.0.1
         version: 6.0.1
+      '@codemirror/language':
+        specifier: 6.13.1
+        version: 6.13.1
       '@electric-sql/pglite':
         specifier: 0.6.3
         version: 0.6.3
@@ -25,6 +28,9 @@ importers:
       '@fontsource/ibm-plex-sans-kr':
         specifier: 5.3.1
         version: 5.3.1
+      '@lezer/highlight':
+        specifier: 1.2.5
+        version: 1.2.5
       '@prolang/go-runner':
         specifier: workspace:*
         version: link:../../packages/go-runner

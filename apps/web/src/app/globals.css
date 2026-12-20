@@ -415,6 +415,24 @@
   .cm-night .cm-activeLineGutter {
     background: color-mix(in oklab, var(--c-surface) 60%, transparent) !important;
   }
+  /* 테마는 "none"이다. 문법 색은 editorTheme.ts(github-dark와 같은 색), 나머지는 여기서 */
+  .cm-night .cm-content {
+    color: var(--c-ink);
+    caret-color: var(--c-highlighter);
+  }
+  .cm-night .cm-cursor {
+    border-left-color: var(--c-highlighter) !important;
+  }
+  .cm-night .cm-selectionBackground,
+  .cm-night .cm-focused .cm-selectionBackground {
+    background: var(--c-highlighter-tint) !important;
+  }
+  .cm-night .cm-lineNumbers .cm-gutterElement {
+    padding: 0 0.75rem 0 1rem !important;
+  }
+  .cm-night .cm-focused {
+    outline: none;
+  }
 }
 
 @layer components {
