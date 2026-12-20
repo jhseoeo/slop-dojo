@@ -23,6 +23,11 @@ export async function highlightGo(code: string): Promise<HighlightedLine[]> {
   const src = code.endsWith('\n') ? code.slice(0, -1) : code
   const { tokens } = h.codeToTokens(src, { lang: 'go', themes: { light: 'github-light', dark: 'github-dark' } })
   return tokens.map((line) => ({
-    tokens: line.map((t) => ({ content: t.content, ...(t.htmlStyle ? { style: t.htmlStyle as Record<string, string> } : {}) })),
+    tokens: line.map((t) => ({ content: t.content, ...(t.htmlStyle ? { style: darkFix(t.htmlStyle as Record<string, string>) } : {}) })),
   }))
+}
+
+// github-dark의 주석 색(#6A737D)은 코드 바탕(--c-screen)에서 대비가 3.4:1이라 읽기 어렵다. 4.5:1을 넘는 회색으로 바꾼다.
+function darkFix(style: Record<string, string>): Record<string, string> {
+  return style['--shiki-dark']?.toUpperCase() === '#6A737D' ? { ...style, '--shiki-dark': '#8B949E' } : style
 }

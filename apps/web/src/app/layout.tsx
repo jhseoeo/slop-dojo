@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="max-lg:hidden">
             <a
               href="#main"
-              className="sr-only rounded-sm bg-highlighter px-3 py-2 text-on-highlighter focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+              className="absolute top-2 left-2 z-50 -translate-y-16 rounded-sm bg-highlighter px-3 py-2 text-on-highlighter focus:translate-y-0"
             >
               {tc('skipToMain')}
             </a>

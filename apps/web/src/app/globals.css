@@ -86,6 +86,10 @@
   h3 {
     text-wrap: balance;
   }
+  p,
+  li {
+    text-wrap: pretty;
+  }
   ::selection {
     background: var(--c-highlighter-tint);
   }

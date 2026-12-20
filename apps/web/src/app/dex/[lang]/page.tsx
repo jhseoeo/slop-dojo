@@ -35,7 +35,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
         <h1 className="text-headline-lg">
           {name} {t('title')}
         </h1>
-        <p className="max-w-prose text-graphite">{t('intro', { language: name, needed: MASTERY.needed })}</p>
+        <p className="max-w-[60ch] text-graphite">{t('intro', { language: name, needed: MASTERY.needed })}</p>
         <p className="text-graphite tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
       </header>
       {(['structure', 'idiom'] as const).map((kind) => {
