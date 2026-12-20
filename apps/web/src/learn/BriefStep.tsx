@@ -64,7 +64,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
       <ol className="space-y-2">
         {lines.map((l, i) => (
           <li key={i} className="flex items-center gap-3">
-            <label htmlFor={inputId(i)} className="w-12 shrink-0 font-mono text-label-md text-graphite">
+            <label htmlFor={inputId(i)} className="w-12 shrink-0 text-label-md text-graphite">
               {t('lineLabel', { n: i + 1 })}
             </label>
             <input

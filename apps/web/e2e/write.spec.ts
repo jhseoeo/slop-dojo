@@ -39,7 +39,7 @@ test('solution passes and reveals the explanation', async ({ page }) => {
   await setCode(page, SOLUTION)
   await step(page).getByRole('button', { name: '채점' }).click()
   await expect(step(page).locator('[data-status="pass"]')).toHaveCount(3)
-  await expect(step(page).getByText('모든 테스트를 통과했다')).toBeVisible()
+  await expect(step(page).getByText('테스트를 모두 통과했어요')).toBeVisible()
   await expect(step(page).getByText('흔한 오답 두 가지')).toBeVisible()
 })
 
@@ -60,7 +60,7 @@ test('infinite loop times out and can rerun', async ({ page }) => {
   await openWrite(page)
   await setCode(page, STARTER.replace('func main() {', 'func main() {\n\tfor {\n\t}'))
   await step(page).getByRole('button', { name: '실행' }).click()
-  await expect(step(page).getByText('5초 안에 끝나지 않아 멈췄다')).toBeVisible({ timeout: 30_000 })
+  await expect(step(page).getByText('5초 안에 끝나지 않아 멈췄어요')).toBeVisible({ timeout: 30_000 })
   await setCode(page, STARTER)
   await step(page).getByRole('button', { name: '실행' }).click()
   await expect(step(page).getByTestId('stdout')).toHaveText('map[]\n')
@@ -71,7 +71,7 @@ test('prepare failure shows retry and recovers', async ({ page, context }) => {
   const stdTarGz = (u: URL) => u.pathname.endsWith('/std.tar.gz')
   await context.route(stdTarGz, (r) => r.abort())
   await openWrite(page)
-  await expect(step(page).getByText('Go 실행 환경을 받지 못했다')).toBeVisible({ timeout: 30_000 })
+  await expect(step(page).getByText('Go 실행 환경을 받지 못했어요')).toBeVisible({ timeout: 30_000 })
   await context.unroute(stdTarGz)
   await step(page).getByRole('button', { name: '다시 시도' }).click()
   await step(page).getByRole('button', { name: '채점' }).click()
@@ -81,7 +81,7 @@ test('prepare failure shows retry and recovers', async ({ page, context }) => {
 test('reset restores the starter', async ({ page }) => {
   await openWrite(page)
   await setCode(page, 'package main\n')
-  await step(page).getByRole('button', { name: '처음 코드로' }).click()
+  await step(page).getByRole('button', { name: '코드 초기화' }).click()
   await expect.poll(() => editorText(page)).toBe(STARTER) // 끝 줄바꿈 뒤의 빈 줄도 편집기 한 줄이다
 })
 

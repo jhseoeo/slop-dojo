@@ -13,7 +13,7 @@ export async function Header() {
       <Link href="/" className="rounded-sm">
         <Wordmark label={t('appName')} />
       </Link>
-      <div className="flex items-center gap-5 font-mono text-label-md">
+      <div className="flex items-center gap-5 text-label-md">
         {user && (
           <Link href="/dex" className="text-graphite hover:text-ink">
             {t('dex')}

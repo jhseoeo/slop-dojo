@@ -13,7 +13,7 @@ test('picker shows Go open and coming-soon languages that cannot be entered', as
   const python = page.locator('[data-language="python"]')
   await expect(python).toHaveAttribute('data-status', 'soon')
   await expect(python).toContainText('python')
-  await expect(python).toContainText('준비 중')
+  await expect(page.locator('[data-soon]')).toContainText('준비 중')
   await expect(python.getByRole('link')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /이어서 하기/ })).toHaveCount(0) // 새 사용자
   await go.getByRole('link').click()
@@ -52,4 +52,15 @@ test('/dex redirects to the Go dex', async ({ page }) => {
 anonTest('old round URL keeps working through login', async ({ page }) => {
   await page.goto('/learn/basics/maps')
   await expect(page).toHaveURL(/\/login\?next=%2Flearn%2Fgo%2Fbasics%2Fmaps$/)
+})
+
+anonTest('landing sample: a wrong line says so, the right line opens the structure and the instruction', async ({ page }) => {
+  await page.goto('/login')
+  const sample = page.locator('[data-hero-sample]')
+  await sample.locator('[data-line="3"]').click()
+  await expect(sample.getByText('이 줄은 아니에요')).toBeVisible()
+  await sample.locator('[data-line="2"]').click()
+  await expect(sample.getByText('잡았다')).toBeVisible()
+  await expect(sample.getByText('슬라이스는 배열 위의 창')).toBeVisible()
+  await expect(sample.getByText('이 줄은 아니에요')).toHaveCount(0)
 })

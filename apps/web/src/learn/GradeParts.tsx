@@ -15,7 +15,7 @@ export function RequestPanel({ request }: { request: string }) {
   const t = useTranslations('review')
   return (
     <div data-request className="space-y-1 rounded-md border border-rule bg-surface p-4">
-      <p className="font-mono text-label-md text-graphite">{t('request')}</p>
+      <p className="text-label-md text-graphite">{t('request')}</p>
       <Markdown source={request} />
     </div>
   )

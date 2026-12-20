@@ -40,7 +40,7 @@ test('submit asks for every missing reason', async ({ page }) => {
   await step(page).getByLabel('main.go:18').fill('nil 맵')
   await step(page).getByRole('button', { name: '제출' }).click()
   await expect(step(page).getByLabel('main.go:16')).toBeFocused()
-  await expect(step(page).getByText('AI에게 보낼 지시를 한 줄 써 주자')).toHaveCount(1)
+  await expect(step(page).getByText('AI에게 보낼 지시를 한 줄 써 주세요')).toHaveCount(1)
   await step(page).getByLabel('main.go:16').fill('여기도')
   await step(page).getByRole('button', { name: '제출' }).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')

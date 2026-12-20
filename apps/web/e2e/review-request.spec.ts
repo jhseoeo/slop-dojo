@@ -25,7 +25,7 @@ test('shows the request and counts', async ({ page }) => {
 
 test('lines are locked until the summary is answered', async ({ page }) => {
   await open(page)
-  await expect(step(page).getByText('먼저 무엇을 하는 코드인지 고르자')).toBeVisible()
+  await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toBeVisible()
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'none')
   await expect(step(page).getByLabel('main.go:18')).toHaveCount(0)
@@ -36,7 +36,7 @@ test('lines are locked until the summary is answered', async ({ page }) => {
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'answer')
   await expect(summary(page).getByText('틀렸다')).toBeVisible()
   await expect(summary(page).getByText('countActions는 사용자와 동작을 키로 하는 중첩 맵에')).toBeVisible()
-  await expect(step(page).getByText('먼저 무엇을 하는 코드인지 고르자')).toHaveCount(0)
+  await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toHaveCount(0)
 
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'selected')
@@ -50,7 +50,7 @@ test('reload locks the lines again', async ({ page }) => {
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'correct')
   await page.reload()
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'none')
-  await expect(step(page).getByText('먼저 무엇을 하는 코드인지 고르자')).toBeVisible()
+  await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toBeVisible()
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'none')
 })
@@ -70,13 +70,13 @@ test('visible tests pass', async ({ page }) => {
   // 실행기(Go 툴체인)를 내려받으므로 오래 걸린다.
   test.setTimeout(240_000)
   await open(page)
-  await step(page).getByRole('button', { name: '보이는 테스트 실행' }).click()
+  await step(page).getByRole('button', { name: '예제 테스트 실행' }).click()
   const results = step(page).locator('[data-test-result]')
   await expect(results.first()).toBeVisible({ timeout: 200_000 })
   await expect(results).toHaveCount(1)
   await expect(results.filter({ hasNot: page.locator('[data-status="pass"]') })).toHaveCount(0)
   await expect(step(page).getByText('TestCountActionsEmpty')).toBeVisible()
-  await expect(step(page).getByText('모든 테스트를 통과했다')).toBeVisible()
+  await expect(step(page).getByText('테스트를 모두 통과했어요')).toBeVisible()
 })
 
 test('answer key is not in the page', async ({ page }) => {

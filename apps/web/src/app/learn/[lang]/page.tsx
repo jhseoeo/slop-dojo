@@ -30,20 +30,18 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
     <PageFrame narrow>
       <div className="space-y-10">
         <header className="space-y-3">
-          <nav className="flex items-baseline gap-2 font-mono text-label-md text-graphite">
+          <nav className="flex items-baseline gap-2 text-label-md text-graphite">
             <Link href="/" className="hover:text-ink">
               {t('otherLanguages')}
             </Link>
             <span aria-hidden>/</span>
           </nav>
-          <h1 className="text-headline-lg">
-            <span aria-label={languageName(language)}>{language}</span>
-          </h1>
+          <h1 className="text-headline-lg">{languageName(language)}</h1>
           <p className="max-w-prose text-graphite">{t('intro')}</p>
         </header>
         {target && targetRound && (
-          <Link href={target.href} className="btn btn-primary w-full justify-start py-3">
-            <span>{t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}</span>
+          <Link href={target.href} className="btn btn-primary">
+            {t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}
           </Link>
         )}
         {curriculum.units.length === 0 && <p>{t('empty')}</p>}
@@ -63,9 +61,8 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
                     >
                       <span className="w-8 shrink-0 text-right font-mono text-label-md text-graphite tabular-nums">{++n}</span>
                       <span className="min-w-0 flex-1">{roundLabel(r, concepts, locale)}</span>
-                      {key === targetKey && !isDone && <span className="font-mono text-label-md text-highlighter">{t('upNext')}</span>}
                       {isDone && (
-                        <span role="img" aria-label={t('completed')} className="font-mono text-label-md text-jade">
+                        <span role="img" aria-label={t('completed')} className="text-label-md text-jade">
                           {t('completed')}
                         </span>
                       )}

@@ -25,7 +25,7 @@ test('the answer key is not in the page before grading', async ({ page }) => {
 test('empty submit asks for at least one line', async ({ page }) => {
   await open(page)
   await step(page).getByRole('button', { name: '제출' }).click()
-  await expect(step(page).getByRole('alert')).toHaveText('조건을 한 줄 이상 쓰자')
+  await expect(step(page).getByRole('alert')).toHaveText('조건을 한 줄 이상 써 주세요')
   await expect(lineInput(page, 1)).toBeFocused()
   await expect(step(page).locator('[data-condition]')).toHaveCount(0)
 })
@@ -60,6 +60,6 @@ test('a missed condition is marked missed', async ({ page }) => {
 test('finishing the brief step finishes the round', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\?step=6$/)
 })

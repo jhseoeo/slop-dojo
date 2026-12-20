@@ -39,7 +39,7 @@ function ReviewFile({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-x-5 gap-y-2">
       <span aria-hidden />
-      <p className="font-mono text-label-md text-graphite">{heading}</p>
+      <p className="text-label-md text-graphite">{heading}</p>
       <CodeView ref={ref} file={file} {...code} />
       {items.length > 0 ? (
         <MarkRail code={ref} items={items} />
@@ -192,12 +192,12 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       <RequestPanel request={view.request} />
       <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
       <div className="space-y-1">
-        <p data-counts className="font-mono text-headline-md">
+        <p data-counts className="text-headline-md tabular-nums">
           {view.counts.practice > 0
             ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
             : t('counts.mismatch', { n: view.counts.mismatch })}
         </p>
-        <p className="text-sm text-graphite">{unlocked ? t('howTo', { max: MAX_MARKS }) : t('summary.locked')}</p>
+        {unlocked && <p className="text-sm text-graphite">{t('howTo', { max: MAX_MARKS })}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {!result && (

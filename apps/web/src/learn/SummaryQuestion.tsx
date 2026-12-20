@@ -20,7 +20,7 @@ export function SummaryQuestion({
   const t = useTranslations('review')
   return (
     <div data-summary className="space-y-3">
-      <p className="font-mono text-headline-md">{t('summary.question')}</p>
+      <p className="text-headline-md">{t('summary.question')}</p>
       <div className="space-y-2">
         {summary.choices.map((c, i) => (
           <ChoiceButton

@@ -15,7 +15,7 @@ export async function CardStep({ view }: { view: Extract<ProblemView, { type: 'c
     >
       <Markdown source={view.prompt} />
       <div>
-        <p className="mb-1 font-mono text-label-md text-graphite">{t('output')}</p>
+        <p className="mb-1 text-label-md text-graphite">{t('output')}</p>
         <pre data-testid="expected-output" translate="no" className="output">
           {view.expectedOutput}
         </pre>

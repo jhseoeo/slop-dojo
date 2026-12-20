@@ -60,7 +60,7 @@ export default async function RoundPage({
 
   const heading = (
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
-      <nav aria-label={t('breadcrumb')} className="flex min-w-0 items-baseline gap-2 font-mono text-label-md text-graphite">
+      <nav aria-label={t('breadcrumb')} className="flex min-w-0 items-baseline gap-2 text-label-md text-graphite">
         <Link href={learnPath(language)} className="hover:text-ink">
           {language}
         </Link>

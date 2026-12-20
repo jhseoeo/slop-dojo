@@ -11,7 +11,7 @@ anonTest('logged-out visit redirects to login with next', async ({ page }) => {
 
 anonTest('login page shows error message', async ({ page }) => {
   await page.goto('/login?error=access_denied')
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('로그인하지 못했다')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('로그인하지 못했어요')
 })
 
 anonTest('dev login enters the app and returns to next', async ({ page }) => {

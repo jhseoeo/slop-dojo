@@ -8,54 +8,54 @@
       "en": "English"
     },
     "localeSwitcher": "Language",
-    "skipToMain": "Skip to Main Content",
-    "logout": "Log Out",
+    "skipToMain": "Skip to main content",
+    "logout": "Log out",
     "dex": "Dex"
   },
   "desktopOnly": {
-    "title": "Please use a desktop browser",
+    "title": "This needs a desktop browser",
     "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
   },
   "picker": {
-    "title": "In the AI era, learn a language by reading it",
-    "intro": "You don't need 100% of a new language. Once you know how it works underneath, the line in AI code that misses your request stands out, and you can tell the AI how to fix it in one line. This is where you learn exactly that much, fast.",
+    "title": "Learn a new language by reading the code AI writes in it",
+    "intro": "You don't need all of a new language. Learn how it works underneath and the line in AI code that misses your request stands out. Then you can tell the AI how to fix it in one line.",
     "soon": "Coming soon",
     "continue": "Continue: {language} {round}",
-    "continueLabel": "Continue",
-    "tracks": "Tracks",
-    "progress": "{done} / {total} rounds",
-    "start": "Not started",
+    "progress": "{done} of {total} lessons",
+    "start": "{total} lessons",
     "sample": {
       "caption": "One review problem",
-      "request": "Request",
+      "request": "What you asked the AI",
       "requestText": "Build a new list without the canceled orders, sorted by creation time. The list you get is used elsewhere too.",
-      "code": "Code the AI wrote",
-      "passed": "Tests pass",
+      "passed": "The tests pass.",
       "structure": "Underneath",
       "structureName": "A slice is a window on an array",
       "structureText": "<c>orders[:0]</c> makes a new window over the same array as orders, so append and the sort overwrite the caller's list.",
       "instruction": "What you tell the AI",
-      "instructionText": "Put the result in a new slice, not <c>orders[:0]</c>. Right now it shares the array with orders and changes the caller's list."
-    }
+      "instructionText": "Put the result in a new slice, not <c>orders[:0]</c>. Right now it shares the array with orders and changes the caller's list.",
+      "ask": "One line still misses the request. Click it in the code.",
+      "notThis": "Not this one",
+      "reveal": "Show the answer"
+    },
+    "begin": "Start {language}"
   },
   "home": {
-    "intro": "Going in order works best, but feel free to skip rounds you already know.",
-    "empty": "No rounds are published yet.",
+    "intro": "Going in order works best. Skip lessons you already know.",
+    "empty": "No lessons are published yet.",
     "title": "Units",
     "continue": "Continue: {round}",
     "completed": "Done",
-    "otherLanguages": "Other languages",
-    "upNext": "Up next"
+    "otherLanguages": "Languages"
   },
   "round": {
-    "done": "Round Complete",
-    "nextRound": "Next Round",
-    "backToList": "Back to Units",
+    "done": "Lesson done",
+    "nextRound": "Next lesson",
+    "backToList": "Back to units",
     "review": "Recap",
-    "prereqHint": "Good to learn first:",
+    "prereqHint": "Good to see first:",
     "combo": "Combo ×{n}",
-    "breadcrumb": "Round location",
-    "doneBody": "You went through all {n} steps. Pitfalls you caught go into the dex; catch them again on other days to master them.",
+    "breadcrumb": "Lesson location",
+    "doneBody": "Structures and idioms you caught go into the dex. Catch them again on another day, in another problem, to master them.",
     "openDex": "Open dex"
   },
   "card": {
@@ -64,17 +64,19 @@
   "quiz": {
     "question": "What does it print?",
     "correct": "Correct",
-    "wrong": "Not quite"
+    "wrong": "Wrong",
+    "answerTag": "Answer",
+    "mineTag": "Your pick"
   },
   "write": {
     "run": "Run",
     "grade": "Check",
     "stop": "Stop",
-    "reset": "Reset Code",
-    "showExplanation": "Show Explanation",
-    "hideExplanation": "Hide Explanation",
+    "reset": "Reset code",
+    "showExplanation": "Show explanation",
+    "hideExplanation": "Hide explanation",
     "running": "Running…",
-    "compileError": "Compile Error",
+    "compileError": "Compile error",
     "unavailablePackage": "The {pkg} package is not available here",
     "allPassed": "All tests passed",
     "someFailed": "{failed} of {total} tests failed",
@@ -83,26 +85,25 @@
     "skipped": "skip",
     "timedOut": "Stopped: did not finish within {seconds} seconds",
     "truncated": "Stopped: too much output",
-    "stdout": "Standard Output",
-    "stderr": "Standard Error",
+    "stdout": "Standard output",
+    "stderr": "Standard error",
     "exitCode": "Exit code {code}",
-    "rawOutput": "Program Output"
+    "rawOutput": "Program output"
   },
   "runner": {
     "preparing": "Downloading the {language} environment {percent}%",
-    "retry": "Try Again",
+    "retry": "Try again",
     "errors": {
       "download": "Could not download the {language} environment. Check your network and try again.",
       "buildTimeout": "Compiling took too long and was stopped. Try again.",
       "outOfMemory": "The compiler ran out of memory. Close other tabs and try again.",
-      "internal": "Something went wrong in the runner. Reload the page and try again."
+      "internal": "The runner crashed. Reload the page to restart it."
     }
   },
   "review": {
     "request": "Request",
     "summary": {
-      "question": "What does this code do?",
-      "locked": "First pick what the code does"
+      "question": "What does this code do?"
     },
     "counts": {
       "mismatch": "{n, plural, one {# place that doesn't match the request} other {# places that don't match the request}}",
@@ -112,16 +113,16 @@
     "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI. You can mark up to {max} lines.",
     "instructionHeading": "Instruction to the AI",
     "instructionPlaceholder": "One instruction you'd send the AI as is: what to change and how",
-    "runTests": "Run visible tests",
+    "runTests": "Run example tests",
     "remove": "Remove",
     "submit": "Submit",
     "error": "Could not check your answer. Please submit again.",
     "verdict": {
       "correct": "Caught it",
       "partial": "Almost",
-      "wrong": "Not a problem",
+      "wrong": "Wrong",
       "neutral": "Already caught",
-      "goodCatch": "Good catch, but not this problem's target"
+      "goodCatch": "Not what this problem was after"
     },
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
@@ -130,7 +131,7 @@
       "error": "AI grading failed, so this was graded by line position only; correct lines count as almost right."
     },
     "sessionExpired": "Your session has ended. Please log in again.",
-    "login": "Log In",
+    "login": "Log in",
     "learned": {
       "first": "New dex card: {name}",
       "mastered": "Mastered: {name}",
@@ -141,7 +142,7 @@
       "missed": "Missed"
     },
     "railEmpty": "Click a line and a box for your instruction to the AI appears next to it.",
-    "railLocked": "First pick what this code does on the right. Then you can click lines."
+    "railLocked": "First pick what this code does."
   },
   "brief": {
     "title": "Before you hand it to the AI",
@@ -163,10 +164,10 @@
     }
   },
   "login": {
-    "title": "Log In",
+    "title": "Log in",
     "intro": "Log in with GitHub to keep your progress.",
     "github": "Continue with GitHub",
-    "dev": "Log In with Dev Account",
+    "dev": "Log in with dev account",
     "pending": "Logging in…",
     "error": "Could not log in. Please try again."
   },
@@ -174,7 +175,7 @@
     "title": "Dex",
     "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
     "summary": "Caught {caught}/{total}, mastered {mastered}",
-    "locked": "Not caught yet",
+    "locked": "Not caught",
     "mastered": "Mastered",
     "progressLabel": "Caught {count} of {needed}",
     "structure": "Structures",

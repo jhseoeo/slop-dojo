@@ -112,7 +112,7 @@ export function RoundSession({
           <div className="h-full overflow-y-auto px-8 py-16">
             <div className="max-w-xl space-y-6">
               <h2 className="text-headline-lg">{t('round.done')}</h2>
-              <p className="text-graphite">{t('round.doneBody', { n: steps.length })}</p>
+              <p className="text-graphite">{t('round.doneBody')}</p>
               <div className="flex flex-wrap gap-3">
                 {next ? (
                   <Link href={next} className="btn btn-primary">
@@ -136,17 +136,14 @@ export function RoundSession({
           {t('common.prev')}
         </button>
         {steps[index]?.extra && (
-          <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 font-mono text-label-md text-blue-pencil">{t('round.review')}</span>
+          <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
         )}
         {/* 설명 카드에는 따로 누를 것이 없어 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
-        <button
-          type="button"
-          disabled={done}
-          onClick={() => go(index + 1)}
-          className={`btn ${steps[index]?.type === 'card' ? 'btn-primary' : ''}`}
-        >
-          {t('common.next')}
-        </button>
+        {!done && (
+          <button type="button" onClick={() => go(index + 1)} className={`btn ${steps[index]?.type === 'card' ? 'btn-primary' : ''}`}>
+            {t('common.next')}
+          </button>
+        )}
       </nav>
     </div>
   )

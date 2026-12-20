@@ -14,21 +14,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const t = await getTranslations('login')
   return (
     <PageFrame>
-      <div className="grid grid-cols-[minmax(0,7fr)_minmax(340px,5fr)] items-start gap-16">
-        <Hero />
-        <aside className="space-y-6 pt-2">
-          <header className="space-y-2">
-            <h2 className="text-headline-lg">{t('title')}</h2>
-            <p className="text-graphite">{t('intro')}</p>
-          </header>
-          {sp.error && (
-            <p role="alert" className="text-sm text-red-pen">
-              {t('error')}
-            </p>
-          )}
-          <LoginButtons next={next} devLogin={readAuthEnv().devLogin} />
-        </aside>
-      </div>
+      <Hero
+        actions={
+          <div className="space-y-3">
+            {sp.error && (
+              <p role="alert" className="text-sm text-red-pen">
+                {t('error')}
+              </p>
+            )}
+            <LoginButtons next={next} devLogin={readAuthEnv().devLogin} />
+            <p className="text-sm text-graphite">{t('intro')}</p>
+          </div>
+        }
+      />
     </PageFrame>
   )
 }

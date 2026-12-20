@@ -39,17 +39,17 @@ export function LoginButtons({ next, devLogin }: { next: string; devLogin: boole
   }
 
   return (
-    <div className="space-y-3">
-      <button type="button" disabled={pending !== null} onClick={github} className="btn btn-primary w-full">
+    <div className="flex flex-wrap items-center gap-3">
+      <button type="button" disabled={pending !== null} onClick={github} className="btn btn-primary">
         {pending === 'github' ? t('pending') : t('github')}
       </button>
       {devLogin && (
-        <button type="button" disabled={pending !== null} onClick={dev} className="btn w-full">
+        <button type="button" disabled={pending !== null} onClick={dev} className="btn">
           {pending === 'dev' ? t('pending') : t('dev')}
         </button>
       )}
       {failed && (
-        <p role="alert" className="text-sm text-red-pen">
+        <p role="alert" className="w-full text-sm text-red-pen">
           {t('error')}
         </p>
       )}

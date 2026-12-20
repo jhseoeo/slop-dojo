@@ -22,7 +22,7 @@ test('picker and unit list offer to continue where the learner left off', async 
 test('finished round is marked done on home', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=5')
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
   await expect(async () => {
     await page.goto('/learn/go')
     await expect(page.locator('ol a[href="/learn/go/basics/maps"]').getByRole('img', { name: '완료' })).toBeVisible({ timeout: 1000 })
@@ -32,8 +32,8 @@ test('finished round is marked done on home', async ({ page }) => {
 test('reloading the finished screen keeps it finished', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=5')
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\?step=6$/)
   await page.reload()
-  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
 })

@@ -80,28 +80,11 @@
     outline: 2px solid var(--c-blue-pencil);
     outline-offset: 2px;
   }
-  /* 제목은 모노가 목소리다 (DESIGN.md Typography) */
+  /* 제목은 Plex Sans다. 모노는 코드·파일 이름·숫자에만 쓴다 (DESIGN.md Typography) */
   h1,
   h2,
   h3 {
-    font-family: var(--font-mono);
     text-wrap: balance;
-  }
-  /* 한국어 화면의 제목은 Plex Sans KR로 쓴다. 모노의 넓은 띄어쓰기가 한글 사이에서 타자기처럼 벌어진다 */
-  :lang(ko) h1,
-  :lang(ko) h2,
-  :lang(ko) h3 {
-    font-family: var(--font-sans);
-    word-spacing: normal;
-    letter-spacing: -0.005em;
-  }
-  /* 모노의 띄어쓰기는 한글 사이에서 너무 넓다. 코드가 아닌 모노 글자(제목·라벨·버튼)만 좁힌다 */
-  h1,
-  h2,
-  h3,
-  .btn,
-  .text-label-md {
-    word-spacing: -0.18em;
   }
   ::selection {
     background: var(--c-highlighter-tint);
@@ -140,7 +123,7 @@
   .markdown :not(pre) > code {
     border-radius: 3px;
     background: var(--c-screen);
-    padding: 0.1rem 0.3rem;
+    padding: 0.05rem 0.15rem;
     font-size: 0.875em;
     color: color-mix(in oklab, var(--c-ink) 92%, var(--c-highlighter));
     box-decoration-break: clone;
@@ -165,9 +148,9 @@
     border-radius: 4px;
     border: 1px solid var(--c-rule);
     background: transparent;
-    padding: 0.4375rem 0.875rem;
-    font-family: var(--font-mono);
-    font-size: 13px;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 14px;
     font-weight: 500;
     line-height: 1.4;
     color: var(--c-ink);
@@ -181,13 +164,20 @@
     background: var(--c-surface);
   }
   .btn:disabled {
-    opacity: 0.4;
+    color: var(--c-graphite);
+    cursor: not-allowed;
   }
   .btn-primary {
     border-color: var(--c-highlighter);
     background: var(--c-highlighter);
     color: var(--c-on-highlighter);
     font-weight: 600;
+  }
+  .btn-primary:disabled {
+    border-color: var(--c-rule);
+    background: transparent;
+    color: var(--c-graphite);
+    font-weight: 500;
   }
   .btn-primary:hover:enabled,
   a.btn-primary:hover {
@@ -267,7 +257,6 @@
   .line-note {
     margin-left: auto;
     padding: 0 0.75rem;
-    font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
@@ -275,7 +264,6 @@
   .stamp {
     display: inline-block;
     color: var(--c-jade);
-    font-family: var(--font-mono);
     font-size: 14px;
     font-weight: 600;
     line-height: 1;
@@ -320,7 +308,6 @@
     display: inline-block;
     border-radius: 4px;
     padding: 0.125rem 0.5rem;
-    font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -359,15 +346,14 @@
 }
 
 @layer components {
-  /* 워드마크: 형광펜으로 칠한 낱말 하나. 노랑 위 글자는 on-highlighter (12.2:1) */
+  /* 워드마크: 이름 아랫부분에 형광펜 한 줄. 글자 몸통은 형광펜 위에 올라가지 않는다 */
   .wordmark {
     display: inline-block;
-    padding: 0.125rem 0.4rem;
-    background: var(--c-highlighter);
-    color: var(--c-on-highlighter);
-    font-family: var(--font-mono);
-    font-size: 15px;
-    font-weight: 600;
+    padding: 0 0.125rem;
+    background: linear-gradient(to bottom, transparent 62%, var(--c-highlighter) 62%, var(--c-highlighter) 90%, transparent 90%);
+    color: var(--c-ink);
+    font-size: 17px;
+    font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.3;
   }

@@ -6,7 +6,7 @@ description: AI가 짠 코드를 읽고 문제를 짚는 훈련장의 디자인 
 
 # DESIGN.md — Slop Dojo
 
-> 상태: **적용됨 (2026-12-19)**. 이전 판("Review Desk", 밝은 기본)은 Tailwind 기본값처럼 보여 버렸다.
+> 상태: **적용됨 (2026-12-19), 슬롭 점검 반영 (2026-12-21)**. 이전 판("Review Desk", 밝은 기본)은 Tailwind 기본값처럼 보여 버렸다.
 > 필기구 은유(형광펜·빨간 펜·파란 연필·초록 도장)는 그대로 두고, 톤을 **어두운 터미널 하나**로, 화면 구성을 **코드 중심 2단**으로 바꾼다.
 > 토큰은 `apps/web/src/app/globals.css`에 있다(색은 `--c-*` 변수와 `bg-page`·`text-ink` 같은 유틸리티).
 > 이 문서를 고치면 `globals.css`도 같이 고친다. Tailwind 기본 색과 `dark:` 변형은 `test/design-tokens.test.ts`가 막는다.
@@ -27,7 +27,7 @@ Slop Dojo는 언어 중립 브랜드이고, 언어는 그 안의 **트랙**이�
 - **초록 도장** — 잡았다·통과. 맞힌 순간 한 번만 찍힌다.
 
 **대담함은 한 곳에만.** 기억에 남는 것은 *검은 화면 위의 노란 형광펜 줄* 하나다.
-워드마크도 같은 몸짓이다: `slop-dojo` 글자 뒤로 형광펜 한 줄. 나머지(헤더, 카드, 표)는 조용히 둔다.
+워드마크도 같은 몸짓이다: `Slop Dojo` 글자 아랫부분에 형광펜 한 줄. 나머지(헤더, 카드, 표)는 조용히 둔다.
 게임처럼 보이지 않게 한다. 레벨·랭킹·연속 출석·마스코트는 설계의 안티목표다.
 
 ## Colors
@@ -61,25 +61,26 @@ colors:
 
 ## Typography
 
-IBM Plex 한 가족: **Plex Mono**가 목소리(워드마크, 제목, 라벨, 코드), **Plex Sans KR**이 지문.
-제목을 모노로 쓰는 것이 터미널 톤의 핵심이다. 한글이 섞인 제목은 Mono에 없는 글자가 Plex Sans KR로 떨어지는데, 같은 설계자의 형제라 높이와 굵기가 맞는다.
+IBM Plex 한 가족. 제목·라벨·버튼·지문은 모두 **Plex Sans KR**(라틴 글자는 Plex Sans 설계)이다.
+**Plex Mono는 코드, 파일 이름, 식별자(언어 id 같은), 숫자 진도에만** 쓴다. 모노를 "개발자 느낌"을 내는 옷으로 입히지 않는다.
+한때 제목과 라벨을 모노로 썼는데, 한글이 섞이면 띄어쓰기가 타자기처럼 벌어지고 화면 전체가 흔한 "다크 터미널" 템플릿으로 보였다(2026-12-21 슬롭 점검).
 
 ```yaml
 typography:
   display:
-    fontFamily: IBM Plex Mono
+    fontFamily: IBM Plex Sans KR
     fontSize: 40px
     fontWeight: 600
     lineHeight: 1.15
     letterSpacing: -0.02em   # 홈 첫 화면 한 줄에만
   headline-lg:
-    fontFamily: IBM Plex Mono
+    fontFamily: IBM Plex Sans KR
     fontSize: 26px
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: -0.01em
   headline-md:
-    fontFamily: IBM Plex Mono
+    fontFamily: IBM Plex Sans KR
     fontSize: 18px
     fontWeight: 600
     lineHeight: 1.4
@@ -94,7 +95,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
   label-md:
-    fontFamily: IBM Plex Mono
+    fontFamily: IBM Plex Sans KR
     fontSize: 13px
     fontWeight: 500
     lineHeight: 1.4         # 버튼, 탭, 상태 글자, 진행 숫자
@@ -109,7 +110,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
   stamp:
-    fontFamily: IBM Plex Mono
+    fontFamily: IBM Plex Sans KR
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1
@@ -117,39 +118,27 @@ typography:
 
 - 지문 한 줄은 68자(`68ch`)를 넘기지 않는다. 코드 패널은 더 넓어도 된다.
 - 제목은 `text-wrap: balance`. 진행 `3 / 5`, 콤보, 받은 비율은 `tabular-nums`.
-- 라벨은 모노지만 **소문자·문장형**이다. 대문자 라벨, 자간 벌린 eyebrow, 제목 속 한 단어만 색칠하기는 쓰지 않는다.
+- 라벨은 문장형이다. 대문자 라벨, 자간 벌린 eyebrow, 제목 위 꼬리표 라벨, 제목 속 한 단어만 색칠하기는 쓰지 않는다.
 - `→`를 버튼·링크 글자 끝에 붙이지 않는다. 동작은 글자로 말한다(`이어서 하기`, `제출`).
 
 ## Layout
 
 데스크톱 전용(1024px 이상, 설계 4.3). 왼쪽 정렬. 내용 최대 너비 1280px.
 
-### 홈 `/` — 무엇을 하는 곳인지 코드로 보여 준다
+### 홈 `/`, 로그인 `/login` — 말하고, 바로 풀어 보게 한다
 
-첫 화면의 주인공은 **실제 슬롭 한 조각**이다. 짧은 AI 코드에 수상한 줄 하나가 형광펜으로 그어져 있고, 줄 끝에 `잡았다` 도장.
-그 옆(오른쪽 열)이 트랙 목록이다. 열린 언어는 진도와 함께, 준비 중 언어는 흐리게.
-진도가 있으면 맨 위에 `이어서 하기` 한 줄(언어 · 단원 · 회차).
+한 열, 왼쪽 정렬. 맨 위에 피치(제목 + 소개 한 문단), 바로 아래 주 버튼 하나.
+로그인 화면이면 `GitHub로 계속하기`, 로그인한 홈이면 `이어서 하기: Go 맵`(진도가 없으면 `Go 시작하기`)이다.
+그 밑에 트랙 한 줄: 열린 언어(모노 id + 진도)와 `준비 중: python, typescript, rust`. 준비 중 언어로 표를 채우지 않는다.
 
-```
-┌ ▌slop-dojo ──────────────────────────────── 도감   ko | en   나 ┐
-│                                                                  │
-│  AI가 짠 코드에서                       ┌ 이어서 하기 ─────────┐ │
-│  이상한 줄을 짚는 연습 (display)        │ go · 기초 · 맵  3/5  │ │
-│                                         └──────────────────────┘ │
-│  ┌ handler.go ────────────────────┐     트랙                     │
-│  │ 12  rows, _ := db.Query(q)     │▐ 잡았다   go        4 / 12   │
-│  │ 13  for rows.Next() {          │     python    준비 중        │
-│  │ ...                            │     typescript 준비 중       │
-│  └────────────────────────────────┘     rust      준비 중        │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-트랙 목록은 카드 그리드가 아니라 **표**다: 언어 이름(모노) · 상태 · 진도. 한 줄이 링크 하나.
+그 아래가 **실제 리뷰 문제 하나**다. 왼쪽에 AI가 짠 코드, 오른쪽에 AI에게 보낸 요청과 "테스트는 통과해요. 어긋나는 줄을 눌러 보세요".
+방문자가 맞는 줄을 누르면 형광펜이 그어지고 `잡았다` 도장이 찍히며 밑구조와 AI에게 보낼 지시가 열린다. 다른 줄은 그 자리에 `이 줄은 아니에요`만 남는다.
+예시는 도구가 잡는 버그(버린 에러, nil 맵 panic)가 아니라 테스트를 통과하는데 요청과 다르게 동작하는 코드여야 한다.
 
 ### 트랙 `/learn/[lang]` — 단원과 회차 목록
 
 단원은 제목 + 회차 행의 목록. 회차 행: 순번(실제 순서라 번호를 쓴다) · 이름 · 상태(`완료` / `진행 중 3/5` / 비움).
-다음에 할 회차 행 하나만 줄 끝에 노란 글자 `다음`을 붙인다. 행 왼쪽에 색 막대를 긋지 않는다.
+이어서 할 레슨은 목록 위 주 버튼(`이어서 하기: 맵`) 하나로만 알린다. 행에 꼬리표나 색 막대를 붙이지 않는다.
 
 ### 회차 `/learn/[lang]/[unit]/[round]` — 코드 왼쪽, 할 일 오른쪽
 

@@ -16,7 +16,7 @@ export function choiceResult(i: number, picked: number | null, answer: number): 
 const STYLE: Record<ChoiceResult, string> = {
   none: 'border-rule bg-surface',
   correct: 'border-jade bg-jade-tint',
-  answer: 'border-jade border-dashed bg-surface',
+  answer: 'border-jade bg-jade-tint',
   wrong: 'border-red-pen bg-red-pen-tint',
 }
 
@@ -34,6 +34,8 @@ export function ChoiceButton({
   className?: string
   children: ReactNode
 }) {
+  const t = useTranslations('quiz')
+  const tag = result === 'correct' || result === 'answer' ? t('answerTag') : result === 'wrong' ? t('mineTag') : null
   return (
     <button
       type="button"
@@ -42,7 +44,10 @@ export function ChoiceButton({
       onClick={onPick}
       className={`rounded-md border px-4 py-3 text-left text-sm transition-colors enabled:hover:border-graphite ${STYLE[result]} ${result === 'correct' ? 'pop' : ''} ${className}`}
     >
-      {children}
+      <span className="flex items-start justify-between gap-4">
+        <span className="min-w-0">{children}</span>
+        {tag && <span className={`shrink-0 text-xs font-semibold ${result === 'wrong' ? 'text-red-pen' : 'text-jade'}`}>{tag}</span>}
+      </span>
     </button>
   )
 }

@@ -38,7 +38,7 @@ test('review submit explains a missing reason instead of staying disabled', asyn
   const submit = step.getByRole('button', { name: '제출' })
   await expect(submit).toBeEnabled()
   await submit.click()
-  await expect(step.getByText('AI에게 보낼 지시를 한 줄 써 주자')).toBeVisible()
+  await expect(step.getByText('AI에게 보낼 지시를 한 줄 써 주세요')).toBeVisible()
   await expect(step.getByLabel('main.go:18')).toBeFocused()
 })
 

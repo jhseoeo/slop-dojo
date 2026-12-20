@@ -26,7 +26,7 @@ test('stepper walks to the end and back', async ({ page }) => {
     await expect(page.getByText(`${n} / 5`)).toBeVisible()
   }
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.getByText('회차를 마쳤다')).toBeVisible()
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: '단원 목록으로' })).toHaveAttribute('href', '/learn/go') // 다음 회차 없음
   await page.getByRole('button', { name: '이전' }).click()
   await expect(page.getByText('5 / 5')).toBeVisible()
