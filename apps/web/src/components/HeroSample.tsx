@@ -58,7 +58,7 @@ export function HeroSample({
       />
       <div className="space-y-6">
         <div className="space-y-2">
-          <p className="text-sm text-graphite">{text.request}</p>
+          <p className="text-graphite">{text.request}</p>
           <blockquote className="text-lg leading-relaxed">“{text.requestText}”</blockquote>
         </div>
         {solved ? (

@@ -5,7 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 // 연속 정답 콤보 (설계 3.8). 브라우저 탭 안에서만 이어진다(sessionStorage): 새로고침·회차 이동에도 남는다.
 // correct +1, wrong 0, partial은 그대로 (설계 3.7).
 export type ComboResult = 'correct' | 'partial' | 'wrong'
-type Combo = { combo: number; report: (r: ComboResult) => void }
+// interim: 단계 안의 중간 답(리뷰의 "무엇을 하는 코드인가")이라 콤보에는 넣되 단계 결과로는 치지 않는다.
+type Combo = { combo: number; report: (r: ComboResult, interim?: boolean) => void }
 
 const KEY = 'prolang.combo'
 // Provider 밖(단계 컴포넌트만 렌더할 때)에서는 아무것도 하지 않는다.
@@ -34,9 +35,9 @@ export const useCombo = () => useContext(ComboContext)
 export function StepResults({ onResult, children }: { onResult: (r: ComboResult) => void; children: ReactNode }) {
   const parent = useContext(ComboContext)
   const report = useCallback(
-    (r: ComboResult) => {
+    (r: ComboResult, interim = false) => {
       parent.report(r)
-      onResult(r)
+      if (!interim) onResult(r)
     },
     [parent, onResult],
   )

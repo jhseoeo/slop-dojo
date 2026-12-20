@@ -32,7 +32,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
     >
       <Markdown source={view.prompt} />
       <p className="font-semibold">{t('question')}</p>
-      <div className="grid gap-2">
+      <div className="border-t border-rule">
         {view.choices.map((c, i) => (
           <ChoiceButton key={i} result={choiceResult(i, picked, view.answer)} locked={picked !== null} onPick={() => pick(i)}>
             <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">

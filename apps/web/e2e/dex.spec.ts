@@ -28,7 +28,7 @@ test('catching a pitfall unlocks its card', async ({ page }) => {
   await expect(learned).toContainText('nil 맵에 쓰기 카드가 도감에 들어갔어요')
   await learned.getByRole('link', { name: '도감 보기' }).click()
   await expect(card(page, 'zero-value')).toHaveAttribute('data-state', 'caught')
-  await expect(card(page, 'zero-value')).toContainText('1/3')
+  await expect(card(page, 'zero-value')).toContainText('3번 중 1번 잡음')
   await expect(card(page, 'slice-window')).toHaveAttribute('data-state', 'locked')
   await expect(page.getByText('3개 중 1개 잡음, 0개 익힘')).toBeVisible()
 })

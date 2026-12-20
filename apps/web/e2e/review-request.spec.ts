@@ -34,13 +34,13 @@ test('lines are locked until the summary is answered', async ({ page }) => {
   await summary(page).getByRole('button', { name: WRONG }).click()
   await expect(summary(page).getByRole('button', { name: WRONG })).toHaveAttribute('data-result', 'wrong')
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'answer')
-  await expect(summary(page).getByText('오답', { exact: true })).toBeVisible()
+  await expect(summary(page).getByText('틀림', { exact: true })).toBeVisible()
   await expect(summary(page).getByText('countActions는 사용자와 동작을 키로 하는 중첩 맵에')).toBeVisible()
   await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toHaveCount(0)
 
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'selected')
-  await expect(step(page).getByLabel('18번 줄 지시')).toHaveAttribute('placeholder', '예: 원본은 건드리지 말고 새 슬라이스에 담아 줘')
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveAttribute('placeholder', '예: 결과가 없으면 nil 말고 빈 목록을 돌려줘')
 })
 
 test('reload locks the lines again', async ({ page }) => {
@@ -62,7 +62,7 @@ test('summary answer feeds the combo', async ({ page }) => {
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  await expect(combo(page)).toHaveText('콤보 ×2')
+  await expect(combo(page)).toHaveText('연속 2')
 })
 
 test('visible tests pass', async ({ page }) => {

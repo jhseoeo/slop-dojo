@@ -12,7 +12,7 @@ const step = (page: import('@playwright/test').Page) => page.locator('[data-step
 
 test('wrong choice is marked and explanation shown', async ({ page }) => {
   await step(page).getByRole('button', { name: '2 0 false 0 false' }).click()
-  await expect(step(page).getByText('오답', { exact: true })).toBeVisible()
+  await expect(step(page).getByText('틀림', { exact: true })).toBeVisible()
   await expect(step(page).getByRole('button', { name: '3 0 true 0 false' })).toHaveAttribute('data-result', 'answer')
   await expect(step(page).getByRole('button', { name: '2 0 false 0 false' })).toHaveAttribute('data-result', 'wrong')
   await expect(step(page).getByText('키는 남는다')).toBeVisible()

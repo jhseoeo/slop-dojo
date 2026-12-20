@@ -26,25 +26,28 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const targetRound = target && findRound(language, target.unitId, target.roundId)
   let n = 0
   const soon = LANGUAGES.filter((l) => l.status !== 'open')
+  const firstUnit = curriculum.units.find((u) => u.rounds.length > 0)
+  const firstRound = firstUnit?.rounds[0]
+  const first = firstUnit && firstRound ? { unit: firstUnit, round: firstRound } : null
   const targetKey = target ? `${target.unitId}/${target.roundId}` : null
   return (
     <PageFrame narrow>
       <div className="space-y-10">
         <header className="space-y-2">
           <h1 className="text-headline-lg">{languageName(language)}</h1>
-          <p className="text-graphite">
-            <span className="tabular-nums">{t('progress', { done: done.size, total: curriculum.units.reduce((n, u) => n + u.rounds.length, 0) })}</span>
-            {soon.length > 0 && (
-              <span data-soon className="ml-4">
-                {t('soon', { languages: soon.map((l) => l.name).join(', ') })}
-              </span>
-            )}
-          </p>
+          <p className="text-graphite tabular-nums">{t('progress', { done: done.size, total: curriculum.units.reduce((n, u) => n + u.rounds.length, 0) })}</p>
         </header>
-        {target && targetRound && (
+        {target && targetRound ? (
           <Link href={target.href} className="btn btn-primary">
             {t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}
           </Link>
+        ) : (
+          first &&
+          done.size === 0 && (
+            <Link href={roundPath(language, first.unit.id, first.round.id)} className="btn btn-primary">
+              {t('begin', { round: roundLabel(first.round, concepts, locale) })}
+            </Link>
+          )
         )}
         {curriculum.units.length === 0 && <p>{t('empty')}</p>}
         {curriculum.units.map((u) => (
@@ -75,6 +78,11 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
             </ol>
           </section>
         ))}
+        {soon.length > 0 && (
+          <p data-soon className="text-sm text-graphite">
+            {t('soon', { languages: soon.map((l) => l.name).join(', ') })}
+          </p>
+        )}
       </div>
     </PageFrame>
   )

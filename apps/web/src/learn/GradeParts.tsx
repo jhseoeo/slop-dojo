@@ -14,12 +14,10 @@ import { useLanguage } from './LanguageProvider'
 export function RequestPanel({ request }: { request: string }) {
   const t = useTranslations('review')
   return (
-    <figure data-request className="space-y-2">
-      <figcaption className="text-sm text-graphite">{t('request')}</figcaption>
-      <blockquote className="text-lg leading-relaxed">
-        <Markdown source={request} />
-      </blockquote>
-    </figure>
+    // 요청은 라벨 없이 따옴표 인용으로 둔다. 무엇의 요청인지는 지문 첫 문장이 말한다. 화면 낭독기용 이름만 붙인다.
+    <blockquote data-request aria-label={t('request')} className="quote text-lg leading-relaxed">
+      <Markdown source={request} />
+    </blockquote>
   )
 }
 

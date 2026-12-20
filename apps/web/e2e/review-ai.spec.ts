@@ -14,7 +14,7 @@ test('partial and good-catch verdicts with feedback', async ({ page }) => {
   await expect(line(page, 32)).toHaveAttribute('data-state', 'neutral')
   await expect(step(page).getByText('이번 문제가 노린 곳은 아니에요')).toBeVisible()
   await expect(step(page).getByText('fake partial')).toBeVisible()
-  await expect(step(page).getByText('거의 맞았다')).toBeVisible()
+  await expect(step(page).getByText('거의', { exact: true })).toBeVisible()
 })
 
 test('grader failure falls back to line grading', async ({ page }) => {
@@ -23,7 +23,7 @@ test('grader failure falls back to line grading', async ({ page }) => {
   await submit(page)
   await expect(step(page).getByText('AI 채점이 실패해서 줄 위치로만 채점했어요.')).toBeVisible()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
-  await expect(step(page).getByText('거의 맞았다').first()).toBeVisible()
+  await expect(step(page).getByText('거의', { exact: true }).first()).toBeVisible()
 })
 
 test('fourth grading of the day falls back to lines', async ({ page }) => {

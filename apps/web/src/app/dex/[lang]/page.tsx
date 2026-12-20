@@ -36,7 +36,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
           {name} {t('title')}
         </h1>
         <p className="max-w-prose text-graphite">{t('intro', { language: name, needed: MASTERY.needed })}</p>
-        <p className="text-label-md tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
+        <p className="text-graphite tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
       </header>
       {(['structure', 'idiom'] as const).map((kind) => {
         const items = pitfalls.filter((p) => p.kind === kind)
@@ -44,7 +44,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
         return (
           <section key={kind} data-kind={kind} className="space-y-3">
             <h2 className="text-headline-md">{t(kind, { language: name })}</h2>
-            <ul className="grid grid-cols-3 gap-3">
+            <ul className="grid grid-cols-3 items-start gap-3">
               {items.map((p) => {
               const state = stateOf(p.id)
               const count = Math.min(skills.get(p.id)?.count ?? 0, MASTERY.needed)
@@ -54,7 +54,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
                   data-pitfall={p.id}
                   data-state={state}
                   className={`space-y-2 rounded-md border p-4 ${
-                    state === 'locked' ? 'border-dashed border-rule text-graphite' : state === 'mastered' ? 'border-jade bg-surface' : 'border-rule bg-surface'
+                    state === 'locked' ? 'border-rule text-graphite' : state === 'mastered' ? 'border-jade bg-surface' : 'border-rule bg-surface'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -63,23 +63,11 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
                       <span className="stamp shrink-0 [animation:none]">{t('mastered')}</span>
                     )}
                   </div>
-                  {state === 'locked' ? (
-                    <p className="text-sm">{t('locked')}</p>
-                  ) : (
+                  {/* 못 잡은 항목은 이름만 흐리게. 잡은 항목은 설명과 몇 번 잡았는지를 글자로 */}
+                  {state !== 'locked' && (
                     <>
                       <p className="text-sm text-graphite">{pickText(p.summary, locale)}</p>
-                      <p className="flex items-center gap-1.5 text-sm tabular-nums" aria-label={t('progressLabel', { count, needed: MASTERY.needed })}>
-                        {Array.from({ length: MASTERY.needed }, (_, i) => (
-                          <span
-                            key={i}
-                            aria-hidden
-                            className={`h-1.5 w-4 ${i < count ? 'bg-jade' : 'bg-rule'}`}
-                          />
-                        ))}
-                        <span aria-hidden className="ml-1 text-graphite">
-                          {count}/{MASTERY.needed}
-                        </span>
-                      </p>
+                      {state !== 'mastered' && <p className="text-sm tabular-nums">{t('progressLabel', { count, needed: MASTERY.needed })}</p>}
                     </>
                   )}
                 </li>

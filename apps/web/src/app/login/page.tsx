@@ -23,7 +23,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </p>
             )}
             <LoginButtons next={next} devLogin={readAuthEnv().devLogin} />
-            <p className="text-sm text-graphite">{t('intro')}</p>
           </div>
         }
       />

@@ -61,7 +61,7 @@ test('missed answer line is labelled', async ({ page }) => {
   await mark(page, 5, 'import가 이상하다')
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'answer')
-  await expect(line(page, 18).locator('[data-note]')).toHaveText('놓친 곳')
+  await expect(line(page, 18).locator('[data-note]')).toHaveText('놓침')
 })
 
 test('highlighter strokes in, and not with reduced motion', async ({ page }) => {

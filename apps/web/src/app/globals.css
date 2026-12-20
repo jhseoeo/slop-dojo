@@ -129,6 +129,13 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  /* 요청 인용: 첫 문단 앞과 끝 문단 뒤에 둥근 따옴표 */
+  .quote .markdown > :first-child::before {
+    content: "“";
+  }
+  .quote .markdown > :last-child::after {
+    content: "”";
+  }
   .markdown pre {
     overflow-x: auto;
     border-radius: 6px;
@@ -304,24 +311,13 @@
     animation: light-up 120ms ease-out both;
     animation-delay: calc(var(--i, 0) * 150ms);
   }
+  /* 연속 정답: 칩이나 크기 변화 없이 회색 글자 하나. 숫자가 바뀔 때만 아래에서 밀려 올라온다 */
   .combo {
     display: inline-block;
-    border-radius: 4px;
-    padding: 0.125rem 0.5rem;
     font-size: 13px;
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    background: var(--c-jade-tint);
-    color: var(--c-jade);
+    color: var(--c-graphite);
     animation: combo-bump 200ms var(--ease-out-expo);
-  }
-  .combo-hot {
-    font-size: 16px;
-  }
-  .combo-blaze {
-    font-size: 18px;
-    background: var(--c-jade);
-    color: var(--c-on-highlighter);
   }
   @keyframes combo-bump {
     from {
@@ -349,15 +345,15 @@
   /* 워드마크: 이름 위로 형광펜을 한 번 그은 모양. 노랑 위 글자는 on-highlighter (12.2:1) */
   .wordmark {
     display: inline-block;
-    padding: 0.05em 0.4em 0.1em;
-    /* 형광펜으로 한 번 그은 자국: 네 모서리 둥글기를 일부러 다르게 둔다 */
-    border-radius: 0.2em 0.55em 0.3em 0.6em / 0.55em 0.2em 0.6em 0.3em;
+    padding: 0.1em 0.55em 0.15em 0.45em;
     background: var(--c-highlighter);
     color: var(--c-on-highlighter);
     font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.3;
+    /* 형광펜을 한 번 그은 자국: 끝이 비스듬하고 고르지 않다. 둥근 알약(버튼·꼬리표)처럼 보이지 않게 */
+    clip-path: polygon(3% 12%, 40% 4%, 97% 0%, 100% 38%, 98% 88%, 60% 96%, 1% 100%, 0% 55%);
     transform: rotate(-1.5deg);
   }
   /* 단계 진행 막대: 칸 하나가 단계 하나 */

@@ -2,10 +2,10 @@
   {
     "id": "zero-value",
     "name": {
-      "ko": "영값"
+      "ko": "영값으로 시작한다"
     },
     "summary": {
-      "ko": "선언만 한 변수는 타입의 영값으로 시작한다. 맵·슬라이스·포인터·인터페이스·채널의 영값은 nil이다. nil 슬라이스는 len·range·append가 다 되고, nil 맵은 읽기는 되지만 쓰면 panic이 나고, nil 포인터는 필드에 닿는 순간 panic이 난다."
+      "ko": "선언만 한 변수는 타입의 영값으로 시작하고 맵, 슬라이스, 포인터의 영값은 nil이다. nil 슬라이스는 그대로 append해도 되지만 nil 맵에 쓰거나 nil 포인터의 필드에 닿으면 panic이 난다."
     },
     "concepts": [
       "maps",
@@ -31,10 +31,10 @@
   {
     "id": "slices-pkg",
     "name": {
-      "ko": "slices 패키지를 쓴다"
+      "ko": "정렬과 검색은 slices 패키지로"
     },
     "summary": {
-      "ko": "정렬·검색·비교는 sort.Slice나 손으로 짠 루프 대신 표준 slices 패키지(slices.SortFunc, slices.Index, slices.Contains)로 한다. 타입을 컴파일러가 확인하고, 읽는 사람이 의도를 바로 안다."
+      "ko": "정렬, 검색, 비교는 sort.Slice나 손으로 짠 루프 대신 slices.SortFunc, slices.Index, slices.Contains로 한다. 타입이 틀리면 컴파일러가 잡는다."
     },
     "concepts": [
       "slices"

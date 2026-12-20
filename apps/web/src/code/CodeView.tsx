@@ -81,7 +81,7 @@ export function CodeView({
             <Fragment key={n}>
               {row}
               {extra && (
-                <div data-rail-item={n} className="my-1 mr-3 ml-10 space-y-2 rounded-md border border-rule bg-surface p-3 font-sans text-[15px] leading-normal">
+                <div data-rail-item={n} className="space-y-2 border-y border-rule bg-surface py-3 pr-4 pl-10 font-sans text-[15px] leading-normal">
                   {extra}
                 </div>
               )}

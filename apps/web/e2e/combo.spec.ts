@@ -13,7 +13,7 @@ async function quizAnswer(page: Page, right: boolean) {
   await quiz(page)
     .getByRole('button', { name: right ? '3 0 true 0 false' : '2 0 false 0 false' })
     .click()
-  await expect(quiz(page).getByText(right ? '맞음' : '오답', { exact: true })).toBeVisible()
+  await expect(quiz(page).getByText(right ? '맞음' : '틀림', { exact: true })).toBeVisible()
 }
 
 async function toReview(page: Page) {
@@ -28,7 +28,7 @@ test('combo grows on consecutive correct answers and resets on wrong', async ({ 
   await toReview(page)
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)
-  await expect(combo(page)).toHaveText('콤보 ×3') // 퀴즈, 무엇을 하나, 리뷰
+  await expect(combo(page)).toHaveText('연속 3') // 퀴즈, 무엇을 하나, 리뷰
   await quizAnswer(page, false) // 다시 열어도 콤보는 남아 있다가 오답에 끊긴다
   await expect(combo(page)).toHaveCount(0)
 })
@@ -36,14 +36,14 @@ test('combo grows on consecutive correct answers and resets on wrong', async ({ 
 test('combo survives reload and partial keeps it', async ({ page }) => {
   await quizAnswer(page, true)
   await quizAnswer(page, true)
-  await expect(combo(page)).toHaveText('콤보 ×2')
+  await expect(combo(page)).toHaveText('연속 2')
   await page.reload()
-  await expect(combo(page)).toHaveText('콤보 ×2')
+  await expect(combo(page)).toHaveText('연속 2')
   await toReview(page)
   await mark(page, 18, '[partial] 여기서 panic') // 무엇을 하나 정답으로 ×3
   await submit(page)
   await expect(reviewStep(page).getByRole('status')).toBeVisible()
-  await expect(combo(page)).toHaveText('콤보 ×3')
+  await expect(combo(page)).toHaveText('연속 3')
 })
 
 async function catchLine(page: Page) {

@@ -28,14 +28,14 @@ function ReviewFile({
 }: {
   file: CodeFileView
   items: Map<number, ReactNode>
-  empty: string
+  empty: string | null
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
   onLineClick?: (line: number) => void
 }) {
   return (
     <div className="space-y-3">
-      {items.size === 0 && <p className="text-sm text-graphite">{empty}</p>}
+      {items.size === 0 && empty && <p className="text-sm text-graphite">{empty}</p>}
       <CodeView file={file} wrap after={(n) => items.get(n)} {...code} />
     </div>
   )
@@ -59,7 +59,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   function pickSummary(i: number) {
     if (summaryPick !== null) return
     setSummaryPick(i)
-    report(i === view.summary.answer ? 'correct' : 'wrong')
+    report(i === view.summary.answer ? 'correct' : 'wrong', true)
   }
 
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
@@ -125,11 +125,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           <label htmlFor={id} className="min-w-0 truncate text-sm text-graphite">
             {t('instructionLabel', { line: m.line })}
           </label>
-          {verdict ? (
-            <span data-verdict={verdict} className={`text-label-md ${VERDICT_COLOR[verdict]}`}>
-              {verdict === 'neutral' && graded?.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${verdict}`)}
-            </span>
-          ) : (
+          {!verdict && (
             <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="text-sm text-graphite underline underline-offset-4 hover:text-ink">
               {t('remove')}
             </button>
@@ -153,9 +149,17 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
             {t('missingReason')}
           </p>
         )}
-        {graded?.feedback && (
-          <p data-feedback className="text-sm text-graphite">
-            {graded.feedback}
+        {verdict && (
+          <p className="text-sm">
+            <span data-verdict={verdict} className={`font-semibold ${VERDICT_COLOR[verdict]}`}>
+              {verdict === 'neutral' && graded?.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${verdict}`)}
+            </span>
+            {graded?.feedback && (
+              <span data-feedback className="text-graphite">
+                {' '}
+                {graded.feedback}
+              </span>
+            )}
           </p>
         )}
       </>
@@ -168,7 +172,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
         <ReviewFile
           key={f.name}
           file={f}
-          empty={unlocked ? t('railEmpty') : t('railLocked')}
+          empty={unlocked ? t('railEmpty') : null}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
           // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
@@ -179,6 +183,8 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     >
       <Markdown source={view.prompt} />
       <RequestPanel request={view.request} />
+      {/* 잠금 안내는 고를 선택지 바로 위에 둔다 */}
+      {!unlocked && <p className="text-sm text-graphite">{t('railLocked')}</p>}
       <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
       <div className="space-y-1">
         <p data-counts className="text-headline-md tabular-nums">
@@ -186,7 +192,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
             ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
             : t('counts.mismatch', { n: view.counts.mismatch })}
         </p>
-        {unlocked && <p className="text-sm text-graphite">{t('howTo', { max: MAX_MARKS })}</p>}
+        {unlocked && <p className="text-sm text-graphite">{t('howTo')}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {!result && (

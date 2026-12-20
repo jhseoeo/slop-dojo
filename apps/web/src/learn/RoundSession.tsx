@@ -87,7 +87,7 @@ export function RoundSession({
         <span aria-live="polite">
           {combo >= 2 && (
             // key로 숫자가 바뀔 때마다 다시 붙여 pop 애니메이션을 다시 튼다
-            <span key={combo} data-combo className={`combo ${combo >= 10 ? 'combo-blaze' : combo >= 5 ? 'combo-hot' : ''}`}>
+            <span key={combo} data-combo className="combo">
               {t('round.combo', { n: combo })}
             </span>
           )}
@@ -134,7 +134,6 @@ export function RoundSession({
                     })}
                 </ol>
               )}
-              <p className="text-graphite">{t('round.doneBody')}</p>
               <div className="flex flex-wrap gap-3">
                 {next ? (
                   <Link href={next} className="btn btn-primary">
@@ -160,9 +159,9 @@ export function RoundSession({
         {steps[index]?.extra && (
           <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
         )}
-        {/* 설명 카드에는 따로 누를 것이 없어 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
+        {/* 설명 카드, 그리고 답을 내고 결과가 나온 단계에서는 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
         {!done && (
-          <button type="button" onClick={() => go(index + 1)} className={`btn ${steps[index]?.type === 'card' ? 'btn-primary' : ''}`}>
+          <button type="button" onClick={() => go(index + 1)} className={`btn ${steps[index]?.type === 'card' || results[steps[index]?.id ?? ''] ? 'btn-primary' : ''}`}>
             {t('common.next')}
           </button>
         )}

@@ -21,14 +21,13 @@ export function SummaryQuestion({
   return (
     <div data-summary className="space-y-3">
       <p className="text-headline-md">{t('summary.question')}</p>
-      <div className="space-y-2">
+      <div className="border-t border-rule">
         {summary.choices.map((c, i) => (
           <ChoiceButton
             key={i}
             result={choiceResult(i, picked, summary.answer)}
             locked={picked !== null}
             onPick={() => onPick(i)}
-            className="block w-full"
           >
             {c}
           </ChoiceButton>

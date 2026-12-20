@@ -1,6 +1,6 @@
 // DESIGN.md 토큰이 화면에 적용됐는지 (색, 글꼴, 줄 상태).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, submit, summary, unlock } from './review-helpers'
+import { line, mark, submit, summary } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -59,10 +59,14 @@ test('reduced motion turns off transitions too', async ({ page }) => {
   expect(await link.evaluate((e) => getComputedStyle(e).transitionDuration)).toBe('0s')
 })
 
-test('utilities on a component class win (small remove button)', async ({ page }) => {
-  await page.goto('/learn/go/basics/maps?step=4')
-  await unlock(page)
-  await line(page, 18).click()
-  const remove = page.locator('[data-rail-item="18"]').getByRole('button', { name: '지우기' })
-  expect(await remove.evaluate((e) => getComputedStyle(e).fontSize)).toBe('12px')
+test('utilities on a component class win', async ({ page }) => {
+  await page.goto('/learn/go')
+  // .btn은 @layer components에 있어서 같이 붙인 유틸리티(text-xs)가 이긴다.
+  const size = await page.evaluate(() => {
+    const b = document.createElement('button')
+    b.className = 'btn text-xs'
+    document.body.append(b)
+    return getComputedStyle(b).fontSize
+  })
+  expect(size).toBe('12px')
 })
