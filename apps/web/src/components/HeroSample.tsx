@@ -47,10 +47,10 @@ export function HeroSample({
       <CodeView
         file={file}
         onLineClick={pick}
-        lineState={(n) => (solved && n === answer ? 'selected' : !solved && n === tried ? 'wrong' : 'none')}
+        lineState={(n) => (solved && n === answer ? 'correct' : !solved && n === tried ? 'wrong' : 'none')}
         lineNote={(n) =>
           solved && n === answer ? (
-            <span className="stamp hero-stamp text-ink">{text.caught}</span>
+            <span className="stamp hero-stamp">{text.caught}</span>
           ) : !solved && n === tried ? (
             <span className="text-red-pen">{text.notThis}</span>
           ) : null

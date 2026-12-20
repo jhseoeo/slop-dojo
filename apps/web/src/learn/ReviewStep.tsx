@@ -103,14 +103,22 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     )
   }
 
-  // 줄 끝 글자: 잡은 줄에는 초록 도장, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
+  // 줄 끝 글자: 채점한 줄마다 판정 낱말 하나, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
+  // 판정은 여기 한 곳에만 둔다. 지시 칸 밑에는 해설만 붙는다.
   function lineNote(file: string) {
     const state = lineState(file)
     return (line: number) => {
       const s = state(line)
-      if (s === 'correct') return <span className="stamp">{t('note.caught')}</span>
       if (s === 'answer') return <span className="text-blue-pencil">{t('note.missed')}</span>
-      return null
+      const graded = result?.marks[markIndex(file, line)]
+      if (!graded) return null
+      const v = graded.verdict
+      const word = v === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${v}`)
+      return (
+        <span data-verdict={v} className={v === 'correct' ? 'stamp' : VERDICT_COLOR[v]}>
+          {word}
+        </span>
+      )
     }
   }
 
@@ -149,17 +157,9 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
             {t('missingReason')}
           </p>
         )}
-        {verdict && (
-          <p className="text-sm">
-            <span data-verdict={verdict} className={`font-semibold ${VERDICT_COLOR[verdict]}`}>
-              {verdict === 'neutral' && graded?.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${verdict}`)}
-            </span>
-            {graded?.feedback && (
-              <span data-feedback className="text-graphite">
-                {' '}
-                {graded.feedback}
-              </span>
-            )}
+        {graded?.feedback && (
+          <p data-feedback className="text-sm text-graphite">
+            {graded.feedback}
           </p>
         )}
       </>
@@ -172,7 +172,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
         <ReviewFile
           key={f.name}
           file={f}
-          empty={unlocked ? t('railEmpty') : null}
+          empty={result ? null : unlocked ? t('railEmpty') : t('railLocked')}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
           // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
@@ -183,8 +183,6 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     >
       <Markdown source={view.prompt} />
       <RequestPanel request={view.request} />
-      {/* 잠금 안내는 고를 선택지 바로 위에 둔다 */}
-      {!unlocked && <p className="text-sm text-graphite">{t('railLocked')}</p>}
       <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
       <div className="space-y-1">
         <p data-counts className="text-headline-md tabular-nums">
@@ -192,26 +190,27 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
             ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
             : t('counts.mismatch', { n: view.counts.mismatch })}
         </p>
-        {unlocked && <p className="text-sm text-graphite">{t('howTo')}</p>}
+        {unlocked && !result && <p className="text-sm text-graphite">{t('howTo')}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {!result && (
+      {/* 채점이 끝나면 버튼 줄을 통째로 걷는다 (빈 줄이 남지 않게) */}
+      {!result && (
+        <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
             {submitting ? t('submitting') : t('submit')}
           </button>
-        )}
-        <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
-          {t('runTests')}
-        </button>
-        <GradeAlerts failed={failed} expiredNext={expiredNext} />
-      </div>
+          <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
+            {t('runTests')}
+          </button>
+          <GradeAlerts failed={failed} expiredNext={expiredNext} />
+        </div>
+      )}
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
         <div role="status" className="space-y-4">
           {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
           {result.issues.map((is, k) => (
-            <div key={k} className="space-y-2 rounded-md bg-surface p-4">
+            <div key={k} className="space-y-2 border-t border-rule pt-4">
               <p className="font-semibold">
                 {is.pitfallName}{' '}
                 <span className="font-mono text-sm font-normal text-graphite">

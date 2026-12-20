@@ -29,6 +29,10 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
   const inputId = (i: number) => `${view.id}-line-${i}`
   // 보낸 줄 번호(1부터) → 입력 칸. 빈 칸을 건너뛰고 보내므로 둘이 다를 수 있다.
   const filled = lines.flatMap((l, i) => (l.trim() ? [i] : []))
+  // 칸은 하나로 시작해 마지막 칸에 글을 쓰면 하나씩 늘어난다. 채점 뒤에는 쓴 칸만 남긴다.
+  const shown = result
+    ? filled
+    : Array.from({ length: Math.min(view.maxLines, Math.max(1, (filled.at(-1) ?? -1) + 2)) }, (_, i) => i)
 
   async function submit() {
     if (filled.length === 0) {
@@ -62,7 +66,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
         <p className="text-sm text-graphite">{t('howTo', { max: view.maxLines })}</p>
       </div>
       <ol className="space-y-2">
-        {lines.map((l, i) => (
+        {shown.map((i) => (
           <li key={i} className="flex items-center gap-3">
             <label htmlFor={inputId(i)} className="w-12 shrink-0 text-label-md text-graphite">
               {t('lineLabel', { n: i + 1 })}
@@ -71,7 +75,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
               id={inputId(i)}
               name={`condition-${i + 1}`}
               autoComplete="off"
-              value={l}
+              value={lines[i]}
               maxLength={MAX_REASON}
               disabled={result !== null || submitting}
               aria-invalid={showEmpty && i === 0}

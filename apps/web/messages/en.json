@@ -18,7 +18,7 @@
   },
   "picker": {
     "title": "Read a new language before you write it",
-    "intro": "You don't need to learn all of a new language first. Know a few of the structures underneath, like a slice being a window on an array, and the line where AI-written code misses your request stands out. The fix becomes one sentence you can tell the AI.",
+    "intro": "You don't need all of a new language first. A few of the structures underneath are enough. In Go, for example, a slice is a window on an array. Know structures like that and the line where AI-written code misses your request stands out, and the fix fits in one sentence to the AI.",
     "sample": {
       "caption": "One review problem",
       "request": "What you asked the AI:",
@@ -113,8 +113,8 @@
       "question": "What does this code do?"
     },
     "counts": {
-      "mismatch": "{n, plural, one {# place that doesn't match the request} other {# places that don't match the request}}",
-      "practice": "{n, plural, one {# place worth fixing} other {# places worth fixing}}",
+      "mismatch": "{n, plural, one {One thing misses the request} other {# things miss the request}}",
+      "practice": "{n, plural, one {one more worth fixing} other {# more worth fixing}}",
       "both": "{mismatch}, {practice}"
     },
     "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI.",
@@ -128,7 +128,7 @@
       "partial": "Almost",
       "wrong": "Wrong",
       "neutral": "Already caught",
-      "goodCatch": "Not what this problem was after"
+      "goodCatch": "Not the target"
     },
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
@@ -139,8 +139,8 @@
     "sessionExpired": "Your session has ended. Please log in again.",
     "login": "Log in",
     "learned": {
-      "first": "New dex card: {name}",
-      "mastered": "Mastered: {name}",
+      "first": "{name} is in your dex now",
+      "mastered": "You've mastered {name}",
       "open": "Open dex"
     },
     "note": {
@@ -148,12 +148,12 @@
       "missed": "Missed"
     },
     "railEmpty": "Click a line to open a box for your instruction to the AI right under it.",
-    "railLocked": "First pick what this code does.",
+    "railLocked": "Answer the question on the right first, then you can mark lines.",
     "instructionLabel": "Line {line} instruction"
   },
   "brief": {
     "title": "Before you hand it to the AI",
-    "howTo": "Write the conditions you must state when handing this request to an AI, one per line. Up to {max} lines.",
+    "howTo": "Write the conditions you must state when handing this request to an AI, one per box. Filling a box opens the next, up to {max}.",
     "lineLabel": "Condition {n}",
     "placeholder": "e.g. When a key repeats, keep the last value",
     "submit": "Submit",

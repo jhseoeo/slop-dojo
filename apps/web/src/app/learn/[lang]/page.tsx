@@ -80,7 +80,10 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
         ))}
         {soon.length > 0 && (
           <p data-soon className="text-sm text-graphite">
-            {t('soon', { languages: soon.map((l) => l.name).join(', ') })}
+            {t('soon', {
+              // 영어는 "A, B, and C"로 잇는다. 한국어는 쉼표만 쓴다("및"은 딱딱하다).
+              languages: locale === 'en' ? new Intl.ListFormat('en', { type: 'conjunction' }).format(soon.map((l) => l.name)) : soon.map((l) => l.name).join(', '),
+            })}
           </p>
         )}
       </div>

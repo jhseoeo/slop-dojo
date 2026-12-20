@@ -54,11 +54,11 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
                   data-pitfall={p.id}
                   data-state={state}
                   className={`space-y-2 rounded-md border p-4 ${
-                    state === 'locked' ? 'border-rule text-graphite' : state === 'mastered' ? 'border-jade bg-surface' : 'border-rule bg-surface'
+                    state === 'locked' ? 'border-dashed border-rule text-graphite' : state === 'mastered' ? 'border-jade bg-surface' : 'border-rule bg-surface'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-headline-md">{pickText(p.name, locale)}</h3>
+                    <h3 className={state === 'locked' ? 'font-normal' : 'text-headline-md'}>{pickText(p.name, locale)}</h3>
                     {state === 'mastered' && (
                       <span className="stamp shrink-0 [animation:none]">{t('mastered')}</span>
                     )}
@@ -67,7 +67,7 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
                   {state !== 'locked' && (
                     <>
                       <p className="text-sm text-graphite">{pickText(p.summary, locale)}</p>
-                      {state !== 'mastered' && <p className="text-sm tabular-nums">{t('progressLabel', { count, needed: MASTERY.needed })}</p>}
+                      {state !== 'mastered' && <p className="text-sm text-graphite tabular-nums">{t('progressLabel', { count, needed: MASTERY.needed })}</p>}
                     </>
                   )}
                 </li>

@@ -74,15 +74,13 @@ export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
   const language = useLanguage()
   if (learned.length === 0) return null
   return (
-    <div data-learned className="flex items-center gap-3 rounded-md border border-jade bg-jade-tint px-4 py-3">
-      <ul className="flex-1 space-y-1 font-semibold">
-        {learned.map((l) => (
-          <li key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}</li>
-        ))}
-      </ul>
-      <Link href={dexPath(language)} className="text-sm underline">
+    <p data-learned className="text-sm text-graphite">
+      {learned.map((l) => (
+        <span key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}. </span>
+      ))}
+      <Link href={dexPath(language)} className="underline underline-offset-4 hover:text-ink">
         {t('learned.open')}
       </Link>
-    </div>
+    </p>
   )
 }

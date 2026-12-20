@@ -152,20 +152,21 @@ export function RoundSession({
           </div>
         )}
       </div>
-      <nav className="flex items-center justify-between border-t border-rule px-6 py-3">
-        <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
-          {t('common.prev')}
-        </button>
-        {steps[index]?.extra && (
-          <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
-        )}
-        {/* 설명 카드, 그리고 답을 내고 결과가 나온 단계에서는 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
-        {!done && (
+      {/* 끝 화면에는 바를 두지 않는다: 할 일은 화면 안의 다음 레슨 버튼 하나다 */}
+      {!done && (
+        <nav className="flex items-center justify-between border-t border-rule px-6 py-3">
+          <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
+            {t('common.prev')}
+          </button>
+          {steps[index]?.extra && (
+            <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
+          )}
+          {/* 설명 카드, 그리고 답을 내고 결과가 나온 단계에서는 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
           <button type="button" onClick={() => go(index + 1)} className={`btn ${steps[index]?.type === 'card' || results[steps[index]?.id ?? ''] ? 'btn-primary' : ''}`}>
             {t('common.next')}
           </button>
-        )}
-      </nav>
+        </nav>
+      )}
     </div>
   )
 }

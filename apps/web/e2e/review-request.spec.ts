@@ -25,7 +25,7 @@ test('shows the request and counts', async ({ page }) => {
 
 test('lines are locked until the summary is answered', async ({ page }) => {
   await open(page)
-  await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toBeVisible()
+  await expect(step(page).getByText('오른쪽 질문에 먼저 답하면 줄을 누를 수 있어요.')).toBeVisible()
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'none')
   await expect(step(page).getByLabel('18번 줄 지시')).toHaveCount(0)
@@ -36,7 +36,7 @@ test('lines are locked until the summary is answered', async ({ page }) => {
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'answer')
   await expect(summary(page).getByText('틀림', { exact: true })).toBeVisible()
   await expect(summary(page).getByText('countActions는 사용자와 동작을 키로 하는 중첩 맵에')).toBeVisible()
-  await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toHaveCount(0)
+  await expect(step(page).getByText('오른쪽 질문에 먼저 답하면 줄을 누를 수 있어요.')).toHaveCount(0)
 
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'selected')
@@ -49,7 +49,7 @@ test('reload locks the lines again', async ({ page }) => {
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'correct')
   await page.reload()
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'none')
-  await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toBeVisible()
+  await expect(step(page).getByText('오른쪽 질문에 먼저 답하면 줄을 누를 수 있어요.')).toBeVisible()
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'none')
 })

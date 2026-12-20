@@ -12,7 +12,7 @@ test('partial and good-catch verdicts with feedback', async ({ page }) => {
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   await expect(line(page, 32)).toHaveAttribute('data-state', 'neutral')
-  await expect(step(page).getByText('이번 문제가 노린 곳은 아니에요')).toBeVisible()
+  await expect(step(page).getByText('노린 곳 아님', { exact: true })).toBeVisible()
   await expect(step(page).getByText('fake partial')).toBeVisible()
   await expect(step(page).getByText('거의', { exact: true })).toBeVisible()
 })
