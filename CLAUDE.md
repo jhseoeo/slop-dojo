@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+Slop Dojo(저장소 이름 proLangEdu, 패키지 `@prolang/*`). 사용자에게 하는 답과 보고는 한국어로 한다.
+
+## 확인 명령 (저장소 루트에서)
+
+- 단위 테스트 전부: `pnpm test`
+- 웹 테스트 파일 하나: `pnpm --filter @prolang/web exec vitest run test/auth.test.ts`
+- 타입체크: `pnpm --filter @prolang/web content && pnpm --filter @prolang/web exec tsc --noEmit` (스크립트 없음. `src/generated/` 번들이 있어야 통과한다)
+- 린트: 설정이 없다. 타입체크와 테스트로 본다.
+- e2e: `pnpm --filter @prolang/web e2e`, 파일 하나는 `pnpm --filter @prolang/web e2e e2e/auth.spec.ts`
+  - 돌 때마다 `next build`를 새로 한다. 내용은 `test/fixtures/content`, DB는 메모리라 `content/go`와 다르다.
+  - `toolchain/go/dist/`가 있어야 뜬다. 새 워크트리에는 없으니 `pnpm toolchain:build`를 하거나 다른 체크아웃의 `toolchain/go/dist/`를 복사한다.
+- 파이프라인: `cd pipeline && GOTOOLCHAIN=go1.27.4 go test ./...`
+
+## dev 서버
+
+`pnpm web:dev`는 predev에서 실행기 산출물을 복사하다 `toolchain/go/dist/`가 없으면 멈춘다. 툴체인 빌드 없이 화면만 볼 때:
+
+```sh
+PROLANG_INCLUDE_CANDIDATES=1 pnpm --filter @prolang/web content   # predev와 같은 번들 (candidate 문제 포함)
+pnpm --filter @prolang/web exec next dev                           # http://localhost:3000
+```
+
+이렇게 띄우면 쓰기 문제의 Go 실행만 안 된다. DB는 `apps/web/.data/pglite`이고 설정 없이 돈다.
+
+## 로그인 뒤 화면 보기
+
+앱은 로그인 필수다(`apps/web/src/proxy.ts`). 로그인 없이 열리는 화면은 `/login`뿐이다.
+dev 서버를 띄운 뒤 개발용 계정(`dev@prolang.local`) 로그인 상태를 저장한다:
+
+```sh
+cd apps/web
+PROLANG_E2E_BASE_URL=http://localhost:3000 pnpm e2e --project=setup   # → playwright/.auth/dev.json (git 제외)
+```
+
+Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.json' })`로 쓴다.
+세션이 끝났거나 `.data/pglite`를 지웠으면 같은 명령을 다시 돌린다.
+
+## UI 규칙
+
+- 화면을 만들거나 바꿀 때는 `DESIGN.md`를 따른다.
+- 완료라고 보고하기 전에 impeccable 검사를 돌리고 결과를 보고에 적는다.
+  - 소스: `npx impeccable detect apps/web/src` (정규식만 돌아 덜 잡는다. 화면 검사가 본 검사다)
+  - 로그인 화면: `npx impeccable detect http://localhost:3000/login`
+  - 로그인 뒤 화면: URL 검사는 쿠키를 못 받는다. 저장한 로그인 상태로 브라우저를 띄우고 DevTools 포트로 검사한다.
+    `cd apps/web && node scripts/authed-browser.ts http://localhost:3000/learn/go` 를 띄워 둔 채로
+    `npx impeccable detect --cdp 9333 --target /learn/go`
+  - `docs/impeccable-baseline.json`은 2026-12-14 기준이라 12-19 디자인 개편 전 결과다.
+- 한국어 문구(화면, 랜딩, README)는 필요하면 `/korean-polish:slop-check`로 AI 티를 확인한다. 오너가 가장 자주 되풀이한 요구가 "슬롭 티 내지 말라"다.
+- 학습자에게 보이는 문구는 `apps/web/messages/ko.json`·`en.json`에만 둔다.
+
+## 헷갈리기 쉬운 것
+
+- Next.js 16이라 학습 데이터와 API가 다르다. `apps/web/AGENTS.md`대로 `node_modules/next/dist/docs/`를 먼저 읽는다.
+- 코드의 `pitfall`(파일·타입·필드·`data-pitfall`)은 지금 기획의 "밑구조·관례"를 가리키는 옛 이름이다. 바꾸는 일은 `TODO.md`에 남아 있다.
+- 랜딩·소개 문구는 핵심 메시지로 시작한다: 쓰기보다 읽기, 새 언어를 100% 배울 필요 없음, 밑구조를 알면 AI 코드의 어긋난 곳을 짚고 고칠 지시를 한 줄로 내린다.
+- 예시와 문제에 컴파일러·`go vet`·테스트가 잡는 버그(무시한 에러, nil map 등)를 쓰지 않는다. 오너가 "함정 찾기" 방향을 2026-12-15에 버렸다.
+- 다음 할 일을 제안할 때는 끝까지 돌아가는 기능을 먼저 두고, 비용·운영 대책은 요청이 있을 때까지 미룬다.

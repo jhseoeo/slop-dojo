@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
+import { authFile } from './e2e/auth-file.ts'
 
 const PORT = 3100
+// 이미 떠 있는 서버(예: next dev, http://localhost:3000)에 붙을 때만 준다. 그때는 빌드·서버 띄우기를 건너뛴다.
+const external = process.env.PROLANG_E2E_BASE_URL
 
 export default defineConfig({
   testDir: './e2e',
@@ -10,12 +13,22 @@ export default defineConfig({
   workers: 2,
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL: `http://localhost:${PORT}` },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `bash scripts/copy-artifacts.sh && export PROLANG_E2E=1 PROLANG_CONTENT_DIR=test/fixtures/content PROLANG_GRADER=fake PROLANG_DAILY_GRADES=3 PGLITE_DIR=memory:// BETTER_AUTH_URL=http://localhost:${PORT} BETTER_AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-00 && pnpm build && pnpm start -p ${PORT}`,
-    url: `http://localhost:${PORT}/`,
-    reuseExistingServer: false,
-    timeout: 300_000,
-  },
+  use: { baseURL: external ?? `http://localhost:${PORT}` },
+  projects: [
+    // 개발용 계정으로 한 번 로그인해 쿠키를 authFile에 저장한다 (https://playwright.dev/docs/auth).
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: authFile(!!external) },
+      dependencies: ['setup'],
+    },
+  ],
+  webServer: external
+    ? undefined
+    : {
+        command: `bash scripts/copy-artifacts.sh && export PROLANG_E2E=1 PROLANG_CONTENT_DIR=test/fixtures/content PROLANG_GRADER=fake PROLANG_DAILY_GRADES=3 PGLITE_DIR=memory:// BETTER_AUTH_URL=http://localhost:${PORT} BETTER_AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-00 && pnpm build && pnpm start -p ${PORT}`,
+        url: `http://localhost:${PORT}/`,
+        reuseExistingServer: false,
+        timeout: 300_000,
+      },
 })
