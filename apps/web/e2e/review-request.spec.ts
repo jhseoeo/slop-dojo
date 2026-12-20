@@ -20,7 +20,7 @@ test('shows the request and counts', async ({ page }) => {
   await expect(request).toContainText('사용자별로 동작이 몇 번 일어났는지 세어 주는 함수')
   await expect(step(page).getByText('요청과 어긋난 곳 1개')).toBeVisible()
   await expect(step(page).getByText(/고칠 만한 곳/)).toHaveCount(0)
-  await expect(summary(page).getByText('이 코드는 무엇을 하나?')).toBeVisible()
+  await expect(summary(page).getByText('이 코드는 무엇을 하나요?')).toBeVisible()
 })
 
 test('lines are locked until the summary is answered', async ({ page }) => {
@@ -28,20 +28,19 @@ test('lines are locked until the summary is answered', async ({ page }) => {
   await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toBeVisible()
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'none')
-  await expect(step(page).getByLabel('main.go:18')).toHaveCount(0)
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveCount(0)
 
   // 틀려도 진행은 막지 않는다: 정답과 해설을 보여 주고 줄 표시를 연다.
   await summary(page).getByRole('button', { name: WRONG }).click()
   await expect(summary(page).getByRole('button', { name: WRONG })).toHaveAttribute('data-result', 'wrong')
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'answer')
-  await expect(summary(page).getByText('틀렸다')).toBeVisible()
+  await expect(summary(page).getByText('오답', { exact: true })).toBeVisible()
   await expect(summary(page).getByText('countActions는 사용자와 동작을 키로 하는 중첩 맵에')).toBeVisible()
   await expect(step(page).getByText('이 코드가 무엇을 하는지 먼저 골라 주세요.')).toHaveCount(0)
 
   await line(page, 18).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'selected')
-  await expect(step(page).getByLabel('main.go:18')).toHaveAttribute('placeholder', 'AI에게 그대로 보낼 지시 한 줄: 무엇을 어떻게 바꿀지')
-  await expect(step(page).getByText('AI에게 보낼 지시', { exact: true })).toBeVisible()
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveAttribute('placeholder', '예: 원본은 건드리지 말고 새 슬라이스에 담아 줘')
 })
 
 test('reload locks the lines again', async ({ page }) => {
@@ -58,7 +57,7 @@ test('reload locks the lines again', async ({ page }) => {
 test('summary answer feeds the combo', async ({ page }) => {
   await open(page)
   await summary(page).getByRole('button', { name: RIGHT }).click()
-  await expect(summary(page).getByText('맞았다')).toBeVisible()
+  await expect(summary(page).getByText('맞음', { exact: true })).toBeVisible()
   await expect(combo(page)).toHaveCount(0) // 콤보 1은 보이지 않는다
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)

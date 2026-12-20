@@ -4,21 +4,21 @@ import { anonTest, expect, test } from './fixtures'
 anonTest.use({ locale: 'ko-KR' })
 test.use({ locale: 'ko-KR' })
 
-test('picker shows Go open and coming-soon languages that cannot be entered', async ({ page }) => {
+test('home goes to the Go lessons; coming-soon languages are listed but cannot be entered', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI 시대의 언어 공부는 쓰기보다 읽기다')
-  const go = page.locator('[data-language="go"]')
-  await expect(go).toHaveAttribute('data-status', 'open')
-  await expect(go.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/learn/go')
-  const python = page.locator('[data-language="python"]')
-  await expect(python).toHaveAttribute('data-status', 'soon')
-  await expect(python).toContainText('python')
-  await expect(page.locator('[data-soon]')).toContainText('준비 중')
-  await expect(python.getByRole('link')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: /이어서 하기/ })).toHaveCount(0) // 새 사용자
-  await go.getByRole('link').click()
   await expect(page).toHaveURL(/\/learn\/go$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Go')
+  const soon = page.locator('[data-soon]')
+  await expect(soon).toContainText('Python')
+  await expect(soon).toContainText('준비 중')
+  await expect(soon.getByRole('link')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /이어서 하기/ })).toHaveCount(0) // 새 사용자
   await expect(page.getByRole('heading', { name: '기초' })).toBeVisible()
+})
+
+anonTest('landing states the pitch', async ({ page }) => {
+  await page.goto('/login')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI 시대의 언어 공부는 쓰기보다 읽기다')
 })
 
 test('soon and unknown languages are 404', async ({ page }) => {
@@ -46,7 +46,7 @@ test('a language-shaped two-segment path is not treated as an old URL', async ({
 test('/dex redirects to the Go dex', async ({ page }) => {
   await page.goto('/dex')
   await expect(page).toHaveURL(/\/dex\/go$/)
-  await expect(page.getByRole('heading', { name: '도감', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Go 도감', exact: true })).toBeVisible()
 })
 
 anonTest('old round URL keeps working through login', async ({ page }) => {
@@ -60,7 +60,7 @@ anonTest('landing sample: a wrong line says so, the right line opens the structu
   await sample.locator('[data-line="3"]').click()
   await expect(sample.getByText('이 줄은 아니에요')).toBeVisible()
   await sample.locator('[data-line="2"]').click()
-  await expect(sample.getByText('잡았다')).toBeVisible()
+  await expect(sample.getByText('맞음', { exact: true })).toBeVisible()
   await expect(sample.getByText('슬라이스는 배열 위의 창')).toBeVisible()
   await expect(sample.getByText('이 줄은 아니에요')).toHaveCount(0)
 })

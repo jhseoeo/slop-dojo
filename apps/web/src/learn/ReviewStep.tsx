@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CodeView, type LineState } from '@/code/CodeView'
 import type { CodeFileView } from '@/code/highlight'
 import type { ProblemView } from '@/content/views'
@@ -10,7 +10,6 @@ import { gradeReview } from '@/review/actions'
 import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo } from './combo'
 import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
-import { MarkRail, type RailItem } from './MarkRail'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 import { useLanguage } from './LanguageProvider'
@@ -19,34 +18,25 @@ import { Workspace } from './Workspace'
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
 const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-jade', partial: 'text-ink', wrong: 'text-red-pen', neutral: 'text-graphite' }
 
-// 코드 패널과 그 옆 "AI에게 보낼 지시" 칸 (DESIGN.md Layout: 리뷰 코멘트가 diff 줄 옆에 붙는 자리).
+// 코드 패널. 표시한 줄 바로 밑에 "AI에게 보낼 지시" 칸이 열린다 (DESIGN.md Layout: GitHub 리뷰 코멘트 자리).
+// 아직 표시한 줄이 없으면 코드 위 한 줄로 무엇을 하면 되는지 알린다.
 function ReviewFile({
   file,
   items,
-  heading,
   empty,
   ...code
 }: {
   file: CodeFileView
-  items: RailItem[]
-  heading: string
+  items: Map<number, ReactNode>
   empty: string
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
   onLineClick?: (line: number) => void
 }) {
-  const ref = useRef<HTMLElement>(null)
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-x-5 gap-y-2">
-      <span aria-hidden />
-      <p className="text-label-md text-graphite">{heading}</p>
-      <CodeView ref={ref} file={file} {...code} />
-      {items.length > 0 ? (
-        <MarkRail code={ref} items={items} />
-      ) : (
-        // 빈 칸으로 두지 않는다 (DESIGN.md Layout): 이 칸이 무엇을 하는 자리인지 알려 준다.
-        <p className="rounded-md border border-dashed border-rule p-3 text-sm text-graphite">{empty}</p>
-      )}
+    <div className="space-y-3">
+      {items.size === 0 && <p className="text-sm text-graphite">{empty}</p>}
+      <CodeView file={file} wrap after={(n) => items.get(n)} {...code} />
     </div>
   )
 }
@@ -132,15 +122,15 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     return (
       <>
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor={id} title={`${m.file}:${m.line}`} className="min-w-0 truncate font-mono text-code-sm text-graphite">
-            {m.file}:{m.line}
+          <label htmlFor={id} className="min-w-0 truncate text-sm text-graphite">
+            {t('instructionLabel', { line: m.line })}
           </label>
           {verdict ? (
             <span data-verdict={verdict} className={`text-label-md ${VERDICT_COLOR[verdict]}`}>
               {verdict === 'neutral' && graded?.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${verdict}`)}
             </span>
           ) : (
-            <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="btn px-2 py-0.5 text-xs">
+            <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="text-sm text-graphite underline underline-offset-4 hover:text-ink">
               {t('remove')}
             </button>
           )}
@@ -178,13 +168,12 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
         <ReviewFile
           key={f.name}
           file={f}
-          heading={t('instructionHeading')}
           empty={unlocked ? t('railEmpty') : t('railLocked')}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
           // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
           onLineClick={result || !unlocked ? undefined : (n) => toggle(f.name, n)}
-          items={marks.flatMap((m, i) => (m.file === f.name ? [{ line: m.line, key: `${m.file}:${m.line}`, node: markItem(m, i) }] : [])).sort((a, b) => a.line - b.line)}
+          items={new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))}
         />
       ))}
     >

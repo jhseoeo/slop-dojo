@@ -346,16 +346,19 @@
 }
 
 @layer components {
-  /* 워드마크: 이름 아랫부분에 형광펜 한 줄. 글자 몸통은 형광펜 위에 올라가지 않는다 */
+  /* 워드마크: 이름 위로 형광펜을 한 번 그은 모양. 노랑 위 글자는 on-highlighter (12.2:1) */
   .wordmark {
     display: inline-block;
-    padding: 0 0.125rem;
-    background: linear-gradient(to bottom, transparent 62%, var(--c-highlighter) 62%, var(--c-highlighter) 90%, transparent 90%);
-    color: var(--c-ink);
-    font-size: 17px;
+    padding: 0.05em 0.4em 0.1em;
+    /* 형광펜으로 한 번 그은 자국: 네 모서리 둥글기를 일부러 다르게 둔다 */
+    border-radius: 0.2em 0.55em 0.3em 0.6em / 0.55em 0.2em 0.6em 0.3em;
+    background: var(--c-highlighter);
+    color: var(--c-on-highlighter);
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.3;
+    transform: rotate(-1.5deg);
   }
   /* 단계 진행 막대: 칸 하나가 단계 하나 */
   .step-meter {

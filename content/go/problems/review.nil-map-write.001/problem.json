@@ -16,7 +16,7 @@
   },
   "review": {
     "request": {
-      "ko": "이벤트 목록(사용자, 동작)을 받아 사용자별로 동작이 몇 번 일어났는지 세어 주는 함수를 만들어 달라고 AI에게 요청했다."
+      "ko": "이벤트 목록(사용자, 동작)을 받아서 사용자마다 동작별로 몇 번 했는지 세어 주는 함수 만들어 줘."
     },
     "summary": {
       "choices": [
@@ -45,10 +45,10 @@
           18
         ],
         "explanation": {
-          "ko": "바깥 맵은 `make`로 만들었지만 안쪽 맵은 아무도 만들지 않는다. 처음 보는 사용자의 `counts[e.User]`는 영값인 `nil` 맵이고, 거기에 `++`로 쓰는 순간 panic(`assignment to entry in nil map`)이 난다. 이벤트가 하나라도 있으면 첫 이벤트에서 바로 터진다.\n\n안쪽 맵이 없으면 만들어 넣은 뒤 쓴다:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\n중첩 구조가 꼭 필요하지 않다면 `map[Event]int`처럼 두 값을 묶은 구조체를 키로 쓰면 안쪽 맵 자체가 필요 없다."
+          "ko": "바깥 맵은 `make`로 만들었지만 안쪽 맵은 아무도 만들지 않는다. 처음 보는 사용자의 `counts[e.User]`는 영값인 `nil` 맵이고, 거기에 `++`로 쓰는 순간 panic(`assignment to entry in nil map`)이 난다. 이벤트가 하나라도 있으면 첫 이벤트에서 바로 터진다.\n\n안쪽 맵이 없으면 만들어 넣은 뒤 쓴다.\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\n중첩 구조가 꼭 필요하지 않다면 `map[Event]int`처럼 두 값을 묶은 구조체를 키로 쓰면 안쪽 맵 자체가 필요 없다."
         },
         "instruction": {
-          "ko": "사용자별 안쪽 맵이 없으면 먼저 `make`로 만든 뒤 횟수를 올리도록 AI에게 지시해야 한다. 이벤트가 하나라도 있으면 panic이 난다는 점을 짚는다."
+          "ko": "안쪽 맵이 없으면 `make`로 먼저 만들어 넣은 다음에 `++` 해 줘. 지금은 처음 보는 사용자에서 nil 맵에 써서 이벤트가 하나만 있어도 panic이 나."
         },
         "hiddenTests": [
           "TestCountActions"

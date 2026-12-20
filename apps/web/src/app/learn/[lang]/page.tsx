@@ -7,7 +7,7 @@ import { pickText } from '@/content/text'
 import { getDb } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
 import { requireOpenLanguage } from '@/language-param'
-import { languageName } from '@/languages'
+import { LANGUAGES, languageName } from '@/languages'
 import { roundLabel } from '@/learn/roundLabel'
 import { learnPath, roundPath } from '@/paths'
 import { continueTarget } from '@/progress/continue'
@@ -25,19 +25,21 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const target = continueTarget(language, curriculum, progress.last)
   const targetRound = target && findRound(language, target.unitId, target.roundId)
   let n = 0
+  const soon = LANGUAGES.filter((l) => l.status !== 'open')
   const targetKey = target ? `${target.unitId}/${target.roundId}` : null
   return (
     <PageFrame narrow>
       <div className="space-y-10">
-        <header className="space-y-3">
-          <nav className="flex items-baseline gap-2 text-label-md text-graphite">
-            <Link href="/" className="hover:text-ink">
-              {t('otherLanguages')}
-            </Link>
-            <span aria-hidden>/</span>
-          </nav>
+        <header className="space-y-2">
           <h1 className="text-headline-lg">{languageName(language)}</h1>
-          <p className="max-w-prose text-graphite">{t('intro')}</p>
+          <p className="text-graphite">
+            <span className="tabular-nums">{t('progress', { done: done.size, total: curriculum.units.reduce((n, u) => n + u.rounds.length, 0) })}</span>
+            {soon.length > 0 && (
+              <span data-soon className="ml-4">
+                {t('soon', { languages: soon.map((l) => l.name).join(', ') })}
+              </span>
+            )}
+          </p>
         </header>
         {target && targetRound && (
           <Link href={target.href} className="btn btn-primary">

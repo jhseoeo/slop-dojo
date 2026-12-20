@@ -12,7 +12,6 @@ type Text = {
   notThis: string
   reveal: string
   caught: string
-  structure: string
   structureName: string
   instruction: string
 }
@@ -51,7 +50,7 @@ export function HeroSample({
         lineState={(n) => (solved && n === answer ? 'selected' : !solved && n === tried ? 'wrong' : 'none')}
         lineNote={(n) =>
           solved && n === answer ? (
-            <span className="stamp hero-stamp">{text.caught}</span>
+            <span className="stamp hero-stamp text-ink">{text.caught}</span>
           ) : !solved && n === tried ? (
             <span className="text-red-pen">{text.notThis}</span>
           ) : null
@@ -60,24 +59,26 @@ export function HeroSample({
       <div className="space-y-6">
         <div className="space-y-2">
           <p className="text-sm text-graphite">{text.request}</p>
-          <p className="leading-relaxed">{text.requestText}</p>
+          <blockquote className="text-lg leading-relaxed">“{text.requestText}”</blockquote>
         </div>
         {solved ? (
           <div role="status" className="space-y-6">
             <div className="space-y-2">
-              <p className="text-sm text-graphite">{text.structure}</p>
-              <p className="font-semibold">{text.structureName}</p>
+              <h2 className="text-headline-md">{text.structureName}</h2>
               <p className="leading-relaxed">{structureText}</p>
             </div>
             <div className="space-y-2">
-              <p className="text-sm text-graphite">{text.instruction}</p>
-              <p className="rounded-md bg-surface px-4 py-3 leading-relaxed">{instructionText}</p>
+              <p>{text.instruction}</p>
+              <p className="rounded-md bg-screen px-4 py-3 leading-relaxed">{instructionText}</p>
             </div>
           </div>
         ) : (
           <div className="space-y-3">
+            <p translate="no" className="whitespace-pre font-mono text-code-sm text-graphite">
+              ok{'  '}example/orders{'  '}0.004s
+            </p>
             <p>
-              <span className="text-jade">{text.passed}</span> {text.ask}
+              {text.passed} {text.ask}
             </p>
             <button type="button" onClick={() => setSolved(true)} className="text-sm text-graphite underline underline-offset-4 hover:text-ink">
               {text.reveal}

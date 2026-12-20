@@ -13,7 +13,7 @@ async function quizAnswer(page: Page, right: boolean) {
   await quiz(page)
     .getByRole('button', { name: right ? '3 0 true 0 false' : '2 0 false 0 false' })
     .click()
-  await expect(quiz(page).getByText(right ? '맞았다' : '틀렸다')).toBeVisible()
+  await expect(quiz(page).getByText(right ? '맞음' : '오답', { exact: true })).toBeVisible()
 }
 
 async function toReview(page: Page) {

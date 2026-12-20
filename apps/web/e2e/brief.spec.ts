@@ -39,7 +39,7 @@ test('graded conditions show verdicts and explanations', async ({ page }) => {
   await expect(conditions).toHaveCount(2)
   await expect(conditions.nth(0)).toHaveAttribute('data-verdict', 'covered')
   await expect(conditions.nth(1)).toHaveAttribute('data-verdict', 'partial')
-  await expect(conditions.nth(0)).toContainText('잡았다')
+  await expect(conditions.nth(0)).toContainText('들어감')
   await expect(conditions.nth(0)).toContainText('처음 보는 사용자의 안쪽 맵을 만들어 쓰기')
   await expect(conditions.nth(0)).toContainText(ZERO_VALUE_EXPLANATION)
   await expect(conditions.nth(1)).toContainText('거의')
@@ -54,7 +54,7 @@ test('a missed condition is marked missed', async ({ page }) => {
   await step(page).getByRole('button', { name: '제출' }).click()
   const conditions = step(page).locator('[data-condition]')
   await expect(conditions.nth(1)).toHaveAttribute('data-verdict', 'missed')
-  await expect(conditions.nth(1)).toContainText('빠졌다')
+  await expect(conditions.nth(1)).toContainText('빠짐')
 })
 
 test('finishing the brief step finishes the round', async ({ page }) => {

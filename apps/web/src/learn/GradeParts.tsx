@@ -14,10 +14,12 @@ import { useLanguage } from './LanguageProvider'
 export function RequestPanel({ request }: { request: string }) {
   const t = useTranslations('review')
   return (
-    <div data-request className="space-y-1 rounded-md border border-rule bg-surface p-4">
-      <p className="text-label-md text-graphite">{t('request')}</p>
-      <Markdown source={request} />
-    </div>
+    <figure data-request className="space-y-2">
+      <figcaption className="text-sm text-graphite">{t('request')}</figcaption>
+      <blockquote className="text-lg leading-relaxed">
+        <Markdown source={request} />
+      </blockquote>
+    </figure>
   )
 }
 

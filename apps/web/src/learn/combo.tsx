@@ -9,7 +9,7 @@ type Combo = { combo: number; report: (r: ComboResult) => void }
 
 const KEY = 'prolang.combo'
 // Provider 밖(단계 컴포넌트만 렌더할 때)에서는 아무것도 하지 않는다.
-const ComboContext = createContext<Combo>({ combo: 0, report: () => {} })
+export const ComboContext = createContext<Combo>({ combo: 0, report: () => {} })
 
 export function ComboProvider({ children }: { children: ReactNode }) {
   const [combo, setCombo] = useState(0)
@@ -29,3 +29,16 @@ export function ComboProvider({ children }: { children: ReactNode }) {
 }
 
 export const useCombo = () => useContext(ComboContext)
+
+// 회차 안의 한 단계: 결과를 콤보에도 알리고, 회차가 마친 화면에서 쓰도록 onResult로도 넘긴다.
+export function StepResults({ onResult, children }: { onResult: (r: ComboResult) => void; children: ReactNode }) {
+  const parent = useContext(ComboContext)
+  const report = useCallback(
+    (r: ComboResult) => {
+      parent.report(r)
+      onResult(r)
+    },
+    [parent, onResult],
+  )
+  return <ComboContext value={{ combo: parent.combo, report }}>{children}</ComboContext>
+}

@@ -39,7 +39,7 @@ test('review submit explains a missing reason instead of staying disabled', asyn
   await expect(submit).toBeEnabled()
   await submit.click()
   await expect(step.getByText('AI에게 보낼 지시를 한 줄 써 주세요')).toBeVisible()
-  await expect(step.getByLabel('main.go:18')).toBeFocused()
+  await expect(step.getByLabel('18번 줄 지시')).toBeFocused()
 })
 
 test('review code lines are real buttons', async ({ page }) => {

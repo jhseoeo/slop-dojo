@@ -18,6 +18,7 @@ import { RoundSession, type RoundStep } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { getLearnedConcepts, openRoundExtras } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
+import { languageName } from '@/languages'
 import { learnPath, roundPath } from '@/paths'
 
 export default async function RoundPage({
@@ -62,7 +63,7 @@ export default async function RoundPage({
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
       <nav aria-label={t('breadcrumb')} className="flex min-w-0 items-baseline gap-2 text-label-md text-graphite">
         <Link href={learnPath(language)} className="hover:text-ink">
-          {language}
+          {languageName(language)}
         </Link>
         <span aria-hidden>/</span>
         <span className="truncate">{pickText(unit.title, locale)}</span>

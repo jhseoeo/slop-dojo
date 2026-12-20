@@ -20,7 +20,7 @@ export async function unlock(page: Page) {
 export async function mark(page: Page, n: number, reason: string) {
   await unlock(page)
   await line(page, n).click()
-  await step(page).getByLabel(`main.go:${n}`).fill(reason)
+  await step(page).getByLabel(`${n}번 줄 지시`).fill(reason)
 }
 
 export const submit = (page: Page) => step(page).getByRole('button', { name: '제출' }).click()

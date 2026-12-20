@@ -32,10 +32,9 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
     <PageFrame>
     <div className="space-y-10">
       <header className="space-y-3">
-        <p className="text-label-md text-graphite" aria-label={name}>
-          {language}
-        </p>
-        <h1 className="text-headline-lg">{t('title')}</h1>
+        <h1 className="text-headline-lg">
+          {name} {t('title')}
+        </h1>
         <p className="max-w-prose text-graphite">{t('intro', { language: name, needed: MASTERY.needed })}</p>
         <p className="text-label-md tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
       </header>

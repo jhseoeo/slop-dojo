@@ -25,6 +25,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const [busy, setBusy] = useState(false)
   const [shown, setShown] = useState<Shown>(null)
   const [explain, setExplain] = useState(false)
+  const [graded, setGraded] = useState(false)
   const busyRef = useRef(false)
   const passedRef = useRef(false)
   const { report } = useCombo()
@@ -47,6 +48,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       setShown({ outcome: r })
       // "테스트" 결과만 시도로 남긴다. 실행기 오류(받기 실패 등)는 남기지 않는다.
       if (tested && (r.kind === 'tested' || r.kind === 'compile-error')) {
+        setGraded(true)
         const result = r.kind === 'tested' && r.allPassed ? 'correct' : 'wrong'
         recordAttemptAction({ language, problemId: view.id, result }).catch((e: unknown) => console.warn('attempt not saved', e))
       }
@@ -100,11 +102,11 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       <Markdown source={view.prompt} />
       <PrepareStatus />
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy} onClick={() => start(() => runner.test(files, view.tests), true)} className="btn btn-primary">
-          {t('grade')}
-        </button>
         <button type="button" disabled={busy} onClick={() => start(() => runner.run(files))} className="btn">
           {t('run')}
+        </button>
+        <button type="button" disabled={busy} onClick={() => start(() => runner.test(files, view.tests), true)} className="btn btn-primary">
+          {t('grade')}
         </button>
         {busy && (
           <button type="button" onClick={() => runner.cancel()} className="btn">
@@ -121,13 +123,16 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
           <Markdown source={view.explanation} />
         </div>
       )}
-      <div className="flex flex-wrap gap-2 border-t border-rule pt-4">
-        <button type="button" disabled={busy} onClick={() => setFiles(view.starter)} className="btn">
+      {/* 해설은 한 번 채점해 본 뒤에만 열 수 있다. 초기화와 해설은 주 동작이 아니라 글자 버튼이다. */}
+      <div className="flex flex-wrap gap-6 text-sm text-graphite">
+        <button type="button" disabled={busy} onClick={() => setFiles(view.starter)} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">
           {t('reset')}
         </button>
-        <button type="button" onClick={() => setExplain((x) => !x)} className="btn">
-          {explain ? t('hideExplanation') : t('showExplanation')}
-        </button>
+        {graded && (
+          <button type="button" onClick={() => setExplain((x) => !x)} className="underline underline-offset-4 hover:text-ink">
+            {explain ? t('hideExplanation') : t('showExplanation')}
+          </button>
+        )}
       </div>
     </Workspace>
   )

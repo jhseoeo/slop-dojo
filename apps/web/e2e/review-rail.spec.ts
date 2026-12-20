@@ -1,4 +1,4 @@
-// 리뷰 이유 칸이 표시한 줄 바로 옆에 붙는다 (DESIGN.md Layout).
+// 리뷰 지시 칸이 표시한 줄 바로 밑에 열린다 (DESIGN.md Layout).
 import { expect, test, type Page } from './fixtures'
 import { line, mark, step, submit, unlock } from './review-helpers'
 
@@ -13,56 +13,47 @@ async function open(page: Page) {
   await unlock(page)
 }
 
-test('rail item sits beside its line', async ({ page }) => {
+test('instruction box opens right under its line, inside the code panel', async ({ page }) => {
   await open(page)
   await mark(page, 18, '안쪽 맵이 nil')
   const code = await box(step(page).getByTestId('code-view'))
   const it = await box(item(page, 18))
   const ln = await box(line(page, 18))
-  expect(it.x).toBeGreaterThanOrEqual(code.x + code.width)
-  expect(Math.abs(it.y - ln.y)).toBeLessThanOrEqual(2)
-  expect(Math.abs(it.width - 320)).toBeLessThanOrEqual(1)
+  expect(it.y).toBeGreaterThanOrEqual(ln.y + ln.height - 1)
+  expect(it.y - (ln.y + ln.height)).toBeLessThanOrEqual(8)
+  expect(it.x).toBeGreaterThanOrEqual(code.x)
+  expect(it.x + it.width).toBeLessThanOrEqual(code.x + code.width)
 })
 
-test('adjacent marks stack', async ({ page }) => {
+test('adjacent marks keep code order', async ({ page }) => {
   await open(page)
-  await line(page, 18).click()
   await line(page, 17).click()
+  await line(page, 18).click()
   const a = await box(item(page, 17))
-  const b = await box(item(page, 18))
-  expect(b.y).toBeGreaterThanOrEqual(a.y + a.height)
+  expect((await box(line(page, 18))).y).toBeGreaterThanOrEqual(a.y + a.height)
 })
 
-test('rail grows past the code and stays reachable', async ({ page }) => {
+test('nothing marked: one hint line above the code, no empty column', async ({ page }) => {
   await open(page)
-  for (const n of [32, 33, 34]) await line(page, n).click()
-  const rail = step(page).locator('[data-rail]')
-  const code = await box(step(page).getByTestId('code-view'))
-  expect((await box(rail)).height).toBeGreaterThan(code.height)
-  await item(page, 34).scrollIntoViewIfNeeded()
-  await expect(item(page, 34)).toBeInViewport()
+  await expect(step(page).getByText('줄을 누르면 그 줄 옆에 AI에게 보낼 지시 칸이 생겨요.')).toHaveCount(0)
+  await expect(step(page).getByText('줄을 누르면 그 줄 밑에 AI에게 보낼 지시 칸이 열려요.')).toBeVisible()
 })
 
-test('rail items never overlap after grading', async ({ page }) => {
+test('feedback after grading stays under its own line', async ({ page }) => {
   await open(page)
   await mark(page, 17, '[partial] 여기서')
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)
   await expect(item(page, 18).locator('[data-feedback]')).toBeVisible()
-  await expect
-    .poll(async () => {
-      const a = await box(item(page, 17))
-      const b = await box(item(page, 18))
-      return b.y - (a.y + a.height)
-    })
-    .toBeGreaterThanOrEqual(0)
+  const a = await box(item(page, 17))
+  expect((await box(line(page, 18))).y).toBeGreaterThanOrEqual(a.y + a.height)
 })
 
 test('caught line gets a stamp, missed line a note', async ({ page }) => {
   await open(page)
   await mark(page, 18, '안쪽 맵이 nil이라 panic')
   await submit(page)
-  await expect(line(page, 18).locator('[data-note]')).toHaveText('잡았다')
+  await expect(line(page, 18).locator('[data-note]')).toHaveText('맞음')
 })
 
 test('missed answer line is labelled', async ({ page }) => {

@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
-import { useCombo } from './combo'
+import { StepResults, useCombo, type ComboResult } from './combo'
 import { useLanguage } from './LanguageProvider'
 
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
@@ -37,6 +37,9 @@ export function RoundSession({
   const { prepare } = useRunner()
   const language = useLanguage()
   const { combo } = useCombo()
+  // 마친 화면에서 보여 줄 단계별 결과. 이번에 연 화면에서 푼 것만 남는다(새로고침하면 비어 있다).
+  const [results, setResults] = useState<Record<string, ComboResult>>({})
+  const record = useCallback((id: string, r: ComboResult) => setResults((m) => ({ ...m, [id]: r })), [])
   const hasWrite = steps.some((s) => s.type === 'write')
 
   // 설계 4.3: 학습자가 카드를 읽는 동안 실행기를 미리 받는다.
@@ -105,13 +108,32 @@ export function RoundSession({
       <div className="relative min-h-0 flex-1">
         {steps.map((s, i) => (
           <div key={s.id} hidden={i !== index} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="h-full">
-            {s.node}
+            <StepNode id={s.id} record={record}>
+              {s.node}
+            </StepNode>
           </div>
         ))}
         {done && (
           <div className="h-full overflow-y-auto px-8 py-16">
             <div className="max-w-xl space-y-6">
               <h2 className="text-headline-lg">{t('round.done')}</h2>
+              {Object.keys(results).length > 0 && (
+                <ol data-recap className="border-t border-rule">
+                  {steps
+                    .filter((s) => s.type !== 'card')
+                    .map((s) => {
+                      const r = results[s.id]
+                      return (
+                        <li key={s.id} className="flex items-baseline justify-between gap-6 border-b border-rule py-3">
+                          <span>{t(`round.stepType.${s.type}`)}</span>
+                          <span className={r === 'correct' ? 'text-jade' : r === 'wrong' ? 'text-red-pen' : 'text-graphite'}>
+                            {t(`round.result.${r ?? 'skipped'}`)}
+                          </span>
+                        </li>
+                      )
+                    })}
+                </ol>
+              )}
               <p className="text-graphite">{t('round.doneBody')}</p>
               <div className="flex flex-wrap gap-3">
                 {next ? (
@@ -147,4 +169,10 @@ export function RoundSession({
       </nav>
     </div>
   )
+}
+
+// 단계마다 결과를 받아 회차 상태에 적는다. id를 묶어 둬서 StepResults의 onResult가 렌더마다 바뀌지 않는다.
+function StepNode({ id, record, children }: { id: string; record: (id: string, r: ComboResult) => void; children: ReactNode }) {
+  const onResult = useCallback((r: ComboResult) => record(id, r), [id, record])
+  return <StepResults onResult={onResult}>{children}</StepResults>
 }

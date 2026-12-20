@@ -18,34 +18,28 @@
   },
   "picker": {
     "title": "AI 시대의 언어 공부는 쓰기보다 읽기다",
-    "intro": "새 언어를 100% 다 배울 필요는 없다. 언어가 속에서 어떻게 돌아가는지, 곧 밑구조를 알면 AI가 짠 코드에서 요청과 어긋난 줄이 보인다. 그 줄을 어떻게 고치라고 할지도 한 줄로 말할 수 있다.",
-    "soon": "준비 중",
-    "continue": "이어서 하기: {language} {round}",
-    "progress": "레슨 {total}개 중 {done}개",
-    "start": "레슨 {total}개",
+    "intro": "새 언어를 전부 알 필요는 없다. 언어가 속에서 어떻게 돌아가는지만 알면 된다. 여기서는 그걸 밑구조라고 부른다. 밑구조를 알면 AI가 짠 코드에서 요청과 어긋난 줄이 눈에 들어오고 어떻게 고치라고 할지도 한 줄로 말할 수 있다.",
     "sample": {
       "caption": "리뷰 문제 하나",
       "request": "AI에게 보낸 요청",
-      "requestText": "취소된 주문을 빼고 생성 시각 순으로 정렬한 새 목록을 돌려줘. 넘겨받은 목록은 다른 곳에서도 써.",
-      "passed": "테스트는 통과해요.",
-      "structure": "밑구조",
+      "requestText": "주문 목록에서 취소된 주문을 빼고 생성 시각 순으로 정렬한 새 목록을 돌려줘. 넘겨받은 목록은 다른 곳에서도 써.",
+      "passed": "테스트는 통과했어요.",
       "structureName": "슬라이스는 배열 위의 창",
       "structureText": "<c>orders[:0]</c>은 창만 새로 만들고 밑의 배열은 <c>orders</c>와 같다. 그래서 append와 정렬이 넘겨받은 목록을 덮어쓴다.",
-      "instruction": "AI에게 보낼 지시",
-      "instructionText": "<c>orders[:0]</c> 말고 새 슬라이스에 담아 줘. 지금은 넘겨받은 orders와 배열을 같이 써서 원본이 바뀐다.",
-      "ask": "그런데 요청과 어긋나는 줄이 하나 있어요. 코드에서 그 줄을 눌러 보세요.",
+      "instruction": "AI에게는 이렇게 말하면 돼요.",
+      "instructionText": "<c>orders[:0]</c> 말고 새 슬라이스에 담아 줘. 지금은 넘겨받은 <c>orders</c>와 배열을 같이 써서 원본이 바뀌어.",
+      "ask": "그래도 요청과 어긋나는 줄이 하나 있어요. 코드에서 그 줄을 눌러 보세요.",
       "notThis": "이 줄은 아니에요",
       "reveal": "답 보기"
-    },
-    "begin": "{language} 시작하기"
+    }
   },
   "home": {
-    "intro": "순서대로 풀면 좋아요. 이미 아는 레슨은 건너뛰어도 돼요.",
     "empty": "아직 공개된 레슨이 없어요.",
     "title": "단원",
-    "continue": "이어서 하기: {round}",
+    "continue": "{round} 이어서 하기",
     "completed": "완료",
-    "otherLanguages": "언어 목록"
+    "soon": "{languages}는 준비 중이에요.",
+    "progress": "레슨 {total}개 중 {done}개 끝냄"
   },
   "round": {
     "done": "레슨 끝",
@@ -55,16 +49,29 @@
     "prereqHint": "먼저 보면 좋은 레슨:",
     "combo": "콤보 ×{n}",
     "breadcrumb": "레슨 위치",
-    "doneBody": "잡은 밑구조와 관례는 도감에 쌓여요. 다른 날에 다른 문제에서 다시 잡으면 마스터가 돼요.",
-    "openDex": "도감 보기"
+    "doneBody": "잡은 밑구조와 관례는 도감에 쌓여요. 다른 날에 다른 문제에서 세 번 잡으면 익힌 것으로 쳐요.",
+    "openDex": "도감 보기",
+    "stepType": {
+      "card": "설명",
+      "quiz": "출력 예측",
+      "write": "코드 쓰기",
+      "review": "코드 리뷰",
+      "brief": "조건 쓰기"
+    },
+    "result": {
+      "correct": "맞음",
+      "partial": "일부 맞음",
+      "wrong": "틀림",
+      "skipped": "안 풂"
+    }
   },
   "card": {
     "output": "실행 결과"
   },
   "quiz": {
-    "question": "실행하면 무엇이 출력될까?",
-    "correct": "맞았다",
-    "wrong": "틀렸다",
+    "question": "실행하면 무엇이 출력될까요?",
+    "correct": "맞음",
+    "wrong": "오답",
     "answerTag": "정답",
     "mineTag": "내 답"
   },
@@ -101,62 +108,62 @@
     }
   },
   "review": {
-    "request": "요청",
+    "request": "AI에게 보낸 요청",
     "summary": {
-      "question": "이 코드는 무엇을 하나?"
+      "question": "이 코드는 무엇을 하나요?"
     },
     "counts": {
       "mismatch": "요청과 어긋난 곳 {n}개",
       "practice": "고칠 만한 곳 {n}개",
       "both": "{mismatch}, {practice}"
     },
-    "howTo": "요청과 어긋나거나 고칠 만한 줄을 눌러 표시하고, AI에게 보낼 지시를 한 줄씩 써 주세요. 최대 {max}줄까지 표시할 수 있어요.",
-    "instructionHeading": "AI에게 보낼 지시",
-    "instructionPlaceholder": "AI에게 그대로 보낼 지시 한 줄: 무엇을 어떻게 바꿀지",
+    "howTo": "요청과 어긋나거나 고칠 만한 줄을 눌러 표시하고 AI에게 보낼 지시를 한 줄씩 써 주세요. 최대 {max}줄까지 표시할 수 있어요.",
+    "instructionPlaceholder": "예: 원본은 건드리지 말고 새 슬라이스에 담아 줘",
     "runTests": "예제 테스트 실행",
     "remove": "지우기",
     "submit": "제출",
     "error": "채점하지 못했어요. 다시 제출해 주세요.",
     "verdict": {
-      "correct": "잡았다",
+      "correct": "맞음",
       "partial": "거의 맞았다",
       "wrong": "오답",
-      "neutral": "이미 잡은 문제다",
+      "neutral": "이미 잡은 곳",
       "goodCatch": "이번 문제가 노린 곳은 아니에요"
     },
     "missingReason": "AI에게 보낼 지시를 한 줄 써 주세요",
     "submitting": "채점 중…",
     "fallback": {
-      "limit": "오늘 쓸 수 있는 AI 채점을 다 썼어요. 그래서 줄 위치로만 채점했고, 위치가 맞은 줄은 \"거의 맞았다\"로 쳤어요. 내일(UTC 0시)부터 다시 AI가 채점해요.",
-      "error": "AI 채점이 실패해서 줄 위치로만 채점했어요. 위치가 맞은 줄은 \"거의 맞았다\"로 쳤어요."
+      "limit": "오늘 쓸 수 있는 AI 채점을 다 썼어요. 그래서 줄 위치로만 채점했고 위치가 맞은 줄은 \"거의\"로 쳤어요. 내일(UTC 0시)부터 다시 AI가 채점해요.",
+      "error": "AI 채점이 실패해서 줄 위치로만 채점했어요. 위치가 맞은 줄은 \"거의\"로 쳤어요."
     },
     "sessionExpired": "로그인이 풀렸어요. 다시 로그인해 주세요.",
     "login": "로그인",
     "learned": {
-      "first": "도감에 새 카드: {name}",
-      "mastered": "마스터했다: {name}",
+      "first": "{name} 카드가 도감에 들어갔어요",
+      "mastered": "{name} 카드를 익혔어요",
       "open": "도감 보기"
     },
     "note": {
-      "caught": "잡았다",
+      "caught": "맞음",
       "missed": "놓친 곳"
     },
-    "railEmpty": "줄을 누르면 그 줄 옆에 AI에게 보낼 지시 칸이 생겨요.",
-    "railLocked": "이 코드가 무엇을 하는지 먼저 골라 주세요."
+    "railEmpty": "줄을 누르면 그 줄 밑에 AI에게 보낼 지시 칸이 열려요.",
+    "railLocked": "이 코드가 무엇을 하는지 먼저 골라 주세요.",
+    "instructionLabel": "{line}번 줄 지시"
   },
   "brief": {
     "title": "AI에게 맡기기 전에",
-    "howTo": "이 요청을 AI에게 맡길 때 꼭 적어야 할 조건을 한 줄에 하나씩 써 주세요. 최대 {max}줄.",
+    "howTo": "이 요청을 AI에게 맡길 때 꼭 적어야 할 조건을 한 줄에 하나씩 써 주세요. {max}줄까지 쓸 수 있어요.",
     "lineLabel": "조건 {n}",
-    "placeholder": "조건 하나를 한 문장으로: 무엇을 지키고 무엇을 하지 말지",
+    "placeholder": "예: 넘겨받은 목록은 바꾸지 말 것",
     "submit": "제출",
     "submitting": "채점 중…",
     "empty": "조건을 한 줄 이상 써 주세요",
     "keyHeading": "꼭 적어야 할 조건",
     "verdict": {
-      "covered": "잡았다",
+      "covered": "들어감",
       "partial": "거의",
-      "missed": "빠졌다"
+      "missed": "빠짐"
     },
     "fallback": {
       "limit": "오늘 쓸 수 있는 AI 채점을 다 썼어요. 채점 없이 꼭 적어야 할 조건과 해설만 보여 드려요. 내일(UTC 0시)부터 다시 AI가 채점해요.",
@@ -173,10 +180,10 @@
   },
   "dex": {
     "title": "도감",
-    "intro": "AI가 짠 코드에서 자주 어긋나는 {language}의 밑구조와 관례예요. 리뷰나 조건 쓰기에서 잡으면 카드가 열리고, 다른 날에 다른 문제에서 {needed}번 잡으면 마스터예요.",
-    "summary": "잡은 항목 {caught}/{total}, 마스터 {mastered}",
+    "intro": "AI가 짠 코드에서 자주 어긋나는 {language}의 밑구조와 관례예요. 리뷰나 조건 쓰기에서 잡으면 카드가 열려요. 다른 날에 다른 문제에서 {needed}번 잡으면 익힌 것으로 쳐요.",
+    "summary": "{total}개 중 {caught}개 잡음, {mastered}개 익힘",
     "locked": "아직 안 잡음",
-    "mastered": "마스터",
+    "mastered": "익힘",
     "progressLabel": "{needed}번 중 {count}번 잡음",
     "structure": "밑구조",
     "idiom": "{language} 관례"

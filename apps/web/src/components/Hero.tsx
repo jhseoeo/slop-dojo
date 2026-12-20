@@ -45,7 +45,6 @@ export async function Hero({ actions }: { actions: ReactNode }) {
           notThis: t('sample.notThis'),
           reveal: t('sample.reveal'),
           caught: tr('note.caught'),
-          structure: t('sample.structure'),
           structureName: t('sample.structureName'),
           instruction: t('sample.instruction'),
         }}
