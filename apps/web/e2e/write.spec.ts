@@ -40,7 +40,7 @@ test('solution passes and reveals the explanation', async ({ page }) => {
   await step(page).getByRole('button', { name: '채점' }).click()
   await expect(step(page).locator('[data-status="pass"]')).toHaveCount(3)
   await expect(step(page).getByText('테스트를 모두 통과했어요')).toBeVisible()
-  await expect(step(page).getByText('흔한 오답 두 가지')).toBeVisible()
+  await expect(step(page).getByText('흔한 오답은 두 가지다')).toBeVisible()
 })
 
 test('run shows program output', async ({ page }) => {

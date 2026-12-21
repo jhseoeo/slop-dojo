@@ -7,7 +7,7 @@
 ## 바로 할 것
 - [ ] 실제 Claude API로 한 번 확인: `cd pipeline && PROLANG_LIVE=1 GOTOOLCHAIN=go1.27.4 go test ./internal/llm/ -run Live`
 - [ ] `prolang generate --type quiz --topic maps --count 1` 한 번 돌려서 생성 품질 보기 (후보는 검토 후 결정)
-- [ ] 시드 문제 4개 한국어 문장 다듬기 (예: "영값" 표현)
+- [x] 시드 문제 한국어 문장 다듬기: Go 용어를 원어로 (2026-12-22, DESIGN.md "용어 표기")
 
 ## 3~5. 웹 앱
 웹 앱 1(학습 화면) 완료: `apps/web`, 계획 `docs/superpowers/plans/2026-12-14-web-learning-screens.md`

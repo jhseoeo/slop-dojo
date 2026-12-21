@@ -19,7 +19,7 @@
     ],
     "answer": 2,
     "explanation": {
-      "ko": "`stock[item]++`는 없는 키를 영값 `0`으로 읽고 1을 더한다. 그래서 키가 없어도 바로 쓸 수 있다. 반복이 끝나면 apple 2, pear 1, fig 1이 된다.\n\n`stock[\"fig\"]--`로 fig의 값은 `0`이 되지만 키는 남는다. 그래서 `len(stock)`은 3이다. 키를 없애려면 `delete(stock, \"fig\")`를 써야 한다. `ok`는 값이 0인지가 아니라 키가 있는지를 알려 주므로 `hasFig`는 `true`다.\n\n없는 키를 읽어도 맵은 바뀌지 않는다. C++의 `operator[]`처럼 키가 생기지 않으니 `stock[\"kiwi\"]`는 `0`, `hasKiwi`는 `false`이고 길이는 그대로 3이다."
+      "ko": "`stock[item]++`는 없는 키를 zero value `0`으로 읽고 1을 더한다. 그래서 키가 없어도 바로 쓸 수 있다. 반복이 끝나면 apple 2, pear 1, fig 1이 된다.\n\n`stock[\"fig\"]--`로 fig의 값은 `0`이 되지만 키는 남는다. 그래서 `len(stock)`은 3이다. 키를 없애려면 `delete(stock, \"fig\")`를 써야 한다. `ok`는 값이 0인지가 아니라 키가 있는지를 알려 주므로 `hasFig`는 `true`다.\n\n없는 키를 읽어도 map은 바뀌지 않는다. C++의 `operator[]`처럼 키가 생기지 않으니 `stock[\"kiwi\"]`는 `0`, `hasKiwi`는 `false`이고 길이는 그대로 3이다."
     }
   }
 }

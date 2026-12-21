@@ -2,10 +2,10 @@
   {
     "id": "zero-value",
     "name": {
-      "ko": "영값으로 시작한다"
+      "ko": "선언만 한 변수는 zero value"
     },
     "summary": {
-      "ko": "선언만 한 변수는 타입의 영값으로 시작하고 맵, 슬라이스, 포인터의 영값은 nil이다. nil 슬라이스는 그대로 append해도 되지만 nil 맵에 쓰거나 nil 포인터의 필드에 닿으면 panic이 난다."
+      "ko": "선언만 한 변수는 타입의 zero value로 시작하고 map, slice, 포인터의 zero value는 nil이다. nil slice는 그대로 append해도 되지만 nil map에 쓰거나 nil 포인터로 필드에 접근하면 panic이 난다."
     },
     "concepts": [
       "maps",
@@ -17,10 +17,10 @@
   {
     "id": "slice-window",
     "name": {
-      "ko": "슬라이스는 배열 위의 창"
+      "ko": "slice는 배열 위의 창"
     },
     "summary": {
-      "ko": "슬라이스는 밑에 깔린 배열의 한 구간을 가리키는 창이다. 자르면 창만 새로 생기고 배열은 같다. 그래서 잘라 낸 슬라이스에 쓰거나 append하면 원본 슬라이스의 값이 바뀔 수 있다."
+      "ko": "slice는 밑에 깔린 배열의 한 구간을 가리키는 창이다. 자르면 창만 새로 생기고 배열은 같다. 그래서 잘라 낸 slice에 쓰거나 append하면 원본 slice의 값이 바뀔 수 있다."
     },
     "concepts": [
       "slices"

@@ -5,7 +5,7 @@ test.use({ locale: 'ko-KR' })
 test('unit list lists rounds in order and opens a round', async ({ page }) => {
   await page.goto('/learn/go')
   await expect(page.getByRole('heading', { name: '기초' })).toBeVisible()
-  const rounds = page.locator('main ol').getByRole('link', { name: /맵/ })
+  const rounds = page.locator('main ol').getByRole('link', { name: /map/ })
   await expect(rounds).toHaveCount(1) // candidate 회차(maps-draft)는 없다
   await rounds.click()
   await expect(page).toHaveURL(/\/learn\/go\/basics\/maps$/)

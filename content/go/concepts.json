@@ -2,7 +2,7 @@
   {
     "id": "maps",
     "name": {
-      "ko": "맵"
+      "ko": "map"
     }
   },
   {
@@ -20,7 +20,7 @@
   {
     "id": "slices",
     "name": {
-      "ko": "슬라이스"
+      "ko": "slice"
     }
   }
 ]

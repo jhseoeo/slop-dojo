@@ -15,7 +15,7 @@ async function open(page: Page) {
 
 test('instruction box opens right under its line, inside the code panel', async ({ page }) => {
   await open(page)
-  await mark(page, 18, '안쪽 맵이 nil')
+  await mark(page, 18, '안쪽 map이 nil')
   const code = await box(step(page).getByTestId('code-view'))
   const it = await box(item(page, 18))
   const ln = await box(line(page, 18))
@@ -42,7 +42,7 @@ test('nothing marked: one hint line above the code, no empty column', async ({ p
 test('feedback after grading stays under its own line', async ({ page }) => {
   await open(page)
   await mark(page, 17, '[partial] 여기서')
-  await mark(page, 18, '안쪽 맵이 nil이라 panic')
+  await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
   await expect(item(page, 18).locator('[data-feedback]')).toBeVisible()
   const a = await box(item(page, 17))
@@ -51,7 +51,7 @@ test('feedback after grading stays under its own line', async ({ page }) => {
 
 test('caught line gets a stamp, missed line a note', async ({ page }) => {
   await open(page)
-  await mark(page, 18, '안쪽 맵이 nil이라 panic')
+  await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
   await expect(line(page, 18).locator('[data-note]')).toHaveText('맞음')
 })

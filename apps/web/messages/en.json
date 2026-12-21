@@ -25,9 +25,9 @@
       "requestText": "Build a new list without the canceled orders, sorted by creation time. The list you get is used elsewhere too.",
       "passed": "The tests pass.",
       "structureName": "A slice is a window on an array",
-      "structureText": "<c>orders[:0]</c> makes a new window over the same array as orders, so append and the sort overwrite the caller's list.",
+      "structureText": "<c>orders[:0]</c> makes a new window over the same array as <c>orders</c>, so append and the sort overwrite the caller's list.",
       "instruction": "Tell the AI something like",
-      "instructionText": "Put the result in a new slice, not <c>orders[:0]</c>. Right now it shares the array with orders and changes the caller's list.",
+      "instructionText": "Put the result in a new slice, not <c>orders[:0]</c>. Right now it shares the array with <c>orders</c> and changes the caller's list.",
       "ask": "One line still misses the request. Click it in the code.",
       "notThis": "Not this one",
       "reveal": "Show the answer"

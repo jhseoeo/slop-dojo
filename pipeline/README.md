@@ -83,7 +83,7 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
    `curriculum.json`에 적는다.
 7. 커밋한다.
 
-`content/go/`의 첫 바퀴(맵: 카드 → 퀴즈·쓰기 → nil 맵 리뷰)는 생성기 없이 손으로 쓴 기준 예시다.
+`content/go/`의 첫 바퀴(map: 카드 → 퀴즈·쓰기 → nil map 리뷰)는 생성기 없이 손으로 쓴 기준 예시다.
 문제의 결과 분량과 어조를 맞출 때 참고한다.
 
 ## 비용 감 잡기

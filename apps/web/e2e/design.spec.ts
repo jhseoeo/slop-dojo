@@ -34,7 +34,7 @@ test('fonts', async ({ page }) => {
 
 test('line states use the pen colors', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
-  await mark(page, 18, '안쪽 맵이 nil이라 panic')
+  await mark(page, 18, '안쪽 map이 nil이라 panic')
   const marker = () => line(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
   expect(await marker()).toBe('rgb(74, 65, 32)') // highlighter-tint
   await submit(page)
@@ -45,7 +45,7 @@ test('line states use the pen colors', async ({ page }) => {
 test('code line focus ring stays inside the line', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   // 줄은 무엇을 하는 코드인지 고른 뒤에 버튼이 된다. 키보드로 골라야 뒤이은 focus()에 :focus-visible이 붙는다.
-  await summary(page).getByRole('button', { name: /중첩 맵으로 돌려준다/ }).focus()
+  await summary(page).getByRole('button', { name: /중첩 map으로 돌려준다/ }).focus()
   await page.keyboard.press('Enter')
   await expect(line(page, 18)).toHaveAttribute('aria-pressed', 'false')
   await line(page, 18).focus()
@@ -55,7 +55,7 @@ test('code line focus ring stays inside the line', async ({ page }) => {
 test('reduced motion turns off transitions too', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/learn/go')
-  const link = page.getByRole('link', { name: /맵/ }).first()
+  const link = page.getByRole('link', { name: /map/ }).first()
   expect(await link.evaluate((e) => getComputedStyle(e).transitionDuration)).toBe('0s')
 })
 

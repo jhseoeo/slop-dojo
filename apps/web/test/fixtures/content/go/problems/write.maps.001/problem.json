@@ -8,13 +8,13 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "단어를 길이별로 묶는 `GroupByLen`을 완성하라.\n\n- 결과 맵의 키는 단어 길이(`len(w)`, 바이트 수), 값은 그 길이의 단어 목록이다.\n- 같은 묶음 안에서는 입력 순서를 지키고, 중복도 그대로 둔다.\n- 입력이 비어 있어도 `nil`이 아닌 빈 맵을 돌려준다. 호출한 쪽이 결과에 바로 값을 넣을 수 있어야 한다.\n\n예: `[\"go\", \"map\", \"is\"]` → `map[2:[go is] 3:[map]]`",
-    "en": "Complete `GroupByLen`, which groups words by length.\n\n- The result map's key is the word length (`len(w)`, in bytes) and its value is the list of words with that length.\n- Within a group, keep the input order and keep duplicates.\n- For empty input, return an empty map, not `nil`. The caller must be able to add to the result right away.\n\nExample: `[\"go\", \"map\", \"is\"]` → `map[2:[go is] 3:[map]]`"
+    "ko": "`GroupByLen`은 단어를 길이별로 묶는 함수인데 본문이 비어 있다. 조건은 이렇다.\n\n- 결과 map의 키는 단어 길이(`len(w)`, 바이트 수), 값은 그 길이의 단어 목록이다.\n- 같은 묶음 안에서는 입력 순서를 지키고 중복도 그대로 둔다.\n- 입력이 비어 있어도 `nil`이 아닌 빈 map을 돌려준다. 호출한 쪽이 결과에 바로 값을 넣을 수 있어야 한다.\n\n예: `[\"go\", \"map\", \"is\"]` → `map[2:[go is] 3:[map]]`",
+    "en": "`GroupByLen` groups words by length, but its body is empty. The requirements:\n\n- The result map's key is the word length (`len(w)`, in bytes) and its value is the list of words with that length.\n- Within a group, keep the input order and keep duplicates.\n- For empty input, return an empty map, not `nil`. The caller must be able to add to the result right away.\n\nExample: `[\"go\", \"map\", \"is\"]` → `map[2:[go is] 3:[map]]`"
   },
   "write": {
     "mode": "function",
     "explanation": {
-      "ko": "```go\ngroups := make(map[int][]string)\nfor _, w := range words {\n\tgroups[len(w)] = append(groups[len(w)], w)\n}\nreturn groups\n```\n\n없는 키를 읽으면 `[]string`의 영값인 `nil` 슬라이스가 나오고, `nil` 슬라이스에도 `append`할 수 있다. 그래서 \"처음 보는 길이면 새 묶음을 만들고, 있으면 덧붙이기\"를 `if` 없이 한 줄로 쓴다. `append`의 결과를 다시 맵에 넣어야 한다는 점도 놓치지 말자.\n\n흔한 오답 두 가지:\n\n- `var groups map[int][]string`로 선언만 하면 `nil` 맵이라 첫 단어를 넣을 때 panic이 나고, 빈 입력에서는 `nil` 맵을 돌려준다.\n- `groups[len(w)] = []string{w}`처럼 새 슬라이스를 넣으면 같은 길이의 앞선 단어를 덮어쓴다.",
+      "ko": "```go\ngroups := make(map[int][]string)\nfor _, w := range words {\n\tgroups[len(w)] = append(groups[len(w)], w)\n}\nreturn groups\n```\n\n없는 키를 읽으면 `[]string`의 zero value인 `nil` slice가 나온다. `nil` slice에도 `append`할 수 있다. 그래서 \"처음 보는 길이면 새 묶음을 만들고 이미 있으면 덧붙이기\"를 `if` 없이 한 줄로 쓴다. `append`의 결과는 다시 map에 넣어야 한다.\n\n흔한 오답은 두 가지다.\n\n- `var groups map[int][]string`로 선언만 하면 `nil` map이라 첫 단어를 넣을 때 panic이 나고 빈 입력에서는 `nil` map을 돌려준다.\n- `groups[len(w)] = []string{w}`처럼 새 slice를 넣으면 같은 길이의 앞선 단어를 덮어쓴다.",
       "en": "```go\ngroups := make(map[int][]string)\nfor _, w := range words {\n\tgroups[len(w)] = append(groups[len(w)], w)\n}\nreturn groups\n```\n\nReading a missing key gives the zero value of `[]string`, a `nil` slice, and you can `append` to a `nil` slice. So \"start a new group for a new length, otherwise append\" fits on one line with no `if`. Don't forget to store the result of `append` back in the map.\n\nTwo common wrong answers:\n\n- Declaring `var groups map[int][]string` leaves a `nil` map, which panics on the first word and is returned as `nil` for empty input.\n- Storing a new slice with `groups[len(w)] = []string{w}` overwrites earlier words of the same length."
     }
   }

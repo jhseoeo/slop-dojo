@@ -61,6 +61,6 @@ anonTest('landing sample: a wrong line says so, the right line opens the structu
   await expect(sample.getByText('이 줄은 아니에요')).toBeVisible()
   await sample.locator('[data-line="2"]').click()
   await expect(sample.getByText('맞음', { exact: true })).toBeVisible()
-  await expect(sample.getByText('슬라이스는 배열 위의 창')).toBeVisible()
+  await expect(sample.getByText('slice는 배열 위의 창')).toBeVisible()
   await expect(sample.getByText('이 줄은 아니에요')).toHaveCount(0)
 })

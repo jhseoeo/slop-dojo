@@ -70,21 +70,21 @@ describe('input', () => {
 
 describe('grading', () => {
   test('maps fake verdicts and reveals the key', async () => {
-    const r = await gradeBriefForUser(deps(), uid, input('[ok] 안쪽 맵을 만들어', '[partial] 슬라이스 조심'), 'ko')
+    const r = await gradeBriefForUser(deps(), uid, input('[ok] 안쪽 map을 만들어', '[partial] slice 조심'), 'ko')
     expect(r.fallback).toBeNull()
     expect(r.conditions).toEqual([
       {
         name: expect.any(String),
-        text: '처음 보는 사용자의 안쪽 맵을 만들어 쓰기',
-        explanation: '안쪽 맵을 만들지 않으면 nil 맵에 써서 panic이 난다.',
+        text: '처음 보는 사용자의 안쪽 map을 만들어 쓰기',
+        explanation: '안쪽 map을 만들지 않으면 nil map에 써서 panic이 난다.',
         verdict: 'covered',
         line: 1,
         feedback: 'fake covered',
       },
       {
         name: expect.any(String),
-        text: '잘라 낸 슬라이스에 append해도 원본을 덮어쓰지 않기',
-        explanation: '잘라 낸 슬라이스는 원래 배열을 공유해 append가 원본을 덮어쓸 수 있다.',
+        text: '잘라 낸 slice에 append해도 원본을 덮어쓰지 않기',
+        explanation: '잘라 낸 slice는 원래 배열을 공유해 append가 원본을 덮어쓸 수 있다.',
         verdict: 'partial',
         line: 2,
         feedback: 'fake partial',
@@ -135,7 +135,7 @@ describe('fallback', () => {
       [null, null, ''],
       [null, null, ''],
     ])
-    expect(r.conditions[0]!.explanation).toBe('안쪽 맵을 만들지 않으면 nil 맵에 써서 panic이 난다.')
+    expect(r.conditions[0]!.explanation).toBe('안쪽 map을 만들지 않으면 nil map에 써서 panic이 난다.')
     expect(r.learned).toEqual([])
     expect(await getSkills(db, uid, 'go')).toEqual([])
     const [a] = await rows<{ result: string; detail: { ungraded: boolean } }>(sql`select result, detail from attempt`)

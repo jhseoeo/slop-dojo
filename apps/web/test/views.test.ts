@@ -27,7 +27,7 @@ test('views never leak the answer key', async () => {
   if (v.type !== 'review') throw new Error('not review')
   expect(v.summary.choices).toHaveLength(3)
   expect(v.summary.answer).toBe(0)
-  expect(v.request).toContain('AI')
+  expect(v.request).toContain('세어 주는 함수')
   expect(v.tests.map((f) => f.name)).toEqual(['main_test.go'])
   expect(v.files.map((f) => f.name)).toEqual(['main.go']) // 보이는 테스트를 돌릴 원본 code/
   expect(v.files[0]!.content).toContain('counts[e.User][e.Action]++')

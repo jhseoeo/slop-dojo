@@ -26,7 +26,7 @@ test('combo grows on consecutive correct answers and resets on wrong', async ({ 
   await quizAnswer(page, true)
   await expect(combo(page)).toHaveCount(0) // 콤보 1은 보이지 않는다
   await toReview(page)
-  await mark(page, 18, '안쪽 맵이 nil이라 panic')
+  await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
   await expect(combo(page)).toHaveText('연속 3') // 퀴즈, 무엇을 하나, 리뷰
   await quizAnswer(page, false) // 다시 열어도 콤보는 남아 있다가 오답에 끊긴다
@@ -48,7 +48,7 @@ test('combo survives reload and partial keeps it', async ({ page }) => {
 
 async function catchLine(page: Page) {
   await page.goto('/learn/go/basics/maps?step=4')
-  await mark(page, 18, '안쪽 맵이 nil이라 panic')
+  await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
   return line(page, 18).evaluate((e) => getComputedStyle(e).animationName)

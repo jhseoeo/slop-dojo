@@ -22,7 +22,7 @@ test('mark inside the issue range is correct and reveals the key', () => {
 
 test('feedback language follows locale', () => {
   const r = gradeReviewInput(b, { problemId: ID, marks: [m(18)] }, 'ko')
-  expect(r.issues[0]!.pitfallName).toBe('nil 맵에 쓰기')
+  expect(r.issues[0]!.pitfallName).toBe('nil map에 쓰기')
 })
 
 test('second mark on the same issue is neutral', () => {

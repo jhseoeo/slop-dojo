@@ -87,7 +87,7 @@ func mustJSON(t *testing.T, v any) json.RawMessage {
 
 func cardReply(t *testing.T) json.RawMessage {
 	return mustJSON(t, map[string]any{
-		"prompt":         "맵은 키로 값을 찾는다. 없는 키를 읽으면 영값이 나온다.",
+		"prompt":         "map은 키로 값을 찾는다. 없는 키를 읽으면 zero value가 나온다.",
 		"files":          files(t, filepath.Join(testdata, "catalog-ok/problems/card.maps.001"), "example"),
 		"expectedOutput": "2\n0 false\n",
 	})
@@ -289,10 +289,10 @@ func TestGenerateNumbersIDs(t *testing.T) {
 	root, c, env := setup(t)
 	dir := filepath.Join(testdata, "catalog-ok/problems/write.maps.001")
 	reply := mustJSON(t, map[string]any{
-		"prompt":      "두 맵을 합친 새 맵을 돌려주는 Merge 함수를 완성하라.",
+		"prompt":      "Merge는 두 map을 합친 새 map을 돌려주는 함수인데 본문이 비어 있다.",
 		"files":       files(t, dir, "starter", "solution", "tests", "wrong/1"),
 		"mode":        "function",
-		"explanation": "새 맵을 make로 만든 뒤 a, b 순서로 복사한다.",
+		"explanation": "새 map을 make로 만든 뒤 a, b 순서로 복사한다.",
 	})
 	m := llm.NewFake(reply, reply)
 	out, err := Generate(context.Background(), m, c, env, root,

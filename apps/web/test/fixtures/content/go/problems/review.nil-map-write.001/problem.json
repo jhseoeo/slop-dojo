@@ -12,18 +12,18 @@
     "maps"
   ],
   "prompt": {
-    "ko": "활동 로그에서 사용자마다 어떤 동작을 몇 번 했는지 세는 코드다. AI가 쓴 코드를 읽고, 요청대로 동작하는지 판단하라.",
-    "en": "This code counts how many times each user performed each action in an activity log. Read the code the AI wrote and judge whether it does what was asked."
+    "ko": "활동 로그에서 사용자마다 어떤 동작을 몇 번 했는지 세는 코드다. AI에게 시켜서 받았다.",
+    "en": "This code counts how many times each user performed each action in an activity log. An AI wrote it."
   },
   "review": {
     "request": {
-      "ko": "이벤트 목록(사용자, 동작)을 받아 사용자별로 동작이 몇 번 일어났는지 세어 주는 함수를 만들어 달라고 AI에게 요청했다.",
-      "en": "You asked the AI for a function that takes a list of events (user, action) and counts how many times each user performed each action."
+      "ko": "이벤트 목록(사용자, 동작)을 받아서 사용자별로 동작이 몇 번 일어났는지 세어 주는 함수 만들어 줘.",
+      "en": "Write a function that takes a list of events (user, action) and counts how many times each user performed each action."
     },
     "summary": {
       "choices": [
         {
-          "ko": "이벤트를 사용자별, 동작별로 세어 중첩 맵으로 돌려준다.",
+          "ko": "이벤트를 사용자별, 동작별로 세어 중첩 map으로 돌려준다.",
           "en": "It counts events per user and action and returns a nested map."
         },
         {
@@ -31,13 +31,13 @@
           "en": "It picks the single most frequent action per user and returns it."
         },
         {
-          "ko": "이벤트를 사용자 이름순으로 정렬해 슬라이스로 돌려준다.",
+          "ko": "이벤트를 사용자 이름순으로 정렬해 slice로 돌려준다.",
           "en": "It sorts the events by user name and returns a slice."
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "countActions는 사용자와 동작을 키로 하는 중첩 맵에 횟수를 쌓아 돌려준다.",
+        "ko": "countActions는 사용자와 동작을 키로 하는 중첩 map에 횟수를 쌓아 돌려준다.",
         "en": "countActions accumulates counts in a nested map keyed by user and action."
       }
     },
@@ -51,12 +51,12 @@
           18
         ],
         "explanation": {
-          "ko": "바깥 맵은 `make`로 만들었지만 안쪽 맵은 아무도 만들지 않는다. 처음 보는 사용자의 `counts[e.User]`는 영값인 `nil` 맵이고, 거기에 `++`로 쓰는 순간 panic(`assignment to entry in nil map`)이 난다. 이벤트가 하나라도 있으면 첫 이벤트에서 바로 터진다.\n\n안쪽 맵이 없으면 만들어 넣은 뒤 쓴다:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\n중첩 구조가 꼭 필요하지 않다면 `map[Event]int`처럼 두 값을 묶은 구조체를 키로 쓰면 안쪽 맵 자체가 필요 없다.",
+          "ko": "바깥 map은 `make`로 만들었지만 안쪽 map은 아무도 만들지 않는다. 처음 보는 사용자의 `counts[e.User]`는 zero value인 `nil` map이고 거기에 `++`로 쓰는 순간 panic(`assignment to entry in nil map`)이 난다. 이벤트가 하나라도 있으면 첫 이벤트에서 바로 터진다.\n\n안쪽 map이 없으면 만들어 넣은 뒤 쓴다.\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\n중첩 구조가 꼭 필요하지 않다면 `map[Event]int`처럼 두 값을 묶은 struct를 키로 쓰면 안쪽 map 자체가 필요 없다.",
           "en": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`).\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```"
         },
         "instruction": {
-          "ko": "사용자별 안쪽 맵이 없으면 먼저 `make`로 만든 뒤 횟수를 올리도록 AI에게 지시해야 한다. 이벤트가 하나라도 있으면 panic이 난다는 점을 짚는다.",
-          "en": "Tell the AI to create the inner per-user map with `make` before incrementing, and point out that any event makes it panic."
+          "ko": "사용자별 안쪽 map이 없으면 `make`로 먼저 만들고 나서 횟수를 올려 줘. 지금은 이벤트가 하나만 있어도 panic이 나.",
+          "en": "Create the inner per-user map with `make` before incrementing. Right now a single event makes it panic."
         },
         "hiddenTests": [
           "TestCountActions"

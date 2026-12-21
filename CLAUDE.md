@@ -49,6 +49,7 @@ Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.js
   - `docs/impeccable-baseline.json`은 2026-12-14 기준이라 12-19 디자인 개편 전 결과다.
 - 한국어 문구(화면, 랜딩, README)는 필요하면 `/korean-polish:slop-check`로 AI 티를 확인한다. 오너가 가장 자주 되풀이한 요구가 "슬롭 티 내지 말라"다.
 - 학습자에게 보이는 문구는 `apps/web/messages/ko.json`·`en.json`에만 둔다.
+- Go 용어는 원어로 쓴다(map, slice, nil, zero value, struct, capacity). 음차는 굳은 말만(포인터, 메서드, 인터페이스, 고루틴, 채널). 맵·슬라이스·영값·구조체·용량 같은 한글 표기는 쓰지 않는다. 표는 `DESIGN.md` "용어 표기", 검사는 `apps/web/test/terms.test.ts`.
 
 ## 헷갈리기 쉬운 것
 

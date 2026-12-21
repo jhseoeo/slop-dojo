@@ -5,7 +5,7 @@ import { line, mark, step, submit, summary } from './review-helpers'
 test.use({ locale: 'ko-KR' })
 
 const combo = (page: Page) => page.locator('[data-combo]')
-const RIGHT = /중첩 맵으로 돌려준다/
+const RIGHT = /중첩 map으로 돌려준다/
 const WRONG = /가장 많이 한 동작/
 
 async function open(page: Page) {
@@ -16,7 +16,7 @@ async function open(page: Page) {
 test('shows the request and counts', async ({ page }) => {
   await open(page)
   const request = step(page).locator('[data-request]')
-  await expect(request).toContainText('요청')
+  await expect(request).toContainText('함수 만들어 줘')
   await expect(request).toContainText('사용자별로 동작이 몇 번 일어났는지 세어 주는 함수')
   await expect(step(page).getByText('요청과 어긋난 곳 1개')).toBeVisible()
   await expect(step(page).getByText(/고칠 만한 곳/)).toHaveCount(0)
@@ -35,7 +35,7 @@ test('lines are locked until the summary is answered', async ({ page }) => {
   await expect(summary(page).getByRole('button', { name: WRONG })).toHaveAttribute('data-result', 'wrong')
   await expect(summary(page).getByRole('button', { name: RIGHT })).toHaveAttribute('data-result', 'answer')
   await expect(summary(page).getByText('틀림', { exact: true })).toBeVisible()
-  await expect(summary(page).getByText('countActions는 사용자와 동작을 키로 하는 중첩 맵에')).toBeVisible()
+  await expect(summary(page).getByText('countActions는 사용자와 동작을 키로 하는 중첩 map에')).toBeVisible()
   await expect(step(page).getByText('오른쪽 질문에 먼저 답하면 줄을 누를 수 있어요.')).toHaveCount(0)
 
   await line(page, 18).click()
@@ -59,7 +59,7 @@ test('summary answer feeds the combo', async ({ page }) => {
   await summary(page).getByRole('button', { name: RIGHT }).click()
   await expect(summary(page).getByText('맞음', { exact: true })).toBeVisible()
   await expect(combo(page)).toHaveCount(0) // 콤보 1은 보이지 않는다
-  await mark(page, 18, '안쪽 맵이 nil이라 panic')
+  await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
   await expect(combo(page)).toHaveText('연속 2')

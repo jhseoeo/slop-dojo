@@ -12,7 +12,7 @@ export async function openReview(page: Page) {
 
 // 줄 표시는 "이 코드는 무엇을 하나?"를 고른 뒤에 열린다. 아직 안 골랐으면 정답을 고른다(콤보 +1).
 export async function unlock(page: Page) {
-  const right = summary(page).getByRole('button', { name: /중첩 맵으로 돌려준다/ })
+  const right = summary(page).getByRole('button', { name: /중첩 map으로 돌려준다/ })
   if ((await right.getAttribute('data-result')) === 'none') await right.click()
   await expect(right).not.toHaveAttribute('data-result', 'none')
 }

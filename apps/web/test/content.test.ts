@@ -85,9 +85,9 @@ test('rejects null arrays', async () => {
 })
 
 test('pickText falls back to ko', () => {
-  expect(pickText({ ko: '맵' }, 'en')).toBe('맵')
-  expect(pickText({ ko: '맵', en: 'Maps' }, 'en')).toBe('Maps')
-  expect(pickText({ ko: '맵', en: 'Maps' }, 'ko')).toBe('맵')
+  expect(pickText({ ko: 'map' }, 'en')).toBe('map')
+  expect(pickText({ ko: 'map', en: 'Maps' }, 'en')).toBe('Maps')
+  expect(pickText({ ko: 'map', en: 'Maps' }, 'ko')).toBe('map')
 })
 
 test('nextRound walks rounds then units', () => {
