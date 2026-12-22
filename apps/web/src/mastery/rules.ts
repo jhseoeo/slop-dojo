@@ -32,6 +32,7 @@ const HOUR = 3600_000
 const DAY = 24 * HOUR
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * DAY)
 const intervalDays = (count: number) => MASTERY.intervalsDays[Math.min(count, MASTERY.intervalsDays.length) - 1]!
+const longerThan = (days: number) => MASTERY.intervalsDays.find((d) => d > days) ?? MASTERY.intervalsDays.at(-1)!
 
 // 시도 하나를 태그별 결과로 나눈다. 리뷰는 issue별, 조건 쓰기는 조건별 결과(keyResults)로 함정을 나누고
 // (같은 함정이 여럿이면 가장 좋은 것), 개념은 전체 결과. 퀴즈·쓰기, 또는 keyResults가 없으면 모든 태그가 전체 결과.
@@ -82,10 +83,12 @@ export function applyOutcome(
     return { next: { ...base, dueAt: base.dueAt && !overdue && base.dueAt < retry ? base.dueAt : retry }, changed: true }
   }
   if (base.problems.includes(problemId)) {
-    // 이미 센 문제는 다시 세지 않는다. 복습할 때가 돼서 또 맞혔으면 다음 복습만 한 단계 긴 간격으로 미룬다
-    // (안 그러면 문제가 하나뿐인 태그는 날마다 같은 문제가 나온다).
+    // 이미 센 문제는 다시 세지 않는다. 복습할 때가 돼서 또 맞혔으면 다음 복습만 미룬다.
+    // count가 그대로라서 간격은 마지막으로 센 뒤 지난 날보다 긴 것으로 고른다. count로 고르면 문제가 하나뿐인 태그는
+    // 같은 문제가 3일마다 끝없이 나온다.
     if (!overdue) return same
-    return { next: { ...base, dueAt: addDays(now, intervalDays(base.count + 1)) }, changed: true }
+    const since = (now.getTime() - (base.lastCountedAt ?? now).getTime()) / DAY
+    return { next: { ...base, dueAt: addDays(now, longerThan(since)) }, changed: true }
   }
   if (base.lastCountedAt && now.getTime() - base.lastCountedAt.getTime() < MASTERY.minGapHours * HOUR) return same
 

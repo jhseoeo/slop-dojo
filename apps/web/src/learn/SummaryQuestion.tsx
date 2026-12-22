@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ProblemView } from '@/content/views'
+import { InlineMarkdown } from '@/markdown/Markdown'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
 
 type Summary = Extract<ProblemView, { type: 'review' }>['summary']
@@ -29,7 +30,7 @@ export function SummaryQuestion({
             locked={picked !== null}
             onPick={() => onPick(i)}
           >
-            {c}
+            <InlineMarkdown source={c} />
           </ChoiceButton>
         ))}
       </div>

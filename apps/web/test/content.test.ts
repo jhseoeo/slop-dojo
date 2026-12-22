@@ -140,3 +140,10 @@ test('rejects a pitfall with the old detection field', async () => {
   const dir = copyFixture((d) => editJson(join(d, 'pitfalls.json'), (ps) => (ps[0].detection = 'test')))
   await expect(buildContentBundle(dir, { includeCandidates: false })).rejects.toThrow(/pitfalls\.json/)
 })
+
+// 조건 쓰기와 복습 리뷰가 묻는 것은 slice 레슨 카드가 먼저 설명한다: nil slice의 JSON, append가 남기는 빈칸, slices.Contains.
+test('the slice card explains what its brief and later review ask', async () => {
+  const { problems } = await buildContentBundle('../../content/go', { includeCandidates: true })
+  const card = problems['card.slice-window.001']!.prompt.ko
+  for (const s of ['`null`', '`[]`', '필요한 칸보다 크게', '`slices.Contains`']) expect(card).toContain(s)
+})

@@ -46,6 +46,19 @@ test('a counted problem solved again when due moves the next review without coun
   expect(applyOutcome(first, pit('correct'), 'p1', at(2)).changed).toBe(false)
 })
 
+// 문제가 하나뿐인 태그는 count가 늘지 않는다. 그래도 맞힐 때마다 간격은 길어져야 같은 문제가 3일마다 나오지 않는다.
+test('a tag with a single problem comes back at growing gaps', () => {
+  let s = applyOutcome(undefined, pit('correct'), 'p1', T0).next
+  const gaps: number[] = []
+  for (let i = 0; i < 5; i++) {
+    const now = s.dueAt!
+    s = applyOutcome(s, pit('correct'), 'p1', now).next
+    gaps.push((s.dueAt!.getTime() - now.getTime()) / 86_400_000)
+  }
+  expect(gaps).toEqual([3, 7, 14, 30, 30])
+  expect(s.count).toBe(1)
+})
+
 test('correct within min gap does not count', () => {
   const { s } = run([
     ['p1', 'correct', T0],

@@ -31,8 +31,8 @@
           "en": "It picks the single most frequent action per user and returns it."
         },
         {
-          "ko": "이벤트를 사용자 이름순으로 정렬해 slice로 돌려준다.",
-          "en": "It sorts the events by user name and returns a slice."
+          "ko": "이벤트를 `User` 이름순으로 정렬해 slice로 돌려준다.",
+          "en": "It sorts the events by `User` name and returns a slice."
         }
       ],
       "answer": 0,

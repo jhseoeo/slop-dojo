@@ -108,6 +108,7 @@ content/go/
 - `request`: 학습자가 AI에게 요청했다고 가정한 내용 (`Text`).
 - `summary`: AI 코드가 무엇을 하는지 묻는 객관식.
   `choices`는 `Text` 3..4개, `answer`는 정답 인덱스(0부터), `explanation`은 해설 (`Text`).
+  보기는 버튼 안에 그려서 Markdown 중 인라인 코드와 강조만 된다.
 - `issues`: 1개 이상이고 `mismatch`가 최소 1개. 학습자에게는 개수를 알려 준다.
   - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
   - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.

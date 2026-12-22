@@ -54,6 +54,12 @@ test('reload locks the lines again', async ({ page }) => {
   await expect(line(page, 18)).toHaveAttribute('data-state', 'none')
 })
 
+test('code in a summary choice renders as code, not backticks', async ({ page }) => {
+  await open(page)
+  const choice = summary(page).getByRole('button', { name: '이벤트를 User 이름순으로 정렬해 slice로 돌려준다.' })
+  await expect(choice.locator('code')).toHaveText('User')
+})
+
 test('summary answer feeds the combo', async ({ page }) => {
   await open(page)
   await summary(page).getByRole('button', { name: RIGHT }).click()
