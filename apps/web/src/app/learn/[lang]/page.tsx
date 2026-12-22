@@ -10,10 +10,11 @@ import { requireOpenLanguage } from '@/language-param'
 import { LANGUAGES, languageName } from '@/languages'
 import { NextReview } from '@/learn/NextReview'
 import { roundLabel } from '@/learn/roundLabel'
-import { getReviewStatus } from '@/mastery/repo'
+import { getReviewStatus, getRoundOutcomes, storedRoundExtras } from '@/mastery/repo'
 import { learnPath, reviewPath, roundPath } from '@/paths'
 import { continueTarget } from '@/progress/continue'
 import { getHomeProgress } from '@/progress/repo'
+import { resumeStep } from '@/progress/results'
 
 // 한 언어의 단원 목록. 권장 순서대로 번호를 붙이지만 어느 회차든 바로 열 수 있다 (설계 3.6 자유 이동).
 export default async function UnitList({ params }: { params: Promise<{ lang: string }> }) {
@@ -28,6 +29,13 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
     getReviewStatus(getDb(), user.id, language, content, new Date()),
   ])
   const done = new Set(progress.completed)
+  const { last } = progress
+  const open = last && !last.completed ? findRound(language, last.unitId, last.roundId)?.round : undefined
+  if (last && open) {
+    const at = [getDb(), user.id, language, content, last.unitId, last.roundId] as const
+    const [extras, outcomes] = await Promise.all([storedRoundExtras(...at), getRoundOutcomes(...at)])
+    last.step = resumeStep([open.card, ...open.practice, ...open.assessment, ...extras], last.step, (id) => Object.hasOwn(outcomes, id))
+  }
   const target = continueTarget(language, curriculum, progress)
   const targetRound = target && findRound(language, target.unitId, target.roundId)
   let n = 0

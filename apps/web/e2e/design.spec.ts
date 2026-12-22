@@ -36,7 +36,7 @@ test('line states use the pen colors', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   const marker = () => line(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
-  expect(await marker()).toBe('rgb(74, 65, 32)') // highlighter-tint
+  expect(await marker()).toBe('rgb(56, 49, 19)') // highlighter-tint
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
   expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(22, 54, 40)') // jade-tint

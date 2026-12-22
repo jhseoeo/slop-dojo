@@ -1,13 +1,16 @@
 // 숙련도 저장. 시도 기록과 숙련도 갱신은 한 트랜잭션이다. 시도·숙련도·복습은 언어마다 따로다.
-import { and, desc, eq, gt, inArray, isNotNull, max, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, max, sql } from 'drizzle-orm'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
 import type { Round } from '../content/schema.ts'
 import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
+import { isFirstAnswer, stepOutcome, type AnswerDetail, type AttemptRow, type StepOutcome } from '../progress/results.ts'
 import { applyOutcome, MASTERY, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
 import { nextReviewAt, pickExtras, pickReview } from './schedule.ts'
+
+export { isFirstAnswer }
 
 type SkillRow = typeof skill.$inferSelect
 
@@ -26,13 +29,6 @@ function toState(r: SkillRow): SkillState {
 
 // 리뷰·조건 쓰기는 첫 답만 센다. 피드백이나 정답을 본 뒤에 다시 낸 답은 도감과 복습 날짜를 바꾸지 않는다.
 // 새로고침하고 다시 내도 같게 하려고 화면이 아니라 시도 기록으로 정한다. 하루 뒤의 복습은 새 답이라 최근 기록만 본다.
-type AnswerDetail = { retry?: boolean; revealed?: boolean; fallback?: string | null; marks?: { verdict: string }[] }
-
-// AI가 채점하지 못한 답은 첫 답으로 치지 않는다. 줄 위치만으로 틀렸다고 알려 준 답은 첫 답이다.
-export function isFirstAnswer(d: AnswerDetail | null): boolean {
-  return !d?.retry && (d?.revealed || !d?.fallback || (d.marks ?? []).some((m) => m.verdict === 'wrong'))
-}
-
 export async function firstAnswerGiven(db: Db, userId: string, language: LanguageId, problemId: string, now: Date): Promise<boolean> {
   const since = new Date(now.getTime() - MASTERY.minGapHours * 3600_000)
   const rows = await db
@@ -156,13 +152,14 @@ export async function setRoundExtras(
   unitId: string,
   roundId: string,
   problems: string[],
+  now = new Date(),
 ): Promise<void> {
   await db
     .insert(roundExtras)
-    .values({ userId, language, unitId, roundId, problems })
+    .values({ userId, language, unitId, roundId, problems, createdAt: now })
     .onConflictDoUpdate({
       target: [roundExtras.userId, roundExtras.language, roundExtras.unitId, roundExtras.roundId],
-      set: { problems, createdAt: new Date() },
+      set: { problems, createdAt: now },
     })
 }
 
@@ -195,9 +192,46 @@ export async function openRoundExtras(
   }
   const [skills, lastAttempt] = await Promise.all([getSkills(db, userId, language), getLastAttempts(db, userId, language)])
   const extras = pickExtras({ content, round, skills, lastAttempt, learned: opts.learned, now: opts.now })
-  await setRoundExtras(db, userId, language, unitId, round.id, extras)
+  await setRoundExtras(db, userId, language, unitId, round.id, extras, opts.now)
   return extras
 }
+
+// 이번에 연 회차에서 이미 푼 문제의 결과 (끝 화면, 이어서 하기). 덧붙인 문제를 저장한 때가 회차를 새로 연 때라,
+// 그 뒤의 시도만 본다. 새로고침과 이어서 하기는 그때를 바꾸지 않는다.
+export async function getRoundOutcomes(
+  db: Db,
+  userId: string,
+  language: LanguageId,
+  content: ContentBundle,
+  unitId: string,
+  roundId: string,
+): Promise<Record<string, StepOutcome>> {
+  const [opened] = await db
+    .select({ at: roundExtras.createdAt })
+    .from(roundExtras)
+    .where(
+      and(eq(roundExtras.userId, userId), eq(roundExtras.language, language), eq(roundExtras.unitId, unitId), eq(roundExtras.roundId, roundId)),
+    )
+  if (!opened) return {}
+  const rows = await db
+    .select({ problemId: attempt.problemId, type: attempt.type, result: attempt.result, detail: attempt.detail })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), eq(attempt.language, language), gte(attempt.createdAt, opened.at)))
+    .orderBy(asc(attempt.id))
+  const byProblem = new Map<string, AttemptRow[]>()
+  for (const r of rows as AttemptRow[]) byProblem.set(r.problemId, [...(byProblem.get(r.problemId) ?? []), r])
+  const outcomes: Record<string, StepOutcome> = {}
+  for (const [id, of] of byProblem) {
+    const p = Object.hasOwn(content.problems, id) ? content.problems[id] : undefined
+    if (!p) continue
+    const o = stepOutcome(of, p.type === 'review' ? p.review.issues.length : p.type === 'brief' ? p.brief.conditions.length : 0)
+    if (o) outcomes[id] = o
+  }
+  return outcomes
+}
+
+export const getReviewOutcomes = (db: Db, userId: string, language: LanguageId, content: ContentBundle) =>
+  getRoundOutcomes(db, userId, language, content, ...REVIEW_SLOT)
 
 // 트랙 화면이 보여 주는 복습 상태: 지금 풀 문제 수와 다음 복습 시각.
 export type ReviewStatus = { due: number; nextAt: Date | null }
@@ -231,6 +265,6 @@ export async function openReview(
     if (stored.length > 0) return stored
   }
   const picked = pickReview(await reviewInput(db, userId, language, content, opts.now))
-  await setRoundExtras(db, userId, language, ...REVIEW_SLOT, picked)
+  await setRoundExtras(db, userId, language, ...REVIEW_SLOT, picked, opts.now)
   return picked
 }

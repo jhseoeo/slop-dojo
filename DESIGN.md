@@ -46,7 +46,7 @@ colors:
   rule: "#30343B"            # 테두리, 구분선
   highlighter: "#F4D35E"     # 브랜드 색. 주 버튼 바탕, 워드마크 바탕, 진행 막대
   on-highlighter: "#15171B"  # 형광펜 위 글자 (12.2:1)
-  highlighter-tint: "#4A4120" # 코드에서 칠한 줄 바탕. 위 글자 ink 8.4:1
+  highlighter-tint: "#383113" # 코드에서 칠한 줄 바탕. 줄 번호 4.7:1, 빨간 구문 색 4.9:1
   jade: "#4FC48D"            # 잡았다, 테스트 통과
   jade-tint: "#163628"
   red-pen: "#F2786D"         # 틀림, 오류

@@ -39,6 +39,7 @@
           ],
           "card": "card.slice-window.001",
           "practice": [
+            "quiz.slices.001",
             "review.slice-window.002",
             "review.slice-window.004"
           ],

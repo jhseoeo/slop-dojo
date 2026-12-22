@@ -9,7 +9,7 @@ import { requireOpenLanguage } from '@/language-param'
 import { languageName } from '@/languages'
 import { RoundSession } from '@/learn/RoundSession'
 import { problemSteps } from '@/learn/steps'
-import { openReview } from '@/mastery/repo'
+import { getReviewOutcomes, openReview } from '@/mastery/repo'
 import { learnPath, reviewPath } from '@/paths'
 
 // 복습만 푸는 화면. 문제는 회차 뒤에 덧붙이는 복습과 같은 스케줄러가 고른다 (설계 3.6). 할 복습이 없으면 트랙 화면으로 돌아간다.
@@ -45,6 +45,7 @@ export default async function ReviewPage({
       steps={await problemSteps(language, ids, (await getLocale()) as Locale, { review: true })}
       next={null}
       initialStep={resuming ? Number(step) : 1}
+      before={await getReviewOutcomes(getDb(), user.id, language, getContent(language))}
     />
   )
 }

@@ -11,7 +11,7 @@ import { requireOpenLanguage } from '@/language-param'
 import { RoundSession } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { problemSteps } from '@/learn/steps'
-import { getLearnedConcepts, openRoundExtras } from '@/mastery/repo'
+import { getLearnedConcepts, getRoundOutcomes, openRoundExtras } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
 import { languageName } from '@/languages'
 import { learnPath, roundPath } from '@/paths'
@@ -39,6 +39,7 @@ export default async function RoundPage({
   // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
   const learned = await getLearnedConcepts(db, user.id, language, content, round)
   const extras = await openRoundExtras(db, user.id, language, content, unit.id, round, { resuming, learned, now: new Date() })
+  const before = await getRoundOutcomes(db, user.id, language, content, unit.id, round.id)
   const missing = missingPrereqs(language, content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
@@ -89,6 +90,7 @@ export default async function RoundPage({
       optional={optional}
       next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
       initialStep={Number(typeof step === 'string' ? step : 1)}
+      before={before}
     />
   )
 }

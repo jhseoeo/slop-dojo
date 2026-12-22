@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
+import { mergeOutcome, type StepOutcome } from '@/progress/results'
 import { useRunner } from '@/runner/RunnerProvider'
 import { StepResults, useCombo, type ComboResult, type StepProgress } from './combo'
 import { useLanguage } from './LanguageProvider'
@@ -25,6 +26,7 @@ export function RoundSession({
   optional = [],
   next,
   initialStep,
+  before = {},
 }: {
   heading: ReactNode
   // null이면 복습만 푸는 화면이다. 회차 진도("마지막 위치")를 건드리지 않는다.
@@ -33,13 +35,15 @@ export function RoundSession({
   optional?: RoundStep[]
   next: string | null
   initialStep: number
+  // 새로고침하기 전에 푼 문제의 결과 (문제 id → 결과)
+  before?: Record<string, StepOutcome>
 }) {
   const t = useTranslations()
   const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length + 1 + optional.length ? initialStep - 1 : 0))
   const { prepare } = useRunner()
   const language = useLanguage()
   const { combo } = useCombo()
-  // 마친 화면에서 보여 줄 단계별 결과. 이번에 연 화면에서 푼 것만 남는다(새로고침하면 비어 있다).
+  // 이 화면에서 푼 단계별 결과. 새로고침 전에 푼 것은 before에 있고, 마친 화면은 둘을 합쳐 보여 준다(shownResult).
   // result는 첫 답이고, 다시 써서 맞히면 fixed가 붙는다.
   const [results, setResults] = useState<Record<string, { result?: ComboResult } & StepProgress>>({})
   const record = useCallback(
@@ -94,6 +98,7 @@ export function RoundSession({
     window.history.replaceState(null, '', url)
   }
 
+  const shownResult = (s: RoundStep) => mergeOutcome(before[s.id], results[s.id], s.type)
   const done = index === steps.length
   const extraStep = optional[index - steps.length - 1] // 열어 둔 선택 문제
   const all = [...steps, null, ...optional] // 번호 순서. null은 마친 화면 자리
@@ -145,12 +150,12 @@ export function RoundSession({
           <div className="h-full overflow-y-auto px-8 py-16">
             <div className="max-w-xl space-y-6">
               <h2 className="text-headline-lg">{round ? t('round.done') : t('round.reviewDone')}</h2>
-              {steps.some((s) => results[s.id]) && (
+              {steps.some((s) => shownResult(s)) && (
                 <ol data-recap className="border-t border-rule">
                   {steps
                     .filter((s) => s.type !== 'card')
                     .map((s) => {
-                      const { result: r, fixed } = results[s.id] ?? {}
+                      const { result: r, fixed } = shownResult(s) ?? {}
                       return (
                         <li key={s.id} className="flex items-baseline justify-between gap-6 border-b border-rule py-3">
                           <span>{t(`round.stepType.${s.type}`)}</span>
@@ -182,7 +187,7 @@ export function RoundSession({
                     <button type="button" onClick={() => go(steps.length + 1 + i)} className="btn">
                       {t('round.optional.open')}
                     </button>
-                    {results[s.id]?.result && <StepResult r={results[s.id]!.result!} />}
+                    {shownResult(s) && <StepResult r={shownResult(s)!.result} />}
                   </div>
                 </div>
               ))}
