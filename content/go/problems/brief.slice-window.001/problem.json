@@ -35,7 +35,7 @@
           "ko": "오류 줄이 하나도 없을 때 nil을 줄지 빈 slice를 줄지 정하기"
         },
         "explanation": {
-          "ko": "`var errs []string`에서 `append`로 모으면 오류가 없을 때 slice의 zero value인 nil이 나온다. Go 안에서는 nil slice도 길이 0인 목록처럼 쓰지만 `encoding/json`은 nil을 `null`로, 빈 slice를 `[]`로 보낸다. 알림 서버가 무엇을 기대하는지 요청에 적어야 한다."
+          "ko": "`var errs []string`에서 `append`로 모으면 오류가 없을 때 slice의 zero value인 nil이 나온다. Go 안에서는 nil slice도 길이 0인 목록처럼 쓰지만 `encoding/json`은 nil을 `null`로, 빈 slice를 `[]`로 보낸다. 어느 쪽을 받을지 요청에 적어야 한다. \"없으면 빈 목록으로 줘\" 한 줄이면 된다."
         }
       }
     ]

@@ -39,7 +39,7 @@
 ### 다음 계획
 - [ ] 생성 프롬프트를 새 형식으로 (`prolang generate --type review|brief`: hidden/fixed, 무엇을 하나, 지적 종류, 지시 요점, 조건)
 - [ ] `translate`: 새 필드(요청, 무엇을 하나, 지시 요점, 조건) 포함해 손으로 쓴 콘텐츠 영어 채우기 → `approve`
-- [ ] 평가 세트: 리뷰 지시 채점 `grading-eval.json`의 reason이 원인 서술형이고 한 사례는 instruction 키가 틀렸다 (실제 평가 전에 고친다). 조건 쓰기 채점 프롬프트는 평가 세트가 없다
+- [ ] 채점 사례에서 남은 불일치 3개: Haiku가 맞는 답을 "거의"로 깎는다 (`apps/web/test/grading-recorded.test.ts`의 `KNOWN_MISSES`). 지시문을 고치면 사례 전체를 실제 모델로 다시 돌린다. 영어로 쓴 답과 정답 키 밖의 타당한 지적은 사례가 거의 없다
 - [ ] 운영 대책: 하루 한도·비용, AI 채점을 못 쓸 때 대체 채점만으로는 도감이 열리지 않음(partial은 세지 않음, 조건 쓰기는 채점 안 됨)
 - [ ] 내부 이름 정리: `pitfall`(파일·타입·필드·`data-pitfall`) → 밑구조·관례에 맞는 이름
 - [ ] 지적 하나에 목록 항목 여러 개 (설계 4.1: `pitfall` 하나 → 여러 개)
@@ -57,8 +57,8 @@
 - [ ] 실행기 파일을 GitHub Pages(`jhseoeo/slop-dojo-runner`)에서 Cloudflare R2로 옮기기: 대시보드에서 R2 켜기(결제수단 등록 필요) → `docs/DEPLOY.md` 1절 "R2로 옮길 때" → `NEXT_PUBLIC_GO_ARTIFACTS_URL` 바꾸고 다시 배포. wrangler 로그인은 `wrangler login --device`면 브라우저가 다른 기기여도 된다
 
 ## 미뤄 둔 것
-- [ ] 채점 모델 전환 검토: 결정 모델(Jev, `gemini-decision-2`)은 1,000회당 약 $0.02, 0.2초 안팎이지만 학습자 답에 맞춘 피드백 문장이 없다. 비용·속도가 문제 되면 `grading-eval.json`으로 Haiku와 나란히 비교한 뒤 바꾼다. 임베딩 유사도는 반대 의미("푼다"/"안 푼다")를 못 가려 제외 (2026-12-17 결정: 출시는 Haiku + 콘솔 월 한도)
-- [ ] AI 채점 평가 세트 실제 실행 (키 필요, 비용 약간): `PROLANG_LIVE=1 pnpm --filter @prolang/web exec vitest run test/review-ai.live.test.ts`
+- [ ] 채점 모델 전환 검토: 결정 모델(Jev, `gemini-decision-2`)은 1,000회당 약 $0.02, 0.2초 안팎이지만 학습자 답에 맞춘 피드백 문장이 없다. 비용·속도가 문제 되면 `grading-cases.json`으로 Haiku와 나란히 비교한 뒤 바꾼다. 임베딩 유사도는 반대 의미("푼다"/"안 푼다")를 못 가려 제외 (2026-12-17 결정: 출시는 Haiku + 콘솔 월 한도)
+- [x] AI 채점을 실제 Haiku로 확인 (2026-12-22, 호출 79번). 다시 돌리는 법은 `apps/web/test/grading.live.test.ts`, 저장한 응답은 `test/fixtures/grading-recorded.json`
 - [ ] 웹 앱 2 남은 작은 문제: 프록시가 `next-action` 헤더를 모두 통과시킴(POST 한정 등으로 좁히기), 매처 경계(`/loginx`가 검사를 건너뜀), 페이지마다 세션 두 번 조회, 시도 기록 저장 실패 시 채점 결과도 버려짐, GitHub 재시도 때 `next` 잃음, 빠른 "다음"에 단계 저장 순서 뒤바뀜, 채점 최악 대기 ~40초, 키 없을 때 채점마다 오류 로그, README에 3000 외 포트면 `BETTER_AUTH_URL` 필요 안내
 - [ ] 파이프라인: stdout+stderr 합계 64 KiB 검사 (브라우저는 합계로 자름)
 - [ ] 파이프라인: concepts/pitfalls/prereqs가 null이면 거부

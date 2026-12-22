@@ -30,7 +30,7 @@ test('renderGradeInput numbers lines and states feedback language', () => {
 
 test('grader system prompt grades marks as instructions to the AI', () => {
   expect(GRADER_SYSTEM).toContain('instruction')
-  expect(GRADER_SYSTEM).toContain('send this instruction')
+  expect(GRADER_SYSTEM).toContain('does exactly what the reason says')
   expect(GRADER_SYSTEM).toContain('<instruction-key>')
 })
 

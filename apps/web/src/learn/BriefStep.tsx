@@ -101,18 +101,18 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
   // 칸 밑의 판정. 고친 글은 아직 채점 전이라 "조건이 아니에요"는 글이 그대로일 때만 보인다.
   function boxNote(i: number) {
     if (!work || key || judged[i] === undefined) return null
+    // 채점기의 피드백이 정답을 말해서 걸러졌으면 정해 둔 안내를 보여 준다.
+    const notes = new Set(work.flatMap((w) => (w.box !== i ? [] : [w.feedback || (w.verdict === 'partial' ? t('feedback.partial') : '')])))
     const v = boxVerdict(work, i)
     if (v === 'none') return lines[i]!.trim() === judged[i] ? <p className="text-sm text-graphite">{t('rewrite.notNeeded')}</p> : null
     return (
       <>
         <p className={`text-label-md ${VERDICT_COLOR[v]}`}>{t(`verdict.${v}`)}</p>
-        {work
-          .filter((w) => w.box === i && w.feedback)
-          .map((w, k) => (
-            <p key={k} data-feedback className="text-sm text-graphite">
-              {w.feedback}
-            </p>
-          ))}
+        {[...notes].filter(Boolean).map((note) => (
+          <p key={note} data-feedback className="text-sm text-graphite">
+            {note}
+          </p>
+        ))}
       </>
     )
   }

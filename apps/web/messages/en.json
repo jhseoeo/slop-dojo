@@ -177,6 +177,10 @@
       "rightLine": "Right line. Try rewriting the instruction.",
       "wrongLine": "The problem is not on this line. Look for another one.",
       "ungraded": "Right line. The instruction has not been graded yet."
+    },
+    "feedback": {
+      "partial": "The AI can't tell what to change from this alone. Write what to change, or why it happens.",
+      "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with what this line does."
     }
   },
   "brief": {
@@ -201,6 +205,9 @@
       "open": "{n, plural, one {1 condition to rewrite} other {# conditions to rewrite}}",
       "missing": "{n, plural, one {1 condition not written yet} other {# conditions not written yet}}",
       "notNeeded": "Not one of the conditions this request needs."
+    },
+    "feedback": {
+      "partial": "The AI can't tell what to do from this line alone. Write what you want done, and how."
     }
   },
   "login": {

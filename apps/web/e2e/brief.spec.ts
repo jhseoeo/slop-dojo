@@ -78,6 +78,13 @@ test('almost and missed: rewrite in place without seeing the key', async ({ page
   await expect(step(page).getByText('다 맞혔어요. 도감 횟수와 복습 날짜는 첫 답 그대로예요.')).toBeVisible()
 })
 
+test('feedback dropped for telling the answer is replaced by fixed guidance', async ({ page }) => {
+  await open(page)
+  await lineInput(page, 1).fill('[partial] [quiet] 조심해 줘')
+  await submit(page)
+  await expect(box(page, 1).locator('[data-feedback]')).toHaveText('이 말만으로는 AI가 무엇을 지켜야 할지 알 수 없어요. 무엇을 어떻게 해 달라고 적어 주세요.')
+})
+
 test('show the answer: missed conditions are marked missed', async ({ page }) => {
   await open(page)
   await lineInput(page, 1).fill('[ok] 안쪽 map을 만들어 줘')

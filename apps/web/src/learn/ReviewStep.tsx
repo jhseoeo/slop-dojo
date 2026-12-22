@@ -171,6 +171,8 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
     const empty = showMissing && !key && m.reason.trim().length === 0
     const graded = m.graded
     const open = !key && canRewrite(m, solved)
+    // 채점기의 피드백이 정답을 말해서 걸러졌으면 정해 둔 안내를 보여 준다.
+    const feedback = graded?.feedback || (open && graded!.ai ? t(`feedback.${graded!.verdict === 'partial' ? 'partial' : 'wrong'}`) : '')
     // 다시 쓰는 동안 무엇을 고칠지: 줄부터 틀렸는지, 줄은 맞고 지시만 고치면 되는지.
     const hint = open ? (graded!.ai ? 'rightLine' : 'ungraded') : graded && removable(m) ? 'wrongLine' : null
     return (
@@ -208,9 +210,9 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
             {t(`rewrite.${hint}`)}
           </p>
         )}
-        {graded?.feedback && (
+        {feedback && (
           <p data-feedback className="text-sm text-graphite">
-            {graded.feedback}
+            {feedback}
           </p>
         )}
       </>

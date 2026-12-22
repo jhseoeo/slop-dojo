@@ -17,6 +17,16 @@ test('partial and good-catch verdicts with feedback', async ({ page }) => {
   await expect(step(page).getByText('거의', { exact: true })).toBeVisible()
 })
 
+test('feedback dropped for telling the answer is replaced by fixed guidance', async ({ page }) => {
+  await openReview(page)
+  await mark(page, 18, '[partial] [quiet] 여기서 panic')
+  await submit(page)
+  await expect(step(page).locator('[data-feedback]')).toHaveText('이 지시만으로는 AI가 무엇을 바꿔야 할지 알 수 없어요. 바꿀 것이나 그렇게 되는 이유를 적어 주세요.')
+  await step(page).getByLabel('18번 줄 지시').fill('[wrong] [quiet] 락을 걸어 줘')
+  await resubmit(page)
+  await expect(step(page).locator('[data-feedback]')).toContainText('이대로 시키면 어긋난 곳이 그대로 남아요.')
+})
+
 test('grader failure falls back to line grading', async ({ page }) => {
   await openReview(page)
   await mark(page, 18, '[fail] x')

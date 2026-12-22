@@ -1,5 +1,5 @@
 // e2e·테스트용 가짜 채점기. 이유에 넣은 표지로 결과를 정한다.
-// [partial] → partial, [wrong] → 키 안이어도 wrong, [good] → (키 밖) neutral, [fail] → 실패. 그 밖에는 키 안이면 correct, 밖이면 wrong.
+// [partial] → partial, [wrong] → 키 안이어도 wrong, [good] → (키 밖) neutral, [fail] → 실패, [quiet] → 피드백 없음(정답을 말해서 걸러진 경우). 그 밖에는 키 안이면 correct, 밖이면 wrong.
 import type { AiMarkVerdict, ReviewGrader } from './ai.ts'
 
 export const fakeGrader: ReviewGrader = async (req) => {
@@ -7,6 +7,6 @@ export const fakeGrader: ReviewGrader = async (req) => {
   return req.marks.map((m): AiMarkVerdict => {
     const has = (tag: string) => m.reason.includes(tag)
     const verdict = m.target === null ? (has('[good]') ? 'neutral' : 'wrong') : has('[partial]') ? 'partial' : has('[wrong]') ? 'wrong' : 'correct'
-    return { id: m.id, verdict, feedback: `fake ${verdict}` }
+    return { id: m.id, verdict, feedback: has('[quiet]') ? '' : `fake ${verdict}` }
   })
 }
