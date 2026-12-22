@@ -285,6 +285,25 @@ func TestGenerateContinuesAfterModelError(t *testing.T) {
 	assertClean(t, root, "card.maps.002")
 }
 
+// Output that never matched the schema has nothing to fix: the next attempt
+// resends the same message.
+func TestGenerateResendsAfterSchemaEnforcementFailure(t *testing.T) {
+	root, c, env := setup(t)
+	m := llm.NewFakeSteps(llm.FakeStep{Err: llm.ErrSchemaEnforcement}, llm.FakeStep{Resp: cardReply(t)})
+	out, err := Generate(context.Background(), m, c, env, root, Options{Type: "card", Topic: "maps", Count: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Written) != 1 || len(out.Failed) != 0 {
+		t.Fatalf("outcome %+v", out)
+	}
+	rs := m.Requests()
+	if len(rs) != 2 || rs[0].User != rs[1].User {
+		t.Fatalf("%d requests, want the same message sent twice", len(rs))
+	}
+	assertClean(t, root, out.Written[0])
+}
+
 func TestGenerateNumbersIDs(t *testing.T) {
 	root, c, env := setup(t)
 	dir := filepath.Join(testdata, "catalog-ok/problems/write.maps.001")

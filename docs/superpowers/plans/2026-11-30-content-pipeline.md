@@ -22,7 +22,7 @@
 - 텍스트는 `{ "ko": ..., "en": ... }`. 원문은 한국어. 생성은 한국어만 쓰고 영어는 `translate`가 채운다. `approved` 상태 문제는 모든 텍스트에 `en`이 있어야 한다.
 - 문제 ID: `<type>.<topic>.<nnn>` (예: `review.goroutine-leak.001`). `type` ∈ `card|quiz|write|review`, `topic`은 함정 id 또는 개념 id, `nnn`은 3자리. 디렉터리 이름 = ID.
 - 상태: `candidate` → (사람 검토) → `approved`. 웹 앱은 `approved`만 쓴다.
-- Claude API: 모델 `claude-opus-5-5`, `effort: "high"`, thinking 파라미터는 보내지 않음(이 모델은 항상 adaptive). 응답 형식은 구조화 출력(`output_config.format` JSON 스키마). 거절 대비로 서버 측 fallback(`server-side-fallback-2026-07-01` 베타, `fallbacks: "default"`)을 켠다. `stop_reason == "refusal"`은 에러로 처리. 인증은 SDK 기본 순서(`ANTHROPIC_API_KEY` → `ant auth login` 프로필).
+- Claude API: 모델 `claude-opus-5-6`, `effort: "high"`, thinking 파라미터는 보내지 않음(이 모델은 항상 adaptive). 응답 형식은 구조화 출력(`output_config.format` JSON 스키마). 거절 대비로 서버 측 fallback(`server-side-fallback-2026-07-01` 베타, `fallbacks: "default"`)을 켠다. `stop_reason == "refusal"`은 에러로 처리. 인증은 SDK 기본 순서(`ANTHROPIC_API_KEY` → `ant auth login` 프로필).
 - 자동 테스트는 실제 API를 부르지 않는다. 실제 호출 테스트는 `PROLANG_LIVE=1`일 때만.
 - CLI 출력과 에러는 개발자용이라 영어로 써도 된다 (이건 학습자용 문구가 아니다).
 
@@ -384,14 +384,14 @@ type Request struct {
 }
 type Model interface {
     Complete(ctx context.Context, req Request) (json.RawMessage, error)
-    Name() string // provenance 기록용, 예: "claude-opus-5-5"
+    Name() string // provenance 기록용, 예: "claude-opus-5-6"
 }
 var ErrRefused = errors.New("model refused")
 NewAnthropic() Model // SDK 기본 인증
 NewFake(responses ...json.RawMessage) *Fake // 순서대로 반환, 다 쓰면 에러; Requests() []Request로 받은 요청 확인
 NewFakeErr(err error) *Fake
 ```
-- Anthropic 구현 규칙 (Global Constraints의 Claude API 항목 전부): 모델 `claude-opus-5-5`, `MaxTokens` 16000, 비스트리밍, `effort: "high"`, 구조화 출력 JSON 스키마, 서버 측 fallback `"default"` (베타 엔드포인트 `client.Beta.Messages.New` + `server-side-fallback-2026-07-01`), thinking 미지정, `StopReason`이 refusal이면 `ErrRefused`, 텍스트 블록을 이어 붙여 JSON으로 파싱 실패 시 에러.
+- Anthropic 구현 규칙 (Global Constraints의 Claude API 항목 전부): 모델 `claude-opus-5-6`, `MaxTokens` 16000, 비스트리밍, `effort: "high"`, 구조화 출력 JSON 스키마, 서버 측 fallback `"default"` (베타 엔드포인트 `client.Beta.Messages.New` + `server-side-fallback-2026-07-01`), thinking 미지정, `StopReason`이 refusal이면 `ErrRefused`, 텍스트 블록을 이어 붙여 JSON으로 파싱 실패 시 에러.
 - **SDK 바인딩을 추측하지 말 것.** 구조화 출력(`output_config.format`)과 `effort`, fallback의 Go 필드 이름은 `go doc github.com/anthropics/anthropic-sdk-go/v2 BetaMessageNewParams`, `go doc ... BetaOutputConfigParam` 등으로 확인하고, 막히면 컴파일 에러를 따라 고친다. 참고 문서: Claude API 스킬의 `go/claude-api/README.md`.
 - 실제 호출 테스트 `TestAnthropicLive`는 `PROLANG_LIVE=1`이 아니면 `t.Skip`. 작은 스키마(`{"answer": string}`)로 한 번 불러 파싱되는지만 본다.
 
