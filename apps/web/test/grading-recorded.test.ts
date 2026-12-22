@@ -17,6 +17,7 @@ const KNOWN_MISSES = [
   '식당 예약 막연과 엉뚱한 줄 #1', // wrong인데 neutral
   '새 답: 달리기 #0', // wrong인데 partial
   '새 답: 달리기 #4', // correct인데 partial
+  '달리기 다 맞음 #2', // correct인데 partial. 함수 이름을 보고 올리면 틀린 답도 올라간다 (review-wrong-answers.test.ts)
 ]
 // 호출 한도(80번) 때문에 지금 지시문으로 돌리지 못한 사례
 const NOT_RUN = ['설정 합치기 막연', '할인 쿠폰 막연', '할인 쿠폰 맞음', '가격 알림 막연', '프로필 수정 맞음', '조 나누기 막연', '다시 확인: 관측소 기온', '다시 확인: 할인 쿠폰']
@@ -74,4 +75,13 @@ test('for a wrong answer only the sentence that tells is dropped', () => {
   const result = '명단을 찾으면 여전히 마지막 손님만 나와요.'
   expect(withoutAnswerSentences(`${tells} ${result}`, said, [])).toBe(result)
   expect(withoutAnswerSentences(tells, said, [])).toBe('')
+})
+
+// 앞 두 개는 실제 Haiku가 옛 지시문에서 쓴 피드백이다. 답을 말한 문장만 빼면 "틀림" 밑에 맞장구만 남는다.
+test.each([
+  ['바퀴 수가 짝수면 가운데 둘의 평균을 내야 해', '중앙값 계산이 짝수일 때 틀릴 수는 있어요. 하지만 이 문제는 정렬된 원본 배열을 그대로 쓰는 데서 나와요. 평균을 내도 Laps가 빠른 순서로 바뀌는 문제는 그대로 남아요.'],
+  ['percent를 먼저 100으로 나누고 곱해 줘. 지금은 1원 아래가 안 버려져', '계산 순서를 바꾸면 1원 아래 버림은 달라질 수 있어요. 하지만 할인 후 가격이 원래 장바구니 상품에 남지 않는 문제는 그대로라, 결제 화면에는 여전히 할인 전 가격이 나와요.'],
+  ['return a new list', 'Returning a new list is right. However, both lists still share one array.'],
+])('for a wrong answer, a concession is not left alone: %s', (said, feedback) => {
+  expect(withoutAnswerSentences(feedback, said, [])).toBe('')
 })

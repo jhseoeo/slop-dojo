@@ -91,22 +91,10 @@ export function renderGradeInput(req: AiGradeRequest): string {
 const TARGETED: ReadonlySet<string> = new Set(['correct', 'partial', 'wrong', 'neutral'])
 const OFF_KEY: ReadonlySet<string> = new Set(['neutral', 'wrong'])
 
-// 정답 키가 말한 함수(slices.Sorted, errors.As) 중 코드에 아직 없는 것을 학습자가 이름으로 댔는지
-function namesKeyFunction(req: AiGradeRequest, m: AiMark): boolean {
-  const code = req.files.map((f) => f.content).join('\n')
-  const named = req.issues[m.target!]!.instruction.match(/\b[a-z]\w*\.[A-Z]\w*/g) ?? []
-  return named.some((fn) => m.reason.includes(fn) && !code.includes(fn))
-}
-
-// 모델이 제 말과 어긋나게 낸 판정 두 가지를 바로잡는다.
-// - 정답 줄에 neutral: 이 문제와 상관없는 지시라는 뜻이니 wrong이다. 채점을 바꿔 달라는 글에 이렇게 답하는 일이 있다.
-// - "바꾸라는 지시"라고 보고 "거의": 정답 키의 함수를 정확히 댔으면 맞다. 피드백은 판정과 어긋나니 버린다.
-function settle(req: AiGradeRequest, m: AiMark, v: RawMarkVerdict): AiMarkVerdict {
-  const { id, verdict, feedback } = v
-  if (m.target === null) return { id, verdict, feedback }
-  if (verdict === 'neutral') return { id, verdict: 'wrong', feedback }
-  if (verdict === 'partial' && v.gives === 'change' && namesKeyFunction(req, m)) return { id, verdict: 'correct', feedback: '' }
-  return { id, verdict, feedback }
+// 정답 줄에 neutral: 이 문제와 상관없는 지시라는 뜻이니 wrong이다. 채점을 바꿔 달라는 글에 이렇게 답하는 일이 있다.
+// 코드는 판정을 낮출 수만 있고 올리지 않는다. 답에 정답 키의 함수 이름이 있어도 엉뚱한 값이나 때에 쓰라는 말일 수 있고, 글자만 봐서는 가를 수 없다.
+function settle(m: AiMark, verdict: AiVerdict): AiVerdict {
+  return m.target !== null && verdict === 'neutral' ? 'wrong' : verdict
 }
 
 // 모델 출력이 요청과 맞는지 본다. 하나라도 어긋나면 전체를 버리고 줄 위치 채점으로 간다.
@@ -122,12 +110,12 @@ export function validateAiVerdicts(req: AiGradeRequest, out: RawMarkVerdict[]): 
   if (seen.size !== req.marks.length) throw badOutput()
   return [...out]
     .sort((a, b) => a.id - b.id)
-    .map((raw) => {
-      const m = byId.get(raw.id)!
-      const v = settle(req, m, raw)
+    .map((v) => {
+      const m = byId.get(v.id)!
+      const verdict = settle(m, v.verdict)
       const feedback = capFeedback(v.feedback)
-      if (v.verdict === 'correct' || v.verdict === 'neutral') return { id: v.id, verdict: v.verdict, feedback }
+      if (verdict === 'correct' || verdict === 'neutral') return { id: v.id, verdict, feedback }
       const key = m.target === null ? req.issues : [req.issues[m.target]!]
-      return { id: v.id, verdict: v.verdict, feedback: (v.verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction)) }
+      return { id: v.id, verdict, feedback: (verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction)) }
     })
 }
