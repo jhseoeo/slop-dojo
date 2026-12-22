@@ -69,7 +69,14 @@
     },
     "todayReview": "Today's review",
     "reviewDone": "Review done",
-    "fixed": "then fixed"
+    "fixed": "then fixed",
+    "optional": {
+      "title": "Write a function yourself (optional)",
+      "body": "The lesson is done. This one is only for people who want to try writing Go by hand.",
+      "open": "Try it",
+      "note": "This one is optional. The lesson is already done.",
+      "back": "Back to the end screen"
+    }
   },
   "card": {
     "output": "Output"

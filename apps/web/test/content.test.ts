@@ -45,6 +45,7 @@ test('drops non-approved problems and rounds without a card', async () => {
   expect(b.problems['card.maps.002']).toBeUndefined()
   expect(b.curriculum.units[0]!.rounds.map((r) => r.id)).toEqual(['maps'])
   expect(b.curriculum.units[0]!.rounds[0]!.practice).toEqual(['quiz.maps.001', 'write.maps.001'])
+  expect(b.curriculum.units[0]!.rounds[0]!.optional).toEqual(['write.maps.002'])
 })
 
 test('includeCandidates keeps candidates', async () => {

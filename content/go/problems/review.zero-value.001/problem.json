@@ -42,10 +42,10 @@
         "file": "main.go",
         "lines": [
           9,
-          11
+          12
         ],
         "explanation": {
-          "ko": "`user[name]`은 `user`에 그 키가 없어도 에러 없이 int의 zero value인 `0`을 준다. 그래서 `v != 0`으로는 사용자가 0으로 정한 항목과 아예 정하지 않은 항목을 가를 수 없다. `retries`를 0으로 정한 사용자도 기본값 3을 받아 재시도가 꺼지지 않는다. 보이는 테스트는 사용자 값으로 0을 넣어 보지 않아서 통과한다. 키가 있는지는 두 번째 결과 `ok`가 알려 준다.\n\n```go\nif v, ok := user[name]; ok {\n\tmerged[name] = v\n}\n```"
+          "ko": "`user[name]`은 `user`에 그 키가 없어도 에러 없이 int의 zero value인 `0`을 준다. 그래서 `v != 0`으로는 사용자가 0으로 정한 항목과 아예 정하지 않은 항목을 가를 수 없다. `retries`를 0으로 정한 사용자도 기본값 3을 받아 재시도가 꺼지지 않는다. 보이는 테스트는 사용자 값으로 0을 넣어 보지 않아서 통과한다. 키가 있는지는 두 번째 결과 `ok`가 알려 준다.\n\n```go\nv, ok := user[name]\nif ok {\n\tmerged[name] = v\n}\n```"
         },
         "instruction": {
           "ko": "`v != 0` 말고 `v, ok := user[name]`의 `ok`로 키가 있는지 확인해 줘. 지금은 사용자가 0으로 정한 값도 기본값으로 바뀌어."

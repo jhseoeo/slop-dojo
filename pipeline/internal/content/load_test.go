@@ -146,6 +146,9 @@ func TestCheckRefsRules(t *testing.T) {
 		{"assessment slot rejects card", func(c *content.Catalog) {
 			c.Curriculum.Units[0].Rounds[0].Assessment = []string{"card.maps.001"}
 		}, "curriculum.basics.r1 E_REF"},
+		{"optional slot takes only write", func(c *content.Catalog) {
+			c.Curriculum.Units[0].Rounds[0].Optional = []string{"quiz.maps.001"}
+		}, "curriculum.basics.r1 E_REF"},
 		{"duplicate unit", func(c *content.Catalog) {
 			u := c.Curriculum.Units[0]
 			u.Rounds = []content.Round{{ID: "r2", Card: "card.maps.001"}}
@@ -343,6 +346,15 @@ func TestReviewInPractice(t *testing.T) {
 	})
 	if len(got) != 0 {
 		t.Errorf("practice slot should accept review: %v", got)
+	}
+}
+
+func TestWriteInOptional(t *testing.T) {
+	got := mutated(t, func(c *content.Catalog) {
+		c.Curriculum.Units[0].Rounds[0].Optional = []string{"write.maps.001"}
+	})
+	if len(got) != 0 {
+		t.Errorf("optional slot should accept write: %v", got)
 	}
 }
 

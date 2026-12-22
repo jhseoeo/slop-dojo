@@ -24,9 +24,10 @@ type Pitfall struct {
 type Round struct {
 	ID         string   `json:"id"`
 	Concepts   []string `json:"concepts"`
-	Card       string   `json:"card"`       // card problem id
-	Practice   []string `json:"practice"`   // quiz/write/review problem ids
-	Assessment []string `json:"assessment"` // quiz/write/review/brief problem ids
+	Card       string   `json:"card"`               // card problem id
+	Practice   []string `json:"practice"`           // quiz/write/review problem ids
+	Assessment []string `json:"assessment"`         // quiz/write/review/brief problem ids
+	Optional   []string `json:"optional,omitempty"` // write problem ids, offered after the round is done
 }
 
 type Unit struct {

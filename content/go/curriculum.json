@@ -14,11 +14,14 @@
           "card": "card.maps.001",
           "practice": [
             "quiz.maps.001",
-            "write.maps.001"
+            "quiz.maps.002"
           ],
           "assessment": [
             "review.zero-value.001",
             "review.zero-value.002"
+          ],
+          "optional": [
+            "write.maps.001"
           ]
         }
       ]

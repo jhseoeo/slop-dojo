@@ -45,6 +45,7 @@ export default async function RoundPage({
   const base = [round.card, ...round.practice, ...round.assessment]
   const ids = [...base, ...extras]
   const steps = (await problemSteps(language, ids, locale)).map((step, i) => ({ ...step, extra: i >= base.length }))
+  const optional = await problemSteps(language, round.optional ?? [], locale)
   const nr = nextRound(content.curriculum, unit.id, round.id)
 
   const heading = (
@@ -83,6 +84,7 @@ export default async function RoundPage({
       heading={heading}
       round={{ unitId: unit.id, roundId: round.id }}
       steps={steps}
+      optional={optional}
       next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
       initialStep={Number(typeof step === 'string' ? step : 1)}
     />

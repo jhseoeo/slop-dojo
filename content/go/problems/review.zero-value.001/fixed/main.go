@@ -3,10 +3,11 @@ package main
 import "fmt"
 
 func mergeSettings(defaults, user map[string]int) map[string]int {
-	merged := make(map[string]int, len(defaults))
+	merged := make(map[string]int)
 	for name, def := range defaults {
 		merged[name] = def
-		if v, ok := user[name]; ok {
+		v, ok := user[name]
+		if ok {
 			merged[name] = v
 		}
 	}

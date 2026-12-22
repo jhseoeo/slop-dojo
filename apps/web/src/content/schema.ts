@@ -17,7 +17,8 @@ export const PitfallSchema = z.strictObject({
   kind: z.enum(['structure', 'idiom']),
 })
 
-export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, practice: ids, assessment: ids })
+// optional: 레슨을 끝낸 뒤 골라 푸는 쓰기 문제. 단계 수와 진도에 넣지 않는다.
+export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, practice: ids, assessment: ids, optional: ids.optional() })
 export const UnitSchema = z.strictObject({ id, title: TextSchema, rounds: z.array(RoundSchema) })
 export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema) })
 
