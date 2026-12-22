@@ -30,7 +30,7 @@
 ## 방향 전환: 밑구조·관례로 판단하고 시키기
 설계 문서: `docs/superpowers/specs/2026-12-15-structure-and-instruction-design.md`
 
-### 구조 슬라이스 완료: 계획 `docs/superpowers/plans/2026-12-15-structure-instruction-slice.md`
+### 구조·지시 개편 완료: 계획 `docs/superpowers/plans/2026-12-15-structure-instruction-slice.md`
 - [x] 목록을 밑구조·관례로(`kind`, `detection` 없앰), 리뷰 새 형식(`code/`·`tests/`·`hidden/`·`fixed/`, 무엇을 하나, 지적 종류, 지시 요점)
 - [x] 리뷰: 요청·무엇을 하나·보이는 테스트·AI에게 보낼 지시 채점(못 쓰면 줄 위치 → `partial`), 조건 쓰기(`brief`) 유형
 - [x] 도감 두 칸(밑구조·관례), 스케줄러는 배운 항목만 복습

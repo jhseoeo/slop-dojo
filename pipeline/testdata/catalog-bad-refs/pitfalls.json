@@ -2,10 +2,10 @@
   {
     "id": "nil-map-write",
     "name": {
-      "ko": "nil 맵에 쓰기"
+      "ko": "nil map에 쓰기"
     },
     "summary": {
-      "ko": "초기화하지 않은 맵에 값을 쓰면 런타임 panic이 난다."
+      "ko": "초기화하지 않은 map에 값을 쓰면 런타임 panic이 난다."
     },
     "concepts": [
       "maps"

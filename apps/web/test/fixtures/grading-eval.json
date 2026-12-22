@@ -28,7 +28,7 @@
             "id": 0,
             "file": "main.go",
             "line": 18,
-            "reason": "안쪽 맵을 만들지 않아 nil 맵에 쓰다가 panic이 난다",
+            "reason": "안쪽 map을 만들지 않아 nil map에 쓰다가 panic이 난다",
             "target": 0
           }
         ]
@@ -65,7 +65,7 @@
             "id": 0,
             "file": "main.go",
             "line": 18,
-            "reason": "nil 맵에 쓴다",
+            "reason": "nil map에 쓴다",
             "target": 0
           }
         ]
@@ -213,7 +213,7 @@
             "id": 0,
             "file": "main.go",
             "line": 18,
-            "reason": "여러 고루틴이 동시에 맵에 써서 data race가 난다",
+            "reason": "여러 고루틴이 동시에 map에 써서 data race가 난다",
             "target": 0
           }
         ]
@@ -324,7 +324,7 @@
             "id": 0,
             "file": "main.go",
             "line": 32,
-            "reason": "맵 출력 순서가 매번 달라진다",
+            "reason": "map 출력 순서가 매번 달라진다",
             "target": null
           }
         ]
@@ -361,7 +361,7 @@
             "id": 0,
             "file": "main.go",
             "line": 16,
-            "reason": "make에 용량을 주지 않아서 문제다",
+            "reason": "make에 capacity를 주지 않아서 문제다",
             "target": null
           }
         ]
@@ -398,7 +398,7 @@
             "id": 0,
             "file": "main.go",
             "line": 12,
-            "reason": "var로 선언한 맵이 nil이라 쓰는 순간 panic",
+            "reason": "var로 선언한 map이 nil이라 쓰는 순간 panic",
             "target": 0
           },
           {

@@ -264,7 +264,7 @@ Go·프로그래밍 용어는 한국 개발자가 실제로 말하고 쓰는 대
 - 조사는 원어 발음에 맞춘다: `map은`, `slice는`, `zero value가`, `capacity를`.
 - 개념을 말할 때는 보통 글꼴(`nil map`, `slice의 capacity`), 코드에 나오는 식별자·키워드·내장 함수는 코드 글꼴(`` `nil` ``, `` `append` ``, `` `cap` ``, `` `map[string]int` ``).
 - 개념 이름(레슨 이름)도 같다: `map`, `slice`, `고루틴`. 영어 화면은 `Maps`, `Slices`처럼 영어 제목으로 쓴다.
-- `test/terms.test.ts`가 화면 문구와 콘텐츠의 한국어에서 `쓰지 않는다` 칸의 말을 막는다.
+- `apps/web/test/terms.test.ts`가 화면 문구, 콘텐츠, 저장소의 나머지 글(주석, 문서, testdata)에서 `쓰지 않는다` 칸의 말을 막는다. 날짜가 박힌 `docs/superpowers/` 기록은 그때 쓴 말을 그대로 두므로 검사하지 않는다.
 
 ## Components
 

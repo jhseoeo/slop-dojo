@@ -8,12 +8,12 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "두 맵을 합친 새 맵을 돌려주는 Merge 함수를 완성하라. 키가 겹치면 b의 값을 쓴다."
+    "ko": "두 map을 합친 새 map을 돌려주는 Merge 함수의 본문이 비어 있다. 키가 겹치면 b의 값을 쓴다."
   },
   "write": {
     "mode": "function",
     "explanation": {
-      "ko": "새 맵을 make로 만든 뒤 a, b 순서로 복사하면 겹친 키는 b가 이긴다."
+      "ko": "새 map을 make로 만든 뒤 a, b 순서로 복사하면 겹친 키는 b가 이긴다."
     }
   }
 }

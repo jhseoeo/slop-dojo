@@ -11,7 +11,7 @@ import { getSkills } from '@/mastery/repo'
 import { MASTERY } from '@/mastery/rules'
 import { dexPath } from '@/paths'
 
-// 도감 (설계 3.8, 구조 슬라이스 3·7장). 밑구조와 관례 두 칸으로 나눈다. 잡은 적 없음 → 이름만, 처음 잡으면 카드가 열리고, 마스터하면 카드가 바뀐다.
+// 도감 (설계 3.8, 구조·지시 계획 3·7장). 밑구조와 관례 두 칸으로 나눈다. 잡은 적 없음 → 이름만, 처음 잡으면 카드가 열리고, 마스터하면 카드가 바뀐다.
 // 언어마다 따로다.
 export default async function DexPage({ params }: { params: Promise<{ lang: string }> }) {
   const language = requireOpenLanguage((await params).lang)

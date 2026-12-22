@@ -36,7 +36,7 @@ export async function untarGz(gz: Uint8Array): Promise<Map<string, Uint8Array>> 
   return files
 }
 
-/** 상대 경로 → 내용 맵을 `PreopenDirectory`에 넘길 수 있는 중첩 트리로 만든다. */
+/** 상대 경로 → 내용 map을 `PreopenDirectory`에 넘길 수 있는 중첩 트리로 만든다. */
 export function buildTree(files: Map<string, Uint8Array>): Map<string, Inode> {
   const root = new Map<string, Inode>()
   for (const [path, data] of files) {

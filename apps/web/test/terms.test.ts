@@ -1,5 +1,6 @@
 // Go 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
-// 화면 문구(ko.json)와 콘텐츠·fixture의 한국어 텍스트를 훑는다.
+// 화면 문구(ko.json)와 콘텐츠·fixture의 한국어 텍스트, 그리고 저장소의 나머지 글(주석, 문서, testdata)을 훑는다.
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -41,4 +42,30 @@ test('content and fixtures write Go terms in the original', () => {
   const files = [...jsonFiles(join(ROOT, 'content')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content'))]
   expect(files.length).toBeGreaterThan(5)
   expect(offenders(files, true)).toEqual([])
+})
+
+// 저장소 전체. 용량은 "다운로드 용량"처럼 Go와 상관없는 뜻으로도 쓰여서 여기서는 뺀다.
+// docs/superpowers/는 날짜가 박힌 설계·계획 기록이라 그때 쓴 말을 그대로 둔다.
+// 규칙을 정의하는 파일(용어표, 프롬프트, 이 테스트)은 쓰지 말아야 할 말을 예로 적는다.
+const REPO_BANNED = /맵|슬라이스|영값|제로 ?값|구조체|수신자|메소드/
+const REPO_SKIP = [
+  /^docs\/superpowers\//,
+  /^DESIGN\.md$/,
+  /^CLAUDE\.md$/,
+  /^pipeline\/internal\/generate\/prompts\/common\.md$/,
+  /^apps\/web\/test\/terms\.test\.ts$/,
+  /^pnpm-lock\.yaml$/,
+]
+
+test('the rest of the repo writes Go terms in the original', () => {
+  const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter((f) => /\.(md|json|ts|tsx|go|sh|mjs|css|ya?ml|txt|sql)$/.test(f) && !REPO_SKIP.some((r) => r.test(f)))
+  expect(files.length).toBeGreaterThan(100)
+  const bad = files.flatMap((f) =>
+    readFileSync(join(ROOT, f), 'utf8')
+      .split('\n')
+      .flatMap((line, i) => (REPO_BANNED.test(line) ? [`${f}:${i + 1}: ${line.match(REPO_BANNED)![0]}`] : [])),
+  )
+  expect(bad).toEqual([])
 })

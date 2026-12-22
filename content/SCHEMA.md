@@ -57,7 +57,7 @@ content/go/
 모든 사용자용 텍스트는 `{ "ko": "...", "en": "..." }` 꼴(`Text`)이다. 원문은 한국어이고,
 생성은 `ko`만 채우며 `en`은 `translate`가 채운다.
 
-## 구조체
+## struct
 
 ### Concept (`concepts.json`의 원소)
 - `id`: 개념 id.

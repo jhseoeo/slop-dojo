@@ -14,23 +14,23 @@
   },
   "review": {
     "request": {
-      "ko": "문자열 슬라이스를 받아 단어별 등장 횟수를 세는 함수를 만들어 달라고 AI에게 요청했다."
+      "ko": "문자열 slice를 받아 단어별 등장 횟수를 세는 함수를 만들어 달라고 AI에게 요청했다."
     },
     "summary": {
       "choices": [
         {
-          "ko": "단어 개수를 센 맵을 반환한다."
+          "ko": "단어 개수를 센 map을 반환한다."
         },
         {
           "ko": "단어를 정렬해 반환한다."
         },
         {
-          "ko": "중복 단어를 제거한 슬라이스를 반환한다."
+          "ko": "중복 단어를 제거한 slice를 반환한다."
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "함수는 단어별 횟수를 맵에 쌓아 반환한다."
+        "ko": "함수는 단어별 횟수를 map에 쌓아 반환한다."
       }
     },
     "issues": [
@@ -43,10 +43,10 @@
           8
         ],
         "explanation": {
-          "ko": "counts는 nil 맵이라 쓰는 순간 panic이 난다. make로 초기화해야 한다."
+          "ko": "counts는 nil map이라 쓰는 순간 panic이 난다. make로 초기화해야 한다."
         },
         "instruction": {
-          "ko": "맵을 make로 초기화한 뒤 쓰도록 AI에게 지시해야 한다."
+          "ko": "map을 make로 초기화한 뒤 쓰도록 AI에게 지시해야 한다."
         },
         "hiddenTests": [
           "TestCountWords"

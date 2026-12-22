@@ -1,4 +1,4 @@
-// content/SCHEMA.md의 구조체를 그대로 옮긴 zod 스키마. 모르는 필드가 있으면 실패한다(strictObject).
+// content/SCHEMA.md의 struct를 그대로 옮긴 zod 스키마. 모르는 필드가 있으면 실패한다(strictObject).
 import { z } from 'zod'
 
 const id = z.string().min(1)
