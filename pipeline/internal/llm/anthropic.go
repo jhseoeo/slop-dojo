@@ -10,9 +10,13 @@ import (
 )
 
 const (
-	anthropicModelID   = anthropic.ModelClaudeOpus5_5 // "claude-opus-5-5"
-	anthropicMaxTokens = 64000                        // shared with adaptive thinking at effort high
-	excerptLen         = 200
+	anthropicModelID   anthropic.Model = "claude-opus-5-6" // the pinned SDK has no constant for it
+	anthropicMaxTokens                 = 64000             // shared with adaptive thinking at effort high
+	excerptLen                         = 200
+
+	// Not in the pinned SDK either. Sent with HTTP 200 by models after Claude
+	// 5.5; the content can be empty or cut short.
+	stopReasonSchemaEnforcementFailed anthropic.BetaStopReason = "schema_enforcement_failed"
 )
 
 type anthropicClient struct {
@@ -65,9 +69,13 @@ func buildParams(req Request) anthropic.BetaMessageNewParams {
 }
 
 // jsonFromMessage turns a response into the JSON value it carries.
-// stop_reason is checked before any content is read.
+// stop_reason is checked before any content is read: only end_turn carries a
+// complete reply.
 func jsonFromMessage(msg *anthropic.BetaMessage) (json.RawMessage, error) {
 	switch msg.StopReason {
+	case anthropic.BetaStopReasonEndTurn:
+	case stopReasonSchemaEnforcementFailed:
+		return nil, fmt.Errorf("%w (stop_reason=%q)", ErrSchemaEnforcement, msg.StopReason)
 	case anthropic.BetaStopReasonRefusal:
 		d := msg.StopDetails
 		if d.Category != "" || d.Explanation != "" {
@@ -76,6 +84,8 @@ func jsonFromMessage(msg *anthropic.BetaMessage) (json.RawMessage, error) {
 		return nil, ErrRefused
 	case anthropic.BetaStopReasonMaxTokens:
 		return nil, fmt.Errorf("response truncated at max_tokens (%d)", anthropicMaxTokens)
+	default:
+		return nil, fmt.Errorf("model stopped early (stop_reason=%q)", msg.StopReason)
 	}
 	// A "fallback" block marks where the declining model's output ends and the
 	// fallback model's begins: drop everything gathered before it.
@@ -90,7 +100,7 @@ func jsonFromMessage(msg *anthropic.BetaMessage) (json.RawMessage, error) {
 	}
 	text := strings.TrimSpace(sb.String())
 	if !json.Valid([]byte(text)) {
-		return nil, fmt.Errorf("model reply is not valid JSON (stop_reason=%q): %s", msg.StopReason, clip(text))
+		return nil, fmt.Errorf("model reply is not valid JSON: %s", clip(text))
 	}
 	return json.RawMessage(text), nil
 }

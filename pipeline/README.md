@@ -11,7 +11,8 @@
   없으면 `validate`·`approve`·`generate`가 `E_NO_MANIFEST`로 멈춘다. 저장소 루트에서 `pnpm toolchain:build`로 만든다.
 - **staticcheck**: `go.mod`의 `tool` 지시어로 고정돼 있어 따로 설치하지 않는다. 처음 쓸 때 한 번 빌드한다.
 - **Claude API 인증** (`generate`, `translate`만): SDK 기본 순서대로 `ANTHROPIC_API_KEY`, 없으면
-  `ant auth login` 프로필을 쓴다.
+  `ant auth login` 프로필을 쓴다. 모델은 Claude Opus 5.6(`claude-opus-5-6`)이다. 이 모델은 30일 데이터 보관이
+  필요해서, ZDR(데이터 무보관) 조직은 따로 허용받지 않았으면 요청이 400 에러로 끝난다.
 
 실행은 `pipeline/`에서 한다.
 
@@ -88,10 +89,13 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
 
 ## 비용 감 잡기
 
-- `generate`: 후보 1건당 Opus(`claude-opus-5-5`, effort high) 호출 1~3회(`--attempts`만큼, 검증을 통과하면
+- `generate`: 후보 1건당 Opus(`claude-opus-5-6`, effort high) 호출 1~3회(`--attempts`만큼, 검증을 통과하면
   거기서 멈춤). 호출마다 응답은 스트리밍이고 출력 한도는 64k 토큰(생각 포함)이다. 큰 `--count`는 처음엔
   작게 돌려 통과율을 보고 늘린다.
 - `translate`: 문제 1건당 1회, `--catalog`는 전체 1회.
+- 모델 출력이 끝내 응답 스키마에 맞지 않으면 API가 `stop_reason: "schema_enforcement_failed"`로 멈춘다. 그 응답은
+  버리지만 요금은 나온다. `generate`는 `--attempts` 안에서 같은 요청을 다시 보내고, `translate`는 그 문제를
+  `FAILED`로 남기니 다시 실행하면 된다.
 - `validate`·`approve`는 API를 부르지 않는다. 대신 문제마다 `go` 명령을 여러 번 실행한다
   (쓰기 문제는 오답 수에 비례). 첫 실행은 staticcheck 빌드와 빌드 캐시 때문에 더 오래 걸린다.
 

@@ -19,7 +19,7 @@ func TestBuildParamsWireShape(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
-	if m["model"] != "claude-opus-5-5" || m["max_tokens"] != float64(64000) {
+	if m["model"] != "claude-opus-5-6" || m["max_tokens"] != float64(64000) {
 		t.Fatalf("model/max_tokens: %v %v", m["model"], m["max_tokens"])
 	}
 	if m["fallbacks"] != "default" {
