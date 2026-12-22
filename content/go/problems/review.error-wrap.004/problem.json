@@ -1,0 +1,78 @@
+{
+  "id": "review.error-wrap.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "errors"
+  ],
+  "pitfalls": [
+    "error-wrap",
+    "slices-pkg"
+  ],
+  "prereqs": [
+    "errors",
+    "slices",
+    "structs",
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "영상 올리기를 만들어 줘. 먼저 영상을 변환하고, 변환이 되든 안 되든 임시 파일은 지워 줘. 올린 영상에는 태그를 가나다순으로 정렬해서 저장해 줘. 지원하지 않는 형식이면 다른 파일을 고르라고 안내하고, 다른 이유로 못 올렸으면 잠시 뒤에 다시 해 보라고 안내해 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "변환하고 임시 파일을 지운 뒤 영상을 저장한다. 안내는 에러를 보고 고른다."
+        },
+        {
+          "ko": "변환에 실패하면 형식을 바꿔 가며 될 때까지 다시 변환한다."
+        },
+        {
+          "ko": "태그가 같은 영상을 찾아 새로 올린 영상으로 바꾼다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`upload`는 변환과 임시 파일 지우기를 차례로 하고 둘 다 잘되면 영상을 저장한다. `message`는 돌려받은 에러에 `ErrFormat`이 있는지 보고 안내를 고른다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "error-wrap",
+        "file": "main.go",
+        "lines": [
+          43,
+          49
+        ],
+        "explanation": {
+          "ko": "변환 에러 `err`가 있어도 임시 파일을 지우다 난 `rmErr`를 먼저 확인하고 그것만 돌려준다. 둘 다 실패하면 돌려준 에러 안에 `ErrFormat`이 없어서 `errors.Is`가 false가 된다. 올릴 수 없는 파일인데 잠시 뒤에 다시 해 보라는 안내가 나간다. `%w`를 썼지만 감싼 것은 `rmErr`뿐이다. 보이는 테스트에는 두 에러가 같이 나는 경우가 없다.\n\n변환 에러를 먼저 확인하면 된다. 임시 파일은 그 전에 이미 지웠다.\n\n```go\nrmErr := removeTemp(s, temp)\nif err != nil {\n\treturn fmt.Errorf(\"convert %s: %w\", v.File, err)\n}\nif rmErr != nil {\n\treturn fmt.Errorf(\"remove %s: %w\", temp, rmErr)\n}\n```\n\n두 에러를 `%w`로 함께 감싸도 `errors.Is`가 `ErrFormat`을 찾는다."
+        },
+        "instruction": {
+          "ko": "`rmErr`보다 변환 에러 `err`를 먼저 확인해서 돌려줘. 지금은 임시 파일까지 못 지우면 `ErrFormat`이 사라져서 안내가 틀리게 나가."
+        },
+        "hiddenTests": [
+          "TestUploadUnsupportedWhileLocked"
+        ]
+      },
+      {
+        "kind": "practice",
+        "pitfall": "slices-pkg",
+        "file": "main.go",
+        "lines": [
+          51,
+          51
+        ],
+        "explanation": {
+          "ko": "문자열을 순서대로 놓는 데 비교 함수까지 짰다. 결과는 맞지만 `slices.Sort` 한 줄이면 된다. `sort` import도 필요 없어진다.\n\n```go\nslices.Sort(tags)\n```"
+        },
+        "instruction": {
+          "ko": "태그 정렬은 `sort.Slice` 말고 `slices.Sort(tags)`로 해 줘."
+        }
+      }
+    ]
+  }
+}

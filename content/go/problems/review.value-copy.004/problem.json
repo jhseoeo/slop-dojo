@@ -1,0 +1,61 @@
+{
+  "id": "review.value-copy.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "structs"
+  ],
+  "pitfalls": [
+    "value-copy"
+  ],
+  "prereqs": [
+    "structs",
+    "maps",
+    "errors"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "헬스장 입장 처리를 만들어 줘. `passes`에는 회원 번호마다 회원권이 들어 있어. 회원이 들어오면 남은 횟수를 1 줄이고 입장한 날짜를 적은 다음, 몇 번 남았는지 돌려줘. 회원권이 없는 회원과 횟수를 다 쓴 회원은 서로 다른 에러로 알려 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "횟수를 다 쓴 회원권을 `passes`에서 지우고 남은 회원 수를 돌려준다."
+        },
+        {
+          "ko": "회원권을 찾아 횟수를 줄이고 날짜를 적은 뒤 남은 횟수를 돌려준다."
+        },
+        {
+          "ko": "회원권이 없는 회원이 오면 새 회원권을 만들어 `passes`에 넣는다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`enter`는 회원 번호로 회원권을 찾는다. 회원권이 없거나 남은 횟수가 0이면 에러를 돌려준다. 아니면 횟수를 줄이고 날짜를 적은 뒤 남은 횟수를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "value-copy",
+        "file": "main.go",
+        "lines": [
+          20,
+          29
+        ],
+        "explanation": {
+          "ko": "`passes[id]`로 꺼낸 `pass`는 map에 든 회원권의 복사본이다. 횟수와 날짜를 복사본에만 적고 끝나서 map의 회원권은 그대로다. 돌려주는 값은 복사본에서 읽으니 9로 맞게 보인다. 하지만 다음에 와도 다시 9가 나온다. 횟수가 1 남은 회원은 몇 번이든 들어올 수 있다. 보이는 테스트는 한 번 입장한 뒤 돌려받은 값만 본다.\n\n고친 복사본을 map에 다시 넣으면 된다.\n\n```go\npass.Left--\npass.LastVisit = day\npasses[id] = pass\n```\n\nmap을 `map[string]*Pass`로 바꿔도 고쳐진다. 그때는 꺼낸 포인터가 map에 든 회원권을 가리킨다."
+        },
+        "instruction": {
+          "ko": "횟수와 날짜를 고친 `pass`를 `passes[id]`에 다시 넣어 줘. 지금은 복사본만 고쳐서 다음에 와도 횟수가 그대로야."
+        },
+        "hiddenTests": [
+          "TestEnterSavesVisit"
+        ]
+      }
+    ]
+  }
+}

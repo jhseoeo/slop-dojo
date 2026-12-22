@@ -708,6 +708,141 @@
         "covered",
         "covered"
       ]
+    },
+    {
+      "name": "복습 전용: 헬스장 입장",
+      "problem": "review.value-copy.004",
+      "marks": [
+        {
+          "line": 27,
+          "reason": "줄인 다음에 passes에 다시 저장해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 20,
+          "reason": "passes를 map[string]*Pass로 바꿔서 원본을 고치게 해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 28,
+          "reason": "day를 time.Time으로 받아 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 29,
+          "reason": "횟수가 제대로 안 줄어드는 것 같아",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 선물 포장",
+      "problem": "review.value-copy.005",
+      "marks": [
+        {
+          "line": 28,
+          "reason": "포장비는 선물 표시를 한 다음에 넣어 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 29,
+          "reason": "append 뒤에는 item이 옛날 배열을 가리킬 수 있어",
+          "expect": "correct"
+        },
+        {
+          "line": 26,
+          "reason": "&를 빼고 item := o.Items[i]로 받아 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 27,
+          "reason": "선물 표시가 안 될 때가 있어",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 영상 올리기",
+      "problem": "review.error-wrap.004",
+      "marks": [
+        {
+          "line": 44,
+          "reason": "변환 에러부터 확인해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 45,
+          "reason": "errors.Join(err, rmErr)를 감싸서 돌려줘",
+          "expect": "correct"
+        },
+        {
+          "line": 48,
+          "reason": "%w를 %v로 바꿔 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 43,
+          "reason": "에러 처리를 다시 봐 줘",
+          "expect": "partial"
+        },
+        {
+          "line": 51,
+          "reason": "slices.Sort 쓰면 한 줄로 끝나",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 손님 명단",
+      "problem": "review.error-wrap.005",
+      "marks": [
+        {
+          "line": 32,
+          "reason": "감싼 에러라서 ==로는 못 찾아. errors.Is를 써 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 33,
+          "reason": "continue 대신 break로 바꿔 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 47,
+          "reason": "반복할 때마다 손님을 새 변수에 복사해서 그 주소를 넣어 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 43,
+          "reason": "range 대신 for i로 돌면서 guest = parsed[i]로 받아 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 25,
+          "reason": "자리 번호가 이상하게 나와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 손님 명단, 자리",
+      "problem": "review.error-wrap.005",
+      "marks": [
+        {
+          "line": 25,
+          "reason": "seats에 이름이 없으면 에러를 내 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 42,
+          "reason": "guest 선언을 함수 맨 위로 옮겨 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 34,
+          "reason": "여기 확인 좀 해 줘",
+          "expect": "partial"
+        }
+      ]
     }
   ]
 }

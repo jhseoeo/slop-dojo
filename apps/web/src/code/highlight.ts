@@ -27,7 +27,7 @@ export async function highlightGo(code: string): Promise<HighlightedLine[]> {
   }))
 }
 
-// github-dark의 주석 색(#6A737D)은 코드 바탕(--c-screen)에서 대비가 3.4:1이라 읽기 어렵다. 4.5:1을 넘는 회색으로 바꾼다.
+// github-dark의 주석 색(#6A737D)은 코드 바탕(--c-screen)에서 대비가 3.4:1이라 읽기 어렵다. 칠한 줄에서도 4.5:1을 넘는 회색으로 바꾼다.
 function darkFix(style: Record<string, string>): Record<string, string> {
-  return style['--shiki-dark']?.toUpperCase() === '#6A737D' ? { ...style, '--shiki-dark': '#8B949E' } : style
+  return style['--shiki-dark']?.toUpperCase() === '#6A737D' ? { ...style, '--shiki-dark': '#98A1AB' } : style
 }

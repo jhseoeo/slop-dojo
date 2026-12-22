@@ -7,7 +7,7 @@ const red = '#F97583' // 키워드, 연산자, 내장 타입
 const blue = '#79B8FF' // 숫자, 상수, 호출하는 이름
 const purple = '#B392F0' // 함수·타입 이름
 const string = '#9ECBFF'
-const comment = '#8B949E' // github-dark 원래 값(#6A737D)은 대비가 모자라 highlight.ts와 같이 올렸다
+const comment = '#98A1AB' // github-dark 원래 값(#6A737D)은 대비가 모자라 highlight.ts와 같이 올렸다
 
 export const editorHighlight = syntaxHighlighting(
   HighlightStyle.define([

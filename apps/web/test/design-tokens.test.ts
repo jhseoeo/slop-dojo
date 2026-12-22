@@ -22,7 +22,7 @@ test('globals.css does not use the default palette', () => {
 })
 
 // 칠한 줄에서도 줄 번호와 구문 색이 읽혀야 한다 (WCAG AA 4.5:1).
-test('line numbers and red syntax stay readable on a highlighted line', () => {
+test('line numbers, red syntax and comments stay readable on a highlighted line', () => {
   const css = readFileSync(join(SRC, 'app/globals.css'), 'utf8')
   const token = (name: string) => css.match(new RegExp(`--c-${name}: (#[0-9a-f]{6})`))![1]!
   const luminance = (hex: string) => {
@@ -34,4 +34,8 @@ test('line numbers and red syntax stay readable on a highlighted line', () => {
   }
   const contrast = (text: string, bg: string) => (luminance(text) + 0.05) / (luminance(bg) + 0.05)
   for (const text of [token('graphite'), '#f97583']) expect(contrast(text, token('highlighter-tint'))).toBeGreaterThanOrEqual(4.5)
+  const comment = readFileSync(join(SRC, 'code/highlight.ts'), 'utf8').match(/'--shiki-dark': '(#[0-9A-F]{6})'/)![1]!
+  for (const bg of ['screen', 'rule', 'highlighter-tint', 'jade-tint', 'red-pen-tint', 'blue-pencil-tint']) {
+    expect(contrast(comment, token(bg)), bg).toBeGreaterThanOrEqual(4.5)
+  }
 })

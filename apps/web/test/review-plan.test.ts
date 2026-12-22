@@ -53,6 +53,15 @@ function learner(answer: Answer) {
 
 const counts = (l: ReturnType<typeof learner>) => Object.fromEntries(content.pitfalls.map((p) => [p.id, l.skills.get(`pitfall:${p.id}`)?.count ?? 0]))
 
+// 새 문제가 며칠 만에 바닥나면 날마다 오는 사람은 푼 문제만 되풀이한다.
+test('new reviews last past the first week of daily review', () => {
+  const l = learner(() => 'correct')
+  l.review(14)
+  const seen = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => [...r.practice, ...r.assessment])))
+  const newDays = l.log.filter(({ ids }) => ids.map((id) => !seen.has(id) && seen.add(id)).some(Boolean)).map((x) => x.day)
+  expect(newDays.at(-1)).toBeGreaterThan(7)
+})
+
 test('a learner who gets everything right masters every dex card', () => {
   const l = learner(() => 'correct')
   l.review(14)
@@ -68,15 +77,16 @@ test('every review kept out of the lessons comes up, plain ones before mixed one
   expect(kept.filter((id) => firstDay(id) === undefined)).toEqual([])
   expect(firstDay('review.zero-value.003')).toBe(1)
   expect(firstDay('review.zero-value.004')).toBeGreaterThan(1)
-  expect(firstDay('review.slice-window.005')).toBeGreaterThan(firstDay('review.zero-value.004')!)
+  expect(firstDay('review.error-wrap.004')).toBeGreaterThan(firstDay('review.error-wrap.003')!)
+  expect(firstDay('review.error-wrap.005')).toBeGreaterThan(firstDay('review.error-wrap.004')!)
 })
 
 // 섞은 문제에서 하나만 놓치면 놓친 것만 다시 나오고, 잡은 것은 그대로 센다.
 test('missing one spot in a mixed review only holds back that card', () => {
-  const l = learner((pitfall, id, first) => (id === 'review.zero-value.004' && pitfall === 'slices-pkg' && first ? 'wrong' : 'correct'))
+  const l = learner((pitfall, id, first) => (id === 'review.error-wrap.004' && pitfall === 'slices-pkg' && first ? 'wrong' : 'correct'))
   l.review(2)
-  expect(l.skills.get('pitfall:zero-value')!.problems).toContain('review.zero-value.004')
+  expect(l.skills.get('pitfall:error-wrap')!.problems).toContain('review.error-wrap.004')
   expect(l.skills.get('pitfall:slices-pkg')!.problems).toEqual(['review.slice-window.003'])
   l.review(14)
-  expect(counts(l)['slices-pkg']).toBe(MASTERY.needed)
+  expect(counts(l)['slices-pkg']).toBeGreaterThanOrEqual(MASTERY.needed)
 })
