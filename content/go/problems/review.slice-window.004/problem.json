@@ -45,7 +45,7 @@
           9
         ],
         "explanation": {
-          "ko": "`names[i:end]`는 길이만 `size`이고 capacity는 `names`의 끝까지 남아 있는 창이다. 첫 조에 `append`로 사람을 넣으면 새 배열이 생기지 않고 바로 뒤 칸, 곧 둘째 조의 첫 사람 자리를 덮어쓴다. 나눈 직후에는 멀쩡해서 보이는 테스트는 통과한다. 조마다 배열을 따로 갖게 복사하면 된다.\n\n```go\nteams = append(teams, slices.Clone(names[i:end]))\n```\n\n`names[i:end:end]`로 capacity까지 잘라도 `append`가 새 배열을 만든다. 표준 라이브러리의 `slices.Chunk`도 capacity를 이렇게 잘라서 준다."
+          "ko": "`names[i:end]`는 길이만 `size`이고 capacity는 `names`의 끝까지 남아 있다. 첫 조에 `append`로 사람을 넣으면 새 배열이 생기지 않고 바로 뒤 칸, 곧 둘째 조의 첫 사람 자리를 덮어쓴다. 나눈 직후에는 멀쩡해서 보이는 테스트는 통과한다. 조마다 배열을 따로 갖게 복사하면 된다.\n\n```go\nteams = append(teams, slices.Clone(names[i:end]))\n```\n\n`names[i:end:end]`로 capacity까지 잘라도 `append`가 새 배열을 만든다. 표준 라이브러리의 `slices.Chunk`도 capacity를 이렇게 잘라서 준다."
         },
         "instruction": {
           "ko": "조마다 `slices.Clone(names[i:end])`로 복사해서 담아 줘. 지금은 조들이 `names`의 배열을 같이 써서 한 조에 `append`하면 다음 조 첫 사람이 지워져."

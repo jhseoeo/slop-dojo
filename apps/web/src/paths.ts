@@ -10,6 +10,12 @@ export function roundPath(lang: LanguageId, unitId: string, roundId: string, ste
   return step === undefined ? base : `${base}?step=${encodeURIComponent(String(step))}`
 }
 
+// 복습만 푸는 화면
+export function reviewPath(lang: LanguageId, step?: string): string {
+  const base = `/learn/${lang}/today`
+  return step === undefined ? base : `${base}?step=${encodeURIComponent(step)}`
+}
+
 export function dexPath(lang: LanguageId): string {
   return `/dex/${lang}`
 }

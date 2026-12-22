@@ -18,12 +18,12 @@
   {
     "id": "slice-window",
     "name": {
-      "ko": "slice 창",
+      "ko": "slice는 배열의 일부를 가리키는 값",
       "en": "Slice window"
     },
     "summary": {
       "ko": "slice는 배열의 한 구간을 가리킨다. 잘라 낸 slice에 append하면 원래 배열을 덮어쓸 수 있다.",
-      "en": "A slice is a window onto an array. Appending to a sub-slice can overwrite the original array."
+      "en": "A slice points to part of an array. Appending to a sub-slice can overwrite the original array."
     },
     "concepts": [
       "goroutines"

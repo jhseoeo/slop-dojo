@@ -6,8 +6,10 @@ import type { Db } from '@/db/client'
 import {
   getLastAttempts,
   getLearnedConcepts,
+  getReviewStatus,
   getRoundExtras,
   getSkills,
+  openReview,
   openRoundExtras,
   recordAndLearn,
   setRoundExtras,
@@ -131,6 +133,25 @@ test('resuming without stored extras picks new ones', async () => {
   const round = content.curriculum.units[0]!.rounds[0]!
   expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: true, learned: new Set(), now: T0 })).toEqual([])
   expect(await getRoundExtras(db, uid, 'go', 'basics', round.id)).toEqual([])
+})
+
+test('review opens a day after solving, survives reload and is done once solved', async () => {
+  const day = 86400_000
+  const at = (d: number) => new Date(T0.getTime() + d * day)
+  const quiz = content.problems['quiz.maps.001']!
+  expect(await getReviewStatus(db, uid, 'go', content, T0)).toEqual({ due: 0, nextAt: null })
+  await recordAndLearn(db, uid, 'go', quiz, { result: 'correct' }, T0)
+  expect(await getReviewStatus(db, uid, 'go', content, at(0.9))).toEqual({ due: 0, nextAt: at(1) })
+  expect(await openReview(db, uid, 'go', content, { resuming: false, now: at(0.9) })).toEqual([])
+  expect(await getReviewStatus(db, uid, 'go', content, at(1))).toEqual({ due: 1, nextAt: null })
+
+  const ids = await openReview(db, uid, 'go', content, { resuming: false, now: at(1) })
+  expect(ids).toHaveLength(1)
+  await recordAndLearn(db, uid, 'go', content.problems[ids[0]!]!, { result: 'wrong' }, at(1))
+  // 풀고 나면 틀렸어도 오늘 할 복습은 끝이고, 새로고침(resuming)하면 푼 문제가 그대로 남아 있다.
+  expect((await getReviewStatus(db, uid, 'go', content, at(1))).due).toBe(0)
+  expect(await openReview(db, uid, 'go', content, { resuming: true, now: at(1) })).toEqual(ids)
+  expect((await getHomeProgress(db, uid, 'go')).last).toBeNull() // 회차 진도는 건드리지 않는다
 })
 
 test('line-only grading never counts the catch', async () => {

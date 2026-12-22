@@ -19,15 +19,14 @@ export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode
 // 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 서버가 덧붙인 복습 문제를 다시 고르지 않는다.
 export function RoundSession({
   heading,
-  unitId,
-  roundId,
+  round,
   steps,
   next,
   initialStep,
 }: {
   heading: ReactNode
-  unitId: string
-  roundId: string
+  // null이면 복습만 푸는 화면이다. 회차 진도("마지막 위치")를 건드리지 않는다.
+  round: { unitId: string; roundId: string } | null
   steps: RoundStep[]
   next: string | null
   initialStep: number
@@ -49,6 +48,8 @@ export function RoundSession({
 
   // 진도 저장 (웹 앱 2). 실패해도 학습은 막지 않는다.
   function save(to: number) {
+    if (!round) return
+    const { unitId, roundId } = round
     const p = to < steps.length ? saveStepAction(language, unitId, roundId, to + 1) : completeRoundAction(language, unitId, roundId)
     p.catch((e: unknown) => console.warn('progress not saved', e))
   }
@@ -57,6 +58,8 @@ export function RoundSession({
   const initialIndex = useState(index)[0]
   useEffect(() => {
     save(initialIndex)
+    // 복습은 풀면 "할 복습"에서 빠진다. 첫 문제부터 주소에 단계를 남겨야 새로고침해도 같은 문제가 나온다.
+    if (!round) showStep(initialIndex)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 열 때 한 번
   }, [])
 
@@ -74,12 +77,21 @@ export function RoundSession({
   function go(to: number) {
     setIndex(to)
     save(to)
+    showStep(to)
+  }
+
+  function showStep(to: number) {
     const url = new URL(window.location.href)
     url.searchParams.set('step', String(to + 1))
     window.history.replaceState(null, '', url)
   }
 
   const done = index >= steps.length
+  const current = steps[index]
+  const currentResult = current && results[current.id]
+  // 설명 카드, 그리고 답을 내고 결과가 나온 단계에서는 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나).
+  // 쓰기는 실패하면 고쳐서 다시 채점하는 것이 먼저라 통과한 뒤에만.
+  const nextIsPrimary = current?.type === 'card' || (current?.type === 'write' ? currentResult === 'correct' : currentResult !== undefined)
   return (
     <div className="flex h-[calc(100dvh-var(--spacing-header))] flex-col">
       <div className="flex min-h-12 items-center gap-6 border-b border-rule px-6 py-2">
@@ -116,7 +128,7 @@ export function RoundSession({
         {done && (
           <div className="h-full overflow-y-auto px-8 py-16">
             <div className="max-w-xl space-y-6">
-              <h2 className="text-headline-lg">{t('round.done')}</h2>
+              <h2 className="text-headline-lg">{round ? t('round.done') : t('round.reviewDone')}</h2>
               {Object.keys(results).length > 0 && (
                 <ol data-recap className="border-t border-rule">
                   {steps
@@ -158,11 +170,10 @@ export function RoundSession({
           <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
             {t('common.prev')}
           </button>
-          {steps[index]?.extra && (
+          {current?.extra && (
             <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
           )}
-          {/* 설명 카드, 그리고 답을 내고 결과가 나온 단계에서는 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나) */}
-          <button type="button" onClick={() => go(index + 1)} className={`btn ${steps[index]?.type === 'card' || results[steps[index]?.id ?? ''] ? 'btn-primary' : ''}`}>
+          <button type="button" onClick={() => go(index + 1)} className={`btn ${nextIsPrimary ? 'btn-primary' : ''}`}>
             {t('common.next')}
           </button>
         </nav>

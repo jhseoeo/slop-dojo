@@ -18,14 +18,14 @@
   },
   "picker": {
     "title": "Read a new language before you write it",
-    "intro": "You don't need all of a new language first. A few of the structures underneath are enough. In Go, for example, a slice is a window on an array. Know structures like that and the line where AI-written code misses your request stands out, and the fix fits in one sentence to the AI.",
+    "intro": "You don't need all of a new language first. A few of the structures underneath are enough. In Go, for example, a slice points to part of an array, so a copy still sees the same array. Know structures like that and the line where AI-written code misses your request stands out, and the fix fits in one sentence to the AI.",
     "sample": {
       "caption": "One review problem",
       "request": "What you asked the AI:",
       "requestText": "Build a new list without the canceled orders, sorted by creation time. The list you get is used elsewhere too.",
       "passed": "The tests pass.",
-      "structureName": "A slice is a window on an array",
-      "structureText": "<c>orders[:0]</c> makes a new window over the same array as <c>orders</c>, so append and the sort overwrite the caller's list.",
+      "structureName": "A slice points to part of an array",
+      "structureText": "<c>orders[:0]</c> has length 0 but uses the same array as <c>orders</c>, so append and the sort overwrite the caller's list.",
       "instruction": "Tell the AI something like",
       "instructionText": "Put the result in a new slice, not <c>orders[:0]</c>. Right now it shares the array with <c>orders</c> and changes the caller's list.",
       "ask": "One line still misses the request. Click it in the code.",
@@ -40,7 +40,10 @@
     "completed": "Done",
     "soon": "{languages} are coming soon.",
     "progress": "{done} of {total, plural, one {# lesson} other {# lessons}} done",
-    "begin": "Start with {round}"
+    "begin": "Start with {round}",
+    "review": "Do today's review ({n, plural, one {# problem} other {# problems}})",
+    "nextReview": "Nothing to review right now. The next review opens {time}.",
+    "noReviewYet": "Solve problems in a lesson and reviews start a day later."
   },
   "round": {
     "done": "Lesson done",
@@ -63,7 +66,9 @@
       "partial": "Partly right",
       "wrong": "Wrong",
       "skipped": "Skipped"
-    }
+    },
+    "todayReview": "Today's review",
+    "reviewDone": "Review done"
   },
   "card": {
     "output": "Output"
@@ -133,7 +138,7 @@
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
     "fallback": {
-      "limit": "You have used today's AI grading. Graded by line position only; correct lines count as almost right. AI grading resumes tomorrow (00:00 UTC).",
+      "limit": "You have used today's AI grading. Graded by line position only; correct lines count as almost right. AI grading resumes at 00:00 UTC.",
       "error": "AI grading failed, so this was graded by line position only; correct lines count as almost right."
     },
     "sessionExpired": "Your session has ended. Please log in again.",
@@ -167,7 +172,7 @@
       "missed": "Missed"
     },
     "fallback": {
-      "limit": "You have used today's AI grading, so this was not graded; here are the conditions to state and why. AI grading resumes tomorrow (00:00 UTC).",
+      "limit": "You have used today's AI grading, so this was not graded; here are the conditions to state and why. AI grading resumes at 00:00 UTC.",
       "error": "AI grading failed, so this was not graded; here are the conditions to state and why."
     }
   },
@@ -180,7 +185,7 @@
   },
   "dex": {
     "title": "field guide",
-    "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems on different days to master it.",
+    "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems at least a day apart to master it.",
     "summary": "Caught {caught}/{total}, mastered {mastered}",
     "mastered": "Mastered",
     "progressLabel": "Caught {count} of {needed}",

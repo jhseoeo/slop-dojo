@@ -7,7 +7,7 @@ import type { LanguageId } from '../languages.ts'
 import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
 import { applyOutcome, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
-import { pickExtras } from './schedule.ts'
+import { nextReviewAt, pickExtras, pickReview } from './schedule.ts'
 
 type SkillRow = typeof skill.$inferSelect
 
@@ -75,9 +75,9 @@ export async function getSkills(db: Db, userId: string, language: LanguageId): P
   return rows.map(toState)
 }
 
-// 배운 개념 = 끝낸 회차의 개념 ∪ 지금 회차의 개념 ∪ 한 번이라도 센 개념 (설계 3.6 선행 개념 판단).
-export async function getLearnedConcepts(db: Db, userId: string, language: LanguageId, content: ContentBundle, current: Round): Promise<Set<string>> {
-  const learned = new Set(current.concepts)
+// 배운 개념 = 끝낸 회차의 개념 ∪ 지금 회차의 개념(회차 밖에서는 null) ∪ 한 번이라도 센 개념 (설계 3.6 선행 개념 판단).
+export async function getLearnedConcepts(db: Db, userId: string, language: LanguageId, content: ContentBundle, current: Round | null): Promise<Set<string>> {
+  const learned = new Set(current?.concepts)
   const done = await db
     .select({ unitId: roundProgress.unitId, roundId: roundProgress.roundId })
     .from(roundProgress)
@@ -161,4 +161,40 @@ export async function openRoundExtras(
   const extras = pickExtras({ content, round, skills, lastAttempt, learned: opts.learned, now: opts.now })
   await setRoundExtras(db, userId, language, unitId, round.id, extras)
   return extras
+}
+
+// 트랙 화면이 보여 주는 복습 상태: 지금 풀 문제 수와 다음 복습 시각.
+export type ReviewStatus = { due: number; nextAt: Date | null }
+
+async function reviewInput(db: Db, userId: string, language: LanguageId, content: ContentBundle, now: Date) {
+  const [skills, lastAttempt, learned] = await Promise.all([
+    getSkills(db, userId, language),
+    getLastAttempts(db, userId, language),
+    getLearnedConcepts(db, userId, language, content, null),
+  ])
+  return { content, skills, lastAttempt, learned, now }
+}
+
+export async function getReviewStatus(db: Db, userId: string, language: LanguageId, content: ContentBundle, now: Date): Promise<ReviewStatus> {
+  const input = await reviewInput(db, userId, language, content, now)
+  return { due: pickReview(input).length, nextAt: nextReviewAt(input) }
+}
+
+// 복습만 푸는 화면의 문제. 회차에 덧붙인 문제와 같은 표에 두어 새로고침해도 같은 문제가 나온다. 어느 회차도 아니라서 id는 빈 문자열이다.
+const REVIEW_SLOT = ['', ''] as const
+
+export async function openReview(
+  db: Db,
+  userId: string,
+  language: LanguageId,
+  content: ContentBundle,
+  opts: { resuming: boolean; now: Date },
+): Promise<string[]> {
+  if (opts.resuming) {
+    const stored = await storedRoundExtras(db, userId, language, content, ...REVIEW_SLOT)
+    if (stored.length > 0) return stored
+  }
+  const picked = pickReview(await reviewInput(db, userId, language, content, opts.now))
+  await setRoundExtras(db, userId, language, ...REVIEW_SLOT, picked)
+  return picked
 }

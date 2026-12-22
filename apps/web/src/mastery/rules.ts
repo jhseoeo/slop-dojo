@@ -10,6 +10,7 @@ export const MASTERY = {
   intervalsDays: [1, 3, 7, 14, 30], // count번째로 센 뒤 다음 복습까지
   wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습
   maxExtras: 2, // 회차 평가에 덧붙이는 복습 문제 수
+  maxReview: 5, // 복습만 풀 때 한 번에 내는 문제 수
 } as const
 
 export type SkillKind = 'concept' | 'pitfall'
@@ -72,15 +73,18 @@ export function applyOutcome(
   }
   const same = { next: base, changed: false }
 
-  if (o.result === 'partial') return { next: base, changed: false } // 설계 3.7: 마스터에 세지 않는다
+  const overdue = base.dueAt !== null && base.dueAt <= now
+  const retry = addDays(now, MASTERY.wrongRetryDays)
+  // 설계 3.7: partial은 마스터에 세지 않는다. 복습으로 푼 것이면 내일 다시 낸다.
+  if (o.result === 'partial') return overdue ? { next: { ...base, dueAt: retry }, changed: true } : same
   if (o.result === 'wrong') {
-    const due = addDays(now, MASTERY.wrongRetryDays)
-    return { next: { ...base, dueAt: base.dueAt && base.dueAt < due ? base.dueAt : due }, changed: true }
+    // 앞으로 올 복습이 더 이르면 그대로 둔다. 이미 지난 복습은 방금 푼 것이라 내일로 옮긴다.
+    return { next: { ...base, dueAt: base.dueAt && !overdue && base.dueAt < retry ? base.dueAt : retry }, changed: true }
   }
   if (base.problems.includes(problemId)) {
     // 이미 센 문제는 다시 세지 않는다. 복습할 때가 돼서 또 맞혔으면 다음 복습만 한 단계 긴 간격으로 미룬다
     // (안 그러면 문제가 하나뿐인 태그는 날마다 같은 문제가 나온다).
-    if (!base.dueAt || base.dueAt > now) return same
+    if (!overdue) return same
     return { next: { ...base, dueAt: addDays(now, intervalDays(base.count + 1)) }, changed: true }
   }
   if (base.lastCountedAt && now.getTime() - base.lastCountedAt.getTime() < MASTERY.minGapHours * HOUR) return same

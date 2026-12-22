@@ -8,8 +8,10 @@ import { getDb } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
 import { requireOpenLanguage } from '@/language-param'
 import { LANGUAGES, languageName } from '@/languages'
+import { NextReview } from '@/learn/NextReview'
 import { roundLabel } from '@/learn/roundLabel'
-import { learnPath, roundPath } from '@/paths'
+import { getReviewStatus } from '@/mastery/repo'
+import { learnPath, reviewPath, roundPath } from '@/paths'
 import { continueTarget } from '@/progress/continue'
 import { getHomeProgress } from '@/progress/repo'
 
@@ -19,16 +21,26 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const user = await requirePageUser(learnPath(language))
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('home')
-  const { curriculum, concepts } = getContent(language)
-  const progress = await getHomeProgress(getDb(), user.id, language)
+  const content = getContent(language)
+  const { curriculum, concepts } = content
+  const [progress, review] = await Promise.all([
+    getHomeProgress(getDb(), user.id, language),
+    getReviewStatus(getDb(), user.id, language, content, new Date()),
+  ])
   const done = new Set(progress.completed)
-  const target = continueTarget(language, curriculum, progress.last)
+  const target = continueTarget(language, curriculum, progress)
   const targetRound = target && findRound(language, target.unitId, target.roundId)
   let n = 0
   const soon = LANGUAGES.filter((l) => l.status !== 'open')
   const firstUnit = curriculum.units.find((u) => u.rounds.length > 0)
   const firstRound = firstUnit?.rounds[0]
   const first = firstUnit && firstRound ? { unit: firstUnit, round: firstRound } : null
+  const lesson = targetRound
+    ? { href: target.href, label: t('continue', { round: roundLabel(targetRound.round, concepts, locale) }) }
+    : first && !progress.last
+      ? { href: roundPath(language, first.unit.id, first.round.id), label: t('begin', { round: roundLabel(first.round, concepts, locale) }) }
+      : null
+  const allDone = progress.last !== null && !lesson
   const targetKey = target ? `${target.unitId}/${target.roundId}` : null
   return (
     <PageFrame narrow>
@@ -37,18 +49,23 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
           <h1 className="text-headline-lg">{languageName(language)}</h1>
           <p className="text-graphite tabular-nums">{t('progress', { done: done.size, total: curriculum.units.reduce((n, u) => n + u.rounds.length, 0) })}</p>
         </header>
-        {target && targetRound ? (
-          <Link href={target.href} className="btn btn-primary">
-            {t('continue', { round: roundLabel(targetRound.round, concepts, locale) })}
-          </Link>
-        ) : (
-          first &&
-          done.size === 0 && (
-            <Link href={roundPath(language, first.unit.id, first.round.id)} className="btn btn-primary">
-              {t('begin', { round: roundLabel(first.round, concepts, locale) })}
-            </Link>
-          )
-        )}
+        {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
+        <div data-todo className="space-y-3">
+          <div className="flex flex-wrap gap-3">
+            {lesson && (
+              <Link href={lesson.href} className="btn btn-primary">
+                {lesson.label}
+              </Link>
+            )}
+            {review.due > 0 && (
+              <Link href={reviewPath(language)} className={`btn ${lesson ? '' : 'btn-primary'}`}>
+                {t('review', { n: review.due })}
+              </Link>
+            )}
+          </div>
+          {review.due === 0 && review.nextAt && <NextReview at={review.nextAt.toISOString()} />}
+          {review.due === 0 && !review.nextAt && allDone && <p className="text-graphite">{t('noReviewYet')}</p>}
+        </div>
         {curriculum.units.length === 0 && <p>{t('empty')}</p>}
         {curriculum.units.map((u) => (
           <section key={u.id} className="space-y-3">

@@ -28,7 +28,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const [explain, setExplain] = useState(false)
   const [graded, setGraded] = useState(false)
   const busyRef = useRef(false)
-  const passedRef = useRef(false)
+  const [passed, setPassed] = useState(false)
   const { report } = useCombo()
 
   // 다른 화면으로 가면 진행 중인 실행을 멈춘다.
@@ -51,13 +51,14 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       if (tested && (r.kind === 'tested' || r.kind === 'compile-error')) {
         setGraded(true)
         const result = r.kind === 'tested' && r.allPassed ? 'correct' : 'wrong'
+        // 콤보는 처음 통과할 때만 올린다. 실패한 채점은 코드를 고쳐 가는 과정이라 콤보를 끊지 않고 단계 결과로만 남긴다.
+        // 한 번 통과했으면 그 뒤에 고치다 실패해도 통과로 둔다.
+        if (!passed) report(result, result === 'correct' ? undefined : 'step')
         recordAttemptAction({ language, problemId: view.id, result }).catch((e: unknown) => console.warn('attempt not saved', e))
       }
       if (r.kind === 'tested' && r.allPassed) {
         setExplain(true)
-        // 콤보는 처음 통과할 때만 올린다. 실패한 실행은 코드를 고쳐 가는 과정이라 콤보를 끊지 않는다.
-        if (!passedRef.current) report('correct')
-        passedRef.current = true
+        setPassed(true)
       }
     } catch (e) {
       setShown({ error: e })
@@ -111,7 +112,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         <button type="button" disabled={busy} onClick={() => start(() => runner.run(files))} className="btn">
           {t('run')}
         </button>
-        <button type="button" disabled={busy} onClick={() => start(() => runner.test(files, view.tests), true)} className="btn btn-primary">
+        <button type="button" disabled={busy} onClick={() => start(() => runner.test(files, view.tests), true)} className={`btn ${passed ? '' : 'btn-primary'}`}>
           {t('grade')}
         </button>
         {busy && (

@@ -38,6 +38,16 @@ test('ko.json writes Go terms in the original', () => {
   expect(offenders([join(ROOT, 'apps/web/messages/ko.json')], false)).toEqual([])
 })
 
+// slice를 "배열 위의 창"이라고 옮긴 window 직역. 화면 문구의 브라우저 창은 괜찮아서 콘텐츠와 배열 이야기에서만 막는다.
+const WINDOW = /(^|[\s*])창(?=이|은|을|만|과|의|\*|\s|$)/
+
+test('slice is described as is, not as a window', () => {
+  const files = [...jsonFiles(join(ROOT, 'content')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content'))]
+  const bad = files.flatMap((f) => strings(JSON.parse(readFileSync(f, 'utf8')), true).filter((s) => WINDOW.test(s)))
+  expect(bad).toEqual([])
+  for (const f of ['apps/web/messages/ko.json', 'README.md']) expect(readFileSync(join(ROOT, f), 'utf8')).not.toMatch(/배열 위에?[^.\n]{0,4}창/)
+})
+
 test('content and fixtures write Go terms in the original', () => {
   const files = [...jsonFiles(join(ROOT, 'content')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content'))]
   expect(files.length).toBeGreaterThan(5)

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { BundledProblem, ContentBundle } from '@/content/build'
 import type { Round } from '@/content/schema'
 import type { SkillKind, SkillState } from '@/mastery/rules'
-import { missingPrereqs, pickExtras } from '@/mastery/schedule'
+import { missingPrereqs, nextReviewAt, pickExtras, pickReview } from '@/mastery/schedule'
 
 const NOW = new Date('2026-12-14T00:00:00Z')
 const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86400_000)
@@ -115,6 +115,38 @@ test('never returns cards, writes or round problems; caps at 2', () => {
     sk('concept', 'slices', daysAgo(2)),
   ]
   expect(pick(skills, ['maps', 'slices', 'structs'])).toEqual(['quiz.maps.002', 'review.nil-map-write.002'])
+})
+
+test('one problem covers several due tags', () => {
+  const skills = [sk('concept', 'slices', daysAgo(2)), sk('pitfall', 'slice-alias', daysAgo(1))]
+  // slices로 고른 문제에 slice-alias가 없으면 따로 고르고, 있으면 다시 고르지 않는다.
+  expect(pick(skills, ['slices'])).toEqual(['brief.window.001', 'review.slice-alias.001'])
+  expect(pick([sk('pitfall', 'slice-alias', daysAgo(2)), sk('concept', 'slices', daysAgo(1))], ['slices'])).toEqual(['review.slice-alias.001'])
+  // 같이 다루는 문제를 이미 셌으면 아직 안 센 문제도 낸다.
+  const counted = { ...sk('pitfall', 'zero-value', daysAgo(1)), problems: ['review.nil-map-write.002'] }
+  const other = { ...sk('concept', 'maps', daysAgo(2)), problems: ['quiz.maps.002', 'quiz.maps.003'] }
+  const inRound = { ...mapsRound, assessment: [] }
+  const tried = new Map([['review.nil-map-write.001', daysAgo(1)]])
+  expect(pick([other, counted], ['maps'], tried, inRound)).toEqual(['review.nil-map-write.002', 'review.nil-map-write.001'])
+})
+
+test('review on its own picks from every lesson, more than a lesson adds', () => {
+  const skills = [
+    sk('concept', 'maps', daysAgo(5)),
+    sk('concept', 'slices', daysAgo(4)),
+    sk('pitfall', 'zero-value', daysAgo(3)),
+    sk('pitfall', 'goroutine-leak', daysAgo(2)),
+  ]
+  const args = { content, skills, lastAttempt: new Map<string, Date>(), learned: new Set(['maps', 'slices', 'goroutines']), now: NOW }
+  expect(pickReview(args)).toEqual(['quiz.maps.001', 'brief.window.001', 'review.nil-map-write.001', 'review.goroutine-leak.001'])
+})
+
+test('nextReviewAt is the earliest later due that has a problem', () => {
+  const at = (skills: SkillState[], learned = ['maps', 'slices']) => nextReviewAt({ content, skills, learned: new Set(learned), now: NOW })
+  expect(at([])).toBeNull()
+  expect(at([sk('concept', 'maps', daysAgo(-3)), sk('pitfall', 'zero-value', daysAgo(-1)), sk('concept', 'slices', daysAgo(2))])).toEqual(daysAgo(-1))
+  // 낼 문제가 없는 개념(structs)의 날짜는 알리지 않는다.
+  expect(at([sk('concept', 'structs', daysAgo(-1)), sk('concept', 'maps', daysAgo(-3))])).toEqual(daysAgo(-3))
 })
 
 test('nothing due gives nothing', () => {

@@ -65,7 +65,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   function pickSummary(i: number) {
     if (summaryPick !== null) return
     setSummaryPick(i)
-    report(i === view.summary.answer ? 'correct' : 'wrong', true)
+    report(i === view.summary.answer ? 'correct' : 'wrong', 'combo')
   }
 
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)

@@ -82,11 +82,12 @@ const round = (id: string) => ({ id, concepts: [], card: `card.${id}`, practice:
 const curriculum: Curriculum = { units: [{ id: 'basics', title: { ko: '기초' }, rounds: [round('maps'), round('slices')] }] }
 
 test.each([
-  ['no last', null, null],
-  ['unfinished round resumes at step', { unitId: 'basics', roundId: 'maps', step: 2, completed: false }, '/learn/go/basics/maps?step=2'],
-  ['completed round goes to next round', { unitId: 'basics', roundId: 'maps', step: 4, completed: true }, '/learn/go/basics/slices'],
-  ['completed last round has no target', { unitId: 'basics', roundId: 'slices', step: 1, completed: true }, null],
-  ['round removed from curriculum', { unitId: 'gone', roundId: 'x', step: 1, completed: false }, null],
-] as const)('continueTarget: %s', (_, last, href) => {
-  expect(continueTarget('go', curriculum, last)?.href ?? null).toBe(href)
+  ['no last', null, [], null],
+  ['unfinished round resumes at step', { unitId: 'basics', roundId: 'maps', step: 2, completed: false }, [], '/learn/go/basics/maps?step=2'],
+  ['completed round goes to next round', { unitId: 'basics', roundId: 'maps', step: 4, completed: true }, ['basics/maps'], '/learn/go/basics/slices'],
+  ['next round already done has no target', { unitId: 'basics', roundId: 'maps', step: 1, completed: true }, ['basics/maps', 'basics/slices'], null],
+  ['last round done goes back to a skipped one', { unitId: 'basics', roundId: 'slices', step: 1, completed: true }, ['basics/slices'], '/learn/go/basics/maps'],
+  ['round removed from curriculum', { unitId: 'gone', roundId: 'x', step: 1, completed: false }, ['basics/maps'], '/learn/go/basics/slices'],
+] as const)('continueTarget: %s', (_, last, completed, href) => {
+  expect(continueTarget('go', curriculum, { last, completed: [...completed] })?.href ?? null).toBe(href)
 })

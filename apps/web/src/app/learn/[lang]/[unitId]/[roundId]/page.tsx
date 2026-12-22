@@ -3,19 +3,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requirePageUser } from '@/auth/server'
 import { nextRound } from '@/content/nav'
-import { findRound, getContent, getProblem } from '@/content/server'
+import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
-import { toProblemView, type ProblemView } from '@/content/views'
 import { getDb } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
 import { requireOpenLanguage } from '@/language-param'
-import { BriefStep } from '@/learn/BriefStep'
-import { CardStep } from '@/learn/CardStep'
-import { QuizStep } from '@/learn/QuizStep'
-import { ReviewStep } from '@/learn/ReviewStep'
-import { WriteStep } from '@/learn/WriteStep'
-import { RoundSession, type RoundStep } from '@/learn/RoundSession'
+import { RoundSession } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
+import { problemSteps } from '@/learn/steps'
 import { getLearnedConcepts, openRoundExtras } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
 import { languageName } from '@/languages'
@@ -49,14 +44,7 @@ export default async function RoundPage({
 
   const base = [round.card, ...round.practice, ...round.assessment]
   const ids = [...base, ...extras]
-  const views = await Promise.all(
-    ids.map((id) => {
-      const p = getProblem(language, id)
-      if (!p) throw new Error(`round ${unit.id}/${round.id} points to missing problem ${id}`)
-      return toProblemView(p, locale)
-    }),
-  )
-  const steps: RoundStep[] = views.map((v, i) => ({ id: v.id, type: v.type, node: renderStep(v), extra: i >= base.length }))
+  const steps = (await problemSteps(language, ids, locale)).map((step, i) => ({ ...step, extra: i >= base.length }))
   const nr = nextRound(content.curriculum, unit.id, round.id)
 
   const heading = (
@@ -93,26 +81,10 @@ export default async function RoundPage({
   return (
     <RoundSession
       heading={heading}
-      unitId={unit.id}
-      roundId={round.id}
+      round={{ unitId: unit.id, roundId: round.id }}
       steps={steps}
       next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
       initialStep={Number(typeof step === 'string' ? step : 1)}
     />
   )
-}
-
-function renderStep(v: ProblemView) {
-  switch (v.type) {
-    case 'card':
-      return <CardStep view={v} />
-    case 'quiz':
-      return <QuizStep view={v} />
-    case 'write':
-      return <WriteStep view={v} />
-    case 'review':
-      return <ReviewStep view={v} />
-    case 'brief':
-      return <BriefStep view={v} />
-  }
 }

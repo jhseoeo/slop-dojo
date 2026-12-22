@@ -69,7 +69,7 @@ test('third spaced correct masters', () => {
 
 test('partial changes nothing', () => {
   const { s } = run([['p1', 'correct', T0]])
-  const out = applyOutcome(s, pit('partial'), 'p2', days(2))
+  const out = applyOutcome(s, pit('partial'), 'p2', at(12)) // 복습할 때가 되기 전
   expect(out.changed).toBe(false)
   expect(out.next).toEqual(s)
   expect(out.event).toBeUndefined()
@@ -86,6 +86,14 @@ test('wrong pulls due date to +1 day and keeps count', () => {
   // 이미 더 이르면 그대로
   const again = applyOutcome(out.next, pit('wrong'), 'p3', days(2.5))
   expect(again.next.dueAt).toEqual(days(3))
+})
+
+// 이미 지난 복습을 틀리거나 "거의"면 내일 다시 낸다. 안 그러면 방금 푼 복습이 끝나지 않는다.
+test.each(['wrong', 'partial'] as const)('%s on an overdue review comes back in a day', (result) => {
+  const { s } = run([['p1', 'correct', T0]])
+  const out = applyOutcome(s, pit(result), 'p2', days(4))
+  expect(out.next).toEqual({ ...s, dueAt: days(5) })
+  expect(out.changed).toBe(true)
 })
 
 test('wrong on new tag creates due state', () => {
