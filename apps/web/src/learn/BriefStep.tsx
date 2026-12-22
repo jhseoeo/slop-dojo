@@ -1,14 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
-import { gradeBrief } from '@/brief/actions'
-import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefVerdict } from '@/brief/types'
+import { useEffect, useRef, useState } from 'react'
+import { gradeBrief, revealBrief } from '@/brief/actions'
+import { applyConditions, boxVerdict, type BriefWork } from '@/brief/rewrite'
+import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type BriefSummary, type BriefVerdict } from '@/brief/types'
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { useCombo } from './combo'
-import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
+import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { useLanguage } from './LanguageProvider'
 import { Workspace } from './Workspace'
 
@@ -16,21 +17,33 @@ const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-jade', part
 const VERDICT_BORDER: Record<BriefVerdict, string> = { covered: 'border-jade', partial: 'border-rule', missed: 'border-red-pen' }
 
 // 조건 쓰기 (설계 구조·지시 4.2): 요청(과 읽기 전용 코드)을 보고, AI에게 맡기기 전에 꼭 적을 조건을 한 줄에 하나씩 쓴다.
-// 빈 칸은 보내지 않는다. 꼭 적어야 할 조건(정답 키)은 채점한 뒤에 서버가 보낸다.
+// 빈 칸은 보내지 않는다. 채점 뒤에는 칸마다 판정과 피드백, 놓친 조건은 개수만 보여 주고 그 자리에서 고쳐 다시 낸다.
+// 꼭 적어야 할 조건(key)은 다 적었거나 "답 보기"를 눌렀을 때 서버에서 받고, 받은 뒤에는 다시 낼 수 없다.
 export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief' }> }) {
   const language = useLanguage()
   const t = useTranslations('brief')
+  const tr = useTranslations('review')
   const [lines, setLines] = useState<string[]>(() => Array.from({ length: view.maxLines }, () => ''))
-  const [result, setResult] = useState<BriefGradeResult | null>(null)
+  const [result, setResult] = useState<BriefGradeResult | null>(null) // 마지막 채점
+  const [work, setWork] = useState<BriefWork[] | null>(null) // 조건별 판정 (한 번도 채점받지 못했으면 null)
+  const [judged, setJudged] = useState<Record<number, string>>({}) // 채점받은 칸 → 그때 쓴 글
+  const [key, setKey] = useState<BriefKey | null>(null)
+  const firstResult = useRef<BriefSummary | null>(null) // 이 화면에서 낸 첫 답의 결과
   const [showEmpty, setShowEmpty] = useState(false)
   const { submitting, failed, expiredNext, submit: grade } = useGradeSubmit()
-  const { report } = useCombo()
+  const { report, update } = useCombo()
+
+  // 채점하면 다시 제출 버튼까지, 답을 열면 답의 처음이 보이게 옮긴다.
+  const outcomeRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (result) outcomeRef.current?.scrollIntoView({ block: key ? 'start' : 'nearest' })
+  }, [result, key])
 
   const inputId = (i: number) => `${view.id}-line-${i}`
   // 보낸 줄 번호(1부터) → 입력 칸. 빈 칸을 건너뛰고 보내므로 둘이 다를 수 있다.
   const filled = lines.flatMap((l, i) => (l.trim() ? [i] : []))
-  // 칸은 하나로 시작해 마지막 칸에 글을 쓰면 하나씩 늘어난다. 채점 뒤에는 쓴 칸만 남긴다.
-  const shown = result
+  // 칸은 하나로 시작해 마지막 칸에 글을 쓰면 하나씩 늘어난다. 답을 열면 쓴 칸만 남긴다.
+  const shown = key
     ? filled
     : Array.from({ length: Math.min(view.maxLines, Math.max(1, (filled.at(-1) ?? -1) + 2)) }, (_, i) => i)
 
@@ -42,12 +55,65 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
     }
     setShowEmpty(false)
     await grade(
-      () => gradeBrief(language, { problemId: view.id, lines: filled.map((i) => lines[i]!.trim()) }),
-      (r) => {
-        setResult(r)
-        // 대체 채점(한도·실패)은 채점하지 않았으므로 콤보에 넣지 않는다.
-        if (!r.fallback) report(summarizeBrief(r.conditions.map((c) => c.verdict ?? 'missed')))
+      async () => {
+        const r = await gradeBrief(language, { problemId: view.id, lines: filled.map((i) => lines[i]!.trim()) })
+        if ('error' in r) return r
+        const next = r.conditions && applyConditions(work, r.conditions, filled, lines)
+        // 다 적었으면 바로 답을 연다. 못 받아도 채점은 남기고 "답 보기"로 다시 받는다.
+        const k = next?.every((w) => w.verdict === 'covered') ? await revealBrief(language, view.id).catch(() => null) : null
+        return { r, next, key: k && !('error' in k) ? k : null }
       },
+      ({ r, next, key }) => {
+        setResult(r)
+        setKey(key)
+        update({ open: !key })
+        // 대체 채점(한도·실패)은 채점하지 않았으므로 판정도 콤보도 그대로 둔다.
+        if (!r.conditions || !next) return
+        setWork(next)
+        setJudged(Object.fromEntries(filled.map((i) => [i, lines[i]!.trim()])))
+        // 콤보와 단계 결과는 첫 답만. 새로고침한 뒤의 답(retry)은 콤보에 넣지 않는다.
+        if (!r.retry || !firstResult.current) {
+          firstResult.current = summarizeBrief(r.conditions.map((c) => c.verdict))
+          report(firstResult.current, r.retry ? 'step' : undefined)
+        } else if (firstResult.current !== 'correct' && next.every((w) => w.verdict === 'covered')) update({ fixed: true })
+      },
+    )
+  }
+
+  const reveal = () =>
+    grade(
+      () => revealBrief(language, view.id),
+      (k) => {
+        setKey(k)
+        update({ open: false })
+      },
+      'reveal',
+    )
+
+  // 글을 고쳤거나 아직 채점받지 못했을 때만 다시 낼 것이 있다.
+  const changed = !result?.conditions || lines.some((l, i) => l.trim() !== (judged[i] ?? ''))
+  const count = (v: BriefVerdict) => work?.filter((w) => w.verdict === v).length ?? 0
+  const left = [
+    ...(count('partial') > 0 ? [t('rewrite.open', { n: count('partial') })] : []),
+    ...(count('missed') > 0 ? [t('rewrite.missing', { n: count('missed') })] : []),
+  ]
+
+  // 칸 밑의 판정. 고친 글은 아직 채점 전이라 "조건이 아니에요"는 글이 그대로일 때만 보인다.
+  function boxNote(i: number) {
+    if (!work || key || judged[i] === undefined) return null
+    const v = boxVerdict(work, i)
+    if (v === 'none') return lines[i]!.trim() === judged[i] ? <p className="text-sm text-graphite">{t('rewrite.notNeeded')}</p> : null
+    return (
+      <>
+        <p className={`text-label-md ${VERDICT_COLOR[v]}`}>{t(`verdict.${v}`)}</p>
+        {work
+          .filter((w) => w.box === i && w.feedback)
+          .map((w, k) => (
+            <p key={k} data-feedback className="text-sm text-graphite">
+              {w.feedback}
+            </p>
+          ))}
+      </>
     )
   }
 
@@ -67,74 +133,89 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
       </div>
       <ol className="space-y-2">
         {shown.map((i) => (
-          <li key={i} className="flex items-center gap-3">
-            <label htmlFor={inputId(i)} className="w-12 shrink-0 text-label-md text-graphite">
-              {t('lineLabel', { n: i + 1 })}
-            </label>
-            <input
-              id={inputId(i)}
-              name={`condition-${i + 1}`}
-              autoComplete="off"
-              value={lines[i]}
-              maxLength={MAX_REASON}
-              disabled={result !== null || submitting}
-              aria-invalid={showEmpty && i === 0}
-              aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
-              placeholder={i === 0 ? t('placeholder') : undefined}
-              onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
-              className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
-            />
+          <li key={i} data-box={i + 1} data-verdict={work && !key && judged[i] !== undefined ? boxVerdict(work, i) : undefined} className="space-y-1.5">
+            <div className="flex items-center gap-3">
+              <label htmlFor={inputId(i)} className="w-12 shrink-0 text-label-md text-graphite">
+                {t('lineLabel', { n: i + 1 })}
+              </label>
+              <input
+                id={inputId(i)}
+                name={`condition-${i + 1}`}
+                autoComplete="off"
+                value={lines[i]}
+                maxLength={MAX_REASON}
+                disabled={key !== null || submitting || (work !== null && boxVerdict(work, i) === 'covered')}
+                aria-invalid={showEmpty && i === 0}
+                aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
+                placeholder={i === 0 ? t('placeholder') : undefined}
+                onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
+                className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
+              />
+            </div>
+            <div className="space-y-1 pl-15 empty:hidden">{boxNote(i)}</div>
           </li>
         ))}
       </ol>
-      <div className="flex items-center gap-3">
-        {!result && (
-          <button type="button" disabled={submitting} onClick={submit} className="btn btn-primary">
-            {submitting ? t('submitting') : t('submit')}
-          </button>
-        )}
-        {showEmpty && (
-          <p id={`${view.id}-empty`} role="alert" className="text-sm text-red-pen">
-            {t('empty')}
-          </p>
-        )}
-        <GradeAlerts failed={failed} expiredNext={expiredNext} />
-      </div>
+      {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}
+      {(!result || showEmpty) && (
+        <div className="flex items-center gap-3">
+          {!result && (
+            <button type="button" disabled={submitting} onClick={submit} className="btn btn-primary">
+              {submitting ? t('submitting') : t('submit')}
+            </button>
+          )}
+          {showEmpty && (
+            <p id={`${view.id}-empty`} role="alert" className="text-sm text-red-pen">
+              {t('empty')}
+            </p>
+          )}
+          {!result && <GradeAlerts failed={failed} expiredNext={expiredNext} />}
+        </div>
+      )}
       {result && (
-        <div role="status" className="space-y-4">
-          {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
+        <div ref={outcomeRef} role="status" className="scroll-my-6 space-y-4">
+          {!key && result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
-          <p className="font-semibold">{t('keyHeading')}</p>
-          <ol className="space-y-3">
-            {result.conditions.map((c, k) => (
-              <li
-                key={k}
-                data-condition={k}
-                data-verdict={c.verdict ?? undefined}
-                className={`space-y-2 rounded-lg border bg-surface p-4 ${c.verdict ? VERDICT_BORDER[c.verdict] : 'border-rule'}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-semibold">
-                    {c.text} <span className="text-sm font-normal text-graphite">{c.name}</span>
-                  </p>
-                  {c.verdict && (
-                    <span className={`shrink-0 text-label-md ${VERDICT_COLOR[c.verdict]}`}>{t(`verdict.${c.verdict}`)}</span>
-                  )}
-                </div>
-                {c.line !== null && filled[c.line - 1] !== undefined && (
-                  <p className="text-sm text-graphite">
-                    {t('lineLabel', { n: filled[c.line - 1]! + 1 })}: {lines[filled[c.line - 1]!]}
-                  </p>
-                )}
-                <Markdown source={c.explanation} />
-                {c.feedback && (
-                  <p data-feedback className="text-sm text-graphite">
-                    {c.feedback}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ol>
+          {key && result.retry && work?.every((w) => w.verdict === 'covered') && <p className="text-sm text-graphite">{tr('rewrite.solved')}</p>}
+          {!key && (
+            <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={changed} onSubmit={submit} onReveal={reveal}>
+              <GradeAlerts failed={failed} expiredNext={expiredNext} />
+            </RewriteBar>
+          )}
+          {key && <p className="font-semibold">{t('keyHeading')}</p>}
+          {key && (
+            <ol className="space-y-3">
+              {key.map((c, k) => {
+                const w = work?.[k]
+                return (
+                  <li
+                    key={k}
+                    data-condition={k}
+                    data-verdict={w?.verdict}
+                    className={`space-y-2 rounded-lg border bg-surface p-4 ${w ? VERDICT_BORDER[w.verdict] : 'border-rule'}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-semibold">
+                        {c.text} <span className="text-sm font-normal text-graphite">{c.name}</span>
+                      </p>
+                      {w && <span className={`shrink-0 text-label-md ${VERDICT_COLOR[w.verdict]}`}>{t(`verdict.${w.verdict}`)}</span>}
+                    </div>
+                    {w && w.box !== null && (
+                      <p className="text-sm text-graphite">
+                        {t('lineLabel', { n: w.box + 1 })}: {w.said}
+                      </p>
+                    )}
+                    <Markdown source={c.explanation} />
+                    {w?.feedback && (
+                      <p data-feedback className="text-sm text-graphite">
+                        {w.feedback}
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+          )}
         </div>
       )}
     </Workspace>

@@ -7,7 +7,7 @@ import type { Issue } from '../content/schema.ts'
 import { pickText } from '../content/text.ts'
 import type { Locale } from '../i18n/locale.ts'
 
-import { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark } from './types.ts'
+import { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewKey, type ReviewMark } from './types.ts'
 
 export { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark, type Verdict } from './types.ts'
 
@@ -62,16 +62,34 @@ export type PreparedReview = {
   problem: Extract<BundledProblem, { type: 'review' }>
   marks: ReviewMark[]
   lineMarks: ReviewGradeResult['marks']
-  issues: ReviewGradeResult['issues']
 }
 
-// 입력 검증 + 줄 위치 채점. 검증에 실패하면 E_BAD_INPUT을 throw하고 정답 키는 내주지 않는다.
-export function prepareReview(content: ContentBundle, input: unknown, locale: Locale): PreparedReview {
+export function findReview(content: ContentBundle, problemId: unknown): PreparedReview['problem'] {
+  const problem = typeof problemId === 'string' && Object.hasOwn(content.problems, problemId) ? content.problems[problemId] : undefined
+  if (!problem || problem.type !== 'review') throw badInput()
+  return problem
+}
+
+export function reviewKey(content: ContentBundle, problem: PreparedReview['problem'], locale: Locale): ReviewKey {
+  return problem.review.issues.map((i) => {
+    const pitfall = content.pitfalls.find((p) => p.id === i.pitfall)
+    return {
+      file: i.file,
+      lines: i.lines,
+      pitfallId: i.pitfall,
+      pitfallName: pitfall ? pickText(pitfall.name, locale) : i.pitfall,
+      explanation: pickText(i.explanation, locale),
+      instruction: pickText(i.instruction, locale),
+    }
+  })
+}
+
+// 입력 검증 + 줄 위치 채점. 검증에 실패하면 E_BAD_INPUT을 throw한다.
+export function prepareReview(content: ContentBundle, input: unknown): PreparedReview {
   const parsed = InputSchema.safeParse(input)
   if (!parsed.success) throw badInput()
   const { problemId, marks } = parsed.data
-  const problem = Object.hasOwn(content.problems, problemId) ? content.problems[problemId] : undefined
-  if (!problem || problem.type !== 'review') throw badInput()
+  const problem = findReview(content, problemId)
 
   const lineCounts = new Map((problem.files.code ?? []).map((f) => [f.name, lineCount(f.content)]))
   const seen = new Set<string>()
@@ -82,34 +100,12 @@ export function prepareReview(content: ContentBundle, input: unknown, locale: Lo
     seen.add(key)
   }
 
-  const issues = problem.review.issues
-  return {
-    problem,
-    marks,
-    lineMarks: gradeByLines(issues, marks),
-    issues: issues.map((i) => {
-      const pitfall = content.pitfalls.find((p) => p.id === i.pitfall)
-      return {
-        file: i.file,
-        lines: i.lines,
-        pitfallId: i.pitfall,
-        pitfallName: pitfall ? pickText(pitfall.name, locale) : i.pitfall,
-        explanation: pickText(i.explanation, locale),
-        instruction: pickText(i.instruction, locale),
-      }
-    }),
-  }
+  return { problem, marks, lineMarks: gradeByLines(problem.review.issues, marks) }
 }
 
 // 줄 위치로 돌아간 채점은 이유(지시)를 보지 않았으므로, 줄을 맞혀도 correct가 아니라 partial이다.
 export function fallbackMarks(marks: ReviewGradeResult['marks']): ReviewGradeResult['marks'] {
   return marks.map((m) => (m.verdict === 'correct' ? { ...m, verdict: 'partial' } : m))
-}
-
-// 줄 위치로만 채점한 결과.
-export function gradeReviewInput(content: ContentBundle, input: unknown, locale: Locale): ReviewGradeResult {
-  const { lineMarks, issues } = prepareReview(content, input, locale)
-  return { mode: 'lines', marks: fallbackMarks(lineMarks), issues, learned: [] }
 }
 
 // highlightGo와 같은 규칙: 끝 줄바꿈 뒤에는 줄이 없다.

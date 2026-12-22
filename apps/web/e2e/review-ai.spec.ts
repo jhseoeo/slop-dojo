@@ -1,7 +1,7 @@
 // AI 채점 화면. e2e는 가짜 채점기(PROLANG_GRADER=fake)와 하루 한도 3으로 돈다 (playwright.config.ts).
 import type { BrowserContext } from '@playwright/test'
 import { expect, test, type Page } from './fixtures'
-import { line, mark, openReview, step, submit } from './review-helpers'
+import { line, mark, openReview, resubmit, reveal, step, submit } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -24,17 +24,51 @@ test('grader failure falls back to line grading', async ({ page }) => {
   await expect(step(page).getByText('AI 채점이 실패해서 줄 위치로만 채점했어요.')).toBeVisible()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   await expect(step(page).getByText('거의', { exact: true }).first()).toBeVisible()
+  // 쓴 글은 그대로 있고, 고쳐서 다시 내면 첫 답으로 센다 (AI가 채점한 적이 없다).
+  const input = step(page).getByLabel('18번 줄 지시')
+  await expect(input).toHaveValue('[fail] x')
+  await expect(step(page).locator('[data-hint="ungraded"]')).toBeVisible()
+  await expect(step(page).getByText('첫 답 그대로예요', { exact: false })).toHaveCount(0)
+  await input.fill('안쪽 map이 nil이라 panic')
+  await resubmit(page)
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+  await expect(step(page).locator('[data-learned]')).toBeVisible()
 })
 
 test('fourth grading of the day falls back to lines', async ({ page }) => {
-  for (let i = 0; i < 4; i++) {
-    await openReview(page)
-    await mark(page, 18, '[partial] x')
-    await submit(page)
-    await expect(step(page).getByRole('status')).toBeVisible()
+  await openReview(page)
+  await mark(page, 18, '[partial] x')
+  await submit(page)
+  const input = step(page).getByLabel('18번 줄 지시')
+  for (let i = 2; i <= 4; i++) {
+    await expect(step(page).getByRole('button', { name: '다시 제출' })).toBeDisabled()
+    await input.fill(`[partial] x${i}`)
+    await resubmit(page)
   }
   await expect(step(page).getByText('오늘 쓸 수 있는 AI 채점을 다 썼어요', { exact: false })).toBeVisible()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
+  // 한도에 걸려도 쓴 글이 남고, 답은 볼 수 있다.
+  await expect(input).toHaveValue('[partial] x4')
+  await reveal(page)
+  await expect(step(page).locator('[data-model-instruction]')).toBeVisible()
+  await expect(input).toHaveValue('[partial] x4')
+})
+
+test('losing the connection keeps what was written', async ({ page, context }) => {
+  await openReview(page)
+  await mark(page, 18, '[partial] 처음')
+  await submit(page)
+  const input = step(page).getByLabel('18번 줄 지시')
+  await input.fill('다시 쓴 지시')
+  await context.setOffline(true)
+  await resubmit(page)
+  await expect(step(page).getByRole('alert')).toHaveText('채점하지 못했어요. 다시 제출해 주세요.')
+  await expect(input).toHaveValue('다시 쓴 지시')
+  await reveal(page)
+  await expect(step(page).getByRole('alert')).toHaveText('답을 불러오지 못했어요. 다시 눌러 주세요.')
+  await context.setOffline(false)
+  await resubmit(page)
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
 })
 
 test('expired session on submit shows login link', async ({ page, context }) => {

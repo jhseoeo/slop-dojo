@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Markdown } from '@/markdown/Markdown'
 import type { LearnedEvent } from '@/mastery/learned'
 import { dexPath } from '@/paths'
@@ -23,22 +23,22 @@ export function RequestPanel({ request }: { request: string }) {
 
 type Unauthorized = { error: 'E_UNAUTHORIZED' }
 
-// 채점 서버 액션 부르기. 로그인이 풀렸으면 다시 로그인할 링크를, 실패하면 다시 제출하라는 안내를 띄운다.
+// 채점·정답 보기 서버 액션 부르기. 로그인이 풀렸으면 다시 로그인할 링크를, 실패하면 다시 하라는 안내를 띄운다.
 export function useGradeSubmit() {
   const [submitting, setSubmitting] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'grade' | 'reveal' | null>(null)
   const [expiredNext, setExpiredNext] = useState<string | null>(null)
 
-  async function submit<R extends object>(call: () => Promise<R | Unauthorized>, onResult: (r: R) => void) {
+  async function submit<R extends object>(call: () => Promise<R | Unauthorized>, onResult: (r: R) => void, kind: 'grade' | 'reveal' = 'grade') {
     setSubmitting(true)
-    setFailed(false)
+    setFailed(null)
     setExpiredNext(null)
     try {
       const r = await call()
       if ('error' in r) setExpiredNext(window.location.pathname + window.location.search)
       else onResult(r as R)
     } catch {
-      setFailed(true)
+      setFailed(kind)
     } finally {
       setSubmitting(false)
     }
@@ -47,19 +47,20 @@ export function useGradeSubmit() {
   return { submitting, failed, expiredNext, submit }
 }
 
-export function GradeAlerts({ failed, expiredNext }: { failed: boolean; expiredNext: string | null }) {
+export function GradeAlerts({ failed, expiredNext }: { failed: 'grade' | 'reveal' | null; expiredNext: string | null }) {
   const t = useTranslations('review')
   return (
     <>
       {failed && (
         <p role="alert" className="text-sm text-red-pen">
-          {t('error')}
+          {t(failed === 'reveal' ? 'revealError' : 'error')}
         </p>
       )}
       {expiredNext && (
         <p role="alert" className="text-sm text-red-pen">
           {t('sessionExpired')}{' '}
-          <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} className="underline">
+          {/* 이 탭을 떠나면 쓰던 글이 사라진다. 새 탭에서 로그인하고 돌아와 다시 제출한다. */}
+          <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} target="_blank" className="underline">
             {t('login')}
           </Link>
         </p>
@@ -82,5 +83,41 @@ export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
         {t('learned.open')}
       </Link>
     </p>
+  )
+}
+
+// 채점 뒤 고쳐 쓰는 동안: 남은 것, 다시 제출, 답 보기. 정답을 열면 사라진다.
+export function RewriteBar({
+  left,
+  settled,
+  submitting,
+  canSubmit,
+  onSubmit,
+  onReveal,
+  children,
+}: {
+  left: string[]
+  settled: boolean
+  submitting: boolean
+  canSubmit: boolean
+  onSubmit: () => void
+  onReveal: () => void
+  children: ReactNode
+}) {
+  const t = useTranslations('review')
+  return (
+    <div data-rewrite className="space-y-3">
+      {left.length > 0 && <p className="text-headline-md tabular-nums">{left.join(', ')}</p>}
+      {settled && <p className="text-sm text-graphite">{t('rewrite.firstOnly')}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={!canSubmit || submitting} onClick={onSubmit} className="btn btn-primary">
+          {submitting ? t('submitting') : t('rewrite.submit')}
+        </button>
+        <button type="button" disabled={submitting} onClick={onReveal} className="btn">
+          {t('rewrite.reveal')}
+        </button>
+        {children}
+      </div>
+    </div>
   )
 }

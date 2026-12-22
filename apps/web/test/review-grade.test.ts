@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
-import { gradeByLines, gradeReviewInput, MAX_MARKS, MAX_REASON } from '@/review/grade'
+import { fallbackMarks, gradeByLines, MAX_MARKS, MAX_REASON, prepareReview, reviewKey } from '@/review/grade'
 import { foundIssues } from '@/review/types'
 
 let b: ContentBundle
@@ -11,25 +11,20 @@ beforeAll(async () => {
 const ID = 'review.nil-map-write.001'
 const m = (line: number, reason = 'nil inner map') => ({ file: 'main.go', line, reason })
 
-test('mark inside the issue range is correct and reveals the key', () => {
-  const r = gradeReviewInput(b, { problemId: ID, marks: [m(18), m(16)] }, 'en')
-  expect(r.marks).toEqual([{ verdict: 'partial', issue: 0 }, { verdict: 'wrong' }])
-  expect(r.mode).toBe('lines')
-  expect(r.issues).toEqual([expect.objectContaining({ file: 'main.go', lines: [18, 18], pitfallId: 'zero-value' })])
-  expect(r.issues[0]!.pitfallName).toBe('Writing to a nil map')
-  expect(r.issues[0]!.explanation).toContain('The outer map is created with `make`')
+const key = (locale: 'ko' | 'en') => reviewKey(b, prepareReview(b, { problemId: ID, marks: [m(16)] }).problem, locale)
+
+test('line grading: a mark inside the issue range is partial, outside is wrong', () => {
+  expect(fallbackMarks(prepareReview(b, { problemId: ID, marks: [m(18), m(16)] }).lineMarks)).toEqual([{ verdict: 'partial', issue: 0 }, { verdict: 'wrong' }])
 })
 
-test('feedback language follows locale', () => {
-  const r = gradeReviewInput(b, { problemId: ID, marks: [m(18)] }, 'ko')
-  expect(r.issues[0]!.pitfallName).toBe('nil map에 쓰기')
-})
-
-// 틀렸든 맞았든 채점 뒤에는 AI에게 보낼 지시의 예를 볼 수 있어야 한다.
-test('the graded result carries a model instruction in the learner locale', () => {
-  const input = { problemId: ID, marks: [m(16)] }
-  expect(gradeReviewInput(b, input, 'ko').issues[0]!.instruction).toContain('안쪽 map이 없으면')
-  expect(gradeReviewInput(b, input, 'en').issues[0]!.instruction).toContain('Create the inner per-user map')
+test('answer key follows the learner locale', () => {
+  const [en] = key('en')
+  expect(en).toMatchObject({ file: 'main.go', lines: [18, 18], pitfallId: 'zero-value', pitfallName: 'Writing to a nil map' })
+  expect(en!.explanation).toContain('The outer map is created with `make`')
+  expect(en!.instruction).toContain('Create the inner per-user map')
+  const [ko] = key('ko')
+  expect(ko!.pitfallName).toBe('nil map에 쓰기')
+  expect(ko!.instruction).toContain('안쪽 map이 없으면')
 })
 
 test('second mark on the same issue is neutral', () => {
@@ -70,7 +65,7 @@ test('marks match issues by file too', () => {
 })
 
 test('reason is trimmed but otherwise accepted at the limit', () => {
-  expect(() => gradeReviewInput(b, { problemId: ID, marks: [m(18, `  ${'x'.repeat(MAX_REASON)}  `)] }, 'ko')).not.toThrow()
+  expect(() => prepareReview(b, { problemId: ID, marks: [m(18, `  ${'x'.repeat(MAX_REASON)}  `)] })).not.toThrow()
   expect(MAX_MARKS).toBe(10)
 })
 
@@ -89,7 +84,7 @@ test.each([
   ['prototype key as id', { problemId: '__proto__', marks: [m(18)] }],
   ['not an object', 'hello'],
 ])('rejects forged input: %s', (_, input) => {
-  expect(() => gradeReviewInput(b, input, 'ko')).toThrow('E_BAD_INPUT')
+  expect(() => prepareReview(b, input)).toThrow('E_BAD_INPUT')
 })
 
 describe('foundIssues', () => {

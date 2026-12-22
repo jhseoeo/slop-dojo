@@ -75,8 +75,8 @@ export function applyOutcome(
 
   const overdue = base.dueAt !== null && base.dueAt <= now
   const retry = addDays(now, MASTERY.wrongRetryDays)
-  // 설계 3.7: partial은 마스터에 세지 않는다. 복습으로 푼 것이면 내일 다시 낸다.
-  if (o.result === 'partial') return overdue ? { next: { ...base, dueAt: retry }, changed: true } : same
+  // 설계 3.7: partial은 마스터에 세지 않는다. 복습으로 푼 것이거나 아직 복습이 잡히지 않은 태그면 내일 다시 낸다.
+  if (o.result === 'partial') return overdue || base.dueAt === null ? { next: { ...base, dueAt: retry }, changed: true } : same
   if (o.result === 'wrong') {
     // 앞으로 올 복습이 더 이르면 그대로 둔다. 이미 지난 복습은 방금 푼 것이라 내일로 옮긴다.
     return { next: { ...base, dueAt: base.dueAt && !overdue && base.dueAt < retry ? base.dueAt : retry }, changed: true }

@@ -7,11 +7,18 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 export type ComboResult = 'correct' | 'partial' | 'wrong'
 // only: 'combo'는 단계 안의 중간 답(리뷰의 "무엇을 하는 코드인가")이라 단계 결과로는 치지 않는다.
 // 'step'은 콤보를 끊지 않는 결과(고쳐 가는 중인 쓰기 채점)라 단계 결과로만 남긴다.
-type Combo = { combo: number; report: (r: ComboResult, only?: 'combo' | 'step') => void }
+// update: 단계 결과(첫 답)는 그대로 두고 진행만 알린다. open은 아직 고쳐 쓸 수 있는 중, fixed는 다시 써서 맞힘.
+export type StepProgress = { open?: boolean; fixed?: boolean }
+type Combo = {
+  combo: number
+  report: (r: ComboResult, only?: 'combo' | 'step') => void
+  update: (p: StepProgress) => void
+}
 
 const KEY = 'prolang.combo'
+const noop = () => {}
 // Provider 밖(단계 컴포넌트만 렌더할 때)에서는 아무것도 하지 않는다.
-export const ComboContext = createContext<Combo>({ combo: 0, report: () => {} })
+export const ComboContext = createContext<Combo>({ combo: 0, report: () => {}, update: () => {} })
 
 export function ComboProvider({ children }: { children: ReactNode }) {
   const [combo, setCombo] = useState(0)
@@ -27,13 +34,13 @@ export function ComboProvider({ children }: { children: ReactNode }) {
       return n
     })
   }, [])
-  return <ComboContext value={{ combo, report }}>{children}</ComboContext>
+  return <ComboContext value={{ combo, report, update: noop }}>{children}</ComboContext>
 }
 
 export const useCombo = () => useContext(ComboContext)
 
 // 회차 안의 한 단계: 결과를 콤보에도 알리고, 회차가 마친 화면에서 쓰도록 onResult로도 넘긴다.
-export function StepResults({ onResult, children }: { onResult: (r: ComboResult) => void; children: ReactNode }) {
+export function StepResults({ onResult, onUpdate, children }: { onResult: (r: ComboResult) => void; onUpdate: (p: StepProgress) => void; children: ReactNode }) {
   const parent = useContext(ComboContext)
   const report = useCallback(
     (r: ComboResult, only?: 'combo' | 'step') => {
@@ -42,5 +49,5 @@ export function StepResults({ onResult, children }: { onResult: (r: ComboResult)
     },
     [parent, onResult],
   )
-  return <ComboContext value={{ combo: parent.combo, report }}>{children}</ComboContext>
+  return <ComboContext value={{ combo: parent.combo, report, update: onUpdate }}>{children}</ComboContext>
 }

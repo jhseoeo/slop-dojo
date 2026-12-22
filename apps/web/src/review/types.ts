@@ -8,15 +8,20 @@ export type ReviewMark = { file: string; line: number; reason: string }
 export type Verdict = 'correct' | 'partial' | 'wrong' | 'neutral'
 // mode: ai면 AI 판정, lines면 줄 위치만. fallback: lines로 돌아간 이유 (limit = 하루 한도, error = AI 실패).
 // neutral: issue가 있으면 이미 잡은 issue를 또 표시한 것, 없으면 정답 키 밖의 타당한 지적(설계 3.7).
+// wrong: issue가 있으면 줄은 맞고 지시가 틀린 것, 없으면 줄부터 틀린 것. 다시 쓸 때 안내가 다르다.
+// 정답 키(ReviewKey)는 여기 싣지 않는다. 다 잡았거나 "답 보기"를 눌렀을 때 revealReview로 따로 받는다.
 export type ReviewGradeResult = {
   mode: 'ai' | 'lines'
   fallback?: 'limit' | 'error'
   marks: { verdict: Verdict; issue?: number; feedback?: string }[] // marks[i]는 입력 marks[i]의 판정. feedback은 AI 모드만
-  // instruction: AI에게 이렇게 보내면 된다는 지시의 예. 정답 키라서 채점 결과에만 싣는다.
-  issues: { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string }[]
+  retry: boolean // 첫 답이 이미 있어서 도감과 복습 날짜에 넣지 않은 채점
+  settled: boolean // 이 문제의 첫 답이 정해졌다 (이번 답이거나 그 전 답). 채점을 못 했으면 아직 아니다
   // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)
   learned: LearnedEvent[]
 }
+
+// 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예.
+export type ReviewKey = { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string }[]
 
 export type ReviewSummary = 'correct' | 'partial' | 'wrong'
 

@@ -6,10 +6,11 @@ import { CodeView, type LineState } from '@/code/CodeView'
 import type { CodeFileView } from '@/code/highlight'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
-import { gradeReview } from '@/review/actions'
-import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewMark, type Verdict } from '@/review/types'
-import { useCombo } from './combo'
-import { GradeAlerts, LearnedBanner, RequestPanel, useGradeSubmit } from './GradeParts'
+import { gradeReview, revealReview } from '@/review/actions'
+import { applyGrades, canRewrite, marksToSend, solvedIssues, type WorkMark } from '@/review/rewrite'
+import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewKey, type ReviewMark, type Verdict } from '@/review/types'
+import { useCombo, type ComboResult } from './combo'
+import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 import { useLanguage } from './LanguageProvider'
@@ -43,24 +44,30 @@ function ReviewFile({
 
 // 리뷰 문제 (설계 구조·지시 4.1): 요청을 읽고, 코드가 무엇을 하는지 고른 뒤에(①) 요청과 어긋난 줄을 눌러
 // AI에게 보낼 지시를 한 줄씩 쓴다(②). 보이는 테스트는 언제든 돌려 볼 수 있다(늘 통과한다).
+// 채점 뒤에는 판정과 피드백만 보여 주고, 틀림·거의인 지시를 그 자리에서 고쳐 다시 낸다. 모범 지시와 해설(key)은
+// 다 잡았거나 "답 보기"를 눌렀을 때 서버에서 받는다. 받은 뒤에는 다시 낼 수 없어서 베껴 낼 수 없다.
 // ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
 export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'review' }> }) {
   const language = useLanguage()
   const t = useTranslations('review')
-  const [marks, setMarks] = useState<ReviewMark[]>([])
-  const [result, setResult] = useState<ReviewGradeResult | null>(null)
+  const [marks, setMarks] = useState<WorkMark[]>([])
+  const [result, setResult] = useState<ReviewGradeResult | null>(null) // 마지막 채점
+  const [key, setKey] = useState<ReviewKey | null>(null)
+  const firstResult = useRef<ComboResult | null>(null) // 이 화면에서 낸 첫 답의 결과
   const { submitting, failed, expiredNext, submit: grade } = useGradeSubmit()
   const [showMissing, setShowMissing] = useState(false)
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
-  const { report } = useCombo()
+  const { report, update } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
   const unlocked = summaryPick !== null
+  const issueCount = view.counts.mismatch + view.counts.practice
+  const solved = solvedIssues(marks)
 
-  // 해설은 요청과 질문 아래에 생겨 화면 밖일 때가 많다. 채점이 끝나면 오른쪽 열을 해설 처음으로 옮긴다.
+  // 해설은 요청과 질문 아래에 생겨 화면 밖일 때가 많다. 채점이 끝나거나 답을 열면 오른쪽 열을 결과 처음으로 옮긴다.
   const outcomeRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (result) outcomeRef.current?.scrollIntoView({ block: 'start' })
-  }, [result])
+  }, [result, key])
 
   function pickSummary(i: number) {
     if (summaryPick !== null) return
@@ -71,20 +78,24 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
 
   function toggle(file: string, line: number) {
-    if (result || !unlocked || submitting) return // 채점 중에는 표시를 바꾸지 않는다 (결과 marks[i]와 줄이 어긋난다)
+    if (key || !unlocked || submitting) return // 채점 중에는 표시를 바꾸지 않는다 (결과 marks[i]와 줄이 어긋난다)
     const i = markIndex(file, line)
-    if (i >= 0) setMarks((ms) => ms.filter((_, j) => j !== i))
+    // 줄이 맞은 표시는 지우지 않고 지시 칸으로 옮긴다.
+    if (i >= 0 && !removable(marks[i]!)) document.getElementById(inputId(marks[i]!))?.focus()
+    else if (i >= 0) setMarks((ms) => ms.filter((_, j) => j !== i))
     else if (marks.length < MAX_MARKS) setMarks((ms) => [...ms, { file, line, reason: '' }])
   }
 
+  const removable = (m: WorkMark) => !key && (!m.graded || (m.graded.verdict === 'wrong' && m.graded.issue === undefined))
+
   function lineState(file: string) {
-    const found = result ? foundIssues(result.marks) : new Set<number>()
+    const found = foundIssues(marks.flatMap((m) => (m.graded ? [m.graded] : [])))
     return (line: number): LineState => {
-      const i = markIndex(file, line)
-      if (!result) return i >= 0 ? 'selected' : 'none'
-      if (i >= 0) return VERDICT_STATE[result.marks[i]?.verdict ?? 'wrong']
-      // 아무도 맞히지 못한 issue의 줄을 정답으로 보여 준다.
-      return result.issues.some((is, k) => !found.has(k) && is.file === file && is.lines[0] <= line && line <= is.lines[1])
+      const m = marks[markIndex(file, line)]
+      if (m?.graded) return VERDICT_STATE[m.graded.verdict]
+      if (!key) return m ? 'selected' : 'none'
+      // 답을 열면 아무도 맞히지 못한 issue의 줄을 정답으로 보여 준다.
+      return key.some((is, k) => !found.has(k) && is.file === file && is.lines[0] <= line && line <= is.lines[1])
         ? 'answer'
         : 'none'
     }
@@ -93,21 +104,47 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const inputId = (m: ReviewMark) => `${view.id}-${m.file}-${m.line}`
 
   async function submit() {
+    const sent = marksToSend(marks)
     // 버튼은 막아 두지 않는다: 이유가 빈 표시가 있으면 그 옆에 안내를 띄우고 첫 빈 칸으로 옮긴다.
-    const missing = marks.find((m) => m.reason.trim().length === 0)
+    const missing = sent.map((i) => marks[i]!).find((m) => m.reason.trim().length === 0)
     if (missing) {
       setShowMissing(true)
       document.getElementById(inputId(missing))?.focus()
       return
     }
     await grade(
-      () => gradeReview(language, { problemId: view.id, marks }),
-      (r) => {
+      async () => {
+        const r = await gradeReview(language, { problemId: view.id, marks: sent.map((i) => ({ file: marks[i]!.file, line: marks[i]!.line, reason: marks[i]!.reason })) })
+        if ('error' in r) return r
+        const next = applyGrades(marks, sent, r)
+        // 다 잡았으면 바로 답을 연다. 못 받아도 채점은 남기고 "답 보기"로 다시 받는다.
+        const k = solvedIssues(next).size === issueCount ? await revealReview(language, view.id).catch(() => null) : null
+        return { r, next, key: k && !('error' in k) ? k : null }
+      },
+      ({ r, next, key }) => {
+        setMarks(next)
         setResult(r)
-        report(summarizeMarks(r.marks, r.issues.length))
+        setKey(key)
+        setShowMissing(false)
+        // 콤보와 단계 결과는 첫 답만. 새로고침한 뒤의 답(retry)은 콤보에 넣지 않는다.
+        if (!r.retry || !firstResult.current) {
+          firstResult.current = summarizeMarks(r.marks, issueCount)
+          report(firstResult.current, r.retry ? 'step' : undefined)
+        } else if (firstResult.current !== 'correct' && solvedIssues(next).size === issueCount) update({ fixed: true })
+        update({ open: !key })
       },
     )
   }
+
+  const reveal = () =>
+    grade(
+      () => revealReview(language, view.id),
+      (k) => {
+        setKey(k)
+        update({ open: false })
+      },
+      'reveal',
+    )
 
   // 줄 끝 글자: 채점한 줄마다 판정 낱말 하나, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
   // 판정은 여기 한 곳에만 둔다. 지시 칸 밑에는 해설만 붙는다.
@@ -116,7 +153,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     return (line: number) => {
       const s = state(line)
       if (s === 'answer') return <span className="text-blue-pencil">{t('note.missed')}</span>
-      const graded = result?.marks[markIndex(file, line)]
+      const graded = marks[markIndex(file, line)]?.graded
       if (!graded) return null
       const v = graded.verdict
       const word = v === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${v}`)
@@ -128,18 +165,20 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     }
   }
 
-  function markItem(m: ReviewMark, i: number) {
+  function markItem(m: WorkMark, i: number) {
     const id = inputId(m)
-    const empty = showMissing && m.reason.trim().length === 0
-    const graded = result?.marks[i]
-    const verdict = graded?.verdict
+    const empty = showMissing && !key && m.reason.trim().length === 0
+    const graded = m.graded
+    const open = !key && canRewrite(m, solved)
+    // 다시 쓰는 동안 무엇을 고칠지: 줄부터 틀렸는지, 줄은 맞고 지시만 고치면 되는지.
+    const hint = open ? (graded!.ai ? 'rightLine' : 'ungraded') : graded && removable(m) ? 'wrongLine' : null
     return (
       <>
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={id} className="min-w-0 truncate text-sm text-graphite">
             {t('instructionLabel', { line: m.line })}
           </label>
-          {!verdict && (
+          {removable(m) && (
             <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="text-sm text-graphite underline underline-offset-4 hover:text-ink">
               {t('remove')}
             </button>
@@ -150,10 +189,10 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
           name={`reason-${m.file}-${m.line}`}
           autoComplete="off"
           aria-invalid={empty}
-          aria-describedby={empty ? `${id}-missing` : undefined}
+          aria-describedby={empty ? `${id}-missing` : hint ? `${id}-hint` : undefined}
           value={m.reason}
           maxLength={MAX_REASON}
-          disabled={result !== null || submitting}
+          disabled={key !== null || submitting || (graded !== undefined && !open)}
           placeholder={t('instructionPlaceholder')}
           onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
           className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
@@ -161,6 +200,11 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
         {empty && (
           <p id={`${id}-missing`} className="text-sm text-red-pen">
             {t('missingReason')}
+          </p>
+        )}
+        {hint && (
+          <p id={`${id}-hint`} data-hint={hint} className="text-sm">
+            {t(`rewrite.${hint}`)}
           </p>
         )}
         {graded?.feedback && (
@@ -172,17 +216,21 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
     )
   }
 
+  const openIssues = new Set(marks.flatMap((m) => (canRewrite(m, solved) ? [m.graded!.issue] : []))).size
+  const notFound = issueCount - solved.size - openIssues
+  const left = [...(openIssues > 0 ? [t('rewrite.open', { n: openIssues })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
+
   return (
     <Workspace
       code={view.code.map((f) => (
         <ReviewFile
           key={f.name}
           file={f}
-          empty={result ? null : unlocked ? t('railEmpty') : t('railLocked')}
+          empty={key ? null : unlocked ? t('railEmpty') : t('railLocked')}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
           // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
-          onLineClick={result || !unlocked ? undefined : (n) => toggle(f.name, n)}
+          onLineClick={key || !unlocked ? undefined : (n) => toggle(f.name, n)}
           items={new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))}
         />
       ))}
@@ -198,7 +246,7 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
         </p>
         {unlocked && !result && <p className="text-sm text-graphite">{t('howTo')}</p>}
       </div>
-      {/* 채점이 끝나면 버튼 줄을 통째로 걷는다 (빈 줄이 남지 않게) */}
+      {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}
       {!result && (
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
@@ -213,9 +261,15 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
         <div ref={outcomeRef} role="status" className="scroll-mt-6 space-y-4">
-          {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
+          {!key && result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
-          {result.issues.map((is, k) => (
+          {key && result.retry && solved.size === issueCount && <p className="text-sm text-graphite">{t('rewrite.solved')}</p>}
+          {!key && (
+            <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal}>
+              <GradeAlerts failed={failed} expiredNext={expiredNext} />
+            </RewriteBar>
+          )}
+          {key?.map((is, k) => (
             <div key={k} className="space-y-3 border-t border-rule pt-4">
               <p className="font-semibold">
                 {is.pitfallName}{' '}

@@ -9,7 +9,7 @@ import {
   type BriefGrader,
 } from '@/brief/ai'
 import { fakeBriefGrader } from '@/brief/fake'
-import { BriefInputError, gradeBriefForUser, type BriefDeps } from '@/brief/service'
+import { BriefInputError, gradeBriefForUser, revealBriefForUser, type BriefDeps } from '@/brief/service'
 import { summarizeBrief } from '@/brief/types'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
@@ -25,6 +25,10 @@ let db: Db
 const uid = 'u1'
 const DAY = '2026-12-14'
 const PID = 'brief.nil-map-write.001'
+const KEY = [
+  { name: expect.any(String), text: '처음 보는 사용자의 안쪽 map을 만들어 쓰기', explanation: '안쪽 map을 만들지 않으면 nil map에 써서 panic이 난다.' },
+  { name: expect.any(String), text: '잘라 낸 slice에 append해도 원본을 덮어쓰지 않기', explanation: '잘라 낸 slice는 원래 배열을 공유해 append가 원본을 덮어쓸 수 있다.' },
+]
 
 beforeAll(async () => {
   content = await buildContentBundle('test/fixtures/content/go', { includeCandidates: false })
@@ -69,27 +73,34 @@ describe('input', () => {
 })
 
 describe('grading', () => {
-  test('maps fake verdicts and reveals the key', async () => {
+  test('returns verdicts without the key', async () => {
     const r = await gradeBriefForUser(deps(), uid, input('[ok] 안쪽 map을 만들어', '[partial] slice 조심'), 'ko')
-    expect(r.fallback).toBeNull()
+    expect(r).toMatchObject({ fallback: null, retry: false, settled: true })
     expect(r.conditions).toEqual([
-      {
-        name: expect.any(String),
-        text: '처음 보는 사용자의 안쪽 map을 만들어 쓰기',
-        explanation: '안쪽 map을 만들지 않으면 nil map에 써서 panic이 난다.',
-        verdict: 'covered',
-        line: 1,
-        feedback: 'fake covered',
-      },
-      {
-        name: expect.any(String),
-        text: '잘라 낸 slice에 append해도 원본을 덮어쓰지 않기',
-        explanation: '잘라 낸 slice는 원래 배열을 공유해 append가 원본을 덮어쓸 수 있다.',
-        verdict: 'partial',
-        line: 2,
-        feedback: 'fake partial',
-      },
+      { verdict: 'covered', line: 1, feedback: 'fake covered' },
+      { verdict: 'partial', line: 2, feedback: 'fake partial' },
     ])
+    expect(JSON.stringify(r)).not.toContain(KEY[0]!.text)
+  })
+
+  test('a missed condition carries no feedback, only that it is missing', async () => {
+    const r = await gradeBriefForUser(deps(), uid, input('[ok] a'), 'ko')
+    expect(r.conditions![1]).toEqual({ verdict: 'missed', line: null, feedback: '' })
+  })
+
+  test('the key is given only after an attempt', async () => {
+    await expect(revealBriefForUser(deps(), uid, PID, 'ko')).rejects.toBeInstanceOf(BriefInputError)
+    await gradeBriefForUser(deps(), uid, input('a'), 'ko')
+    expect(await revealBriefForUser(deps(), uid, PID, 'ko')).toEqual(KEY)
+    await expect(revealBriefForUser(deps(), uid, 'review.nil-map-write.001', 'ko')).rejects.toBeInstanceOf(BriefInputError)
+  })
+
+  test('a rewrite changes neither count nor review date', async () => {
+    await gradeBriefForUser(deps(), uid, input('[partial] a'), 'ko')
+    const before = await getSkills(db, uid, 'go')
+    const r = await gradeBriefForUser(deps(), uid, input('[ok] a', '[ok] b'), 'ko')
+    expect(r).toMatchObject({ retry: true, learned: [] })
+    expect(await getSkills(db, uid, 'go')).toEqual(before)
   })
 
   test('sends the key in English with structure names and the locale', async () => {
@@ -126,29 +137,26 @@ describe('grading', () => {
 })
 
 describe('fallback', () => {
-  test('limit reached shows only the key and changes no skill', async () => {
+  test('limit reached grades nothing and counts nothing', async () => {
     const grader = vi.fn(fakeBriefGrader)
     const r = await gradeBriefForUser(deps({ grader, limit: 0 }), uid, input('[ok] a'), 'ko')
     expect(grader).not.toHaveBeenCalled()
     expect(r.fallback).toBe('limit')
-    expect(r.conditions.map((c) => [c.verdict, c.line, c.feedback])).toEqual([
-      [null, null, ''],
-      [null, null, ''],
-    ])
-    expect(r.conditions[0]!.explanation).toBe('안쪽 map을 만들지 않으면 nil map에 써서 panic이 난다.')
-    expect(r.learned).toEqual([])
-    expect(await getSkills(db, uid, 'go')).toEqual([])
+    expect(r).toMatchObject({ conditions: null, retry: false, settled: false, learned: [] })
+    expect((await getSkills(db, uid, 'go')).every((x) => x.count === 0)).toBe(true)
     const [a] = await rows<{ result: string; detail: { ungraded: boolean } }>(sql`select result, detail from attempt`)
     expect(a!.result).toBe('partial')
     expect(a!.detail.ungraded).toBe(true)
   })
 
-  test('grader failure refunds and shows only the key', async () => {
+  test('grader failure refunds; the next graded answer is still the first', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const r = await gradeBriefForUser(deps({ grader: async () => Promise.reject(new Error('boom')) }), uid, input('a'), 'ko')
     expect(r.fallback).toBe('error')
-    expect(r.conditions.every((c) => c.verdict === null)).toBe(true)
+    expect(r.conditions).toBeNull()
     error.mockRestore()
+    expect(await gradeBriefForUser(deps({ limit: 100 }), uid, input('[ok] a', '[ok] b'), 'ko')).toMatchObject({ retry: false, learned: [{ event: 'first' }, { event: 'first' }] })
+    await db.execute(sql`delete from grading_usage`)
     for (let i = 0; i < 3; i++) expect(await reserveGrading(db, uid, DAY, 3)).toBe(true)
   })
 

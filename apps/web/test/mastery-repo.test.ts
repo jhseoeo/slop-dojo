@@ -55,10 +55,10 @@ test('recordAndLearn writes attempt and skills', async () => {
   ])
 })
 
-test('partial on a new tag writes no skill row', async () => {
+test('partial on a new tag counts nothing but books a review in a day', async () => {
   await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'partial' }, T0)
   expect(await count('attempt')).toBe(1)
-  expect(await getSkills(db, uid, 'go')).toEqual([])
+  expect(await getSkills(db, uid, 'go')).toMatchObject([{ tagId: 'maps', count: 0, dueAt: new Date(T0.getTime() + 24 * 3600_000) }])
 })
 
 test('returns pitfall events', async () => {
@@ -163,9 +163,9 @@ test('line-only grading never counts the catch', async () => {
   const r = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks }, 'ko')
   expect(r.mode).toBe('lines')
   expect(r.learned).toEqual([])
-  expect((await getSkills(db, uid, 'go')).filter((s) => s.kind === 'pitfall')).toEqual([])
+  expect((await getSkills(db, uid, 'go')).filter((s) => s.kind === 'pitfall')).toMatchObject([{ count: 0 }])
   // 틀린 표시가 없어도 줄 위치 채점은 partial이라 세지 않는다 (지시를 보지 못했다)
   const only = await gradeReviewForUser(deps, uid, { problemId: 'review.nil-map-write.001', marks: [marks[0]!] }, 'ko')
   expect(only.learned).toEqual([])
-  expect((await getSkills(db, uid, 'go')).filter((s) => s.kind === 'pitfall')).toEqual([])
+  expect((await getSkills(db, uid, 'go')).filter((s) => s.kind === 'pitfall')).toMatchObject([{ count: 0 }])
 })

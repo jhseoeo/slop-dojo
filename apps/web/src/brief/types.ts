@@ -7,14 +7,22 @@ export const MAX_LINES = 5
 
 export type BriefVerdict = 'covered' | 'partial' | 'missed'
 
-// 정답 키(조건 글·해설)는 채점 뒤에만 보낸다. conditions[k]는 키의 k번째 조건.
-// fallback(하루 한도·AI 실패)이면 채점하지 않았으므로 verdict·line이 null이고 feedback은 빈 글이다.
-// line: 그 조건을 다룬 학습자 줄(1부터).
+// line: 그 조건을 다룬 학습자 줄(1부터), missed면 null.
+export type BriefMark = { verdict: BriefVerdict; line: number | null; feedback: string }
+
+// conditions[k]는 키의 k번째 조건. 조건 글과 해설(BriefKey)은 싣지 않는다: 다 적었거나 "답 보기"를 눌렀을 때 revealBrief로 받는다.
+// 놓친 조건의 feedback은 무엇을 놓쳤는지 알려 주므로 빈 글로 보낸다.
+// fallback(하루 한도·AI 실패)이면 채점하지 않았으므로 conditions가 null이다.
 export type BriefGradeResult = {
-  conditions: { name: string; text: string; explanation: string; verdict: BriefVerdict | null; line: number | null; feedback: string }[]
+  conditions: BriefMark[] | null
   fallback: GradingFallback | null
+  retry: boolean // 첫 답이 이미 있어서 도감과 복습 날짜에 넣지 않은 채점
+  settled: boolean // 이 문제의 첫 답이 정해졌다 (이번 답이거나 그 전 답). 채점을 못 했으면 아직 아니다
   learned: LearnedEvent[]
 }
+
+// 정답 키: 꼭 적어야 할 조건.
+export type BriefKey = { name: string; text: string; explanation: string }[]
 
 export type BriefSummary = 'correct' | 'partial' | 'wrong'
 

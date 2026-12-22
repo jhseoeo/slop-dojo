@@ -96,8 +96,8 @@ test.each(['wrong', 'partial'] as const)('%s on an overdue review comes back in 
   expect(out.changed).toBe(true)
 })
 
-test('wrong on new tag creates due state', () => {
-  const out = applyOutcome(undefined, pit('wrong'), 'p1', T0)
+test.each(['wrong', 'partial'] as const)('%s on new tag creates due state', (result) => {
+  const out = applyOutcome(undefined, pit(result), 'p1', T0)
   expect(out.changed).toBe(true)
   expect(out.next).toMatchObject({ count: 0, problems: [], dueAt: days(1), firstCaughtAt: null })
 })

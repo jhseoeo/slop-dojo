@@ -7,7 +7,7 @@ import type { ProblemView } from '@/content/views'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { useRunner } from '@/runner/RunnerProvider'
-import { StepResults, useCombo, type ComboResult } from './combo'
+import { StepResults, useCombo, type ComboResult, type StepProgress } from './combo'
 import { useLanguage } from './LanguageProvider'
 
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
@@ -37,8 +37,12 @@ export function RoundSession({
   const language = useLanguage()
   const { combo } = useCombo()
   // 마친 화면에서 보여 줄 단계별 결과. 이번에 연 화면에서 푼 것만 남는다(새로고침하면 비어 있다).
-  const [results, setResults] = useState<Record<string, ComboResult>>({})
-  const record = useCallback((id: string, r: ComboResult) => setResults((m) => ({ ...m, [id]: r })), [])
+  // result는 첫 답이고, 다시 써서 맞히면 fixed가 붙는다.
+  const [results, setResults] = useState<Record<string, { result?: ComboResult } & StepProgress>>({})
+  const record = useCallback(
+    (id: string, p: { result?: ComboResult } & StepProgress) => setResults((m) => ({ ...m, [id]: { ...m[id], ...p } })),
+    [],
+  )
   const hasWrite = steps.some((s) => s.type === 'write')
 
   // 설계 4.3: 학습자가 카드를 읽는 동안 실행기를 미리 받는다.
@@ -90,8 +94,11 @@ export function RoundSession({
   const current = steps[index]
   const currentResult = current && results[current.id]
   // 설명 카드, 그리고 답을 내고 결과가 나온 단계에서는 다음이 그 화면의 주 버튼이다 (DESIGN.md: 노란 버튼은 화면에 하나).
-  // 쓰기는 실패하면 고쳐서 다시 채점하는 것이 먼저라 통과한 뒤에만.
-  const nextIsPrimary = current?.type === 'card' || (current?.type === 'write' ? currentResult === 'correct' : currentResult !== undefined)
+  // 쓰기는 실패하면 고쳐서 다시 채점하는 것이 먼저라 통과한 뒤에만. 리뷰와 조건 쓰기도 고쳐 쓰는 중(open)에는 다시 제출이 주 버튼이다.
+  const solved = currentResult?.result
+  const nextIsPrimary =
+    current?.type === 'card' ||
+    (current?.type === 'write' ? solved === 'correct' : currentResult?.open === undefined ? solved !== undefined : !currentResult.open)
   return (
     <div className="flex h-[calc(100dvh-var(--spacing-header))] flex-col">
       <div className="flex min-h-12 items-center gap-6 border-b border-rule px-6 py-2">
@@ -134,12 +141,13 @@ export function RoundSession({
                   {steps
                     .filter((s) => s.type !== 'card')
                     .map((s) => {
-                      const r = results[s.id]
+                      const { result: r, fixed } = results[s.id] ?? {}
                       return (
                         <li key={s.id} className="flex items-baseline justify-between gap-6 border-b border-rule py-3">
                           <span>{t(`round.stepType.${s.type}`)}</span>
                           <span className={r === 'correct' ? 'text-jade' : r === 'wrong' ? 'text-red-pen' : 'text-graphite'}>
                             {t(`round.result.${r ?? 'skipped'}`)}
+                            {fixed && <span className="text-graphite">, {t('round.fixed')}</span>}
                           </span>
                         </li>
                       )
@@ -183,7 +191,8 @@ export function RoundSession({
 }
 
 // 단계마다 결과를 받아 회차 상태에 적는다. id를 묶어 둬서 StepResults의 onResult가 렌더마다 바뀌지 않는다.
-function StepNode({ id, record, children }: { id: string; record: (id: string, r: ComboResult) => void; children: ReactNode }) {
-  const onResult = useCallback((r: ComboResult) => record(id, r), [id, record])
-  return <StepResults onResult={onResult}>{children}</StepResults>
+function StepNode({ id, record, children }: { id: string; record: (id: string, p: { result?: ComboResult } & StepProgress) => void; children: ReactNode }) {
+  const onResult = useCallback((r: ComboResult) => record(id, { result: r }), [id, record])
+  const onUpdate = useCallback((p: StepProgress) => record(id, p), [id, record])
+  return <StepResults onResult={onResult} onUpdate={onUpdate}>{children}</StepResults>
 }

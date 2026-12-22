@@ -1,6 +1,6 @@
 // 리뷰 지시 칸이 표시한 줄 바로 밑에 열린다 (DESIGN.md Layout).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, step, submit, unlock } from './review-helpers'
+import { line, mark, reveal, step, submit, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -60,6 +60,7 @@ test('missed answer line is labelled', async ({ page }) => {
   await open(page)
   await mark(page, 5, 'import가 이상하다')
   await submit(page)
+  await reveal(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'answer')
   await expect(line(page, 18).locator('[data-note]')).toHaveText('놓침')
 })

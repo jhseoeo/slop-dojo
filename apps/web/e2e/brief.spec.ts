@@ -24,37 +24,86 @@ test('the answer key is not in the page before grading', async ({ page }) => {
 
 test('empty submit asks for at least one line', async ({ page }) => {
   await open(page)
-  await step(page).getByRole('button', { name: '제출' }).click()
+  await step(page).getByRole('button', { name: '제출', exact: true }).click()
   await expect(step(page).getByRole('alert')).toHaveText('조건을 한 줄 이상 써 주세요')
   await expect(lineInput(page, 1)).toBeFocused()
   await expect(step(page).locator('[data-condition]')).toHaveCount(0)
 })
 
-test('graded conditions show verdicts and explanations', async ({ page }) => {
+const box = (page: Page, n: number) => step(page).locator(`[data-box="${n}"]`)
+const submit = (page: Page) => step(page).getByRole('button', { name: '제출', exact: true }).click()
+const resubmit = (page: Page) => step(page).getByRole('button', { name: '다시 제출' }).click()
+
+test('all conditions covered: the key opens with verdicts and explanations', async ({ page }) => {
   await open(page)
   await lineInput(page, 1).fill('[ok] 처음 보는 사용자면 안쪽 map을 make로 만들어 줘')
-  await lineInput(page, 2).fill('[partial] slice 조심해 줘')
-  await step(page).getByRole('button', { name: '제출' }).click()
+  await lineInput(page, 2).fill('[ok] 자른 slice는 복사해 줘')
+  await submit(page)
   const conditions = step(page).locator('[data-condition]')
   await expect(conditions).toHaveCount(2)
   await expect(conditions.nth(0)).toHaveAttribute('data-verdict', 'covered')
-  await expect(conditions.nth(1)).toHaveAttribute('data-verdict', 'partial')
   await expect(conditions.nth(0)).toContainText('맞음')
   await expect(conditions.nth(0)).toContainText('처음 보는 사용자의 안쪽 map을 만들어 쓰기')
   await expect(conditions.nth(0)).toContainText(ZERO_VALUE_EXPLANATION)
-  await expect(conditions.nth(1)).toContainText('거의')
   await expect(conditions.nth(1)).toContainText('잘라 낸 slice는 원래 배열을 공유해')
   await expect(lineInput(page, 1)).toBeDisabled()
-  await expect(step(page).getByRole('button', { name: '제출' })).toHaveCount(0)
+  await expect(step(page).getByRole('button', { name: /제출/ })).toHaveCount(0)
 })
 
-test('a missed condition is marked missed', async ({ page }) => {
+test('almost and missed: rewrite in place without seeing the key', async ({ page }) => {
   await open(page)
   await lineInput(page, 1).fill('[ok] 안쪽 map을 만들어 줘')
-  await step(page).getByRole('button', { name: '제출' }).click()
+  await lineInput(page, 2).fill('[partial] slice 조심해 줘')
+  await lineInput(page, 3).fill('빠르게 짜 줘')
+  await submit(page)
+  await expect(box(page, 1)).toHaveAttribute('data-verdict', 'covered')
+  await expect(lineInput(page, 1)).toBeDisabled()
+  await expect(box(page, 2)).toHaveAttribute('data-verdict', 'partial')
+  await expect(box(page, 2)).toContainText('fake partial')
+  await expect(box(page, 3)).toContainText('이 요청에 꼭 적어야 할 조건은 아니에요.')
+  await expect(step(page).locator('[data-rewrite]')).toContainText('고쳐 쓸 조건 1개')
+  await expect(step(page).getByRole('button', { name: '다시 제출' })).toBeInViewport({ ratio: 1 })
+  await expect(step(page).getByRole('button', { name: '다시 제출' })).toBeDisabled()
+  await expect(step(page).locator('[data-condition]')).toHaveCount(0)
+  expect(await page.content()).not.toContain(ZERO_VALUE_EXPLANATION)
+
+  await lineInput(page, 2).fill('잘 모르겠다') // 다시 써서 또 틀림
+  await resubmit(page)
+  await expect(step(page).locator('[data-rewrite]')).toContainText('아직 안 적은 조건 1개')
+  await expect(box(page, 1)).toHaveAttribute('data-verdict', 'covered')
+
+  await lineInput(page, 2).fill('[ok] 자른 slice는 복사해 줘')
+  await resubmit(page)
+  await expect(step(page).locator('[data-condition]')).toHaveCount(2)
+  await expect(step(page).getByText('다 맞혔어요. 도감 횟수와 복습 날짜는 첫 답 그대로예요.')).toBeVisible()
+})
+
+test('show the answer: missed conditions are marked missed', async ({ page }) => {
+  await open(page)
+  await lineInput(page, 1).fill('[ok] 안쪽 map을 만들어 줘')
+  await submit(page)
+  await expect(step(page).locator('[data-rewrite]')).toContainText('아직 안 적은 조건 1개')
+  await step(page).getByRole('button', { name: '답 보기' }).click()
   const conditions = step(page).locator('[data-condition]')
   await expect(conditions.nth(1)).toHaveAttribute('data-verdict', 'missed')
   await expect(conditions.nth(1)).toContainText('놓침')
+  await expect(step(page).locator('[data-rewrite]')).toHaveCount(0)
+})
+
+test('out of AI grading: what was written stays and the answer can be opened', async ({ page }) => {
+  await open(page)
+  await lineInput(page, 1).fill('하나')
+  await submit(page)
+  for (const s of ['둘', '셋', '넷']) {
+    await expect(step(page).getByRole('button', { name: '다시 제출' })).toBeDisabled()
+    await lineInput(page, 1).fill(s)
+    await resubmit(page)
+  }
+  await expect(step(page).getByText('오늘 쓸 수 있는 AI 채점을 다 써서 채점하지 못했어요.', { exact: false })).toBeVisible()
+  await expect(lineInput(page, 1)).toHaveValue('넷')
+  await step(page).getByRole('button', { name: '답 보기' }).click()
+  await expect(step(page).locator('[data-condition]')).toHaveCount(2)
+  await expect(lineInput(page, 1)).toHaveValue('넷')
 })
 
 test('finishing the brief step finishes the round', async ({ page }) => {

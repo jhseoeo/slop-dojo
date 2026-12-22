@@ -1,12 +1,12 @@
 // 숙련도 저장. 시도 기록과 숙련도 갱신은 한 트랜잭션이다. 시도·숙련도·복습은 언어마다 따로다.
-import { and, eq, gt, inArray, isNotNull, max, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNotNull, max, sql } from 'drizzle-orm'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
 import type { Round } from '../content/schema.ts'
 import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
-import { applyOutcome, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
+import { applyOutcome, MASTERY, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
 import { nextReviewAt, pickExtras, pickReview } from './schedule.ts'
 
 type SkillRow = typeof skill.$inferSelect
@@ -24,23 +24,59 @@ function toState(r: SkillRow): SkillState {
   }
 }
 
+// 리뷰·조건 쓰기는 첫 답만 센다. 피드백이나 정답을 본 뒤에 다시 낸 답은 도감과 복습 날짜를 바꾸지 않는다.
+// 새로고침하고 다시 내도 같게 하려고 화면이 아니라 시도 기록으로 정한다. 하루 뒤의 복습은 새 답이라 최근 기록만 본다.
+type AnswerDetail = { retry?: boolean; revealed?: boolean; fallback?: string | null; marks?: { verdict: string }[] }
+
+// AI가 채점하지 못한 답은 첫 답으로 치지 않는다. 줄 위치만으로 틀렸다고 알려 준 답은 첫 답이다.
+export function isFirstAnswer(d: AnswerDetail | null): boolean {
+  return !d?.retry && (d?.revealed || !d?.fallback || (d.marks ?? []).some((m) => m.verdict === 'wrong'))
+}
+
+export async function firstAnswerGiven(db: Db, userId: string, language: LanguageId, problemId: string, now: Date): Promise<boolean> {
+  const since = new Date(now.getTime() - MASTERY.minGapHours * 3600_000)
+  const rows = await db
+    .select({ detail: attempt.detail })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), eq(attempt.language, language), eq(attempt.problemId, problemId), gt(attempt.createdAt, since)))
+  return rows.some((r) => isFirstAnswer(r.detail as AnswerDetail | null))
+}
+
+// 정답을 보여 줘도 되는지 확인하고 본 것을 남긴다. 답을 낸 적이 없으면 false.
+// 채점받지 못한 채 정답을 본 뒤에 낸 답도 첫 답이 아니다.
+export async function revealAnswer(db: Db, userId: string, language: LanguageId, problemId: string): Promise<boolean> {
+  const [last] = await db
+    .select({ id: attempt.id })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), eq(attempt.language, language), eq(attempt.problemId, problemId)))
+    .orderBy(desc(attempt.id))
+    .limit(1)
+  if (!last) return false
+  await db
+    .update(attempt)
+    .set({ detail: sql`coalesce(${attempt.detail}, '{}'::jsonb) || '{"revealed": true}'::jsonb` })
+    .where(eq(attempt.id, last.id))
+  return true
+}
+
 export async function recordAndLearn(
   db: Db,
   userId: string,
   language: LanguageId,
   problem: BundledProblem,
-  // keyResults: 리뷰 issue별·조건 쓰기 조건별 결과 (outcomesFor)
-  a: { result: AttemptResult; detail?: unknown; keyResults?: AttemptResult[] },
+  // keyResults: 리뷰 issue별·조건 쓰기 조건별 결과 (outcomesFor). retry면 시도만 남기고 숙련도는 그대로 둔다.
+  a: { result: AttemptResult; detail?: object; keyResults?: AttemptResult[]; retry?: boolean },
   now = new Date(),
 ): Promise<SkillEvent[]> {
-  const outcomes = outcomesFor(problem, a.result, a.keyResults)
+  const outcomes = a.retry ? [] : outcomesFor(problem, a.result, a.keyResults)
+  const detail = a.retry ? { ...a.detail, retry: true } : (a.detail ?? null)
   return db.transaction(async (tx) => {
     // 사용자마다 한 번에 하나씩. 아직 없는 skill 행은 FOR UPDATE로 잠글 수 없어서, 탭 두 개에서 동시에 처음 기록하면
     // 한쪽 갱신이 사라질 수 있다.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
     await tx
       .insert(attempt)
-      .values({ userId, language, problemId: problem.id, type: problem.type, result: a.result, detail: a.detail ?? null, createdAt: now })
+      .values({ userId, language, problemId: problem.id, type: problem.type, result: a.result, detail, createdAt: now })
     const tags = outcomes.map((o) => o.tagId)
     const rows =
       tags.length === 0

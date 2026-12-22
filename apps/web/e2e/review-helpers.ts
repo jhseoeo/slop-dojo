@@ -23,4 +23,7 @@ export async function mark(page: Page, n: number, reason: string) {
   await step(page).getByLabel(`${n}번 줄 지시`).fill(reason)
 }
 
-export const submit = (page: Page) => step(page).getByRole('button', { name: '제출' }).click()
+export const submit = (page: Page) => step(page).getByRole('button', { name: '제출', exact: true }).click()
+
+export const resubmit = (page: Page) => step(page).getByRole('button', { name: '다시 제출' }).click()
+export const reveal = (page: Page) => step(page).getByRole('button', { name: '답 보기' }).click()

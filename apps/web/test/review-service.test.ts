@@ -1,12 +1,13 @@
 import { sql } from 'drizzle-orm'
-import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import { BilledGraderError, type ReviewGrader } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
-import { gradeReviewForUser, type ReviewDeps } from '@/review/service'
+import { gradeReviewForUser, revealReviewForUser, type ReviewDeps } from '@/review/service'
 import { reserveGrading } from '@/grading/usage'
+import { getSkills } from '@/mastery/repo'
 import { testDb } from './helpers/db.ts'
 
 let content: ContentBundle
@@ -43,13 +44,16 @@ test('AI verdicts replace line verdicts', async () => {
     { verdict: 'partial', issue: 0, feedback: 'fake partial' },
     { verdict: 'neutral', feedback: 'fake neutral' },
   ])
-  expect(r.issues).toHaveLength(1)
+  expect(r).toMatchObject({ retry: false, settled: true })
 })
 
-test('AI wrong on a targeted mark drops the issue link', async () => {
+test('a wrong instruction on the right line keeps the issue, a wrong line has none', async () => {
   const grader: ReviewGrader = async (req) => req.marks.map((m) => ({ id: m.id, verdict: 'wrong', feedback: 'no' }))
-  const r = await gradeReviewForUser(deps({ grader }), uid, input(mk(18, 'data race')), 'ko')
-  expect(r.marks).toEqual([{ verdict: 'wrong', feedback: 'no' }])
+  const r = await gradeReviewForUser(deps({ grader }), uid, input(mk(18, 'data race'), mk(5, 'x')), 'ko')
+  expect(r.marks).toEqual([
+    { verdict: 'wrong', issue: 0, feedback: 'no' },
+    { verdict: 'wrong', feedback: 'no' },
+  ])
 })
 
 test('falls back to lines and refunds when grader fails', async () => {
@@ -81,7 +85,10 @@ test('fallback marks are partial and recorded as partial', async () => {
   await gradeReviewForUser(deps({ limit: 0 }), uid, input(mk(18, 'x')), 'ko')
   const [a] = await rows<{ result: string }>(sql`select result from attempt`)
   expect(a!.result).toBe('partial')
-  expect(await rows(sql`select * from skill`)).toEqual([])
+  // 세지는 않고 하루 뒤 복습만 잡는다
+  const skills = await getSkills(db, uid, 'go')
+  expect(skills.length).toBeGreaterThan(0)
+  expect(skills.every((s) => s.count === 0 && s.dueAt?.toISOString() === '2026-12-15T00:00:00.000Z')).toBe(true)
 })
 
 function wideContent(): ContentBundle {
@@ -110,7 +117,7 @@ test('a right reason on the second mark of an issue still counts', async () => {
     req.marks.map((m) => ({ id: m.id, verdict: m.reason === 'right' ? 'correct' : 'wrong', feedback: m.reason }))
   const r = await gradeReviewForUser(deps({ content: wideContent(), grader }), uid, input(mk(17, 'nope'), mk(18, 'right')), 'ko')
   expect(r.marks).toEqual([
-    { verdict: 'wrong', feedback: 'nope' },
+    { verdict: 'wrong', issue: 0, feedback: 'nope' },
     { verdict: 'correct', issue: 0, feedback: 'right' },
   ])
 })
@@ -138,4 +145,63 @@ test.each([
 test('rejects forged input before reserving', async () => {
   await expect(gradeReviewForUser(deps(), uid, { problemId: 'nope', marks: [mk(1, 'x')] }, 'ko')).rejects.toThrow('E_BAD_INPUT')
   expect(await rows(sql`select * from grading_usage`)).toEqual([])
+})
+
+describe('rewriting an answer', () => {
+  const KEY_TEXT = '먼저 만들고 나서 횟수를 올려 줘'
+  const grade = (reason: string, over: Partial<ReviewDeps> = {}, line = 18) => gradeReviewForUser(deps({ limit: 100, ...over }), uid, input(mk(line, reason)), 'ko')
+  const at = (iso: string) => ({ now: () => new Date(iso) })
+
+  test('the graded result never carries the answer key', async () => {
+    for (const reason of ['x', '[partial] x', '[wrong] x']) expect(JSON.stringify(await grade(reason))).not.toContain(KEY_TEXT)
+  })
+
+  test('the key is given only after an attempt', async () => {
+    await expect(revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko')).rejects.toThrow('E_BAD_INPUT')
+    await grade('[wrong] x')
+    expect((await revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko'))[0]!.instruction).toContain(KEY_TEXT)
+    await expect(revealReviewForUser(deps(), uid, 'brief.nil-map-write.001', 'ko')).rejects.toThrow('E_BAD_INPUT')
+    await expect(revealReviewForUser(deps(), uid, null, 'ko')).rejects.toThrow('E_BAD_INPUT')
+  })
+
+  test.each(['[wrong] x', '[partial] x'])('after "%s" a right rewrite changes neither count nor review date', async (first) => {
+    await grade(first)
+    const before = await getSkills(db, uid, 'go')
+    const r = await grade('right', at(`${DAY}T01:00:00Z`))
+    expect(r).toMatchObject({ retry: true, settled: true, learned: [], marks: [{ verdict: 'correct' }] })
+    expect(await getSkills(db, uid, 'go')).toEqual(before)
+    expect(before.every((s) => s.count === 0)).toBe(true)
+  })
+
+  test('a wrong rewrite does not undo a right first answer', async () => {
+    await grade('right')
+    const before = await getSkills(db, uid, 'go')
+    expect((await grade('[wrong] x', at(`${DAY}T01:00:00Z`))).retry).toBe(true)
+    expect(await getSkills(db, uid, 'go')).toEqual(before)
+  })
+
+  test('the review a day later is a new first answer, even if rewrites came in between', async () => {
+    await grade('[wrong] x')
+    await grade('right', at(`${DAY}T15:00:00Z`))
+    const r = await grade('right', at('2026-12-15T00:00:00Z'))
+    expect(r.retry).toBe(false)
+    expect(r.learned).toMatchObject([{ event: 'first' }])
+  })
+
+  test('an instruction the AI could not grade is not the first answer yet', async () => {
+    const r = await grade('right', { limit: 0 })
+    expect(r).toMatchObject({ fallback: 'limit', retry: false, settled: false })
+    expect((await grade('right')).learned).toMatchObject([{ event: 'first' }])
+  })
+
+  test('a wrong line found by position alone is the first answer', async () => {
+    expect(await grade('x', { limit: 0 }, 5)).toMatchObject({ settled: true })
+    expect((await grade('right')).retry).toBe(true)
+  })
+
+  test('seeing the key before any grading settles the first answer', async () => {
+    await grade('x', { limit: 0 })
+    await revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko')
+    expect(await grade('copied')).toMatchObject({ retry: true, learned: [] })
+  })
 })

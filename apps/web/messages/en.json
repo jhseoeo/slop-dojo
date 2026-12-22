@@ -68,7 +68,8 @@
       "skipped": "Skipped"
     },
     "todayReview": "Today's review",
-    "reviewDone": "Review done"
+    "reviewDone": "Review done",
+    "fixed": "then fixed"
   },
   "card": {
     "output": "Output"
@@ -138,10 +139,10 @@
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
     "fallback": {
-      "limit": "You have used today's AI grading. Graded by line position only; correct lines count as almost right. AI grading resumes at 00:00 UTC.",
-      "error": "AI grading failed, so this was graded by line position only; correct lines count as almost right."
+      "limit": "You have used today's AI grading. Only the line positions were checked; correct lines count as almost right. Your instructions are still here. AI grading resumes at 00:00 UTC.",
+      "error": "AI grading failed, so only the line positions were checked; correct lines count as almost right. Your instructions are still here, so please submit again."
     },
-    "sessionExpired": "Your session has ended. Please log in again.",
+    "sessionExpired": "Your session has ended. Log in in a new tab, then submit again here.",
     "login": "Log in",
     "learned": {
       "first": "{name} is in your field guide now",
@@ -155,7 +156,19 @@
     "modelInstruction": "Tell the AI something like",
     "railEmpty": "Click a line to open a box for your instruction to the AI right under it.",
     "railLocked": "Answer the question on the right first, then you can mark lines.",
-    "instructionLabel": "Line {line} instruction"
+    "instructionLabel": "Line {line} instruction",
+    "revealError": "Could not load the answer. Please press it again.",
+    "rewrite": {
+      "submit": "Submit again",
+      "reveal": "Show the answer",
+      "open": "{n, plural, one {1 instruction to rewrite} other {# instructions to rewrite}}",
+      "notFound": "{n, plural, one {1 spot not found yet} other {# spots not found yet}}",
+      "firstOnly": "Rewriting does not change your field guide count or review date. Only your first answer does.",
+      "solved": "You got them all. Your field guide count and review date still follow your first answer.",
+      "rightLine": "Right line. Try rewriting the instruction.",
+      "wrongLine": "The problem is not on this line. Look for another one.",
+      "ungraded": "Right line. The instruction has not been graded yet."
+    }
   },
   "brief": {
     "title": "Before you hand it to the AI",
@@ -172,8 +185,13 @@
       "missed": "Missed"
     },
     "fallback": {
-      "limit": "You have used today's AI grading, so this was not graded; here are the conditions to state and why. AI grading resumes at 00:00 UTC.",
-      "error": "AI grading failed, so this was not graded; here are the conditions to state and why."
+      "limit": "You have used today's AI grading, so this was not graded. Your conditions are still here. AI grading resumes at 00:00 UTC.",
+      "error": "AI grading failed. Your conditions are still here, so please submit again."
+    },
+    "rewrite": {
+      "open": "{n, plural, one {1 condition to rewrite} other {# conditions to rewrite}}",
+      "missing": "{n, plural, one {1 condition not written yet} other {# conditions not written yet}}",
+      "notNeeded": "Not one of the conditions this request needs."
     }
   },
   "login": {
