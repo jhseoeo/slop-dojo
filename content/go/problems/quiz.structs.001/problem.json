@@ -1,0 +1,25 @@
+{
+  "id": "quiz.structs.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "structs"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "게임 점수를 다루는 코드다. `s.Points *= 2`는 점수를 두 배로 만든다."
+  },
+  "quiz": {
+    "choices": [
+      "10 20",
+      "0 0",
+      "0 20",
+      "20 20"
+    ],
+    "answer": 2,
+    "explanation": {
+      "ko": "`double`은 `Score`를 값으로 받는다. 복사본의 점수를 20으로 만들어 돌려주므로 `b`는 20이고 `a`는 10 그대로다.\n\n`reset`은 `*Score`를 받는다. `&a`로 `a`의 포인터를 넘겼으니 `a`의 점수가 0이 된다. `b`는 따로 복사된 struct라서 `a`를 고쳐도 20으로 남는다.\n\n두 함수의 본문은 비슷하게 생겼다. 원본이 바뀌는지는 받는 타입의 `*`가 정한다."
+    }
+  }
+}

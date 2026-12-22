@@ -22,5 +22,11 @@
     "name": {
       "ko": "slice"
     }
+  },
+  {
+    "id": "structs",
+    "name": {
+      "ko": "struct와 포인터"
+    }
   }
 ]

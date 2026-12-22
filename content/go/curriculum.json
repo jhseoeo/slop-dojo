@@ -45,6 +45,20 @@
           "assessment": [
             "brief.slice-window.001"
           ]
+        },
+        {
+          "id": "value-copy",
+          "concepts": [
+            "structs"
+          ],
+          "card": "card.structs.001",
+          "practice": [
+            "quiz.structs.001",
+            "review.value-copy.001"
+          ],
+          "assessment": [
+            "review.value-copy.002"
+          ]
         }
       ]
     }

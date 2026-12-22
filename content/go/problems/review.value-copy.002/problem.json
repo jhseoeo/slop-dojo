@@ -1,0 +1,59 @@
+{
+  "id": "review.value-copy.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "structs"
+  ],
+  "pitfalls": [
+    "value-copy"
+  ],
+  "prereqs": [
+    "structs"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "판매자가 새로 보낸 가격과 재고로 상품을 고쳐 줘. 가격이 고치기 전보다 내려갔으면 `true`를 돌려줘. 그때는 찜한 사람들에게 알림을 보낼 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "상품의 가격과 재고를 바꾼 다음 가격을 비교한 결과를 돌려준다."
+        },
+        {
+          "ko": "가격이 내려갈 때만 상품을 바꾸고 바꿨는지를 돌려준다."
+        },
+        {
+          "ko": "상품은 그대로 두고 새 가격이 지금 가격보다 싼지만 돌려준다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "applyUpdate는 받은 가격과 재고를 `p`가 가리키는 상품에 넣는다. 가격이 오르든 내리든 늘 바꾸고, 마지막 줄에서 두 가격을 비교한다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "value-copy",
+        "file": "main.go",
+        "lines": [
+          12,
+          13
+        ],
+        "explanation": {
+          "ko": "`p`는 상품을 가리키는 포인터다. `before := p`는 주소만 복사해서 `before`와 `p`가 같은 상품을 가리킨다. `p.Price`를 바꾸면 `before.Price`도 바뀐 가격이 된다. 같은 값끼리 비교하니 결과는 늘 `false`이고 가격이 내려가도 알림이 가지 않는다. 보이는 테스트에는 가격이 내려가는 경우가 없어서 통과한다. `*p`로 상품의 값을 꺼내 복사해 두어야 고치기 전 가격이 남는다.\n\n```go\nbefore := *p\n```"
+        },
+        "instruction": {
+          "ko": "`before := *p`로 고치기 전 상품의 값을 복사해 둬. 지금은 포인터만 복사해서 `before`도 새 가격으로 바뀌고 늘 `false`가 나와."
+        },
+        "hiddenTests": [
+          "TestApplyUpdatePriceDrop"
+        ]
+      }
+    ]
+  }
+}
