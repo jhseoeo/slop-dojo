@@ -147,6 +147,7 @@
       "caught": "Caught",
       "missed": "Missed"
     },
+    "modelInstruction": "Tell the AI something like",
     "railEmpty": "Click a line to open a box for your instruction to the AI right under it.",
     "railLocked": "Answer the question on the right first, then you can mark lines.",
     "instructionLabel": "Line {line} instruction"

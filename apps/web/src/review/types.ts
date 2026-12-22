@@ -12,7 +12,8 @@ export type ReviewGradeResult = {
   mode: 'ai' | 'lines'
   fallback?: 'limit' | 'error'
   marks: { verdict: Verdict; issue?: number; feedback?: string }[] // marks[i]는 입력 marks[i]의 판정. feedback은 AI 모드만
-  issues: { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string }[]
+  // instruction: AI에게 이렇게 보내면 된다는 지시의 예. 정답 키라서 채점 결과에만 싣는다.
+  issues: { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string }[]
   // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)
   learned: LearnedEvent[]
 }

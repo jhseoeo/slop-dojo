@@ -3,9 +3,12 @@ import { line, openReview, step, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
+const MODEL_INSTRUCTION = '먼저 만들고 나서 횟수를 올려 줘'
+
 test('answer key is not in the page before submit', async ({ page }) => {
   await openReview(page)
   expect(await page.content()).not.toContain('actions, ok := counts[e.User]')
+  expect(await page.content()).not.toContain(MODEL_INSTRUCTION)
 })
 
 test('shows issue count and grades a correct mark', async ({ page }) => {
@@ -30,6 +33,10 @@ test('wrong mark is marked and answer lines are revealed', async ({ page }) => {
   await step(page).getByRole('button', { name: '제출' }).click()
   await expect(line(page, 5)).toHaveAttribute('data-state', 'wrong')
   await expect(line(page, 18)).toHaveAttribute('data-state', 'answer')
+  // 틀려도 어떻게 시키면 됐는지는 보여 준다.
+  await expect(step(page).locator('[data-model-instruction]')).toContainText(MODEL_INSTRUCTION)
+  // 요청과 질문 아래에 생기지만 스크롤하지 않아도 보인다.
+  await expect(step(page).locator('[data-model-instruction]')).toBeInViewport({ ratio: 1 })
 })
 
 test('submit asks for every missing reason', async ({ page }) => {

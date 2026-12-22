@@ -147,6 +147,7 @@
       "caught": "맞음",
       "missed": "놓침"
     },
+    "modelInstruction": "AI에게는 이렇게 말하면 돼요.",
     "railEmpty": "줄을 누르면 그 줄 밑에 AI에게 보낼 지시 칸이 열려요.",
     "railLocked": "오른쪽 질문에 먼저 답하면 줄을 누를 수 있어요.",
     "instructionLabel": "{line}번 줄 지시"

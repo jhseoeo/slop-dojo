@@ -25,6 +25,13 @@ test('feedback language follows locale', () => {
   expect(r.issues[0]!.pitfallName).toBe('nil map에 쓰기')
 })
 
+// 틀렸든 맞았든 채점 뒤에는 AI에게 보낼 지시의 예를 볼 수 있어야 한다.
+test('the graded result carries a model instruction in the learner locale', () => {
+  const input = { problemId: ID, marks: [m(16)] }
+  expect(gradeReviewInput(b, input, 'ko').issues[0]!.instruction).toContain('안쪽 map이 없으면')
+  expect(gradeReviewInput(b, input, 'en').issues[0]!.instruction).toContain('Create the inner per-user map')
+})
+
 test('second mark on the same issue is neutral', () => {
   const issues = [{ pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] }]
   expect(gradeByLines(issues, [m(10), m(11), m(13)])).toEqual([

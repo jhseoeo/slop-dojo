@@ -95,6 +95,7 @@ export function prepareReview(content: ContentBundle, input: unknown, locale: Lo
         pitfallId: i.pitfall,
         pitfallName: pitfall ? pickText(pitfall.name, locale) : i.pitfall,
         explanation: pickText(i.explanation, locale),
+        instruction: pickText(i.instruction, locale),
       }
     }),
   }

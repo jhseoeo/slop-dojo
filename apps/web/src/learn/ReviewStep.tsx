@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CodeView, type LineState } from '@/code/CodeView'
 import type { CodeFileView } from '@/code/highlight'
 import type { ProblemView } from '@/content/views'
@@ -55,6 +55,12 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
   const { report } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
   const unlocked = summaryPick !== null
+
+  // 해설은 요청과 질문 아래에 생겨 화면 밖일 때가 많다. 채점이 끝나면 오른쪽 열을 해설 처음으로 옮긴다.
+  const outcomeRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (result) outcomeRef.current?.scrollIntoView({ block: 'start' })
+  }, [result])
 
   function pickSummary(i: number) {
     if (summaryPick !== null) return
@@ -206,17 +212,24 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       )}
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
-        <div role="status" className="space-y-4">
+        <div ref={outcomeRef} role="status" className="scroll-mt-6 space-y-4">
           {result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
           {result.issues.map((is, k) => (
-            <div key={k} className="space-y-2 border-t border-rule pt-4">
+            <div key={k} className="space-y-3 border-t border-rule pt-4">
               <p className="font-semibold">
                 {is.pitfallName}{' '}
                 <span className="font-mono text-sm font-normal text-graphite">
                   {is.file}:{is.lines[0] === is.lines[1] ? is.lines[0] : `${is.lines[0]}-${is.lines[1]}`}
                 </span>
               </p>
+              {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 견줄 예를 둔다. */}
+              <div data-model-instruction className="space-y-2">
+                <p className="text-sm text-graphite">{t('modelInstruction')}</p>
+                <div className="rounded-md bg-screen px-4 py-3">
+                  <Markdown source={is.instruction} />
+                </div>
+              </div>
               <Markdown source={is.explanation} />
             </div>
           ))}
