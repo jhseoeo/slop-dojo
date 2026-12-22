@@ -1,0 +1,65 @@
+{
+  "id": "review.zero-value.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [],
+  "pitfalls": [
+    "zero-value"
+  ],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 시켜서 받은 코드다.",
+    "en": "An AI wrote this code."
+  },
+  "review": {
+    "request": {
+      "ko": "물건이 몇 개 남았는지 돌려줘. 다 팔렸으면 0, 재고표에 없는 물건이면 -1이야.",
+      "en": "Return how many are left. Sold out is 0, and an item that is not in the stock table is -1."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "물건을 하나 팔고 남은 수를 돌려준다.",
+          "en": "It sells one item and returns what is left."
+        },
+        {
+          "ko": "재고표에서 물건의 수를 찾아 돌려준다.",
+          "en": "It looks up the item in the stock table."
+        },
+        {
+          "ko": "재고표의 물건 수를 모두 더한다.",
+          "en": "It adds up every item in the stock table."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "이름으로 재고를 찾는다.",
+        "en": "It looks up the stock by name."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "zero-value",
+        "file": "main.go",
+        "lines": [
+          6,
+          7
+        ],
+        "explanation": {
+          "ko": "다 팔린 물건도 0이라서 -1이 나온다.",
+          "en": "A sold-out item is also 0, so it returns -1."
+        },
+        "instruction": {
+          "ko": "`n, ok := stock[name]`으로 키가 있는지 확인해 줘.",
+          "en": "Check whether the key exists with `n, ok := stock[name]`."
+        },
+        "hiddenTests": [
+          "TestCountSoldOut"
+        ]
+      }
+    ]
+  }
+}

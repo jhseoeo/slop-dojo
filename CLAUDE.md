@@ -11,6 +11,7 @@ Slop Dojo(저장소 이름 proLangEdu, 패키지 `@prolang/*`). 사용자에게 
 - e2e: `pnpm --filter @prolang/web e2e`, 파일 하나는 `pnpm --filter @prolang/web e2e e2e/auth.spec.ts`
   - 돌 때마다 `next build`를 새로 한다. 내용은 `test/fixtures/content`, DB는 메모리라 `content/go`와 다르다.
   - `toolchain/go/dist/`가 있어야 뜬다. 새 워크트리에는 없으니 `pnpm toolchain:build`를 하거나 다른 체크아웃의 `toolchain/go/dist/`를 복사한다.
+  - 복습처럼 하루 뒤에 열리는 화면은 `e2e/today-review.spec.ts`의 `passDays`로 연다. 서버에 붙인 `e2e/time-server.ts`가 그 사용자의 기록을 며칠 앞으로 옮긴다. 앱 코드와 배포에는 없다.
 - 파이프라인: `cd pipeline && GOTOOLCHAIN=go1.27.4 go test ./...`
 
 ## dev 서버

@@ -1,0 +1,57 @@
+{
+  "id": "review.zero-value.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 시켜서 받은 코드다.",
+    "en": "An AI wrote this code."
+  },
+  "review": {
+    "request": {
+      "ko": "이름으로 고른 물건이 모두 몇 개 있는지 더해 줘. 재고표에 없는 물건은 0개로 쳐.",
+      "en": "Add up the stock of the named items. An item that is not in the table counts as 0."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "재고가 있는 물건의 이름을 돌려준다.",
+          "en": "It returns the names of items in stock."
+        },
+        {
+          "ko": "재고가 가장 많은 물건의 수를 돌려준다.",
+          "en": "It returns the largest stock."
+        },
+        {
+          "ko": "고른 물건의 재고를 모두 더한다.",
+          "en": "It adds up the stock of the named items."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "이름마다 재고를 찾아 더한다.",
+        "en": "It looks up each name and adds the stock."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.go",
+        "lines": [
+          8,
+          8
+        ],
+        "explanation": {
+          "ko": "재고표에 없는 이름은 0이 나온다. 요청대로 0개로 친다.",
+          "en": "A name that is not in the table reads as 0, which is what the request asks for."
+        }
+      }
+    ]
+  }
+}

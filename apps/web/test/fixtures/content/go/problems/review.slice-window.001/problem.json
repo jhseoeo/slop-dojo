@@ -1,0 +1,85 @@
+{
+  "id": "review.slice-window.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [
+    "slice-window",
+    "slices-pkg"
+  ],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 시켜서 받은 코드다.",
+    "en": "An AI wrote this code."
+  },
+  "review": {
+    "request": {
+      "ko": "신청한 순서대로 적힌 이름에서 앞의 세 명을 이름순으로 돌려줘. 원래 목록의 순서는 바꾸지 마.",
+      "en": "Return the first three names in alphabetical order. Keep the original list in sign-up order."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "앞의 세 명을 이름순으로 돌려준다.",
+          "en": "It returns the first three names in alphabetical order."
+        },
+        {
+          "ko": "이름순으로 앞에 오는 세 명을 고른다.",
+          "en": "It picks the three names that come first alphabetically."
+        },
+        {
+          "ko": "세 명씩 묶어 돌려준다.",
+          "en": "It returns the names in groups of three."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "앞의 세 명을 잘라 정렬한다.",
+        "en": "It slices off the first three and sorts them."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "slice-window",
+        "file": "main.go",
+        "lines": [
+          9,
+          9
+        ],
+        "explanation": {
+          "ko": "`top`은 `names`와 같은 배열을 본다. 정렬하면 원래 목록의 순서도 바뀐다.",
+          "en": "`top` shares its array with `names`, so sorting it reorders the original list."
+        },
+        "instruction": {
+          "ko": "앞의 세 명을 복사한 다음 정렬해 줘.",
+          "en": "Copy the first three names before sorting."
+        },
+        "hiddenTests": [
+          "TestWinnersKeepsOrder"
+        ]
+      },
+      {
+        "kind": "practice",
+        "pitfall": "slices-pkg",
+        "file": "main.go",
+        "lines": [
+          10,
+          10
+        ],
+        "explanation": {
+          "ko": "정렬은 `slices.Sort` 한 줄로 된다.",
+          "en": "`slices.Sort` does this in one call."
+        },
+        "instruction": {
+          "ko": "`sort.Slice` 말고 `slices.Sort`를 써 줘.",
+          "en": "Use `slices.Sort` instead of `sort.Slice`."
+        }
+      }
+    ]
+  }
+}

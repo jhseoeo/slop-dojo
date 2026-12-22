@@ -1,4 +1,4 @@
-// 트랙 화면의 할 일(레슨, 다음 복습)과 복습만 푸는 화면. 복습은 하루 뒤에 열리므로 "복습 있음"은 단위 테스트(schedule, mastery-repo)가 본다.
+// 트랙 화면의 할 일(레슨, 다음 복습)과 복습만 푸는 화면. 여기는 복습이 아직 없을 때다. 하루 뒤에 열린 복습은 today-review.spec.ts가 본다.
 import { expect, test, type Page } from './fixtures'
 
 test.use({ locale: 'ko-KR', timezoneId: 'Asia/Seoul' })
