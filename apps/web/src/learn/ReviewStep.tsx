@@ -47,7 +47,8 @@ function ReviewFile({
 // 채점 뒤에는 판정과 피드백만 보여 주고, 틀림·거의인 지시를 그 자리에서 고쳐 다시 낸다. 모범 지시와 해설(key)은
 // 다 잡았거나 "답 보기"를 눌렀을 때 서버에서 받는다. 받은 뒤에는 다시 낼 수 없어서 베껴 낼 수 없다.
 // ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
-export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'review' }> }) {
+// hideCounts: 복습에서는 몇 곳인지 미리 알려 주지 않는다. AI 코드를 받을 때도 모르기 때문이다. 제출하면 남은 수가 나온다.
+export function ReviewStep({ view, hideCounts = false }: { view: Extract<ProblemView, { type: 'review' }>; hideCounts?: boolean }) {
   const language = useLanguage()
   const t = useTranslations('review')
   const [marks, setMarks] = useState<WorkMark[]>([])
@@ -238,14 +239,19 @@ export function ReviewStep({ view }: { view: Extract<ProblemView, { type: 'revie
       <Markdown source={view.prompt} />
       <RequestPanel request={view.request} />
       <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
-      <div className="space-y-1">
-        <p data-counts className="text-headline-md tabular-nums">
-          {view.counts.practice > 0
-            ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
-            : t('counts.mismatch', { n: view.counts.mismatch })}
-        </p>
-        {unlocked && !result && <p className="text-sm text-graphite">{t('howTo')}</p>}
-      </div>
+      {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
+      {!(hideCounts && result) && (
+        <div className="space-y-1">
+          <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
+            {hideCounts
+              ? t('counts.hidden')
+              : view.counts.practice > 0
+                ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
+                : t('counts.mismatch', { n: view.counts.mismatch })}
+          </p>
+          {unlocked && !result && <p className="text-sm text-graphite">{t(hideCounts ? 'howToHidden' : 'howTo')}</p>}
+        </div>
+      )}
       {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}
       {!result && (
         <div className="flex flex-wrap items-center gap-3">

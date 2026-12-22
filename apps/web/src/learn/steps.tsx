@@ -9,19 +9,19 @@ import { ReviewStep } from './ReviewStep'
 import type { RoundStep } from './RoundSession'
 import { WriteStep } from './WriteStep'
 
-// 문제 id 목록을 학습 화면의 단계로. 회차와 복습이 같이 쓴다.
-export function problemSteps(language: LanguageId, ids: string[], locale: Locale): Promise<RoundStep[]> {
+// 문제 id 목록을 학습 화면의 단계로. 회차와 복습이 같이 쓴다. review: 복습으로 내는 문제인지.
+export function problemSteps(language: LanguageId, ids: string[], locale: Locale, opts: { review?: boolean } = {}): Promise<RoundStep[]> {
   return Promise.all(
     ids.map(async (id) => {
       const p = getProblem(language, id)
       if (!p) throw new Error(`missing problem ${id}`)
       const v = await toProblemView(p, locale)
-      return { id: v.id, type: v.type, node: renderStep(v) }
+      return { id: v.id, type: v.type, node: renderStep(v, opts.review ?? false) }
     }),
   )
 }
 
-function renderStep(v: ProblemView) {
+function renderStep(v: ProblemView, review: boolean) {
   switch (v.type) {
     case 'card':
       return <CardStep view={v} />
@@ -30,7 +30,7 @@ function renderStep(v: ProblemView) {
     case 'write':
       return <WriteStep view={v} />
     case 'review':
-      return <ReviewStep view={v} />
+      return <ReviewStep view={v} hideCounts={review} />
     case 'brief':
       return <BriefStep view={v} />
   }

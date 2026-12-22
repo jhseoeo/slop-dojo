@@ -1,0 +1,79 @@
+{
+  "id": "review.zero-value.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "structs",
+    "slices"
+  ],
+  "pitfalls": [
+    "zero-value",
+    "slices-pkg"
+  ],
+  "prereqs": [
+    "maps",
+    "slices",
+    "structs",
+    "errors"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "식당 예약을 다른 날로 옮겨 주는 함수를 만들어 줘. `tables`는 식당의 모든 테이블이고 `taken`은 옮길 날에 이미 찬 테이블이야. `tables`에서 가장 먼저 나오는 빈 테이블을 잡아 줘. 빈 테이블이 없으면 원래 예약과 에러를 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "빈 테이블을 하나 골라 날짜와 테이블이 바뀐 예약을 돌려준다."
+        },
+        {
+          "ko": "빈 테이블이 없으면 다른 손님의 테이블을 비우고 예약을 옮긴다."
+        },
+        {
+          "ko": "원래 날짜의 예약은 두고 같은 테이블로 예약을 하나 더 만든다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "freeTable은 `tables`를 앞에서부터 보면서 `taken`에 없는 첫 테이블을 돌려준다. move는 그 테이블과 새 날짜로 예약을 만든다. 빈 테이블이 없으면 원래 예약과 에러를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "zero-value",
+        "file": "main.go",
+        "lines": [
+          40,
+          46
+        ],
+        "explanation": {
+          "ko": "struct를 새로 만들 때 적지 않은 필드는 zero value가 된다. 여기서는 `Memo`를 적지 않아서 옮긴 예약의 메모가 빈 문자열이 된다. 손님이 남긴 알레르기 메모가 에러도 없이 사라지는 셈이다. 컴파일러는 빠진 필드를 알려 주지 않는다. 보이는 테스트의 예약에는 메모가 없어서 통과한다.\n\n`b`는 함수가 받은 복사본이라 두 필드만 바꿔서 돌려줘도 원래 예약은 그대로다. `Memo: b.Memo`를 더해도 고쳐지지만 나중에 필드가 늘면 또 빠뜨리기 쉽다.\n\n```go\nb.Day = day\nb.Table = table\nreturn b, nil\n```"
+        },
+        "instruction": {
+          "ko": "`Booking`을 새로 만들지 말고 받은 `b`의 `Day`와 `Table`만 바꿔서 돌려줘. 지금은 `Memo`를 옮기지 않아서 예약 메모가 사라져."
+        },
+        "hiddenTests": [
+          "TestMoveBookingKeepsMemo"
+        ]
+      },
+      {
+        "kind": "practice",
+        "pitfall": "slices-pkg",
+        "file": "main.go",
+        "lines": [
+          21,
+          28
+        ],
+        "explanation": {
+          "ko": "테이블이 찼는지 보려고 안쪽 루프와 `used` 변수를 썼다. 동작은 맞지만 목록에 값이 있는지는 `slices.Contains`로 바로 알 수 있다.\n\n```go\nif !slices.Contains(taken, table) {\n\treturn table, nil\n}\n```"
+        },
+        "instruction": {
+          "ko": "안쪽 루프와 `used`는 지우고 `slices.Contains(taken, table)`로 확인해 줘."
+        }
+      }
+    ]
+  }
+}

@@ -43,8 +43,10 @@ export default async function RoundPage({
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
   const base = [round.card, ...round.practice, ...round.assessment]
-  const ids = [...base, ...extras]
-  const steps = (await problemSteps(language, ids, locale)).map((step, i) => ({ ...step, extra: i >= base.length }))
+  const steps = [
+    ...(await problemSteps(language, base, locale)),
+    ...(await problemSteps(language, extras, locale, { review: true })).map((step) => ({ ...step, extra: true })),
+  ]
   const optional = await problemSteps(language, round.optional ?? [], locale)
   const nr = nextRound(content.curriculum, unit.id, round.id)
 

@@ -42,7 +42,7 @@ export default async function ReviewPage({
         </div>
       }
       round={null}
-      steps={await problemSteps(language, ids, (await getLocale()) as Locale)}
+      steps={await problemSteps(language, ids, (await getLocale()) as Locale, { review: true })}
       next={null}
       initialStep={resuming ? Number(step) : 1}
     />

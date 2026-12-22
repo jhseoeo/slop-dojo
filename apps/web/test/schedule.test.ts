@@ -159,3 +159,13 @@ test('missingPrereqs links to the round that teaches the concept', () => {
   expect(missingPrereqs('go', content, alias, new Set(['slices']))).toEqual([])
   expect(missingPrereqs('go', content, mapsRound, new Set())).toEqual([]) // 회차 자신의 개념은 빼고 본다
 })
+
+test('a problem with one pitfall comes before one that mixes several', () => {
+  const mixed = prob('review.a-mixed.001', [], ['maps'], ['zero-value', 'slice-alias'])
+  const plain = prob('review.b-plain.001', [], ['maps'], ['zero-value'])
+  const c = { ...content, problems: Object.fromEntries([mixed, plain].map((p) => [p.id, p])) } as unknown as ContentBundle
+  const run = (lastAttempt: Map<string, Date>) =>
+    pickReview({ content: c, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt, learned: new Set(['maps']), now: NOW })
+  expect(run(new Map())).toEqual(['review.b-plain.001'])
+  expect(run(new Map([['review.b-plain.001', daysAgo(1)]]))).toEqual(['review.a-mixed.001'])
+})

@@ -128,9 +128,11 @@
     "counts": {
       "mismatch": "{n, plural, one {One spot misses the request} other {# spots miss the request}}",
       "practice": "{n, plural, one {one more worth fixing} other {# more worth fixing}}",
-      "both": "{mismatch}, {practice}"
+      "both": "{mismatch}, {practice}",
+      "hidden": "Find what's off"
     },
     "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI.",
+    "howToHidden": "Find every line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI. You'll see how many are left after you submit.",
     "instructionPlaceholder": "e.g. Return an empty list instead of nil when nothing matches",
     "runTests": "Run example tests",
     "remove": "Remove",

@@ -128,9 +128,11 @@
     "counts": {
       "mismatch": "요청과 어긋난 곳 {n}개",
       "practice": "고칠 만한 곳 {n}개",
-      "both": "{mismatch}, {practice}"
+      "both": "{mismatch}, {practice}",
+      "hidden": "어긋난 곳 찾기"
     },
     "howTo": "요청과 어긋나거나 고칠 만한 줄을 눌러 표시하고 AI에게 보낼 지시를 한 줄씩 써 주세요.",
+    "howToHidden": "요청과 어긋나거나 고칠 만한 줄을 모두 찾아 AI에게 보낼 지시를 한 줄씩 써 주세요. 몇 곳인지는 제출하면 나와요.",
     "instructionPlaceholder": "예: 결과가 없으면 nil 말고 빈 목록을 돌려줘",
     "runTests": "예제 테스트 실행",
     "remove": "지우기",

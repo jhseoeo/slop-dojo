@@ -31,10 +31,10 @@ function pickDue({ content, skills, lastAttempt, learned, now }: PickInput, take
   const picked: BundledProblem[] = []
   const usable = usableProblems(content, learned)
   // 이 태그로 아직 세지 않은 문제 먼저(이미 센 문제는 맞혀도 숙달에 보태지 않는다), 그 안에서 안 푼 문제,
-  // 마지막 시도가 오래된 순, 같으면 id 순.
+  // 마지막 시도가 오래된 순, 밑구조를 적게 섞은 순(하나짜리를 먼저 풀고 섞은 문제로 간다), 같으면 id 순.
   const age = (p: BundledProblem) => lastAttempt.get(p.id)?.getTime() ?? -1
   const best = (pool: BundledProblem[], counted: string[]) =>
-    pool.filter((p) => !taken.has(p.id)).sort((a, b) => Number(counted.includes(a.id)) - Number(counted.includes(b.id)) || age(a) - age(b) || a.id.localeCompare(b.id))[0]
+    pool.filter((p) => !taken.has(p.id)).sort((a, b) => Number(counted.includes(a.id)) - Number(counted.includes(b.id)) || age(a) - age(b) || a.pitfalls.length - b.pitfalls.length || a.id.localeCompare(b.id))[0]
 
   // 복습할 때가 된 태그, 오래 기다린 것부터.
   const due = skills

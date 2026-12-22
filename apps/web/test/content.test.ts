@@ -141,9 +141,9 @@ test('rejects a pitfall with the old detection field', async () => {
   await expect(buildContentBundle(dir, { includeCandidates: false })).rejects.toThrow(/pitfalls\.json/)
 })
 
-// 조건 쓰기와 복습 리뷰가 묻는 것은 slice 레슨 카드가 먼저 설명한다: nil slice의 JSON, append가 남기는 빈칸, slices.Contains.
+// 조건 쓰기와 복습 리뷰가 묻는 것은 slice 레슨 카드가 먼저 설명한다: nil slice의 JSON, append가 남기는 빈칸, slices.Contains, 제자리 정렬.
 test('the slice card explains what its brief and later review ask', async () => {
   const { problems } = await buildContentBundle('../../content/go', { includeCandidates: true })
   const card = problems['card.slice-window.001']!.prompt.ko
-  for (const s of ['`null`', '`[]`', '필요한 칸보다 크게', '`slices.Contains`']) expect(card).toContain(s)
+  for (const s of ['`null`', '`[]`', '필요한 칸보다 크게', '`slices.Contains`', '`sort.Ints`', '받은 slice의 순서를 바꾼다']) expect(card).toContain(s)
 })
