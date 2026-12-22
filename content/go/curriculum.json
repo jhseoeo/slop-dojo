@@ -84,6 +84,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "order",
+      "title": {
+        "ko": "실행 순서"
+      },
+      "rounds": [
+        {
+          "id": "defer",
+          "concepts": [
+            "defer"
+          ],
+          "card": "card.defer.001",
+          "practice": [
+            "quiz.defer.001",
+            "review.defer-timing.001"
+          ],
+          "assessment": [
+            "review.defer-timing.002"
+          ]
+        }
+      ]
     }
   ]
 }

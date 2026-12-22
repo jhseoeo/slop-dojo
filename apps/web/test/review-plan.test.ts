@@ -16,7 +16,8 @@ const day = (d: number) => new Date(T0.getTime() + d * 86_400_000)
 
 // answer: 문제에서 잡은 것. 리뷰와 조건 쓰기는 항목마다 결과를 낸다. first는 그 문제를 처음 푸는지.
 type Answer = (pitfall: string, problemId: string, first: boolean) => AttemptResult
-function learner(answer: Answer) {
+function learner(answer: Answer, bundle = content) {
+  const content = bundle
   const skills = new Map<string, SkillState>()
   const last = new Map<string, Date>()
   const solve = (id: string, now: Date) => {
@@ -32,7 +33,8 @@ function learner(answer: Answer) {
   }
   const rounds = content.curriculum.units.flatMap((u) => u.rounds)
   const learned = new Set(rounds.flatMap((r) => r.concepts))
-  for (const r of rounds) for (const id of [...r.practice, ...r.assessment]) solve(id, T0)
+  // 레슨은 차례로 푼다. 같은 때로 두면 복습 순서가 태그 이름순이 되어 실제와 다르다.
+  rounds.forEach((r, i) => [...r.practice, ...r.assessment].forEach((id) => solve(id, new Date(T0.getTime() + i * 10 * 60_000))))
   const log: { day: number; ids: string[] }[] = []
   let today = 1
   return {
@@ -43,7 +45,7 @@ function learner(answer: Answer) {
       for (; today <= days; today++) {
         const d = today
         // 하루보다 조금 늦게 온다. 간격이 딱 맞지 않아도 같아야 한다.
-        const now = new Date(day(d).getTime() + d * 60_000)
+        const now = new Date(day(d).getTime() + 3_600_000 + d * 60_000)
         const ids = pickReview({ content, skills: [...skills.values()], lastAttempt: last, learned, now })
         for (const id of ids) solve(id, now)
         if (ids.length > 0) log.push({ day: d, ids })
@@ -105,4 +107,23 @@ test('missing one spot in a mixed review only holds back that card', () => {
   expect(l.skills.get('pitfall:slices-pkg')!.problems).toEqual(['review.slice-window.003'])
   l.review(14)
   expect(counts(l)['slices-pkg']).toBeGreaterThanOrEqual(MASTERY.needed)
+})
+
+// 새 레슨의 복습이 앞 레슨에 남겨 둔 복습을 미루면 안 된다. 하루에 5개까지라 하루는 밀릴 수 있다.
+test('the defer lesson does not push back reviews kept from earlier lessons', () => {
+  const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => [...r.practice, ...r.assessment])))
+  const kept = Object.keys(content.problems).filter((id) => id.startsWith('review.') && !inLessons.has(id))
+  const earlier = { ...content, curriculum: { units: content.curriculum.units.filter((u) => u.id !== 'order') } }
+  for (const answer of [(() => 'correct') as Answer, ((_p, _id, first) => (first ? 'wrong' : 'correct')) as Answer]) {
+    const firstDay = (bundle: ContentBundle) => {
+      const l = learner(answer, bundle)
+      l.review(14)
+      return (id: string) => l.log.find((x) => x.ids.includes(id))?.day ?? Infinity
+    }
+    const before = firstDay(earlier)
+    const after = firstDay(content)
+    expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 1)).toEqual([])
+    expect(after('review.defer-timing.003')).toBeLessThan(after('review.defer-timing.004'))
+    expect(after('review.defer-timing.004')).toBeLessThanOrEqual(7)
+  }
 })

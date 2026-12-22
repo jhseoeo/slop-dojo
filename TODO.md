@@ -4,6 +4,8 @@
 
 완료: 1. 브라우저 Go 실행기 (`packages/go-runner`), 2. 생성·검증 파이프라인 (`pipeline/`, `content/`), 3. 학습 화면 (`apps/web`)
 
+레슨은 다섯이다(map, slice, struct와 포인터, 에러 감싸기, defer). 순서는 `content/go/curriculum.json`.
+
 ## 바로 할 것
 - [ ] 실제 Claude API로 한 번 확인: `cd pipeline && PROLANG_LIVE=1 GOTOOLCHAIN=go1.27.4 go test ./internal/llm/ -run Live`
 - [ ] `prolang generate --type quiz --topic maps --count 1` 한 번 돌려서 생성 품질 보기 (후보는 검토 후 결정)

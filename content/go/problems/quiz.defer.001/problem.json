@@ -1,0 +1,25 @@
+{
+  "id": "quiz.defer.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "defer"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "호텔 방을 차례로 청소하면서 불을 켜고 끄는 코드다."
+  },
+  "quiz": {
+    "choices": [
+      "light on 101\nlight off 101\nlight on 102\nlight off 102\ncleaned 2\ntotal 2",
+      "light on 101\nlight on 102\nlight off 102\nlight off 101\ncleaned 2\ntotal 2",
+      "light on 101\nlight off 101\nlight on 102\nlight off 102\ncleaned 0\ntotal 2",
+      "light on 101\nlight on 102\nlight off 102\nlight off 101\ncleaned 0\ntotal 2"
+    ],
+    "answer": 3,
+    "explanation": {
+      "ko": "`light off`는 반복문 안에 있지만 `clean`이 끝날 때 실행된다. 그래서 101호 불을 켜 둔 채 102호로 넘어간다. 나중에 쓴 것부터 실행되므로 102호 불이 먼저 꺼진다.\n\n`cleaned`를 찍는 줄은 맨 먼저 썼으니 맨 나중에 실행된다. 넘긴 값은 `defer`를 쓴 줄에서 이미 `0`으로 정해져서 두 방을 다 치워도 `cleaned 0`이 나온다. `return cleaned`는 반복문이 끝난 뒤의 값을 돌려주므로 `total`은 `2`다."
+    }
+  }
+}

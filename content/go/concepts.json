@@ -28,5 +28,11 @@
     "name": {
       "ko": "struct와 포인터"
     }
+  },
+  {
+    "id": "defer",
+    "name": {
+      "ko": "defer"
+    }
   }
 ]

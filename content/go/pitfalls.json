@@ -57,6 +57,20 @@
     "kind": "structure"
   },
   {
+    "id": "defer-timing",
+    "name": {
+      "ko": "defer는 함수가 끝날 때 실행된다"
+    },
+    "summary": {
+      "ko": "defer한 호출은 반복문 안에 써도 함수가 끝날 때 실행된다. 넘기는 값은 defer를 쓴 줄에서 정해진다. 돌려줄 값도 먼저 정해져서 defer한 함수가 지역 변수를 바꿔도 결과는 그대로다. 결과에 이름을 붙이면 defer한 함수가 돌려줄 값을 바꿀 수 있다."
+    },
+    "concepts": [
+      "defer"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
     "id": "slices-pkg",
     "name": {
       "ko": "정렬과 검색은 slices 패키지로"

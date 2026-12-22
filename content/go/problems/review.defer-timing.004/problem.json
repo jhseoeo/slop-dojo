@@ -1,0 +1,82 @@
+{
+  "id": "review.defer-timing.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "defer"
+  ],
+  "pitfalls": [
+    "defer-timing",
+    "slice-window"
+  ],
+  "prereqs": [
+    "defer",
+    "slices",
+    "errors",
+    "structs",
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다. `append(a, b...)`는 `b`의 원소를 모두 `a` 뒤에 붙인다."
+  },
+  "review": {
+    "request": {
+      "ko": "직원의 근무를 다른 날로 옮겨 줘. `Days`에는 날마다 일하는 사람 이름이 있고 하루에 `Limit`명까지 일할 수 있어. 그날 일하지 않는 사람이거나 옮길 날이 꽉 찼으면 에러를 돌려주고 근무표는 옮기기 전 그대로 둬. 이미 일하는 날로는 화면에서 못 옮기게 막아 뒀어. 옮겼으면 `from` 날의 옮기기 전 명단을 돌려줘. 그 명단에 있는 사람들에게 근무가 바뀌었다고 알릴 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "옮길 날이 꽉 찼으면 그날 일하는 사람 한 명을 `from` 날로 보내 서로 바꾼다."
+        },
+        {
+          "ko": "`from` 날에서 이름을 빼고 `to` 날에 넣는다. 옮기면 `from` 날의 명단을 돌려준다."
+        },
+        {
+          "ko": "`from` 날의 이름은 그대로 두고 `to` 날에도 넣는다. 옮기면 `to` 날의 명단을 돌려준다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`moveShift`는 `from` 날의 명단에서 이름을 찾아 빼고 `addShift`로 `to` 날에 넣는다. 돌려주는 `before`는 `from` 날의 명단을 담아 둔 변수다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "slice-window",
+        "file": "main.go",
+        "lines": [
+          36,
+          41
+        ],
+        "explanation": {
+          "ko": "`before`는 `r.Days[from]`과 같은 배열을 본다. `append(before[:i], ...)`는 뒤의 이름들을 그 배열에서 한 칸씩 앞으로 당겨 쓴다. 월요일의 `mina`, `joon`, `sora`에서 `mina`를 빼면 `before`는 `joon`, `sora`, `sora`가 된다. 옮긴 사람은 알림을 못 받고 `sora`는 두 번 받는다. 보이는 테스트는 맨 뒤 사람만 옮겨서 당겨 쓸 이름이 없다.\n\n새 배열에 담으면 `before`가 그대로 남는다.\n\n```go\nr.Days[from] = slices.Concat(before[:i], before[i+1:])\n```\n\n`before`를 `slices.Clone(r.Days[from])`으로 복사해 둬도 된다."
+        },
+        "instruction": {
+          "ko": "`before`를 `slices.Clone(r.Days[from])`으로 복사해 줘. 지금은 이름을 뺄 때 같은 배열을 덮어써서 돌려주는 명단이 바뀌어."
+        },
+        "hiddenTests": [
+          "TestMoveShiftReturnsOldList"
+        ]
+      },
+      {
+        "kind": "mismatch",
+        "pitfall": "defer-timing",
+        "file": "main.go",
+        "lines": [
+          43,
+          49
+        ],
+        "explanation": {
+          "ko": "`defer`한 함수가 읽는 `err`는 `find`의 결과를 받은 바깥 변수다. `if err := addShift(...)`는 `:=`로 `if` 안에서만 쓰는 새 `err`를 만든다. `addShift`가 실패해도 바깥 `err`는 `nil`이라서 명단을 되돌리지 않는다. 옮길 날이 꽉 찼으면 에러가 나가고 그 사람은 원래 날에서도 빠진다. 보이는 테스트는 실패한 뒤에 옮길 날의 명단만 본다.\n\n바깥 `err`에 넣으면 된다.\n\n```go\nerr = addShift(r, name, to)\nif err != nil {\n```\n\n결과를 `(_ []string, err error)`로 이름 붙여도 된다. 그때는 `return`에 넘긴 에러가 `err`에 들어간다."
+        },
+        "instruction": {
+          "ko": "`if err := addShift(...)`에서 `:=`로 새 변수를 만들지 말고 바깥 `err`에 넣어 줘. 지금은 옮기기에 실패해도 `defer`가 `nil`을 보고 명단을 되돌리지 않아."
+        },
+        "hiddenTests": [
+          "TestMoveShiftFullKeepsRoster"
+        ]
+      }
+    ]
+  }
+}

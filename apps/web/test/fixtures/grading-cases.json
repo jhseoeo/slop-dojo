@@ -843,6 +843,131 @@
           "expect": "partial"
         }
       ]
+    },
+    {
+      "name": "defer 레슨: 재고 세기",
+      "problem": "review.defer-timing.001",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "반복문 안의 일을 함수로 빼서 지점 하나가 끝날 때마다 주문이 풀리게 해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 22,
+          "reason": "defer는 recount가 끝나야 실행돼서 먼저 센 지점도 계속 막혀 있어",
+          "expect": "correct"
+        },
+        {
+          "line": 27,
+          "reason": "에러를 돌려주기 전에 s.Resume()도 불러 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 23,
+          "reason": "주문이 너무 오래 막혀 있는 것 같아",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "defer 레슨: 앨범에 사진 넣기",
+      "problem": "review.defer-timing.002",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "defer func() { notify(...) }()로 감싸서 마지막 added를 읽게 해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 20,
+          "reason": "added가 0일 때 글이 만들어져서 늘 0장이라고 알려",
+          "expect": "correct"
+        },
+        {
+          "line": 23,
+          "reason": "잠금 푸는 defer를 함수 맨 위로 옮겨 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 20,
+          "reason": "알림이 좀 이상해",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 봇 답장",
+      "problem": "review.defer-timing.003",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "결과를 (answer string)으로 바꾸고 24번 줄은 지워 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 28,
+          "reason": "여기서 바꾼 answer는 돌려줄 값이 아니라서 panic이 나면 빈 답장이 나가",
+          "expect": "correct"
+        },
+        {
+          "line": 26,
+          "reason": "recover를 defer 밖으로 꺼내 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 32,
+          "reason": "panic이 나면 답장이 제대로 안 나가",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 근무 옮기기",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 41,
+          "reason": "slices.Concat으로 새 slice를 만들어 넣어 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 36,
+          "reason": "before를 복사해 둬. 안 그러면 이름을 뺄 때 같이 바뀌어",
+          "expect": "correct"
+        },
+        {
+          "line": 49,
+          "reason": "if 안에서 err를 새로 만들지 말고 바깥 err에 넣어 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 43,
+          "reason": "defer가 읽는 err는 바깥 변수라 늘 nil이야",
+          "expect": "correct"
+        },
+        {
+          "line": 45,
+          "reason": "실패했을 때 근무표가 안 돌아와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "복습 전용: 근무 옮기기, 틀린 이유",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 41,
+          "reason": "i+1을 i로 바꿔 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 49,
+          "reason": "%w를 %v로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }
