@@ -1,0 +1,16 @@
+{
+  "id": "card.errors.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "errors"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "Go 함수는 실패하면 에러를 값으로 돌려주고 성공하면 `nil`을 돌려준다. 8번 줄의 `ErrNotFound`처럼 변수에 담아 둔 에러가 있으면, 호출한 쪽은 돌려받은 에러와 비교해서 어떤 실패인지 가린다.\n\n`fmt.Errorf`로 에러에 설명을 붙이는 것을 에러를 감싼다고 한다. 22번 줄은 `%w` 자리에 `ErrNotFound`를 넣었다. 결과는 새 에러이고 `ErrNotFound`는 그 안에 원인으로 남는다. 새 에러라서 `==`로 비교하면 `false`다. `errors.Is`는 안에 든 원인까지 비교하므로 `true`다.\n\n`%v`로 넣으면 글자만 들어간다. 출력하면 `%w`를 쓴 것과 똑같이 보이지만 원인이 남지 않아서 32번 줄은 `false`다. 원인을 호출한 쪽에 알릴 때는 `%w`를, 알리지 않을 때는 `%v`를 쓴다.\n\n에러에 다른 값도 담으려면 타입을 만든다. `SizeError`는 14번 줄의 `Error` 메서드가 있어서 에러로 쓸 수 있다. 메서드는 타입에 붙은 함수다.\n\n35번 줄의 `errors.As`는 안에 든 원인까지 보면서 `*SizeError`를 찾는다. 찾으면 `size`에 넣고 `true`를 돌려준다. `size, ok := err.(*SizeError)`도 타입을 확인하는 문법이지만 `err` 자신의 타입만 본다. 감싼 에러에 쓰면 `ok`는 `false`다."
+  },
+  "card": {
+    "expectedOutput": "open cat.png: not found\nfalse\ntrue\nfalse\nmax: 5\n"
+  }
+}

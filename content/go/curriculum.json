@@ -3,7 +3,7 @@
     {
       "id": "basics",
       "title": {
-        "ko": "기초"
+        "ko": "빈 값"
       },
       "rounds": [
         {
@@ -29,7 +29,7 @@
     {
       "id": "review",
       "title": {
-        "ko": "밑구조 리뷰"
+        "ko": "복사와 공유"
       },
       "rounds": [
         {
@@ -58,6 +58,28 @@
           ],
           "assessment": [
             "review.value-copy.002"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "title": {
+        "ko": "에러"
+      },
+      "rounds": [
+        {
+          "id": "error-wrap",
+          "concepts": [
+            "errors"
+          ],
+          "card": "card.errors.001",
+          "practice": [
+            "quiz.errors.001",
+            "review.error-wrap.001"
+          ],
+          "assessment": [
+            "review.error-wrap.002"
           ]
         }
       ]

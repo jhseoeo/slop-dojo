@@ -43,6 +43,20 @@
     "kind": "structure"
   },
   {
+    "id": "error-wrap",
+    "name": {
+      "ko": "%w로 감싼 에러에는 원인이 남는다"
+    },
+    "summary": {
+      "ko": "fmt.Errorf에 %w로 넣은 에러는 새 에러 안에 원인으로 남고 %v로 넣으면 글자만 남는다. 감싼 에러는 원인과 다른 값이라 ==나 타입 확인으로는 원인을 못 찾는다. errors.Is와 errors.As는 안에 든 원인까지 찾는다. 호출한 쪽이 구별하면 안 되는 원인은 %v로 넣는다."
+    },
+    "concepts": [
+      "errors"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
     "id": "slices-pkg",
     "name": {
       "ko": "정렬과 검색은 slices 패키지로"

@@ -1,0 +1,59 @@
+{
+  "id": "review.error-wrap.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "errors"
+  ],
+  "pitfalls": [
+    "error-wrap"
+  ],
+  "prereqs": [
+    "errors"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "문자를 차례로 보내다가 실패하면 멈추고, 몇 개 보냈는지와 몇 초 뒤에 이어서 보낼지를 돌려줘. 너무 많이 보내서 막혔으면 문자 서비스가 알려 준 초만큼, 다른 이유면 60초야. 어느 번호에서 실패했는지는 로그에 남겨 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "막히면 기다렸다가 멈춘 번호부터 다시 보내고 모두 보낸 개수를 돌려준다."
+        },
+        {
+          "ko": "실패한 번호는 건너뛰고 끝까지 보낸 다음 실패한 번호를 로그에 남긴다."
+        },
+        {
+          "ko": "실패하면 거기서 멈추고 그때까지 보낸 개수와 기다릴 초를 돌려준다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "sendAll은 번호마다 sendSMS를 부르고, 실패하면 로그를 남긴 뒤 바로 끝난다. 기다릴 초를 돌려줄 뿐 직접 기다리거나 다시 보내지는 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "error-wrap",
+        "file": "main.go",
+        "lines": [
+          48,
+          49
+        ],
+        "explanation": {
+          "ko": "sendSMS가 받는 번호를 붙이면서 `*LimitError`를 감쌌다. `err.(*LimitError)`는 바깥 에러의 타입만 보기 때문에 `ok`가 늘 `false`다. 서비스가 300초를 기다리라고 해도 60초를 돌려주니 다시 보내도 또 막힌다. 보이는 테스트는 막혔을 때 기다릴 초가 0이 아닌지만 봐서 통과한다. `errors.As`는 안에 든 원인까지 찾는다.\n\n```go\nvar limit *LimitError\nif errors.As(err, &limit) {\n\treturn i, limit.Seconds\n}\n```"
+        },
+        "instruction": {
+          "ko": "`err.(*LimitError)` 대신 `errors.As`로 찾아 줘. sendSMS가 에러를 감싸서 지금은 막혀도 서비스가 알려 준 초가 아니라 60초가 나와."
+        },
+        "hiddenTests": [
+          "TestSendAllWaitsAsTold"
+        ]
+      }
+    ]
+  }
+}
