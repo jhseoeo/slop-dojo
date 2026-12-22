@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`map[K]V`는 Go의 해시 테이블이다. Python의 `dict`, Java의 `HashMap`과 쓰는 법은 비슷한데 몇 군데에서 다르게 동작한다.\n\n12번 줄은 없는 키 `grape`를 읽는데도 에러 없이 `0`이 나온다. 값 타입의 zero value를 돌려주기 때문이다. 그래서 `pear`(값이 0)와 `grape`(키가 없음)가 똑같이 `0`으로 찍힌다. 둘을 구분하려면 14번 줄처럼 두 번째 결과 `ok`를 받는다.\n\n19번 줄의 `empty`는 선언만 한 map이라 값이 `nil`이다. 20번 줄처럼 읽기, `len`, `range`, `delete`는 빈 map처럼 동작한다. 하지만 `empty[\"apple\"] = 1`처럼 값을 넣는 순간 panic이 난다. 쓰기 전에 `make(map[string]int)`나 `map[string]int{}`로 만들어야 한다.\n\nmap을 도는 순서는 실행할 때마다 달라질 수 있다. 23번 줄은 그래서 `slices.Sorted(maps.Keys(m))`로 키를 정렬한 다음 돈다."
+    "ko": "`map[K]V`는 Go의 해시 테이블이다. Python의 `dict`, Java의 `HashMap`과 쓰는 법은 비슷한데 몇 군데에서 다르게 동작한다.\n\n12번 줄은 없는 키 `grape`를 읽는데도 에러 없이 `0`이 나온다. 값 타입의 zero value를 돌려주기 때문이다. 그래서 `pear`(값이 0)와 `grape`(키가 없음)가 똑같이 `0`으로 찍힌다. 둘을 구분하려면 14번 줄처럼 두 번째 결과 `ok`를 받는다.\n\n19번 줄의 `empty`는 선언만 한 map이라 값이 `nil`이다. 20번 줄처럼 읽기, `len`, `range`, `delete`는 빈 map처럼 동작한다. 하지만 `empty[\"apple\"] = 1`처럼 값을 넣는 순간 panic이 난다. 쓰기 전에 `make(map[string]int)`나 `map[string]int{}`로 만들어야 한다. 이렇게 값을 안 넣은 자리는 변수든 struct 필드든 그 타입의 zero value로 차 있다.\n\nmap을 도는 순서는 실행할 때마다 달라질 수 있다. 23번 줄은 그래서 `slices.Sorted(maps.Keys(m))`로 키를 정렬한 다음 돈다."
   },
   "card": {
     "expectedOutput": "0 0\npear: true\ngrape: false\ntrue 0 0\napple 3\ngrape 7\npear 0\n"

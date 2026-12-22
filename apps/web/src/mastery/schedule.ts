@@ -23,10 +23,11 @@ export function pickExtras(input: {
   const usable = Object.values(content.problems).filter(
     (p) => (p.type === 'quiz' || p.type === 'review' || p.type === 'brief') && p.prereqs.every((c) => learned.has(c)),
   )
-  // 안 푼 문제 먼저, 그다음 마지막 시도가 오래된 순, 같으면 id 순.
+  // 이 태그로 아직 세지 않은 문제 먼저(이미 센 문제는 맞혀도 숙달에 보태지 않는다), 그 안에서 안 푼 문제,
+  // 마지막 시도가 오래된 순, 같으면 id 순.
   const age = (p: BundledProblem) => lastAttempt.get(p.id)?.getTime() ?? -1
-  const best = (pool: BundledProblem[]) =>
-    pool.filter((p) => !taken.has(p.id)).sort((a, b) => age(a) - age(b) || a.id.localeCompare(b.id))[0]
+  const best = (pool: BundledProblem[], counted: string[]) =>
+    pool.filter((p) => !taken.has(p.id)).sort((a, b) => Number(counted.includes(a.id)) - Number(counted.includes(b.id)) || age(a) - age(b) || a.id.localeCompare(b.id))[0]
 
   // 1. 복습할 때가 된 태그, 오래 기다린 것부터.
   const due = skills
@@ -34,7 +35,7 @@ export function pickExtras(input: {
     .sort((a, b) => a.dueAt!.getTime() - b.dueAt!.getTime() || a.kind.localeCompare(b.kind) || a.tagId.localeCompare(b.tagId))
   for (const s of due) {
     if (picked.length >= MASTERY.maxExtras) break
-    const p = best(usable.filter((p) => (s.kind === 'concept' ? p.concepts : p.pitfalls).includes(s.tagId)))
+    const p = best(usable.filter((p) => (s.kind === 'concept' ? p.concepts : p.pitfalls).includes(s.tagId)), s.problems)
     if (p) {
       taken.add(p.id)
       picked.push(p.id)

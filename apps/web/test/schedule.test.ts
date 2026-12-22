@@ -79,6 +79,16 @@ test('prefers unattempted, then oldest attempt', () => {
   expect(pick(skills, ['maps'], all)).toEqual(['quiz.maps.002'])
 })
 
+test('prefers a problem that still counts over one already counted, even if attempted later', () => {
+  const due = { ...sk('concept', 'maps', daysAgo(1)), problems: ['quiz.maps.002', 'review.nil-map-write.002'] }
+  const all = new Map([
+    ['quiz.maps.002', daysAgo(9)],
+    ['quiz.maps.003', daysAgo(2)],
+    ['review.nil-map-write.002', daysAgo(8)],
+  ])
+  expect(pick([...seenPitfalls, due], ['maps'], all)).toEqual(['quiz.maps.003'])
+})
+
 test('skips problems whose prereqs are not learned', () => {
   const skills = [...seenPitfalls, sk('concept', 'goroutines', daysAgo(1))]
   expect(pick(skills, ['maps'])).toEqual([])

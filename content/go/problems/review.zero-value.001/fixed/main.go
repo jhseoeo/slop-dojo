@@ -2,8 +2,6 @@ package main
 
 import "fmt"
 
-// mergeSettings returns the value to use for every setting in defaults.
-// A value the user has set wins over the default.
 func mergeSettings(defaults, user map[string]int) map[string]int {
 	merged := make(map[string]int, len(defaults))
 	for name, def := range defaults {

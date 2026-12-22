@@ -35,6 +35,17 @@ test('same problem counts once', () => {
   expect(events[1]).toBeUndefined()
 })
 
+// 문제가 하나뿐인 태그도 날마다 같은 문제가 복습으로 나오지 않게 다음 복습을 미룬다.
+test('a counted problem solved again when due moves the next review without counting', () => {
+  const first = applyOutcome(undefined, pit('correct'), 'p1', T0).next
+  const again = applyOutcome(first, pit('correct'), 'p1', days(2))
+  expect(again.changed).toBe(true)
+  expect(again.event).toBeUndefined()
+  expect(again.next).toMatchObject({ count: 1, problems: ['p1'], lastCountedAt: T0, dueAt: days(5) })
+  // 아직 복습할 때가 아니면 그대로 둔다.
+  expect(applyOutcome(first, pit('correct'), 'p1', at(2)).changed).toBe(false)
+})
+
 test('correct within min gap does not count', () => {
   const { s } = run([
     ['p1', 'correct', T0],

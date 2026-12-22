@@ -17,7 +17,8 @@
             "write.maps.001"
           ],
           "assessment": [
-            "review.zero-value.001"
+            "review.zero-value.001",
+            "review.zero-value.002"
           ]
         }
       ]
@@ -35,7 +36,8 @@
           ],
           "card": "card.slice-window.001",
           "practice": [
-            "review.slice-window.001"
+            "review.slice-window.002",
+            "review.slice-window.004"
           ],
           "assessment": [
             "brief.slice-window.001"

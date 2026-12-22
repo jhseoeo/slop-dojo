@@ -1,0 +1,59 @@
+{
+  "id": "review.zero-value.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [
+    "zero-value"
+  ],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "한겨울 산간 관측소들이 하루 동안 잰 기온 기록이야. 관측소마다 가장 높은 기온을 map으로 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "관측소마다 마지막으로 잰 기온을 담아 돌려준다."
+        },
+        {
+          "ko": "기록 전체에서 가장 높은 기온을 잰 관측소 하나만 담아 돌려준다."
+        },
+        {
+          "ko": "관측소마다 그때까지 본 가장 높은 기온을 갱신해 가며 담아 돌려준다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "`highs`의 키는 관측소 이름이다. 기록을 하나씩 보면서 지금 기온이 그 관측소에 담아 둔 값보다 높을 때만 바꿔 넣는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "zero-value",
+        "file": "main.go",
+        "lines": [
+          13,
+          15
+        ],
+        "explanation": {
+          "ko": "처음 보는 관측소의 `highs[r.Station]`은 아직 없는 키라서 float64의 zero value인 `0`이 나온다. 첫 기록을 0도와 비교하는 셈이다. 하루 종일 영하면 어떤 기온도 0보다 높지 않아 그 관측소는 결과에 아예 들어가지 않는다. 보이는 테스트는 영상으로 올라간 관측소만 있어서 통과한다. 키가 없으면 비교하지 말고 첫 기온을 그대로 넣어야 한다.\n\n```go\nif high, ok := highs[r.Station]; !ok || r.Celsius > high {\n\thighs[r.Station] = r.Celsius\n}\n```"
+        },
+        "instruction": {
+          "ko": "`highs`에 아직 없는 관측소면 비교하지 말고 첫 기온을 그대로 넣어 줘. 지금은 없는 키가 0으로 읽혀서 종일 영하인 관측소가 결과에서 빠져."
+        },
+        "hiddenTests": [
+          "TestDailyHighsBelowZero"
+        ]
+      }
+    ]
+  }
+}

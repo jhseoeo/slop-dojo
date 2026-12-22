@@ -1,0 +1,57 @@
+{
+  "id": "review.zero-value.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [],
+  "pitfalls": [
+    "zero-value"
+  ],
+  "prereqs": [
+    "maps"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "앱이 프로필 수정 화면에서 보낸 JSON을 받아 프로필을 고쳐 줘. 앱은 사용자가 바꾼 항목만 보내. `ID`는 요청에 들어 있어도 바꾸지 마."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "JSON에 든 항목과 원래 값을 비교해 달라진 항목 이름을 돌려준다."
+        },
+        {
+          "ko": "JSON을 프로필로 읽고 `ID`는 원래 값으로 되돌려 새 프로필을 돌려준다."
+        },
+        {
+          "ko": "JSON의 `ID`가 원래 프로필과 다르면 에러를 돌려준다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "updateProfile은 받은 JSON을 `updated`에 읽어 넣는다. 그다음 `ID`만 `current`의 값으로 바꿔 돌려준다. JSON이 잘못됐으면 원래 프로필과 에러를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "zero-value",
+        "file": "main.go",
+        "lines": [
+          16,
+          17
+        ],
+        "explanation": {
+          "ko": "선언만 한 `updated`는 모든 필드가 zero value다. `json.Unmarshal`은 JSON에 있는 항목만 채우고 없는 항목은 건드리지 않는다. 그래서 앱이 이름만 보내면 `Bio`는 빈 문자열이 되고 `Newsletter`는 `false`로 꺼진 채 돌아온다. 보이는 테스트는 모든 항목을 다 보내서 통과한다. 지금 프로필을 복사한 값에서 시작하면 안 보낸 항목이 그대로 남는다.\n\n```go\nupdated := current\n```"
+        },
+        "instruction": {
+          "ko": "`updated`를 빈 `Profile` 말고 `current`를 복사한 값에서 시작해 줘. 지금은 앱이 안 보낸 항목이 빈 문자열이나 `false`로 바뀌어."
+        },
+        "hiddenTests": [
+          "TestUpdateProfileKeepsOmittedFields"
+        ]
+      }
+    ]
+  }
+}

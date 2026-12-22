@@ -1,0 +1,59 @@
+{
+  "id": "review.slice-window.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "slices"
+  ],
+  "pitfalls": [
+    "slice-window"
+  ],
+  "prereqs": [
+    "slices"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "계좌별 시작 잔액과 이체 목록을 받아서 이체를 순서대로 적용해 줘. 잔액은 마이너스가 될 수 있어. 화면에는 한 건이 끝날 때마다 모든 계좌의 잔액이 나와야 해. 단계별 잔액을 목록으로 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "이체마다 보낸 계좌와 받은 계좌의 잔액만 골라 순서대로 담아 돌려준다."
+        },
+        {
+          "ko": "이체를 차례로 적용하면서 한 건마다 전체 잔액을 목록에 더해 돌려준다."
+        },
+        {
+          "ko": "이체를 모두 적용한 마지막 잔액 하나만 돌려준다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`balances`에서 보낸 계좌는 빼고 받은 계좌는 더한 다음 전체 잔액을 `history`에 하나 넣는다. 그래서 `history`의 길이는 이체 건수와 같다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "slice-window",
+        "file": "main.go",
+        "lines": [
+          20,
+          20
+        ],
+        "explanation": {
+          "ko": "`history`에 들어가는 것은 잔액의 복사본이 아니라 `balances`라는 창이다. 이체가 몇 건이든 모든 단계가 같은 배열을 본다. 다음 이체가 그 배열을 고치면 앞에서 담은 단계도 같이 바뀐다. 결과는 단계마다 전부 마지막 잔액이다. 맨 위의 `slices.Clone(start)`는 `start`만 지켜 준다. 보이는 테스트는 건수와 마지막 단계만 봐서 통과한다. 담을 때마다 그 시점의 값을 새 배열로 복사해야 한다.\n\n```go\nhistory = append(history, slices.Clone(balances))\n```"
+        },
+        "instruction": {
+          "ko": "`history`에 넣을 때마다 `slices.Clone(balances)`로 복사해서 넣어 줘. 지금은 모든 단계가 같은 배열을 봐서 전부 마지막 잔액으로 나와."
+        },
+        "hiddenTests": [
+          "TestBalanceHistoryKeepsEachStep"
+        ]
+      }
+    ]
+  }
+}
