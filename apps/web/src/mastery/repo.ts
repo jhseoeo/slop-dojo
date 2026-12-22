@@ -1,6 +1,7 @@
 // 숙련도 저장. 시도 기록과 숙련도 갱신은 한 트랜잭션이다. 시도·숙련도·복습은 언어마다 따로다.
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, max, sql } from 'drizzle-orm'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
+import { isClean } from '../content/clean.ts'
 import type { Round } from '../content/schema.ts'
 import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
@@ -225,7 +226,7 @@ export async function getRoundOutcomes(
     const p = Object.hasOwn(content.problems, id) ? content.problems[id] : undefined
     if (!p) continue
     const o = stepOutcome(of, p.type === 'review' ? p.review.issues.length : p.type === 'brief' ? p.brief.conditions.length : 0)
-    if (o) outcomes[id] = o
+    if (o) outcomes[id] = isClean(p) ? { ...o, clean: true } : o
   }
   return outcomes
 }

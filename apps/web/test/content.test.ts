@@ -80,6 +80,15 @@ test('rejects a spec that does not match type', async () => {
   await expect(buildContentBundle(dir, { includeCandidates: false })).rejects.toThrow(/problem\.json/)
 })
 
+test('a review has either issues or clean notes', async () => {
+  const review = (f: (r: { issues: unknown[]; clean?: unknown[] }) => void) =>
+    buildContentBundle(copyFixture((d) => editJson(join(d, 'problems/review.nil-map-write.001/problem.json'), (p) => f(p.review as never))), { includeCandidates: false })
+  const clean = [{ file: 'main.go', lines: [1, 2], explanation: { ko: '괜찮다' } }]
+  await expect(review((r) => (r.issues = []))).rejects.toThrow(/either issues or clean/)
+  await expect(review((r) => (r.clean = clean))).rejects.toThrow(/either issues or clean/)
+  await expect(review((r) => Object.assign(r, { issues: [], clean }))).resolves.toBeTruthy()
+})
+
 test('rejects null arrays', async () => {
   const dir = copyFixture((d) => editJson(join(d, 'problems/quiz.maps.001/problem.json'), (p) => (p.prereqs = null)))
   await expect(buildContentBundle(dir, { includeCandidates: false })).rejects.toThrow(/problem\.json/)

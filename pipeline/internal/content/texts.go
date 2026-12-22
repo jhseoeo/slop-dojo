@@ -31,6 +31,9 @@ func ProblemTexts(p *Problem) []NamedText {
 				NamedText{fmt.Sprintf("review.issues[%d].explanation", i), &r.Issues[i].Explanation},
 				NamedText{fmt.Sprintf("review.issues[%d].instruction", i), &r.Issues[i].Instruction})
 		}
+		for i := range r.Clean {
+			out = append(out, NamedText{fmt.Sprintf("review.clean[%d].explanation", i), &r.Clean[i].Explanation})
+		}
 	}
 	if p.Brief != nil {
 		out = append(out, NamedText{"brief.request", &p.Brief.Request})

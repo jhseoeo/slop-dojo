@@ -85,11 +85,22 @@ type WriteSpec struct {
 
 // ReviewSpec: code/ holds AI-written code for Request; fixed/ the corrected
 // code. Summary asks what the code does; Issues are what the learner must
-// judge (and, for mismatches, instruct the AI about).
+// judge (and, for mismatches, instruct the AI about). A review has either
+// Issues or Clean: Clean means the code is fine as it is, there is no fixed/,
+// and the notes say why lines that look wrong are right for this request.
+// Clean reviews are only used as later reviews, never in the curriculum.
 type ReviewSpec struct {
 	Request Text        `json:"request"` // what the learner asked the AI for
 	Summary SummarySpec `json:"summary"`
-	Issues  []Issue     `json:"issues"` // at least one "mismatch"
+	Issues  []Issue     `json:"issues"` // at least one "mismatch", or empty with Clean
+	Clean   []CleanNote `json:"clean,omitempty"`
+}
+
+// CleanNote explains why Lines of a clean review can stay.
+type CleanNote struct {
+	File        string `json:"file"`
+	Lines       [2]int `json:"lines"`
+	Explanation Text   `json:"explanation"`
 }
 
 // SummarySpec: a multiple-choice question on what the AI's code does.

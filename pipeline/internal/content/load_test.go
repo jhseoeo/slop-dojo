@@ -224,6 +224,36 @@ func TestReviewNeedsMismatch(t *testing.T) {
 	}
 }
 
+func TestCleanReview(t *testing.T) {
+	note := []content.CleanNote{{File: "main.go", Lines: [2]int{1, 1}, Explanation: content.Text{Ko: "x"}}}
+	if got := mutated(t, func(c *content.Catalog) { prob(c, reviewID).Review.Clean = note }); !got[reviewID+" E_SCHEMA"] {
+		t.Errorf("both issues and clean: got %v", got)
+	}
+	if got := mutated(t, func(c *content.Catalog) { prob(c, reviewID).Review.Issues = nil }); !got[reviewID+" E_SCHEMA"] {
+		t.Errorf("neither issues nor clean: got %v", got)
+	}
+	clean := func(c *content.Catalog) {
+		p := prob(c, reviewID)
+		p.Pitfalls, p.Review.Issues, p.Review.Clean = nil, nil, note
+		for i := range c.Curriculum.Units {
+			for j := range c.Curriculum.Units[i].Rounds {
+				r := &c.Curriculum.Units[i].Rounds[j]
+				r.Practice, r.Assessment = nil, nil
+			}
+		}
+	}
+	if got := mutated(t, clean); len(got) != 0 {
+		t.Errorf("clean review outside the curriculum: got %v", got)
+	}
+	got := mutated(t, func(c *content.Catalog) {
+		clean(c)
+		c.Curriculum.Units[0].Rounds[0].Practice = []string{reviewID}
+	})
+	if !got["curriculum.basics.r1 E_REF"] {
+		t.Errorf("clean review in a lesson: got %v", got)
+	}
+}
+
 func TestIssueHiddenTestsByKind(t *testing.T) {
 	got := mutated(t, func(c *content.Catalog) { prob(c, reviewID).Review.Issues[0].HiddenTests = nil })
 	if !got[reviewID+" E_SCHEMA"] {

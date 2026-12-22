@@ -8,7 +8,7 @@ import (
 var seats = map[string]int{"mina": 1, "joon": 2, "sora": 3}
 
 func TestGuestList(t *testing.T) {
-	guests, err := guestList([]string{"mina,pasta"}, seats)
+	guests, err := list([]string{"mina,pasta"}, seats)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,7 +18,7 @@ func TestGuestList(t *testing.T) {
 }
 
 func TestGuestListNames(t *testing.T) {
-	guests, err := guestList([]string{"mina,pasta", "joon,curry", "sora,pasta"}, seats)
+	guests, err := list([]string{"mina,pasta", "joon,curry", "sora,pasta"}, seats)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,7 +30,7 @@ func TestGuestListNames(t *testing.T) {
 }
 
 func TestGuestListDuplicate(t *testing.T) {
-	_, err := guestList([]string{"mina,pasta", "joon,curry", "mina,curry"}, seats)
+	_, err := list([]string{"mina,pasta", "joon,curry", "mina,curry"}, seats)
 	if !errors.Is(err, ErrDuplicate) {
 		t.Errorf("err = %v, want ErrDuplicate", err)
 	}

@@ -155,11 +155,11 @@ export function RoundSession({
                   {steps
                     .filter((s) => s.type !== 'card')
                     .map((s) => {
-                      const { result: r, fixed } = shownResult(s) ?? {}
+                      const { result: r, fixed, clean } = shownResult(s) ?? {}
                       return (
                         <li key={s.id} className="flex items-baseline justify-between gap-6 border-b border-rule py-3">
                           <span>{t(`round.stepType.${s.type}`)}</span>
-                          <StepResult r={r} fixed={fixed} />
+                          <StepResult r={r} fixed={fixed} clean={clean} />
                         </li>
                       )
                     })}
@@ -216,11 +216,12 @@ export function RoundSession({
   )
 }
 
-function StepResult({ r, fixed }: { r?: ComboResult; fixed?: boolean }) {
+// clean: 고칠 것 없는 코드에 지적을 남겼으면 "거의" 대신 어떤 문제였는지 적는다.
+function StepResult({ r, fixed, clean }: { r?: ComboResult; fixed?: boolean; clean?: true }) {
   const t = useTranslations('round')
   return (
     <span className={r === 'correct' ? 'text-jade' : r === 'wrong' ? 'text-red-pen' : 'text-graphite'}>
-      {t(`result.${r ?? 'skipped'}`)}
+      {t(`result.${clean && r === 'partial' ? 'clean' : (r ?? 'skipped')}`)}
       {fixed && <span className="text-graphite">, {t('fixed')}</span>}
     </span>
   )

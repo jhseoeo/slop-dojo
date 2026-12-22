@@ -49,6 +49,12 @@ test('mergeOutcome keeps the first answer and marks a later correct one as fixed
   expect(mergeOutcome({ ...wrong, settled: false }, { result: 'correct' }, 'write')).toEqual({ result: 'correct', fixed: false })
 })
 
+test('a clean review keeps its first answer: the notes were already shown', () => {
+  const marked = { result: 'partial' as const, fixed: false, settled: true, clean: true as const }
+  expect(mergeOutcome(undefined, { result: 'partial', clean: true }, 'review')).toEqual({ result: 'partial', fixed: false, clean: true })
+  expect(mergeOutcome(marked, { result: 'correct', clean: true }, 'review')).toEqual(marked)
+})
+
 test('resumeStep skips answered steps, so a problem added in the middle does not send people back', () => {
   const ids = ['card', 'newquiz', 'r1', 'r2', 'brief'] // newquiz가 생기기 전에는 r1이 2, r2가 3, brief가 4였다
   const at = (step: number, ...done: string[]) => resumeStep(ids, step, (id) => done.includes(id))
@@ -83,6 +89,18 @@ describe('getRoundOutcomes', () => {
     expect(await outcomes()).toEqual({ 'quiz.slices.001': { result: 'wrong', fixed: false, settled: true } })
     await open(false, 3) // 처음부터 다시 열면 비운다
     expect(await outcomes()).toEqual({})
+  })
+
+  test('"nothing to fix" answers survive a reload', async () => {
+    await openReview(db, 'u1', 'go', content, { resuming: false, now: at(0) })
+    const record = (id: string, result: 'correct' | 'partial' | 'wrong', m: number, detail: object) => recordAndLearn(db, 'u1', 'go', content.problems[id]!, { result, detail }, at(m))
+    await record('review.slice-window.006', 'partial', 1, { mode: 'code', marks: [mark('neutral')] })
+    await record('review.value-copy.004', 'wrong', 2, { mode: 'code', marks: [] })
+    await record('review.value-copy.004', 'correct', 3, { mode: 'ai', retry: true, marks: [mark('correct', 0)] })
+    expect(await getReviewOutcomes(db, 'u1', 'go', content)).toEqual({
+      'review.slice-window.006': { result: 'partial', fixed: false, settled: true, clean: true },
+      'review.value-copy.004': { result: 'wrong', fixed: true, settled: true },
+    })
   })
 
   test('reviews keep their own list', async () => {

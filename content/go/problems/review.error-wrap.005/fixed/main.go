@@ -29,7 +29,7 @@ func parseGuest(line string, seats map[string]int) (Guest, error) {
 	return Guest{Name: name, Meal: meal, Seat: seat}, nil
 }
 
-func guestList(lines []string, seats map[string]int) (map[string]*Guest, error) {
+func list(lines []string, seats map[string]int) (map[string]*Guest, error) {
 	var parsed []Guest
 	for _, line := range lines {
 		g, err := parseGuest(line, seats)
@@ -54,6 +54,6 @@ func guestList(lines []string, seats map[string]int) (map[string]*Guest, error) 
 
 func main() {
 	seats := map[string]int{"mina": 1, "joon": 2}
-	guests, err := guestList([]string{"mina,pasta", "joon,curry"}, seats)
+	guests, err := list([]string{"mina,pasta", "joon,curry"}, seats)
 	fmt.Println(len(guests), err)
 }

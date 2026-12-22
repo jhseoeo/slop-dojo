@@ -5,7 +5,7 @@ import "testing"
 var table = map[string]int{"mina": 1, "joon": 2}
 
 func TestGuestListKeepsEachGuest(t *testing.T) {
-	guests, err := guestList([]string{"mina,pasta", "joon,curry"}, table)
+	guests, err := list([]string{"mina,pasta", "joon,curry"}, table)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,7 +19,7 @@ func TestGuestListKeepsEachGuest(t *testing.T) {
 }
 
 func TestGuestListSkipsNoMeal(t *testing.T) {
-	guests, err := guestList([]string{"joon", "mina,pasta"}, table)
+	guests, err := list([]string{"joon", "mina,pasta"}, table)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func TestGuestListSkipsNoMeal(t *testing.T) {
 }
 
 func TestGuestListNoSeat(t *testing.T) {
-	if _, err := guestList([]string{"mina,pasta", "yuna,curry"}, table); err == nil {
+	if _, err := list([]string{"mina,pasta", "yuna,curry"}, table); err == nil {
 		t.Error("want an error for a guest who is not in the seat map")
 	}
 }

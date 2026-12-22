@@ -1,6 +1,7 @@
 // 실제 콘텐츠로 레슨을 끝내고 날마다 복습하는 사람을 흉내 낸다. 여러 밑구조를 한꺼번에 가진 문제도 순서와 도감 횟수가 맞는지 본다.
 import { beforeAll, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
+import { isClean } from '@/content/clean'
 import { applyOutcome, MASTERY, outcomesFor, type SkillState } from '@/mastery/rules'
 import { pickReview } from '@/mastery/schedule'
 import type { AttemptResult } from '@/progress/repo'
@@ -66,6 +67,21 @@ test('a learner who gets everything right masters every dex card', () => {
   const l = learner(() => 'correct')
   l.review(14)
   expect(Object.entries(counts(l)).filter(([, n]) => n < MASTERY.needed)).toEqual([])
+})
+
+// 고칠 것 없는 문제는 첫날에 나오지 않고, 하루에 하나씩, 일주일 넘게 떨어져서 나온다. 숙련도에는 남지 않는다.
+test('clean reviews come up apart from each other and leave no trace in skills', () => {
+  const clean = Object.values(content.problems).filter(isClean).map((p) => p.id)
+  for (const answer of [(() => 'correct') as Answer, ((_p, _id, first) => (first ? 'wrong' : 'correct')) as Answer]) {
+    const l = learner(answer)
+    l.review(30)
+    const days = l.log.flatMap(({ day, ids }) => ids.filter((id) => clean.includes(id)).map((id) => ({ day, id })))
+    expect(days.map((d) => d.id).sort()).toEqual([...clean].sort())
+    expect(days[0]!.day).toBeGreaterThan(1)
+    expect(days[1]!.day - days[0]!.day).toBeGreaterThanOrEqual(7)
+    expect([...l.skills.values()].flatMap((s) => s.problems).filter((id) => clean.includes(id))).toEqual([])
+    expect(l.log.every(({ ids }) => ids.length <= MASTERY.maxReview)).toBe(true)
+  }
 })
 
 test('every review kept out of the lessons comes up, plain ones before mixed ones', () => {

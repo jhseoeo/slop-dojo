@@ -3,6 +3,7 @@ package validate
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -165,5 +166,56 @@ func TestCheckHiddenNamesNeedsTestPrefix(t *testing.T) {
 	fs := checkHiddenNames(p, map[string][]byte{"h_test.go": src})
 	if got := len(fs); got != 1 || fs[0].Code != "E_SCHEMA" {
 		t.Fatalf("findings: %+v", fs)
+	}
+}
+
+// cleanProblem turns the passing fixture into one with nothing to fix: its
+// fixed/ code becomes code/.
+func cleanProblem(t *testing.T) *content.Problem {
+	t.Helper()
+	src := filepath.Join("..", "..", "testdata", "problems-review", rid(1))
+	p := loadOne(t, src)
+	p.Dir = t.TempDir()
+	for from, to := range map[string]string{"fixed": "code", "tests": "tests", "hidden": "hidden"} {
+		if err := os.CopyFS(filepath.Join(p.Dir, to), os.DirFS(filepath.Join(src, from))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p.Pitfalls = []string{}
+	p.Review.Issues = nil
+	p.Review.Clean = []content.CleanNote{{File: "main.go", Lines: [2]int{1, 1}, Explanation: content.Text{Ko: "괜찮다"}}}
+	return p
+}
+
+func TestReviewClean(t *testing.T) {
+	src := filepath.Join("..", "..", "testdata", "problems-review", rid(1))
+	for _, tc := range []struct {
+		name string
+		f    func(p *content.Problem) error
+		want []string
+	}{
+		{"ok", func(p *content.Problem) error { return nil }, []string{}},
+		{"hidden test fails", func(p *content.Problem) error {
+			if err := os.RemoveAll(filepath.Join(p.Dir, "code")); err != nil {
+				return err
+			}
+			return os.CopyFS(filepath.Join(p.Dir, "code"), os.DirFS(filepath.Join(src, "code")))
+		}, []string{"E_UNMAPPED_FAILURE"}},
+		{"has fixed", func(p *content.Problem) error { return os.Mkdir(filepath.Join(p.Dir, "fixed"), 0o755) }, []string{"E_SCHEMA"}},
+		{"lines outside", func(p *content.Problem) error { p.Review.Clean[0].Lines = [2]int{1, 999}; return nil }, []string{"E_LINES_RANGE"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			reviewSlots <- struct{}{}
+			defer func() { <-reviewSlots }()
+			p := cleanProblem(t)
+			if err := tc.f(p); err != nil {
+				t.Fatal(err)
+			}
+			r := ValidateProblem(context.Background(), reviewEnv, p)
+			if got := codes(r); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("codes = %v, want %v\nfindings: %+v", got, tc.want, r.Findings)
+			}
+		})
 	}
 }

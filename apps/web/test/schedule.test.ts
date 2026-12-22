@@ -9,7 +9,7 @@ const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86400_000)
 
 const prob = (id: string, concepts: string[], prereqs: string[] = [], pitfalls: string[] = []): BundledProblem => {
   const [type] = id.split('.') as [BundledProblem['type']]
-  return { id, type, status: 'approved', concepts, pitfalls, prereqs, prompt: { ko: '' }, files: {} } as unknown as BundledProblem
+  return { id, type, status: 'approved', concepts, pitfalls, prereqs, prompt: { ko: '' }, files: {}, ...(type === 'review' && { review: { issues: [] } }) } as unknown as BundledProblem
 }
 const problems = [
   prob('card.maps.001', ['maps']),
@@ -168,4 +168,26 @@ test('a problem with one pitfall comes before one that mixes several', () => {
     pickReview({ content: c, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt, learned: new Set(['maps']), now: NOW })
   expect(run(new Map())).toEqual(['review.b-plain.001'])
   expect(run(new Map([['review.b-plain.001', daysAgo(1)]]))).toEqual(['review.a-mixed.001'])
+})
+
+// 고칠 것 없는 문제는 태그로 고르지 않는다. 레슨 밖의 복습을 하루 전에 풀어 봤고, 다른 고칠 것 없는 문제와 떨어져 있을 때 하나만 끼운다.
+test('clean reviews: one at a time, not on the first day, spaced out', () => {
+  const clean = (n: number) => ({ ...prob(`review.x-clean.00${n}`, ['maps'], ['maps']), review: { issues: [], clean: [{}] } })
+  const c = { ...content, problems: { ...content.problems, ...Object.fromEntries([1, 2].map((n) => [clean(n).id, clean(n)])) } } as unknown as ContentBundle
+  const due = [sk('concept', 'maps', daysAgo(1))]
+  const cleans = (last: [string, Date][], skills = due, learned = ['maps']) =>
+    pickReview({ content: c, skills, lastAttempt: new Map(last), learned: new Set(learned), now: NOW }).filter((id) => id.includes('clean'))
+  const kept: [string, Date] = ['review.nil-map-write.002', daysAgo(1)]
+  expect(cleans([])).toEqual([])
+  expect(cleans([['review.nil-map-write.001', daysAgo(1)]])).toEqual([]) // 레슨에서 푼 리뷰
+  expect(cleans([['review.nil-map-write.002', daysAgo(0.1)]])).toEqual([]) // 첫 복습과 같은 날
+  expect(cleans([kept])).toEqual(['review.x-clean.001'])
+  expect(cleans([kept], [])).toEqual([]) // 다른 복습이 없으면 이것만 내지 않는다
+  expect(cleans([kept], due, [])).toEqual([])
+  expect(cleans([kept, ['review.x-clean.001', daysAgo(6)]])).toEqual([])
+  expect(cleans([kept, ['review.x-clean.001', daysAgo(7)]])).toEqual(['review.x-clean.002'])
+  expect(cleans([kept, ['review.x-clean.001', daysAgo(20)], ['review.x-clean.002', daysAgo(10)]])).toEqual([])
+  expect(cleans([kept, ['review.x-clean.001', daysAgo(31)], ['review.x-clean.002', daysAgo(10)]])).toEqual(['review.x-clean.001'])
+  // 레슨에 덧붙이는 복습에는 내지 않고, 낼 복습이 이것뿐인 날을 알리지도 않는다.
+  expect(pickExtras({ content: c, round: mapsRound, skills: due, lastAttempt: new Map([kept]), learned: new Set(['maps']), now: NOW }).join()).not.toContain('clean')
 })

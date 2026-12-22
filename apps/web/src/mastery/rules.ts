@@ -1,6 +1,7 @@
 // 숙련도 규칙 (설계 3.5): 개념·함정 하나를 서로 다른 문제에서, 시간 간격을 두고 needed번 맞히면 마스터.
 // 순수 함수만 둔다. 저장은 repo.ts.
 import type { BundledProblem } from '../content/build.ts'
+import { isClean } from '../content/clean.ts'
 import type { AttemptResult } from '../progress/repo.ts'
 
 // 설계 10장: 숫자는 만드는 사람이 정한다. 바꿀 곳은 여기 하나.
@@ -11,6 +12,8 @@ export const MASTERY = {
   wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습
   maxExtras: 2, // 회차 평가에 덧붙이는 복습 문제 수
   maxReview: 5, // 복습만 풀 때 한 번에 내는 문제 수
+  cleanGapDays: 7, // 고칠 것 없는 문제 사이의 간격
+  cleanRepeatDays: 30, // 푼 것을 다시 내기까지
 } as const
 
 export type SkillKind = 'concept' | 'pitfall'
@@ -37,6 +40,7 @@ const longerThan = (days: number) => MASTERY.intervalsDays.find((d) => d > days)
 // 시도 하나를 태그별 결과로 나눈다. 리뷰는 issue별, 조건 쓰기는 조건별 결과(keyResults)로 함정을 나누고
 // (같은 함정이 여럿이면 가장 좋은 것), 개념은 전체 결과. 퀴즈·쓰기, 또는 keyResults가 없으면 모든 태그가 전체 결과.
 export function outcomesFor(problem: BundledProblem, result: AttemptResult, keyResults?: AttemptResult[]): TagOutcome[] {
+  if (isClean(problem)) return [] // 고칠 것 없는 문제는 시도만 남긴다
   const concepts = problem.concepts.map((tagId): TagOutcome => ({ kind: 'concept', tagId, result }))
   const keyPitfalls =
     problem.type === 'review'

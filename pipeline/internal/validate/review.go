@@ -8,6 +8,8 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -29,6 +31,9 @@ import (
 //     (E_UNMAPPED_FAILURE).
 //  5. fixed/ is clean under vet and staticcheck and passes tests/ + hidden/
 //     with the race detector (E_FIXED_NOT_CLEAN).
+//
+// A clean review (nothing to fix) has no fixed/: code/ must pass hidden/ (rule 4
+// with no listed test) and takes the place of fixed/ in rule 5.
 func validateReview(ctx context.Context, env Env, p *content.Problem) ([]Finding, bool) {
 	fs := reviewFindings(ctx, env, p)
 	return fs, true
@@ -42,8 +47,13 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	fs = append(fs, f...)
 	hidden, f := checkDir(env, p, dirCheck{name: "hidden"})
 	fs = append(fs, f...)
-	fixed, f := checkDir(env, p, dirCheck{name: "fixed", learner: true})
-	fs = append(fs, f...)
+	fixed := code
+	if len(p.Review.Clean) == 0 {
+		fixed, f = checkDir(env, p, dirCheck{name: "fixed", learner: true})
+		fs = append(fs, f...)
+	} else if _, err := os.Stat(filepath.Join(p.Dir, "fixed")); err == nil {
+		fs = append(fs, schema(p, "fixed/: a review with nothing to fix has no fixed/")...)
+	}
 
 	// Rule 1: file naming.
 	for _, d := range []struct {
@@ -264,6 +274,15 @@ func checkIssues(env Env, p *content.Problem, code map[string][]byte) []Finding 
 		_, known := env.Pitfalls[is.Pitfall]
 		if !inProblem[is.Pitfall] || !known {
 			fs = append(fs, Finding{p.ID, "E_REF", fmt.Sprintf("%s: pitfall %q is not in the problem's pitfalls and the catalog", where, is.Pitfall)})
+		}
+	}
+	for i, n := range p.Review.Clean {
+		where := fmt.Sprintf("clean[%d]", i)
+		if src, ok := code[n.File]; !ok {
+			fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("%s: file %q is not in code/", where, n.File)})
+		} else if max := lineCount(src); n.Lines[0] < 1 || n.Lines[0] > n.Lines[1] || n.Lines[1] > max {
+			fs = append(fs, Finding{p.ID, "E_LINES_RANGE",
+				fmt.Sprintf("%s: lines %v outside 1..%d of %s", where, n.Lines, max, n.File)})
 		}
 	}
 	return fs

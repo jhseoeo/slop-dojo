@@ -7,7 +7,7 @@ import type { Issue } from '../content/schema.ts'
 import { pickText } from '../content/text.ts'
 import type { Locale } from '../i18n/locale.ts'
 
-import { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewKey, type ReviewMark } from './types.ts'
+import { MAX_MARKS, MAX_REASON, type CleanNote, type ReviewGradeResult, type ReviewKey, type ReviewMark } from './types.ts'
 
 export { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark, type Verdict } from './types.ts'
 
@@ -40,19 +40,22 @@ export function gradeByLines(issues: Issue[], marks: ReviewMark[]): ReviewGradeR
   })
 }
 
-const InputSchema = z.strictObject({
-  problemId: z.string(),
-  marks: z
-    .array(
-      z.strictObject({
-        file: z.string(),
-        line: z.number().int().min(1),
-        reason: z.string().trim().min(1).max(MAX_REASON),
-      }),
-    )
-    .min(1)
-    .max(MAX_MARKS),
-})
+// nothing: "고칠 것 없음". 표시가 없는 답은 이것뿐이다.
+const InputSchema = z
+  .strictObject({
+    problemId: z.string(),
+    nothing: z.literal(true).optional(),
+    marks: z
+      .array(
+        z.strictObject({
+          file: z.string(),
+          line: z.number().int().min(1),
+          reason: z.string().trim().min(1).max(MAX_REASON),
+        }),
+      )
+      .max(MAX_MARKS),
+  })
+  .refine((i) => (i.marks.length === 0) === (i.nothing === true))
 
 function badInput(): Error {
   return new Error('E_BAD_INPUT')
@@ -82,6 +85,11 @@ export function reviewKey(content: ContentBundle, problem: PreparedReview['probl
       instruction: pickText(i.instruction, locale),
     }
   })
+}
+
+// 고칠 것 없는 코드의 해설. 고칠 것이 있는 문제면 undefined.
+export function cleanNotes(problem: PreparedReview['problem'], locale: Locale): CleanNote[] | undefined {
+  return problem.review.clean?.map((n) => ({ file: n.file, lines: n.lines, explanation: pickText(n.explanation, locale) }))
 }
 
 // 입력 검증 + 줄 위치 채점. 검증에 실패하면 E_BAD_INPUT을 throw한다.

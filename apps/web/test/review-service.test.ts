@@ -205,3 +205,54 @@ describe('rewriting an answer', () => {
     expect(await grade('copied')).toMatchObject({ retry: true, learned: [] })
   })
 })
+
+describe('nothing to fix', () => {
+  const CLEAN = 'review.slice-window.006'
+  const ISSUE = 'review.nil-map-write.001'
+  let real: ContentBundle
+  beforeAll(async () => {
+    real = await buildContentBundle('../../content/go', { includeCandidates: true })
+  })
+  const grader = vi.fn(fakeGrader)
+  const grade = (problemId: string, over: Partial<ReviewDeps>, ...marks: ReturnType<typeof mk>[]) =>
+    gradeReviewForUser(deps({ content: real, grader, limit: 0, ...over }), uid, { problemId, marks, ...(marks.length === 0 && { nothing: true }) }, 'ko')
+  const attempts = () => rows<{ result: string; detail: object }>(sql`select result, detail from attempt order by id`)
+
+  test('clean code: "nothing to fix" is right, with the notes and no model, budget or skills', async () => {
+    const r = await grade(CLEAN, {})
+    expect(r).toMatchObject({ mode: 'code', marks: [], retry: false, settled: true, learned: [] })
+    expect(r.fallback).toBeUndefined()
+    expect(r.clean!.map((n) => n.lines)).toEqual([[13, 13], [21, 21]])
+    expect((await attempts())[0]!.result).toBe('correct')
+    expect(await getSkills(db, uid, 'go')).toEqual([])
+    expect(await rows(sql`select * from grading_usage`)).toEqual([])
+    expect(grader).not.toHaveBeenCalled()
+  })
+
+  test('clean code with marks: neutral, partial, still no model; a later answer is a retry', async () => {
+    const r = await grade(CLEAN, {}, mk(13, 'slices.Clone으로 복사해 줘'), mk(28, 'x'))
+    expect(r).toMatchObject({ mode: 'code', marks: [{ verdict: 'neutral' }, { verdict: 'neutral' }], settled: true })
+    expect(r.clean).toHaveLength(2)
+    expect((await attempts())[0]).toMatchObject({ result: 'partial', detail: { marks: [{ line: 13, reason: 'slices.Clone으로 복사해 줘' }, {}] } })
+    expect(await getSkills(db, uid, 'go')).toEqual([])
+    expect((await grade(CLEAN, {})).retry).toBe(true)
+    expect(grader).not.toHaveBeenCalled()
+  })
+
+  test('"nothing to fix" on code with an issue is a wrong first answer that gives nothing away', async () => {
+    const r = await grade(ISSUE, { content })
+    expect(r).toEqual({ mode: 'code', marks: [], retry: false, settled: true, learned: [] })
+    expect((await attempts())[0]!.result).toBe('wrong')
+    const skills = await getSkills(db, uid, 'go')
+    expect(skills.length).toBeGreaterThan(0)
+    expect(skills.every((s) => s.count === 0 && s.dueAt?.toISOString() === '2026-12-15T00:00:00.000Z')).toBe(true)
+    expect(await grade(ISSUE, { content, limit: 1 }, mk(18, 'right'))).toMatchObject({ retry: true, marks: [{ verdict: 'correct' }] })
+    expect(await getSkills(db, uid, 'go')).toEqual(skills)
+  })
+
+  test('no marks without saying so, or both at once, is bad input', async () => {
+    for (const bad of [{ marks: [] }, { marks: [mk(18, 'x')], nothing: true }, { marks: [], nothing: false }]) {
+      await expect(gradeReviewForUser(deps(), uid, { problemId: ISSUE, ...bad }, 'ko')).rejects.toThrow('E_BAD_INPUT')
+    }
+  })
+})

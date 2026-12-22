@@ -65,7 +65,8 @@
       "correct": "Right",
       "partial": "Partly right",
       "wrong": "Wrong",
-      "skipped": "Skipped"
+      "skipped": "Skipped",
+      "clean": "Nothing to fix"
     },
     "todayReview": "Today's review",
     "reviewDone": "Review done",
@@ -132,7 +133,7 @@
       "hidden": "Find what's off"
     },
     "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI.",
-    "howToHidden": "Find every line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI. You'll see how many are left after you submit.",
+    "howToHidden": "For each line that doesn't match the request or is worth fixing, write the instruction you'd send the AI. You'll see how many are left after you submit. If the code is fine, press \"Nothing to fix\".",
     "instructionPlaceholder": "e.g. Return an empty list instead of nil when nothing matches",
     "runTests": "Run example tests",
     "remove": "Remove",
@@ -143,7 +144,8 @@
       "partial": "Almost",
       "wrong": "Wrong",
       "neutral": "Already caught",
-      "goodCatch": "Not the target"
+      "goodCatch": "Not the target",
+      "fine": "Works as asked"
     },
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
@@ -181,6 +183,17 @@
     "feedback": {
       "partial": "The AI can't tell what to change from this alone. Write what to change, or why it happens.",
       "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with what this line does."
+    },
+    "nothing": "Nothing to fix",
+    "clean": {
+      "right": "Right. There is nothing to fix here.",
+      "rightBody": "It also passes tests you did not see. Problems like this do not change your field guide count or review date.",
+      "marked": "This code does what the request asks.",
+      "markedBody": "It also passes tests you did not see. Your note could have mattered for a different request. See below why the code can stay as it is for this one.",
+      "why": "Why this can stay",
+      "noted": "The explanation covers why this line can stay.",
+      "notNoted": "The explanation does not cover this line. No test fails because of it.",
+      "notClean": "Something in this code needs fixing. Compare the request with the code one sentence at a time."
     }
   },
   "brief": {

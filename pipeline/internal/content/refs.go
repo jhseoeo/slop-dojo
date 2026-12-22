@@ -57,6 +57,7 @@ func CheckRefs(c *Catalog) []RefError {
 	}
 
 	types := map[string]string{}
+	clean := map[string]bool{}
 	seen := map[string]bool{}
 	for _, p := range c.Problems {
 		if seen[p.ID] {
@@ -64,6 +65,7 @@ func CheckRefs(c *Catalog) []RefError {
 		}
 		seen[p.ID] = true
 		types[p.ID] = p.Type
+		clean[p.ID] = p.Review != nil && len(p.Review.Clean) > 0
 		checkProblem(p, concepts, pitfalls, add)
 	}
 
@@ -89,6 +91,8 @@ func CheckRefs(c *Catalog) []RefError {
 				switch {
 				case !ok:
 					add(where, "E_REF", "%s: unknown problem %q", name, id)
+				case clean[id]:
+					add(where, "E_REF", "%s: problem %q has nothing to fix; lessons show how many spots to find", name, id)
 				case !contains(allowed, t):
 					add(where, "E_REF", "%s: problem %q is type %q, want %s", name, id, t, strings.Join(allowed, "|"))
 				}
@@ -174,8 +178,11 @@ func checkReview(p *Problem, pitfalls map[string]bool, add func(where, code, for
 	if r.Summary.Answer < 0 || r.Summary.Answer >= len(r.Summary.Choices) {
 		add(p.ID, "E_SCHEMA", "summary answer %d out of range", r.Summary.Answer)
 	}
-	if len(r.Issues) == 0 {
-		add(p.ID, "E_SCHEMA", "review needs at least one issue")
+	switch {
+	case len(r.Issues) == 0 && len(r.Clean) == 0:
+		add(p.ID, "E_SCHEMA", "review needs at least one issue, or clean notes")
+	case len(r.Issues) > 0 && len(r.Clean) > 0:
+		add(p.ID, "E_SCHEMA", "review has both issues and clean notes")
 	}
 	mismatches := 0
 	issueSet := map[string]bool{}

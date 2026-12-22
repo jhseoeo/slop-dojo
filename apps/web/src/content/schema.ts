@@ -32,6 +32,9 @@ export const IssueSchema = z.strictObject({
   hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사
 })
 
+// 고칠 것 없는 리뷰의 해설: 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
+export const CleanNoteSchema = z.strictObject({ file: z.string().min(1), lines: IssueSchema.shape.lines, explanation: TextSchema })
+
 export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema })
 
 const common = {
@@ -64,15 +67,19 @@ export const ProblemSchema = z.discriminatedUnion('type', [
   z.strictObject({
     ...common,
     type: z.literal('review'),
-    review: z.strictObject({
-      request: TextSchema,
-      summary: z.strictObject({
-        choices: z.array(TextSchema).min(3).max(4),
-        answer: z.number().int().min(0),
-        explanation: TextSchema,
-      }),
-      issues: z.array(IssueSchema).min(1),
-    }),
+    review: z
+      .strictObject({
+        request: TextSchema,
+        summary: z.strictObject({
+          choices: z.array(TextSchema).min(3).max(4),
+          answer: z.number().int().min(0),
+          explanation: TextSchema,
+        }),
+        issues: z.array(IssueSchema),
+        clean: z.array(CleanNoteSchema).min(1).optional(),
+      })
+      // 고칠 것이 있거나(issues) 없거나(clean) 둘 중 하나다.
+      .refine((r) => (r.issues.length > 0) !== (r.clean !== undefined), 'review needs either issues or clean'),
   }),
   z.strictObject({
     ...common,

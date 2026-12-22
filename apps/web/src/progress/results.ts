@@ -18,7 +18,8 @@ export function isFirstAnswer(d: AnswerDetail | null): boolean {
 }
 
 // result: 첫 답. fixed: 첫 답은 아니었지만 다시 써서 다 맞혔다. settled: 첫 답이 정해져서 뒤의 답이 바꾸지 않는다.
-export type StepOutcome = { result: AttemptResult; fixed: boolean; settled: boolean }
+// clean: 고칠 것 없는 코드였다. 답을 내면 해설이 바로 열려서 고쳐 맞힐 것이 없다.
+export type StepOutcome = { result: AttemptResult; fixed: boolean; settled: boolean; clean?: true }
 export type AttemptRow = { problemId: string; type: string; result: AttemptResult; detail: AnswerDetail | null }
 
 // 한 문제의 시도(오래된 것부터) → 끝 화면의 결과. 채점받은 답이 없으면 null.
@@ -48,14 +49,14 @@ function solvedKeys(d: AnswerDetail | null): number[] {
 // 새로고침 전의 결과와 새로고침한 뒤에 다시 낸 답을 합친다. 첫 답은 그대로 두고, 다시 맞히면 fixed다.
 export function mergeOutcome(
   before: StepOutcome | undefined,
-  live: { result?: AttemptResult; fixed?: boolean } | undefined,
+  live: { result?: AttemptResult; fixed?: boolean; clean?: true } | undefined,
   type: string,
-): { result: AttemptResult; fixed: boolean } | null {
+): { result: AttemptResult; fixed: boolean; clean?: true } | null {
   if (!live?.result) return before ?? null
-  const now = { result: live.result, fixed: live.fixed ?? false }
+  const now = { result: live.result, fixed: live.fixed ?? false, ...(live.clean && { clean: live.clean }) }
   if (!before) return now
   if (!before.settled) return before.result === 'correct' ? before : now
-  if (type === 'quiz') return before
+  if (type === 'quiz' || before.clean) return before
   return { result: before.result, fixed: before.fixed || (before.result !== 'correct' && (now.fixed || now.result === 'correct')) }
 }
 

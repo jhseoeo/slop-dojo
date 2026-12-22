@@ -42,11 +42,20 @@ function ReviewFile({
   )
 }
 
+function Lines({ file, lines: [from, to] }: { file: string; lines: [number, number] }) {
+  return (
+    <span className="font-mono text-sm font-normal text-graphite">
+      {file}:{from === to ? from : `${from}-${to}`}
+    </span>
+  )
+}
+
 // 리뷰 문제 (설계 구조·지시 4.1): 요청을 읽고, 코드가 무엇을 하는지 고른 뒤에(①) 요청과 어긋난 줄을 눌러
 // AI에게 보낼 지시를 한 줄씩 쓴다(②). 보이는 테스트는 언제든 돌려 볼 수 있다(늘 통과한다).
 // 채점 뒤에는 판정과 피드백만 보여 주고, 틀림·거의인 지시를 그 자리에서 고쳐 다시 낸다. 모범 지시와 해설(key)은
 // 다 잡았거나 "답 보기"를 눌렀을 때 서버에서 받는다. 받은 뒤에는 다시 낼 수 없어서 베껴 낼 수 없다.
 // ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
+// 복습(hideCounts)에는 "고칠 것 없음"이 늘 있다. 고칠 것 없는 코드면 무엇을 내든 해설(clean)이 바로 열리고 끝난다.
 // hideCounts: 복습에서는 몇 곳인지 미리 알려 주지 않는다. AI 코드를 받을 때도 모르기 때문이다. 제출하면 남은 수가 나온다.
 export function ReviewStep({ view, hideCounts = false }: { view: Extract<ProblemView, { type: 'review' }>; hideCounts?: boolean }) {
   const language = useLanguage()
@@ -63,6 +72,8 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
   const unlocked = summaryPick !== null
   const issueCount = view.counts.mismatch + view.counts.practice
   const solved = solvedIssues(marks)
+  const clean = result?.clean ?? null // 고칠 것 없는 코드의 해설
+  const over = key !== null || clean !== null // 답이 열려서 더 낼 수 없다
 
   // 해설은 요청과 질문 아래에 생겨 화면 밖일 때가 많다. 채점이 끝나거나 답을 열면 오른쪽 열을 결과 처음으로 옮긴다.
   const outcomeRef = useRef<HTMLDivElement>(null)
@@ -79,7 +90,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
   const markIndex = (file: string, line: number) => marks.findIndex((m) => m.file === file && m.line === line)
 
   function toggle(file: string, line: number) {
-    if (key || !unlocked || submitting) return // 채점 중에는 표시를 바꾸지 않는다 (결과 marks[i]와 줄이 어긋난다)
+    if (over || !unlocked || submitting) return // 채점 중에는 표시를 바꾸지 않는다 (결과 marks[i]와 줄이 어긋난다)
     const i = markIndex(file, line)
     // 줄이 맞은 표시는 지우지 않고 지시 칸으로 옮긴다.
     if (i >= 0 && !removable(marks[i]!)) document.getElementById(inputId(marks[i]!))?.focus()
@@ -87,7 +98,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
     else if (marks.length < MAX_MARKS) setMarks((ms) => [...ms, { file, line, reason: '' }])
   }
 
-  const removable = (m: WorkMark) => !key && (!m.graded || (m.graded.verdict === 'wrong' && m.graded.issue === undefined))
+  const removable = (m: WorkMark) => !over && (!m.graded || (m.graded.verdict === 'wrong' && m.graded.issue === undefined))
 
   function lineState(file: string) {
     const found = foundIssues(marks.flatMap((m) => (m.graded ? [m.graded] : [])))
@@ -104,6 +115,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
 
   const inputId = (m: ReviewMark) => `${view.id}-${m.file}-${m.line}`
 
+  // 표시 없이 내면 "고칠 것 없음"이다. 표시가 없을 때만 누를 수 있다.
   async function submit() {
     const sent = marksToSend(marks)
     // 버튼은 막아 두지 않는다: 이유가 빈 표시가 있으면 그 옆에 안내를 띄우고 첫 빈 칸으로 옮긴다.
@@ -115,11 +127,15 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
     }
     await grade(
       async () => {
-        const r = await gradeReview(language, { problemId: view.id, marks: sent.map((i) => ({ file: marks[i]!.file, line: marks[i]!.line, reason: marks[i]!.reason })) })
+        const r = await gradeReview(language, {
+          problemId: view.id,
+          marks: sent.map((i) => ({ file: marks[i]!.file, line: marks[i]!.line, reason: marks[i]!.reason })),
+          ...(sent.length === 0 && { nothing: true }),
+        })
         if ('error' in r) return r
         const next = applyGrades(marks, sent, r)
         // 다 잡았으면 바로 답을 연다. 못 받아도 채점은 남기고 "답 보기"로 다시 받는다.
-        const k = solvedIssues(next).size === issueCount ? await revealReview(language, view.id).catch(() => null) : null
+        const k = !r.clean && solvedIssues(next).size === issueCount ? await revealReview(language, view.id).catch(() => null) : null
         return { r, next, key: k && !('error' in k) ? k : null }
       },
       ({ r, next, key }) => {
@@ -131,8 +147,8 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
         if (!r.retry || !firstResult.current) {
           firstResult.current = summarizeMarks(r.marks, issueCount)
           report(firstResult.current, r.retry ? 'step' : undefined)
-        } else if (firstResult.current !== 'correct' && solvedIssues(next).size === issueCount) update({ fixed: true })
-        update({ open: !key })
+        } else if (!r.clean && firstResult.current !== 'correct' && solvedIssues(next).size === issueCount) update({ fixed: true })
+        update({ open: !key && !r.clean, ...(r.clean && { clean: true }) })
       },
     )
   }
@@ -157,7 +173,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
       const graded = marks[markIndex(file, line)]?.graded
       if (!graded) return null
       const v = graded.verdict
-      const word = v === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${v}`)
+      const word = clean ? t('verdict.fine') : v === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${v}`)
       return (
         <span data-verdict={v} className={v === 'correct' ? 'stamp' : VERDICT_COLOR[v]}>
           {word}
@@ -168,11 +184,12 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
 
   function markItem(m: WorkMark, i: number) {
     const id = inputId(m)
-    const empty = showMissing && !key && m.reason.trim().length === 0
+    const empty = showMissing && !over && m.reason.trim().length === 0
     const graded = m.graded
-    const open = !key && canRewrite(m, solved)
+    const open = !over && canRewrite(m, solved)
     // 채점기의 피드백이 정답을 말해서 걸러졌으면 정해 둔 안내를 보여 준다.
-    const feedback = graded?.feedback || (open && graded!.ai ? t(`feedback.${graded!.verdict === 'partial' ? 'partial' : 'wrong'}`) : '')
+    const noted = clean?.some((n) => n.file === m.file && n.lines[0] <= m.line && m.line <= n.lines[1])
+    const feedback = clean ? t(noted ? 'clean.noted' : 'clean.notNoted') : graded?.feedback || (open && graded!.ai ? t(`feedback.${graded!.verdict === 'partial' ? 'partial' : 'wrong'}`) : '')
     // 다시 쓰는 동안 무엇을 고칠지: 줄부터 틀렸는지, 줄은 맞고 지시만 고치면 되는지.
     const hint = open ? (graded!.ai ? 'rightLine' : 'ungraded') : graded && removable(m) ? 'wrongLine' : null
     return (
@@ -195,7 +212,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
           aria-describedby={empty ? `${id}-missing` : hint ? `${id}-hint` : undefined}
           value={m.reason}
           maxLength={MAX_REASON}
-          disabled={key !== null || submitting || (graded !== undefined && !open)}
+          disabled={over || submitting || (graded !== undefined && !open)}
           placeholder={t('instructionPlaceholder')}
           onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
           className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
@@ -229,11 +246,11 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
         <ReviewFile
           key={f.name}
           file={f}
-          empty={key ? null : unlocked ? t('railEmpty') : t('railLocked')}
+          empty={over ? null : unlocked ? t('railEmpty') : t('railLocked')}
           lineState={lineState(f.name)}
           lineNote={lineNote(f.name)}
           // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
-          onLineClick={key || !unlocked ? undefined : (n) => toggle(f.name, n)}
+          onLineClick={over || !unlocked ? undefined : (n) => toggle(f.name, n)}
           items={new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))}
         />
       ))}
@@ -260,6 +277,12 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
           <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
             {submitting ? t('submitting') : t('submit')}
           </button>
+          {/* 고칠 것이 있는 문제에도 똑같이 나온다. 버튼이 답을 알려 주지 않는다 */}
+          {hideCounts && (
+            <button type="button" disabled={!unlocked || marks.length > 0 || submitting} onClick={submit} className="btn">
+              {t('nothing')}
+            </button>
+          )}
           <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
             {t('runTests')}
           </button>
@@ -269,21 +292,33 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
         <div ref={outcomeRef} role="status" className="scroll-mt-6 space-y-4">
+          {clean && (
+            <div data-clean className="space-y-2">
+              <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
+              <p className="text-sm text-graphite">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
+            </div>
+          )}
+          {!over && result.marks.length === 0 && <p>{t('clean.notClean')}</p>}
           {!key && result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
           {key && result.retry && solved.size === issueCount && <p className="text-sm text-graphite">{t('rewrite.solved')}</p>}
-          {!key && (
+          {!over && (
             <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal}>
               <GradeAlerts failed={failed} expiredNext={expiredNext} />
             </RewriteBar>
           )}
+          {clean?.map((n, k) => (
+            <div key={k} className="space-y-3 border-t border-rule pt-4">
+              <p className="font-semibold">
+                {t('clean.why')} <Lines {...n} />
+              </p>
+              <Markdown source={n.explanation} />
+            </div>
+          ))}
           {key?.map((is, k) => (
             <div key={k} className="space-y-3 border-t border-rule pt-4">
               <p className="font-semibold">
-                {is.pitfallName}{' '}
-                <span className="font-mono text-sm font-normal text-graphite">
-                  {is.file}:{is.lines[0] === is.lines[1] ? is.lines[0] : `${is.lines[0]}-${is.lines[1]}`}
-                </span>
+                {is.pitfallName} <Lines {...is} />
               </p>
               {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 견줄 예를 둔다. */}
               <div data-model-instruction className="space-y-2">

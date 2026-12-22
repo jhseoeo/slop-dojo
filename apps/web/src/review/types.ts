@@ -6,19 +6,24 @@ export const MAX_REASON = 200
 
 export type ReviewMark = { file: string; line: number; reason: string }
 export type Verdict = 'correct' | 'partial' | 'wrong' | 'neutral'
-// mode: ai면 AI 판정, lines면 줄 위치만. fallback: lines로 돌아간 이유 (limit = 하루 한도, error = AI 실패).
+// mode: ai면 AI 판정, lines면 줄 위치만, code면 AI를 부르지 않고 정해진 답("고칠 것 없음"을 냈거나 고칠 것 없는 코드).
+// fallback: lines로 돌아간 이유 (limit = 하루 한도, error = AI 실패).
 // neutral: issue가 있으면 이미 잡은 issue를 또 표시한 것, 없으면 정답 키 밖의 타당한 지적(설계 3.7).
 // wrong: issue가 있으면 줄은 맞고 지시가 틀린 것, 없으면 줄부터 틀린 것. 다시 쓸 때 안내가 다르다.
 // 정답 키(ReviewKey)는 여기 싣지 않는다. 다 잡았거나 "답 보기"를 눌렀을 때 revealReview로 따로 받는다.
 export type ReviewGradeResult = {
-  mode: 'ai' | 'lines'
+  mode: 'ai' | 'lines' | 'code'
   fallback?: 'limit' | 'error'
   marks: { verdict: Verdict; issue?: number; feedback?: string }[] // marks[i]는 입력 marks[i]의 판정. feedback은 AI 모드만
   retry: boolean // 첫 답이 이미 있어서 도감과 복습 날짜에 넣지 않은 채점
   settled: boolean // 이 문제의 첫 답이 정해졌다 (이번 답이거나 그 전 답). 채점을 못 했으면 아직 아니다
   // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)
   learned: LearnedEvent[]
+  clean?: CleanNote[] // 고칠 것 없는 코드였다. 고쳐 쓸 것이 없으니 해설을 바로 준다
 }
+
+// 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
+export type CleanNote = { file: string; lines: [number, number]; explanation: string }
 
 // 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예.
 export type ReviewKey = { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string }[]
@@ -26,8 +31,10 @@ export type ReviewKey = { file: string; lines: [number, number]; pitfallId: stri
 export type ReviewSummary = 'correct' | 'partial' | 'wrong'
 
 // 모든 issue를 correct로 잡고 wrong이 없으면 correct, 하나도 못 잡았으면(partial 포함) wrong, 그 밖은 partial.
+// 고칠 것 없는 코드(issueCount 0)에서는 표시가 없어야 correct다. 표시한 지적도 그 자체로는 타당할 수 있어 wrong이 아니라 partial이다(콤보를 끊지 않는다).
 // 서버(시도 기록)와 클라이언트(콤보)가 같이 쓴다.
 export function summarizeMarks(marks: ReviewGradeResult['marks'], issueCount: number): ReviewSummary {
+  if (issueCount === 0) return marks.length === 0 ? 'correct' : 'partial'
   const caught = new Set(marks.filter((m) => m.verdict === 'correct').map((m) => m.issue))
   const touched = new Set(marks.filter((m) => m.verdict === 'correct' || m.verdict === 'partial').map((m) => m.issue))
   const anyWrong = marks.some((m) => m.verdict === 'wrong')

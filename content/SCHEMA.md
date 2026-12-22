@@ -109,12 +109,15 @@ content/go/
 - `summary`: AI 코드가 무엇을 하는지 묻는 객관식.
   `choices`는 `Text` 3..4개, `answer`는 정답 인덱스(0부터), `explanation`은 해설 (`Text`).
   보기는 버튼 안에 그려서 Markdown 중 인라인 코드와 강조만 된다.
-- `issues`: 1개 이상이고 `mismatch`가 최소 1개. 레슨에서는 학습자에게 개수를 알려 주고, 복습에서는 제출한 뒤에 남은 개수만 알려 준다.
+- `issues`: 1개 이상이고 `mismatch`가 최소 1개. 고칠 것이 없는 문제만 `[]`이고 대신 `clean`이 있다. 레슨에서는 학습자에게 개수를 알려 주고, 복습에서는 제출한 뒤에 남은 개수만 알려 준다.
   - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
   - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
     `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
   - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준).
   - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
+- `clean`: 고칠 것이 없는 문제에만 있다(1개 이상, `issues`와 함께 쓰지 않는다). 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄마다
+  `file`, `lines`, `explanation`(왜 그대로 둬도 되는지, `Text`)을 적는다. `pitfalls`는 `[]`이고 `fixed/`는 두지 않는다.
+  복습에만 나오고 도감 횟수와 복습 날짜를 바꾸지 않는다. 레슨은 개수를 보여 주므로 커리큘럼에 넣을 수 없다(`E_REF`).
 
 ### BriefSpec / Condition
 - `request`: 학습자가 AI에게 보낼 요청의 상황 (`Text`).
@@ -129,10 +132,10 @@ content/go/
 
 - `E_SCHEMA`: id 중복(개념·함정·문제·단원, 그리고 커리큘럼 전체에서 회차 id), ID 형식·유형 접두사 불일치, 디렉터리 이름 ≠ ID, 알 수 없는 `status`,
   `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합,
-  review에 issue 없음·`mismatch` 없음, issue `kind` 허용값 아님, `mismatch`에 `hiddenTests` 없음·`practice`에 있음,
+  review에 issue와 `clean`이 둘 다 없음·둘 다 있음, `mismatch` 없음, issue `kind` 허용값 아님, `mismatch`에 `hiddenTests` 없음·`practice`에 있음,
   `summary` 보기가 3..4개 아님·`answer` 범위 밖, brief의 조건이 1..5개 아님·`pitfalls` ≠ 조건 함정 집합,
   `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님.
-- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음,
+- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음, 커리큘럼에 `clean` 리뷰가 있음,
   review issue·brief 조건의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
 
 ## 유형별 검증 규칙 (`prolang validate`)
@@ -178,6 +181,9 @@ content/go/
    - `practice` issue는 숨은 테스트가 없다.
 5. `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `fixed/` + `tests/` + `hidden/`이
    `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
+
+고칠 것이 없는 문제(`clean`)는 `code/`가 `fixed/`를 대신한다. `hidden/`까지 모두 통과해야 하고(실패하면 `E_UNMAPPED_FAILURE`),
+5번 검사도 `code/`로 한다. `clean`의 `file`과 `lines`는 2번처럼 본다.
 
 `tests/`는 학습자의 브라우저에서 돌므로 브라우저 실행기 계약(import 허용 목록, 테스트 계약, 영어 규칙)을 따른다.
 `hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**

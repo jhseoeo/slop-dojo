@@ -9,14 +9,49 @@ import { withGradingBudget } from '../grading/budget.ts'
 import { learnedFrom } from '../mastery/learned.ts'
 import { firstAnswerGiven, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
-import { fallbackMarks, findReview, prepareReview, reviewKey } from './grade.ts'
+import { cleanNotes, fallbackMarks, findReview, prepareReview, reviewKey, type PreparedReview } from './grade.ts'
 import { issueResults, summarizeMarks, type ReviewGradeResult, type ReviewKey } from './types.ts'
 
 export type ReviewDeps = { language: LanguageId; content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
 
+type Graded = Pick<ReviewGradeResult, 'mode' | 'fallback' | 'marks'>
+
 export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input: unknown, locale: Locale): Promise<ReviewGradeResult> {
-  const { language, content, db, grader, limit, now } = deps
-  const { problem, marks, lineMarks } = prepareReview(content, input)
+  const { language, content, db, now } = deps
+  const prepared = prepareReview(content, input)
+  const { problem, marks } = prepared
+  const issueCount = problem.review.issues.length
+  const clean = cleanNotes(problem, locale)
+  // "고칠 것 없음"과 고칠 것 없는 코드는 답이 정해져 있어 AI도 하루 한도도 쓰지 않는다.
+  // 고칠 것 없는 코드에 남긴 표시는 틀렸다고 하지 않는다: 이 요청에는 필요 없을 뿐 그 자체로는 맞는 말일 수 있다.
+  const graded: Graded =
+    clean || marks.length === 0 ? { mode: 'code', marks: marks.map(() => ({ verdict: 'neutral' })) } : await judge(deps, userId, prepared, locale)
+
+  const detail = {
+    mode: graded.mode,
+    fallback: graded.fallback ?? null,
+    marks: marks.map((m, i) => ({ ...m, verdict: graded.marks[i]!.verdict, issue: graded.marks[i]!.issue ?? null })),
+  }
+  const retry = await firstAnswerGiven(db, userId, language, problem.id, now())
+  // 줄 위치로 돌아간 채점도 판정은 판정이라 숙련도에 반영한다.
+  const events = await recordAndLearn(
+    db,
+    userId,
+    language,
+    problem,
+    {
+      result: summarizeMarks(graded.marks, issueCount),
+      keyResults: issueResults(graded.marks, issueCount),
+      detail,
+      retry,
+    },
+    now(),
+  )
+  return { ...graded, retry, settled: retry || isFirstAnswer(detail), learned: learnedFrom(events, content, locale), ...(clean && { clean }) }
+}
+
+async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMarks }: PreparedReview, locale: Locale): Promise<Graded> {
+  const { content, db, grader, limit, now } = deps
   const issues = reviewKey(content, problem, locale)
 
   // 모든 표시를 AI가 본다. 정답 키 안의 표시는 줄 위치로 정한 issue를 target으로(같은 issue를 또 표시한 것도),
@@ -38,32 +73,9 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
       locale,
     }),
   )
-  const graded =
-    'graded' in outcome
-      ? { mode: 'ai' as const, marks: mergeVerdicts(toJudge, outcome.graded) }
-      : { mode: 'lines' as const, fallback: outcome.fallback, marks: fallbackMarks(lineMarks) }
-
-  const detail = {
-    mode: graded.mode,
-    fallback: graded.fallback ?? null,
-    marks: marks.map((m, i) => ({ ...m, verdict: graded.marks[i]!.verdict, issue: graded.marks[i]!.issue ?? null })),
-  }
-  const retry = await firstAnswerGiven(db, userId, language, problem.id, now())
-  // 줄 위치로 돌아간 채점도 판정은 판정이라 숙련도에 반영한다.
-  const events = await recordAndLearn(
-    db,
-    userId,
-    language,
-    problem,
-    {
-      result: summarizeMarks(graded.marks, issues.length),
-      keyResults: issueResults(graded.marks, issues.length),
-      detail,
-      retry,
-    },
-    now(),
-  )
-  return { ...graded, retry, settled: retry || isFirstAnswer(detail), learned: learnedFrom(events, content, locale) }
+  return 'graded' in outcome
+    ? { mode: 'ai', marks: mergeVerdicts(toJudge, outcome.graded) }
+    : { mode: 'lines', fallback: outcome.fallback, marks: fallbackMarks(lineMarks) }
 }
 
 // 정답 키. 한 번이라도 답을 낸 문제만 준다.

@@ -1,5 +1,6 @@
 // 간격 반복 스케줄러 (설계 3.3, 3.6). 회차 평가 뒤에 복습할 때가 된 개념·함정의 문제만 덧붙인다 (처음 보는 항목은 소개하지 않는다). 순수 함수라 같은 입력이면 같은 문제를 고른다.
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
+import { isClean } from '../content/clean.ts'
 import type { Round } from '../content/schema.ts'
 import type { LanguageId } from '../languages.ts'
 import { roundPath } from '../paths.ts'
@@ -12,9 +13,10 @@ type PickInput = { content: ContentBundle; skills: SkillState[]; lastAttempt: Ma
 const hasTag = (p: BundledProblem, s: SkillState) => (s.kind === 'concept' ? p.concepts : p.pitfalls).includes(s.tagId)
 
 // 복습으로 낼 수 있는 문제: quiz·review·brief만 (write는 오래 걸린다), 선행 개념을 다 배운 것.
+// 고칠 것 없는 리뷰는 태그를 복습하는 문제가 아니라서 pickClean이 따로 고른다.
 const usableProblems = (content: ContentBundle, learned: Set<string>) =>
   Object.values(content.problems).filter(
-    (p) => (p.type === 'quiz' || p.type === 'review' || p.type === 'brief') && p.prereqs.every((c) => learned.has(c)),
+    (p) => (p.type === 'quiz' || p.type === 'review' || p.type === 'brief') && !isClean(p) && p.prereqs.every((c) => learned.has(c)),
   )
 
 // 회차 평가 뒤에 덧붙일 복습. 회차에 이미 있는 문제는 뺀다.
@@ -24,7 +26,29 @@ export function pickExtras(input: PickInput & { round: Round }): string[] {
 
 // 복습만 풀 때의 문제 (트랙 화면의 오늘 복습).
 export function pickReview(input: PickInput): string[] {
-  return pickDue(input, new Set(), MASTERY.maxReview)
+  const clean = pickClean(input)
+  const picked = pickDue(input, new Set(), MASTERY.maxReview - (clean ? 1 : 0))
+  if (!clean || picked.length === 0) return picked
+  // 자리로 짐작하지 못하게 문제마다 다른 곳에 끼운다.
+  const at = [...clean].reduce((n, c) => n + c.charCodeAt(0), 0) % (picked.length + 1)
+  return [...picked.slice(0, at), clean, ...picked.slice(at)]
+}
+
+const DAY = 86_400_000
+
+// 이번 복습에 끼울 고칠 것 없는 문제. 도감과 복습 날짜에 들어가지 않아 시도한 때만 보고 정한다.
+// 레슨 밖의 복습을 풀어 본 다음 날부터, 하나를 푼 뒤에는 간격을 두고, 안 푼 것부터 낸다.
+function pickClean({ content, lastAttempt, learned, now }: PickInput): string | null {
+  const daysSince = (id: string) => (lastAttempt.has(id) ? (now.getTime() - lastAttempt.get(id)!.getTime()) / DAY : Infinity)
+  const all = Object.values(content.problems).filter(isClean)
+  if (all.some((p) => daysSince(p.id) < MASTERY.cleanGapDays)) return null
+  const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap(roundProblemIds)))
+  const reviewed = Object.values(content.problems).some(
+    (p) => p.type === 'review' && !isClean(p) && !inLessons.has(p.id) && lastAttempt.has(p.id) && daysSince(p.id) * 24 >= MASTERY.minGapHours,
+  )
+  if (!reviewed) return null
+  const ready = all.filter((p) => p.prereqs.every((c) => learned.has(c)) && daysSince(p.id) >= MASTERY.cleanRepeatDays)
+  return ready.sort((a, b) => daysSince(b.id) - daysSince(a.id) || a.id.localeCompare(b.id))[0]?.id ?? null
 }
 
 function pickDue({ content, skills, lastAttempt, learned, now }: PickInput, taken: Set<string>, max: number): string[] {
