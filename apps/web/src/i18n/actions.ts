@@ -1,9 +1,9 @@
 'use server'
 
 import { cookies } from 'next/headers'
-import { isLocale, LOCALE_COOKIE } from './locale'
+import { isOpenLocale, LOCALE_COOKIE } from './locale'
 
 export async function setLocale(locale: string): Promise<void> {
-  if (!isLocale(locale)) return
+  if (!isOpenLocale(locale)) return
   ;(await cookies()).set(LOCALE_COOKIE, locale, { maxAge: 60 * 60 * 24 * 365, path: '/', sameSite: 'lax' })
 }

@@ -4,16 +4,18 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 import { setLocale } from '@/i18n/actions'
-import { LOCALES } from '@/i18n/locale'
+import { OPEN_LOCALES } from '@/i18n/locale'
 
+// 연 언어가 하나면 고를 것이 없어서 그리지 않는다 (OPEN_LOCALES).
 export function LocaleSwitcher() {
   const t = useTranslations('common')
   const current = useLocale()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
+  if (OPEN_LOCALES.length < 2) return null
   return (
     <div role="group" aria-label={t('localeSwitcher')} className="flex gap-0.5">
-      {LOCALES.map((l) => (
+      {OPEN_LOCALES.map((l) => (
         <button
           key={l}
           type="button"
