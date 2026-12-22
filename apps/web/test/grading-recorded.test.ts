@@ -1,17 +1,25 @@
 // 저장한 실제 Haiku 응답(fixtures/grading-recorded.json)을 사이트의 채점 흐름에 다시 넣는다. 모델은 부르지 않는다.
-// round 1은 지시문을 고치기 전, 2는 고치는 중, 3과 4가 지금 지시문이다. 지시문을 바꾸면 이 응답은 옛것이 되니 grading.live.test.ts로 다시 받는다.
+// round 1~5는 옛 지시문이라 형식만 보고, 6이 지금 지시문이라 판정까지 본다. 지시문을 바꾸면 이 응답은 옛것이 되니 grading.live.test.ts로 다시 받는다.
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { validateBriefVerdicts, type BriefConditionVerdict } from '@/brief/ai'
-import { withoutAnswer } from '@/grading/common'
-import { validateAiVerdicts, type AiMarkVerdict } from '@/review/ai'
+import { withoutAnswer, withoutAnswerSentences } from '@/grading/common'
+import { validateAiVerdicts, type RawMarkVerdict } from '@/review/ai'
 import { caseRunner, gradingCases, wanted } from './helpers/grading-cases.ts'
 
-type Run = { round: number; name: string; output: (AiMarkVerdict | BriefConditionVerdict)[] }
+type Run = { round: number; name: string; output: (RawMarkVerdict | BriefConditionVerdict)[] }
 const { runs } = JSON.parse(readFileSync('test/fixtures/grading-recorded.json', 'utf8')) as { runs: Run[] }
 
-// 지금 지시문이 맞는 답을 "거의"로 깎는 것으로 알려진 사례. 고치면 여기서 뺀다.
-const KNOWN_MISSES = ['새 답: 설정 합치기 #1', '새 답: 할인 쿠폰 #1', '새 답: 조건 쓰기 #0']
+const CURRENT = 6
+// 지금 지시문이 기대와 다르게 판정하는 것으로 알려진 답. 틀린 답을 correct로 준 것은 없다. 고치면 여기서 뺀다.
+const KNOWN_MISSES = [
+  '주문 조회 틀림 #0', // wrong인데 partial
+  '식당 예약 막연과 엉뚱한 줄 #1', // wrong인데 neutral
+  '새 답: 달리기 #0', // wrong인데 partial
+  '새 답: 달리기 #4', // correct인데 partial
+]
+// 호출 한도(80번) 때문에 지금 지시문으로 돌리지 못한 사례
+const NOT_RUN = ['설정 합치기 막연', '할인 쿠폰 막연', '할인 쿠폰 맞음', '가격 알림 막연', '프로필 수정 맞음', '조 나누기 막연', '다시 확인: 관측소 기온', '다시 확인: 할인 쿠폰']
 
 test('recorded Haiku answers still parse, and the current prompt agrees with the expected verdicts', async () => {
   const run = await caseRunner()
@@ -19,13 +27,27 @@ test('recorded Haiku answers still parse, and the current prompt agrees with the
   for (const r of runs) {
     const c = gradingCases.find((x) => x.name === r.name)!
     const out = await run(c, {
-      review: async (req) => validateAiVerdicts(req, r.output as AiMarkVerdict[]),
+      review: async (req) => validateAiVerdicts(req, r.output as RawMarkVerdict[]),
       brief: async (req) => validateBriefVerdicts(req, r.output as BriefConditionVerdict[]),
     })
     expect(out.fallback, r.name).toBeNull()
-    if (r.round >= 3) wanted(c).forEach((w, k) => out.got[k]!.verdict !== w && misses.push(`${r.name} #${k}`))
+    if (r.round === CURRENT) wanted(c).forEach((w, k) => out.got[k]!.verdict !== w && misses.push(`${r.name} #${k}`))
   }
+  const ran = new Set(runs.filter((r) => r.round === CURRENT).map((r) => r.name))
+  expect(gradingCases.map((c) => c.name).filter((n) => !ran.has(n)).sort()).toEqual([...NOT_RUN].sort())
   expect(misses.sort()).toEqual([...KNOWN_MISSES].sort())
+})
+
+// 돈 드는 실행을 시작하기 전에 걸러야 할 것: 같은 줄을 두 번 표시한 사례처럼 사이트가 받지 않는 입력
+test('every grading case is input the site accepts', async () => {
+  const run = await caseRunner()
+  for (const c of gradingCases) {
+    const out = await run(c, {
+      review: async (req) => req.marks.map((m) => ({ id: m.id, verdict: m.target === null ? 'neutral' : 'correct', feedback: '' })),
+      brief: async (req) => req.conditions.map((_, k) => ({ condition: k, verdict: 'covered', line: 1, feedback: '' })),
+    })
+    expect(out.got, c.name).toHaveLength(wanted(c).length)
+  }
 })
 
 // 모두 실제 Haiku가 쓴 피드백이다.
@@ -44,4 +66,12 @@ test('feedback in the learner’s own terms is kept', () => {
   expect(withoutAnswer('정렬을 빼도 결과는 같아요.', '정렬을 빼 줘', [])).not.toBe('')
   // 정답 키의 백틱 안 코드
   expect(withoutAnswer('You could try errors.As here.', 'the wait is wrong', ['Use `errors.As`.'])).toBe('')
+})
+
+test('for a wrong answer only the sentence that tells is dropped', () => {
+  const said = 'guest 선언을 함수 맨 위로 옮겨 줘'
+  const tells = 'guest를 함수 맨 위로 옮겨도 map의 모든 이름이 같은 손님을 가리키는 문제는 그대로예요.'
+  const result = '명단을 찾으면 여전히 마지막 손님만 나와요.'
+  expect(withoutAnswerSentences(`${tells} ${result}`, said, [])).toBe(result)
+  expect(withoutAnswerSentences(tells, said, [])).toBe('')
 })

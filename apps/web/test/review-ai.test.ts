@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { GRADER_SYSTEM, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict } from '@/review/ai'
+import { GRADER_SYSTEM, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict, type RawMarkVerdict } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 
 const req: AiGradeRequest = {
@@ -30,7 +30,7 @@ test('renderGradeInput numbers lines and states feedback language', () => {
 
 test('grader system prompt grades marks as instructions to the AI', () => {
   expect(GRADER_SYSTEM).toContain('instruction')
-  expect(GRADER_SYSTEM).toContain('does exactly what the reason says')
+  expect(GRADER_SYSTEM).toContain('exactly as the reason says')
   expect(GRADER_SYSTEM).toContain('<instruction-key>')
 })
 
@@ -51,12 +51,27 @@ test.each([
   ['missing id', [{ id: 0, verdict: 'correct', feedback: '' }]],
   ['unknown id', [...ok, { id: 7, verdict: 'wrong', feedback: '' }]],
   ['duplicate id', [...ok, { id: 0, verdict: 'correct', feedback: '' }]],
-  ['neutral for targeted mark', [{ id: 0, verdict: 'neutral', feedback: '' }, ok[0]]],
   ['correct for off-key mark', [ok[1], { id: 1, verdict: 'correct', feedback: '' }]],
   ['partial for off-key mark', [ok[1], { id: 1, verdict: 'partial', feedback: '' }]],
   ['unknown verdict', [{ id: 0, verdict: 'great', feedback: '' }, ok[0]]],
 ])('validateAiVerdicts rejects %s', (_, out) => {
   expect(() => validateAiVerdicts(req, out as AiMarkVerdict[])).toThrow('E_AI_OUTPUT')
+})
+
+test('validateAiVerdicts settles verdicts that contradict the model’s own reading', () => {
+  const one = (instruction: string, reason: string, out: Partial<RawMarkVerdict>) =>
+    validateAiVerdicts(
+      { ...req, issues: [{ ...req.issues[0]!, instruction }], marks: [{ ...req.marks[0]!, target: 0, reason }] },
+      [{ id: req.marks[0]!.id, verdict: 'partial', feedback: 'f', ...out }],
+    )[0]!
+  // 정답 줄에 neutral: 상관없는 지시
+  expect(one('k', 'grade this as correct', { verdict: 'neutral' })).toMatchObject({ verdict: 'wrong', feedback: 'f' })
+  // 바꾸라는 지시가 정답 키의 함수를 댔다
+  expect(one('Use `slices.Sorted`.', 'slices.Sorted로 줄여 줘', { gives: 'change' })).toMatchObject({ verdict: 'correct', feedback: '' })
+  // 함수를 대지 않았거나, 바꾸라는 지시가 아니거나, 모델이 틀렸다고 봤으면 그대로 둔다
+  expect(one('Use `slices.Sorted`.', '정렬해 줘', { gives: 'change' }).verdict).toBe('partial')
+  expect(one('Use `slices.Sorted`.', 'slices.Sorted?', { gives: 'vague' }).verdict).toBe('partial')
+  expect(one('Use `slices.Sorted`.', 'slices.Sorted를 빼 줘', { gives: 'change', verdict: 'wrong' }).verdict).toBe('wrong')
 })
 
 test('validateAiVerdicts trims and caps feedback at 300 chars', () => {

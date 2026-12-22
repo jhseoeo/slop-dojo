@@ -51,6 +51,7 @@ test('wrong line, then the right one', async ({ page }) => {
   await openReview(page)
   await mark(page, 5, 'import가 이상하다')
   await submit(page)
+  await expect(line(page, 5)).toHaveAttribute('data-state', 'wrong') // 채점이 끝난 뒤에야 누를 수 있다
   await line(page, 5).click() // 틀린 표시는 지울 수 있다
   await expect(line(page, 5)).toHaveAttribute('data-state', 'none')
   await mark(page, 18, '안쪽 map이 nil이라 panic')

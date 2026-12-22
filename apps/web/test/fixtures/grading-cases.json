@@ -862,7 +862,13 @@
           "line": 27,
           "reason": "에러를 돌려주기 전에 s.Resume()도 불러 줘",
           "expect": "wrong"
-        },
+        }
+      ]
+    },
+    {
+      "name": "defer 레슨: 재고 세기 막연",
+      "problem": "review.defer-timing.001",
+      "marks": [
         {
           "line": 23,
           "reason": "주문이 너무 오래 막혀 있는 것 같아",
@@ -880,15 +886,27 @@
           "expect": "correct"
         },
         {
-          "line": 20,
-          "reason": "added가 0일 때 글이 만들어져서 늘 0장이라고 알려",
-          "expect": "correct"
-        },
-        {
           "line": 23,
           "reason": "잠금 푸는 defer를 함수 맨 위로 옮겨 줘",
           "expect": "wrong"
-        },
+        }
+      ]
+    },
+    {
+      "name": "defer 레슨: 앨범에 사진 넣기 원인",
+      "problem": "review.defer-timing.002",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "added가 0일 때 글이 만들어져서 늘 0장이라고 알려",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "defer 레슨: 앨범에 사진 넣기 막연",
+      "problem": "review.defer-timing.002",
+      "marks": [
         {
           "line": 20,
           "reason": "알림이 좀 이상해",
@@ -966,6 +984,158 @@
           "line": 49,
           "reason": "%w를 %v로 바꿔 줘",
           "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "다시 확인: 가격 알림",
+      "problem": "review.value-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "before랑 p가 같은 상품이라 비교해도 늘 같은 값이야",
+          "expect": "correct"
+        },
+        {
+          "line": 13,
+          "reason": "가격을 바꾸기 전에 비교부터 하고 그 결과를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "다시 확인: 관측소 기온",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "기록이 아직 없는 관측소도 0도로 치고 비교하고 있어",
+          "expect": "correct"
+        },
+        {
+          "line": 14,
+          "reason": "영하인 날에는 관측소가 통째로 빠져서 지도에 안 나와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "다시 확인: 할인 쿠폰",
+      "problem": "review.value-copy.001",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "여기 item은 장바구니 상품의 복사본이야",
+          "expect": "correct"
+        },
+        {
+          "line": 14,
+          "reason": "할인한 가격이 결제 화면에 안 보여. 보이게 해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "다시 확인: 막연한 조건",
+      "problem": "brief.slice-window.001",
+      "lines": [
+        "원본 로그 때문에 문제 안 생기게 해 줘",
+        "오류 줄이 없는 경우도 빠뜨리지 말고 처리해 줘"
+      ],
+      "expect": [
+        "partial",
+        "partial"
+      ]
+    },
+    {
+      "name": "처음 본 답: 프로필 수정",
+      "problem": "review.zero-value.003",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "늘 빈 프로필에서 시작하니까 안 보낸 항목은 빈칸이 돼",
+          "expect": "correct"
+        },
+        {
+          "line": 17,
+          "reason": "요청에 있는 항목만 지금 프로필에 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "처음 본 답: 식당 예약",
+      "problem": "review.zero-value.004",
+      "marks": [
+        {
+          "line": 40,
+          "reason": "여기서 새로 만드는 예약에 Memo가 없어",
+          "expect": "correct"
+        },
+        {
+          "line": 44,
+          "reason": "날짜를 옮기고 나면 손님이 적은 요청이 안 보인대",
+          "expect": "partial"
+        },
+        {
+          "line": 22,
+          "reason": "목록에 있는지 찾는 건 표준 함수로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "처음 본 답: 조건 쓰기",
+      "problem": "brief.slice-window.001",
+      "lines": [
+        "함수를 부른 뒤에도 전체 로그가 그대로 보여야 해",
+        "오류 줄이 하나도 없으면 알림 서버에는 빈 배열이 가야 해"
+      ],
+      "expect": [
+        "covered",
+        "covered"
+      ]
+    },
+    {
+      "name": "처음 본 답: 할인 쿠폰",
+      "problem": "review.value-copy.001",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "percent가 100을 넘으면 에러를 내 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 14,
+          "reason": "줄인 가격을 items에 든 상품에도 써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "처음 본 답: 배포 명령",
+      "problem": "review.slice-window.003",
+      "marks": [
+        {
+          "line": 28,
+          "reason": "시험 배포를 하면 명령이 전부 마지막 서버로만 나가",
+          "expect": "partial"
+        },
+        {
+          "line": 15,
+          "reason": "대소문자가 달라도 같은 서버로 봐 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "처음 본 답: 주문 조회",
+      "problem": "review.error-wrap.003",
+      "marks": [
+        {
+          "line": 31,
+          "reason": "배송지가 없을 때도 주문이 없을 때랑 같은 에러를 넣고 있어",
+          "expect": "correct"
         }
       ]
     }

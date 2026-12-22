@@ -32,8 +32,9 @@ test('after solving, the next review time is shown and there is nothing to open 
   await expect(async () => {
     await page.goto('/learn/go')
     await expect(page.locator('[data-next-review]')).toHaveText(/^지금 할 복습은 없어요\. 다음 복습은 \d+월 \d+일 \(.\) 오[전후] \d+:\d\d에 열려요\.$/, { timeout: 1000 })
+    // 레슨 완료는 따로 저장된다. 늦게 저장되면 다시 열어야 레슨 링크가 사라진다.
+    await expect(todo(page).getByRole('link')).toHaveCount(0, { timeout: 1000 })
   }).toPass()
-  await expect(todo(page).getByRole('link')).toHaveCount(0)
   // 할 복습이 없으면 주소로 바로 와도 트랙 화면으로 돌아간다.
   await page.goto('/learn/go/today')
   await expect(page).toHaveURL(/\/learn\/go$/)

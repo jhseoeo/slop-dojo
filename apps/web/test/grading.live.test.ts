@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { anthropicBriefGrader } from '@/brief/anthropic'
 import { anthropicGrader } from '@/review/anthropic'
-import { caseRunner, gradingCases, wanted } from './helpers/grading-cases.ts'
+import { caseRunner, gradingCases, wanted, type GradingResult } from './helpers/grading-cases.ts'
 import { caseName, installCallCap } from './helpers/live-calls.ts'
 
 describe.skipIf(process.env.PROLANG_LIVE !== '1')('grading cases (live)', () => {
@@ -23,7 +23,10 @@ describe.skipIf(process.env.PROLANG_LIVE !== '1')('grading cases (live)', () => 
     const worker = async () => {
       for (let c = queue.shift(); c; c = queue.shift()) {
         const { name } = c
-        const r = await caseName.run(name, () => run(c!, { review: anthropicGrader, brief: anthropicBriefGrader }))
+        // 한 사례가 던져도 나머지는 돈다. 여기서 멈추면 이미 보낸 호출의 응답까지 잃는다.
+        const r = await caseName
+          .run(name, () => run(c!, { review: anthropicGrader, brief: anthropicBriefGrader }))
+          .catch((e: unknown): GradingResult => ({ name, fallback: String(e), got: [] }))
         appendFileSync(join(dir, 'results.jsonl'), JSON.stringify(r) + '\n')
         wanted(c).forEach((want, k) => {
           answers++
