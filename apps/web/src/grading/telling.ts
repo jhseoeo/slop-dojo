@@ -36,6 +36,7 @@ const SAME_IDEA: [word: RegExp, said: RegExp][] = [
   [/^list(?:로|에) /, /\blist\(/],
   [/^(?:함수 (?:안|밖|바깥)|안에서)/, /함수|안에서|안으로|밖으로/],
   [/^(?:기본값|default)/i, /기본값|default|\w: [\w |]+ = \S/i],
+  [/^(?:비교|내용|is|[=!]=|compar|equal)/i, /비교|견주|견줘|내용|[=!]=|\bis\b/i],
   [/^generators?$/i, /generator|\(\S+ for \w+ in /i],
 ]
 

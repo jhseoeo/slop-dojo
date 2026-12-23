@@ -13,6 +13,10 @@ const HELPER = '`helper`에는 `??`를 쓰지 말고 `change.helper`가 `undefin
 const HELPER_REQ = '돌보는 사람이 못 오게 되면 `helper`가 `null`로 와. 그러면 담당을 비워 줘.'
 const FEED = '`at`의 기본값은 `None`으로 두고, 안 넘겼으면 `feed` 안에서 `time.time()`을 불러 줘. 지금은 앱을 켠 시각이 계속 적혀.'
 const FEED_REQ = '먹인 양(`ml`)만 누르면 지금 먹인 것으로 `log`에 적어. 깜빡하고 늦게 적을 때는 먹인 시각(`at`)도 함께 넘길게. 앱은 거실 태블릿에 며칠씩 켜 둬.'
+const TRAIN = '`remove`를 쓰지 말고 `car is not broken`인 칸만 `train`에 남겨 줘. 지금은 짐과 무게가 같은 앞의 칸이 빠져.'
+const TRAIN_REQ = '`train`에서 그 칸을 빼면 기관사가 목록을 보고 그대로 칸을 이어.'
+const SIGNAL = '이미 받은 신호인지는 `beacon`끼리만 견줘 줘. 지금은 배터리가 달라지면 같은 신호기인데도 또 들어가.'
+const SIGNAL_REQ = '신호에는 신호기 번호(`beacon`)와 남은 배터리(`battery`, %)가 들어 있어.'
 const STATION = '오늘 날짜는 `late_checks` 안에서 부를 때마다 구해 줘. 지금은 프로그램을 켠 날이 `TODAY`에 남아서 그 뒤로 밀린 점검이 안 나와.'
 const STATION_REQ = '그날이 지난 장비의 이름을 모아 줘. 이 프로그램은 정거장 컴퓨터에 몇 달씩 켜 두고, 승무원이 아침마다 `late_checks`를 불러서 밀린 점검부터 해.'
 const CARGO = '`weights`를 `list(map(int, lines))`로 담아 두고 써 줘. 지금은 `sum`이 다 꺼내 가서 한도를 넘어도 빈 list가 나와.'
@@ -35,6 +39,7 @@ test.each<Case>([
   ['python', CARGO, CARGO_REQ, 'map 말고 (int(line) for line in lines)로 바꿔 줘', '괄호로 만든 generator로 바꿔도 한도를 넘는 짐이 있으면 여전히 빈 list가 나와요.'],
   ['python', KIOSK, KIOSK_REQ, 'list(tickets(movie, seats, printer))로 담아 줘', 'list로 담으면 판매가 끝난 영화에서 돈은 먼저 안 나가지만, 표가 한꺼번에 찍혀서 나와요.'],
   ['python', FEED, FEED_REQ, '지금 시각을 돌려주는 now() 함수를 만들어서 at: float = now()로 바꿔 줘', 'now()를 기본값으로 넣어도 at을 안 넘기면 여전히 앱을 켠 시각이 적혀요.'],
+  ['python', TRAIN, TRAIN_REQ, 'car.cargo == broken.cargo인 칸을 빼 줘', '짐을 비교해서 빼도 여전히 멀쩡한 칸이 함께 사라져요.'],
 ])('a result is kept: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe(feedback)
   // 요청을 모르면 봐주지 않는다. 조건 쓰기가 그렇다.
@@ -58,6 +63,10 @@ test.each<Case>([
   // 언제 정해지는 값인지: 켠 시각이 적힌다는 것은 결과이고, 한 번 정해진다는 것은 원인이다
   ['python', STATION, STATION_REQ, 'get_today() 함수를 만들고 TODAY = get_today()로 바꿔 줘', '함수로 빼도 TODAY에 한 번 담기면 며칠 뒤에 열었을 때 밀린 점검이 목록에 여전히 안 나와요.'],
   ['python', FEED, FEED_REQ, '먹인 시각이 이상해', '기본값이 켤 때 정해져서 방금 먹인 것도 몇 시간 전으로 나와요.'],
+  // 무엇으로 견주는지: 엉뚱한 칸이 빠진다는 것은 결과이고, 앞의 것을 찾거나 같은 것으로 본다는 것은 원인이다
+  ['python', TRAIN, TRAIN_REQ, '칸을 뺀 다음에 정렬해 줘', '앞에서부터 찾은 칸이 빠져서 고장 난 칸은 그대로 남아요.'],
+  ['python', SIGNAL, SIGNAL_REQ, '배터리가 적은 순서로 넣어 줘', '배터리가 달라지면 다른 신호로 봐서 같은 신호기가 여전히 또 들어가요.'],
+  ['python', SIGNAL, SIGNAL_REQ, 'set에 담아 줘', '번호끼리 견주지 않으면 같은 신호기가 목록에 여전히 또 들어가요.'],
 ])('a text that tells is dropped even in the words of the request: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswer(feedback, learner, [key], language, request)).toBe('')
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe('')
