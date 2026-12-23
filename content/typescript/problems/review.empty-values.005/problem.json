@@ -1,0 +1,61 @@
+{
+  "id": "review.empty-values.005",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "empty-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "types",
+    "empty-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `map`은 배열의 하나하나를 다른 값으로 바꾼다. `=>` 뒤에 중괄호가 오면 그 안을 차례로 실행하고 `return` 뒤의 값을 돌려준다.\n- `` `${station.name}: ${bikes}` ``은 두 값을 넣어 만든 문자열이다."
+  },
+  "review": {
+    "request": {
+      "ko": "공용 자전거 앱에 보여 줄 대여소 목록을 만들어 줘. 대여소마다 `Park: 7`처럼 이름과 남은 자전거 수를 한 줄로 적어. `body`는 우리 서버가 검사해서 보내는 JSON이야. 센서가 고장 났으면 `bikes`가 `null`이고, 센서가 없는 대여소에는 `bikes`가 없어. 둘 다 몇 대인지 모르니까 수 대신 `unknown`이라고 적어. 자전거가 다 나갔으면 `0`이라고 적어."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "대여소마다 이름과 자전거 수를 한 줄로 적고, 수를 모르면 `unknown`을 적는다."
+        },
+        {
+          "ko": "자전거가 남아 있는 대여소만 골라 이름과 수를 한 줄로 적는다."
+        },
+        {
+          "ko": "자전거가 많은 대여소부터 이름과 수를 한 줄로 적는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`map`이 대여소마다 한 줄을 만든다. 대여소를 빼거나 순서를 바꾸지는 않는다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "explanation": {
+          "ko": "`as Station[]`은 값을 확인하지 않는다. 여기서는 우리 서버가 검사해서 보내는 JSON이고 `bikes`가 비는 두 경우도 요청에 적혀 있다. 타입이 실제로 오는 모양과 맞는다."
+        }
+      },
+      {
+        "file": "main.ts",
+        "lines": [
+          9,
+          9
+        ],
+        "explanation": {
+          "ko": "`??`는 `null`과 `undefined`를 가르지 않는다. 이 요청에서는 둘 다 `unknown`이니 그대로 맞는다. 0은 빈 값이 아니라서 `0`으로 나온다. `||`였다면 자전거가 다 나간 대여소도 `unknown`이 된다."
+        }
+      }
+    ]
+  }
+}

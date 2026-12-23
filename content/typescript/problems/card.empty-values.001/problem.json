@@ -1,0 +1,16 @@
+{
+  "id": "card.empty-values.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "empty-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`waited`는 식당 손님이 기다린 시간(분)이다. 3번 줄의 `?`는 이 필드가 없거나 `undefined`여도 된다는 뜻이고, `number | null`은 숫자이거나 `null`이라는 뜻이다.\n\nTypeScript에는 빈 값이 둘 있다. `null`은 비었다고 적어 넣은 값이다. `undefined`는 없는 필드를 읽으면 나온다. `mina`에는 `waited`가 없지만 11번 줄에서 읽어도 에러가 나지 않고 `undefined`가 나온다. 7번 줄처럼 `undefined`를 직접 적어 넣을 수도 있다. `===`는 두 값이 같은지 본다. `null`이 든 `sora`는 12번 줄에서 `false`다.\n\n`\"waited\" in mina`는 `mina`에 `waited`라는 필드가 있는지 본다. `mina`는 `false`고, `undefined`를 적어 넣은 `joon`은 `true`다. `waited`를 읽으면 둘 다 `undefined`지만 `joon`에는 필드가 있다.\n\nJSON에는 `undefined`가 없다. `JSON.stringify`는 값이 `undefined`인 필드를 빼서 16번 줄에는 이름만 나온다. `null`은 17번 줄처럼 그대로 나간다.\n\n`a ?? b`는 `a`가 `undefined`나 `null`이면 `b`를 쓰고, 아니면 `a`를 쓴다. 19번 줄과 20번 줄이 모두 `unknown`이라 `mina`와 `sora`의 차이가 사라진다. 21번 줄의 0은 빈 값이 아니라서 그대로 나온다. `a || b`는 `a`가 조건 자리에서 거짓이 되는 값이면 `b`를 쓴다. `undefined`와 `null`뿐 아니라 0과 빈 문자열도 거짓이라 `hana.waited || \"unknown\"`은 `unknown`이 된다."
+  },
+  "card": {
+    "expectedOutput": "true\nfalse\nfalse\ntrue\n{\"name\":\"joon\"}\n{\"name\":\"sora\",\"waited\":null}\nunknown\nunknown\n0\n"
+  }
+}

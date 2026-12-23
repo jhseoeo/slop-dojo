@@ -1,0 +1,25 @@
+{
+  "id": "quiz.empty-values.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "empty-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "캠핑 장비를 빌려주는 가게의 대여 기록이다. `returnedAt`은 돌려받은 시각이고, 아직 돌려받지 않았으면 `null`이다."
+  },
+  "quiz": {
+    "choices": [
+      "not yet\n{\"item\":\"tent\"}",
+      "not yet\n{\"item\":\"tent\",\"returnedAt\":null}",
+      "null\n{\"item\":\"tent\",\"returnedAt\":null}",
+      "not yet\n{\"item\":\"tent\",\"returnedAt\":null,\"memo\":null}"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "`returnedAt`이 `null`이라 `??`의 오른쪽 값인 `not yet`이 나온다. `??`는 찍을 값만 고르고 `tent`는 바꾸지 않는다.\n\n`JSON.stringify`는 `null`인 `returnedAt`을 남기고 `undefined`인 `memo`를 뺀다."
+    }
+  }
+}

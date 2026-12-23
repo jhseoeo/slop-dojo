@@ -4,5 +4,11 @@
     "name": {
       "ko": "타입과 실제 값"
     }
+  },
+  {
+    "id": "empty-values",
+    "name": {
+      "ko": "undefined와 null"
+    }
   }
 ]

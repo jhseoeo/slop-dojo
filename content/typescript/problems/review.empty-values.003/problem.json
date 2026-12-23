@@ -1,0 +1,66 @@
+{
+  "id": "review.empty-values.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "empty-values"
+  ],
+  "pitfalls": [
+    "empty-values"
+  ],
+  "prereqs": [
+    "types",
+    "empty-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Checkup[]`은 `Checkup`이 여러 개 든 배열이다. `filter`는 조건이 참인 것만 남기고, `map`은 하나하나를 다른 값으로 바꾼다.\n- `typeof`는 실행 중에 값의 타입을 알려 준다. `null`이면 `\"object\"`, `undefined`면 `\"undefined\"`가 나온다. `!==`는 두 값이 다른지 본다."
+  },
+  "review": {
+    "request": {
+      "ko": "건강검진 문진표에서 술을 일주일에 몇 번 마시는지 묻는 질문에 답하지 않은 사람의 이름을 모아 줘. 간호사가 전화해서 다시 물어볼 거야. 문진표는 JSON으로 와. 질문을 보고도 답하지 않았으면 `drinksPerWeek`가 `null`이야. 짧은 문진표에는 이 질문이 없어서 `drinksPerWeek`도 없어. 짧은 문진표를 쓴 사람한테는 전화하지 않아."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "술을 마시지 않는다고 답한 사람을 골라 이름을 모은다."
+        },
+        {
+          "ko": "횟수가 숫자로 들어 있지 않은 사람을 골라 이름을 모은다."
+        },
+        {
+          "ko": "횟수가 많은 사람부터 순서대로 이름을 모은다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`filter`가 `drinksPerWeek`가 숫자가 아닌 문진표만 남기고 `map`이 이름을 꺼낸다. 0은 숫자라서 뽑히지 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "empty-values",
+        "file": "main.ts",
+        "lines": [
+          9,
+          9
+        ],
+        "alsoLines": [
+          {
+            "line": 7,
+            "why": "문진표를 읽는 줄이다. 읽은 다음 `drinksPerWeek`가 없는 문진표를 먼저 빼라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "숫자가 아닌 값은 두 가지다. 답하지 않은 사람은 `null`이고, 짧은 문진표를 쓴 사람은 필드가 없어서 `undefined`가 나온다. 이 조건은 둘을 함께 뽑는다. 질문을 받은 적도 없는 사람이 왜 답하지 않았냐는 전화를 받는다. 보이는 테스트에는 짧은 문진표가 없어서 통과한다.\n\n`null`인 사람만 고른다.\n\n```ts\n.filter((checkup) => checkup.drinksPerWeek === null)\n```\n\n`(checkup.drinksPerWeek ?? null) === null`은 소용없다. `??`가 `undefined`도 `null`로 바꿔 버린다."
+        },
+        "instruction": {
+          "ko": "`drinksPerWeek`가 `null`인 사람만 골라 줘. 지금은 짧은 문진표라 `drinksPerWeek`가 아예 없는 사람도 뽑혀."
+        },
+        "hiddenTests": [
+          "people who got the short form are not asked again"
+        ]
+      }
+    ]
+  }
+}

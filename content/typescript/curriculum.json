@@ -22,6 +22,29 @@
           ]
         }
       ]
+    },
+    {
+      "id": "empty",
+      "title": {
+        "ko": "빈 값"
+      },
+      "rounds": [
+        {
+          "id": "empty-values",
+          "concepts": [
+            "empty-values"
+          ],
+          "card": "card.empty-values.001",
+          "practice": [
+            "quiz.empty-values.001",
+            "review.empty-values.001"
+          ],
+          "assessment": [
+            "review.empty-values.002",
+            "brief.empty-values.001"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,66 @@
+{
+  "id": "review.empty-values.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "empty-values"
+  ],
+  "pitfalls": [
+    "empty-values"
+  ],
+  "prereqs": [
+    "types",
+    "empty-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `labelJson(product: Product): string`은 `product`를 받아 문자열을 돌려주는 함수라는 뜻이다."
+  },
+  "review": {
+    "request": {
+      "ko": "마트 진열대의 전자 라벨에 보낼 JSON을 만들어 줘. 라벨에는 상품 이름, 가격, 할인 가격이 나와. 라벨은 받은 항목만 새로 그려. JSON에 없는 항목은 화면에 있던 그대로 두고, `null`로 온 항목은 지워. `product`에는 할인하는 동안에만 `salePrice`가 있어. 할인이 끝난 상품에 옛 할인 가격이 남아 있으면 안 돼."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "할인하는 상품인지 확인하고 할인하는 상품만 JSON으로 바꾼다."
+        },
+        {
+          "ko": "할인 가격이 있으면 원래 가격 자리에 넣어 JSON으로 바꾼다."
+        },
+        {
+          "ko": "상품의 이름, 가격, 할인 가격을 새 object에 담아 JSON으로 바꾼다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "세 필드를 `label`에 옮겨 담고 `JSON.stringify`로 바꾼다. 할인하는지 따로 확인하지는 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "empty-values",
+        "file": "main.ts",
+        "lines": [
+          11,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 13,
+            "why": "JSON으로 바꾸는 줄이다. 값이 `undefined`인 필드를 `null`로 바꿔서 내보내라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "할인이 끝나면 `product`에 `salePrice`가 없어서 11번 줄은 `undefined`를 담는다. `JSON.stringify`는 `undefined`인 필드를 빼 버린다. 라벨은 받지 않은 항목을 그대로 두기 때문에 옛 할인 가격이 계속 보인다. 손님은 할인 가격을 보고 골랐는데 계산대에서는 원래 가격을 낸다. 보이는 테스트는 할인이 없는 상품의 가격만 확인해서 통과한다.\n\n할인이 없으면 `null`을 보낸다.\n\n```ts\nsalePrice: product.salePrice ?? null,\n```\n\n0이나 원래 가격을 보내면 지워지지 않고 그 값이 할인 가격으로 나온다."
+        },
+        "instruction": {
+          "ko": "할인이 없으면 `salePrice`에 `null`을 넣어 줘. 지금은 `undefined`라 JSON에서 빠지고 라벨에 옛 할인 가격이 남아."
+        },
+        "hiddenTests": [
+          "the old sale price is erased when the sale ends"
+        ]
+      }
+    ]
+  }
+}

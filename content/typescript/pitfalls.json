@@ -12,5 +12,19 @@
     ],
     "difficulty": 1,
     "kind": "structure"
+  },
+  {
+    "id": "empty-values",
+    "name": {
+      "ko": "undefined, null, 없는 필드는 서로 다르다"
+    },
+    "summary": {
+      "ko": "없는 필드를 읽으면 undefined가 나온다. undefined를 적어 둔 필드는 읽은 값이 같아도 필드가 있어서 spread로 덮어쓸 때 다르게 돈다. JSON으로 바꾸면 undefined인 필드는 빠지고 null은 남는다. ??는 undefined와 null을 똑같이 빈 값으로 친다. 비우라는 null과 안 보냈다는 undefined의 뜻이 다르면 둘을 따로 다룬다."
+    },
+    "concepts": [
+      "empty-values"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
   }
 ]
