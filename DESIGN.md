@@ -267,16 +267,17 @@ motion:
 
 ### 용어 표기
 
-Go·프로그래밍 용어는 한국 개발자가 실제로 말하고 쓰는 대로 적는다. 기본은 원어다.
+Go와 TypeScript, 프로그래밍 용어는 한국 개발자가 실제로 말하고 쓰는 대로 적는다. 기본은 원어다.
 한글 음차는 업계에서 굳은 말만 쓰고, 뜻을 풀어 옮긴 직역(조각, 지도, 영값)은 쓰지 않는다. 어느 쪽인지 애매하면 원어를 쓴다.
 2026-12-22 오너 지적("map, slice를 왜 한글로 옮기냐")으로 정했다. 이 표는 `pipeline/internal/generate/prompts/common.md`와 맞춘다.
 
 | 원어로 | 음차로 | 쓰지 않는다 |
 | --- | --- | --- |
 | map, slice, nil, zero value, struct, receiver, capacity, generic, closure | 포인터, 메서드, 인터페이스, 고루틴, 채널, 패키지, 타입, 에러 | 맵·지도, 슬라이스·조각, 영값·제로값, 구조체, 수신자, 용량, 메소드 |
+| undefined, null, Promise, async, await, spread, union, narrowing, readonly (TypeScript) | 콜백, 모듈 | 언디파인드, 널, 프로미스, 어웨이트, 스프레드, 전개 연산자, 유니온, 타입 좁히기, 제네릭, 클로저 |
 
 - slice를 "배열 위의 창"이라고 하지 않는다(window 직역이다). 비유를 새로 만들지 말고 사실대로 쓴다: `slice는 배열의 일부를 가리키는 값`, `복사하거나 잘라도 같은 배열을 본다`. 영어도 `points to part of an array`로 쓴다.
-- 원래 한국어로 굳은 말은 그대로 쓴다: 배열, 함수, 변수, 키, 값, 길이, 정렬, 반복.
+- 원래 한국어로 굳은 말은 그대로 쓴다: 배열, 객체, 함수, 변수, 키, 값, 길이, 정렬, 반복, 참조, 복사.
 - 조사는 원어 발음에 맞춘다: `map은`, `slice는`, `zero value가`, `capacity를`.
 - 개념을 말할 때는 보통 글꼴(`nil map`, `slice의 capacity`), 코드에 나오는 식별자·키워드·내장 함수는 코드 글꼴(`` `nil` ``, `` `append` ``, `` `cap` ``, `` `map[string]int` ``).
 - 개념 이름(레슨 이름)도 같다: `map`, `slice`, `고루틴`. 영어 화면은 `Maps`, `Slices`처럼 영어 제목으로 쓴다.

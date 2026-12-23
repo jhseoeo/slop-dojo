@@ -49,6 +49,15 @@
 - [ ] 지적 하나에 목록 항목 여러 개 (설계 4.1: `pitfall` 하나 → 여러 개)
 - [ ] 밑구조 목록 ~12개(관례 3~4개) 고르기, 밑구조마다 리뷰 5개 + 조건 쓰기 1개
 
+## 두 번째 언어: TypeScript
+설계 문서: `docs/superpowers/specs/2026-12-23-typescript-track-design.md`
+- [x] 구조 여섯과 관례 셋, 순서, Go와 다른 점. 돌려 본 결과는 설계 3장
+- [x] 검증기가 TypeScript 문제를 본다 (`prolang validate --lang typescript`, `packages/ts-runner`)
+- [ ] 브라우저 실행기와 화면 연결 (설계 8장)
+- [ ] 첫 레슨 `erased-types`
+- [ ] 채점 지시문을 실제 모델로 확인
+- [ ] 언어 사이의 링크와 복습 개수(설계 6장), TypeScript 열기
+
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)
 - [ ] 기초(문법) 커리큘럼 개요 정하기 (`curriculum.json`)

@@ -1,4 +1,4 @@
-// Go 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
+// Go와 TypeScript 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
 // 화면 문구(ko.json)와 콘텐츠·fixture의 한국어 텍스트, 그리고 저장소의 나머지 글(주석, 문서, testdata)을 훑는다.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 
 const ROOT = join(import.meta.dirname, '../../..')
-const BANNED = /맵|슬라이스|영값|제로 ?값|구조체|수신자|용량|메소드/
+const BANNED = /맵|슬라이스|영값|제로 ?값|구조체|수신자|용량|메소드|언디파인드|프로미스|어웨이트|스프레드|전개 ?연산자|유니온|제네릭|클로저/
 
 function strings(v: unknown, koOnly: boolean, out: string[] = []): string[] {
   if (typeof v === 'string') {
@@ -57,7 +57,7 @@ test('content and fixtures write Go terms in the original', () => {
 // 저장소 전체. 용량은 "다운로드 용량"처럼 Go와 상관없는 뜻으로도 쓰여서 여기서는 뺀다.
 // docs/superpowers/는 날짜가 박힌 설계·계획 기록이라 그때 쓴 말을 그대로 둔다.
 // 규칙을 정의하는 파일(용어표, 프롬프트, 이 테스트)은 쓰지 말아야 할 말을 예로 적는다.
-const REPO_BANNED = /맵|슬라이스|영값|제로 ?값|구조체|수신자|메소드/
+const REPO_BANNED = /맵|슬라이스|영값|제로 ?값|구조체|수신자|메소드|언디파인드|프로미스|어웨이트|스프레드|전개 ?연산자|유니온|제네릭|클로저/
 const REPO_SKIP = [
   /^docs\/superpowers\//,
   /^DESIGN\.md$/,
