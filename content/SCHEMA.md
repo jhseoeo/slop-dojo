@@ -33,6 +33,7 @@ content/go/
 | | `tests/` | 채점용 테스트. 브라우저에서 `starter/`(학습자가 고친 것)와 함께 돈다 | 숨김, 배포됨 |
 | | `wrong/<n>/` | 흔한 오답(1개 이상). 검증 전용 | 배포 안 함 |
 | `review` | `code/` | AI가 짠 코드 (지적할 것이 들어 있다) | 보임 |
+| | `before/` | `change`인 리뷰만. AI가 바꾸기 전의 파일 | 보임 (바뀐 줄로) |
 | | `tests/` | 보이는 테스트 | 보임 |
 | | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
 | | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
@@ -49,7 +50,7 @@ content/go/
 
 - 문제 ID: `<type>.<topic>.<nnn>`. 예: `review.goroutine-leak.001`, `brief.slice-window.001`.
   - `type` ∈ `card|quiz|write|review|brief`이고 `problem.json`의 `type`과 같아야 한다.
-  - `topic`은 함정 id 또는 개념 id (kebab-case 소문자·숫자).
+  - `topic`은 함정 id 또는 개념 id (kebab-case 소문자·숫자). 여러 파일에 걸친 변경 리뷰는 `change`다. id는 답을 열기 전에도 브라우저로 가서, 구조 이름을 넣으면 답이 보인다.
   - `nnn`은 3자리 숫자.
 - 개념·함정 id는 kebab-case이고 각각 목록 안에서 유일해야 한다.
 
@@ -112,6 +113,12 @@ content/go/
 - `explanation`: 해설 (`Text`).
 
 ### ReviewSpec / SummarySpec / Issue
+- `change`: `true`이면 여러 파일에 걸친 변경 리뷰다. 없으면 뺀다. 설계는 `docs/superpowers/specs/2026-12-24-change-review-design.md`.
+  - `before/`에 바뀌기 전의 파일, `code/`에 바뀐 뒤의 파일을 둔다. `code/`에만 있으면 새 파일이고 내용이 같으면 그대로인 파일이다. 파일을 지우는 변경은 쓸 수 없다.
+  - `code/`의 파일은 3..5개다. 배우는 사람이 볼 파일을 스스로 고른다.
+  - `prereqs`에는 어긋난 곳의 구조와, 의심스럽지만 멀쩡한 곳을 가려내는 데 드는 구조를 모두 적는다. 그 레슨을 다 끝낸 사람에게만 나온다.
+  - 복습에만 나온다. 레슨은 이름과 개수가 힌트라서 커리큘럼에 넣을 수 없다(`E_REF`).
+  - 어긋난 곳은 파일 하나만 읽어서는 확신할 수 없어야 한다. 처음 보는 사람에게 풀게 해서 어느 파일들을 보고 알았는지 묻는다.
 - `request`: 학습자가 AI에게 요청했다고 가정한 내용 (`Text`).
 - `summary`: AI 코드가 무엇을 하는지 묻는 객관식.
   `choices`는 `Text` 3..4개, `answer`는 정답 인덱스(0부터), `explanation`은 해설 (`Text`).
@@ -121,6 +128,7 @@ content/go/
   - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
     `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
   - `alsoLines`: `lines` 밖이지만 맞는 지시를 적을 만한 줄. `{"line": 줄 번호, "why": "받아 주는 이유 한 줄"}`의 목록이고 없으면 뺀다.
+    다른 파일의 줄이면 `"file"`을 더한다. 없으면 issue의 `file`이다.
     여기에 한 표시는 `lines`에 한 표시와 똑같이 채점한다. 줄만 보고 어느 issue인지 정한 다음 지시를 채점하므로 한 줄은 한 issue에만 적는다.
     `why`는 문제를 쓰는 사람이 보는 메모라 학습자에게 보이지 않고 번역하지 않는다.
     - 적는 줄: 고친 코드가 들어갈 줄, 어긋난 값이 쓰여 결과가 갈리는 줄, 같은 원인이 일어나는 줄, 없앨 코드를 부르는 줄.
@@ -158,8 +166,9 @@ content/go/
   `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합,
   review에 issue와 `clean`이 둘 다 없음·둘 다 있음, `mismatch` 없음, issue `kind` 허용값 아님, `mismatch`에 `hiddenTests` 없음·`practice`에 있음,
   `summary` 보기가 3..4개 아님·`answer` 범위 밖, brief의 조건이 1..5개 아님·`pitfalls` ≠ 조건 함정 집합,
-  `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님.
-- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음, 커리큘럼에 `clean` 리뷰가 있음,
+  `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님,
+  id의 주제가 `change`인데 `change` 리뷰가 아님·그 반대, `change` 리뷰의 `prereqs`에 `concepts`나 함정의 개념이 빠짐.
+- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음, 커리큘럼에 `clean`이나 `change` 리뷰가 있음,
   review issue·brief 조건의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
 
 ## 유형별 검증 규칙 (`prolang validate`)
@@ -212,6 +221,9 @@ content/go/
 
 고칠 것이 없는 문제(`clean`)는 `code/`가 `fixed/`를 대신한다. `hidden/`까지 모두 통과해야 하고(실패하면 `E_UNMAPPED_FAILURE`),
 5번 검사도 `code/`로 한다. `clean`의 `file`과 `lines`는 2번처럼 본다.
+
+변경 리뷰(`change`)는 2번에서 더 본다. `code/`의 파일이 3..5개이고, `before/`의 파일이 모두 `code/`에 있고, 한 줄이라도 바뀌어야 한다.
+`before/`도 형식이 맞고 컴파일돼야 한다(모두 `E_SCHEMA`, 형식은 다른 디렉터리와 같은 코드). `change`가 아닌 리뷰에 `before/`가 있으면 `E_SCHEMA`다.
 
 `tests/`는 학습자의 브라우저에서 돌므로 브라우저 실행기 계약(import 허용 목록, 테스트 계약, 영어 규칙)을 따른다.
 `hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**

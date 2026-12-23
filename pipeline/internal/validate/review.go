@@ -33,6 +33,9 @@ import (
 // In TypeScript code/ must be clean under eslint too (E_TOOL_CATCHES): what a
 // common tool points out is not worth asking a person about.
 //
+// A review of a change across files also has before/, the files before the
+// change, checked with rule 2: see checkChange.
+//
 // A clean review (nothing to fix) has no fixed/: code/ must pass hidden/ (rule 4
 // with no listed test) and takes the place of fixed/ in rule 5.
 func validateReview(ctx context.Context, env Env, p *content.Problem) ([]Finding, bool) {
@@ -78,6 +81,13 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 			fs = append(fs, schema(p, "hidden/%s: same file name exists in tests/", name)...)
 		}
 	}
+	var before map[string][]byte
+	if p.Review.Change {
+		before, f = checkDir(ctx, env, p, dirCheck{name: "before", imports: true, learner: true})
+		fs = append(fs, f...)
+	} else if _, err := os.Stat(filepath.Join(p.Dir, "before")); err == nil {
+		fs = append(fs, schema(p, "before/: only a review with change has before/")...)
+	}
 	if rejected(fs) {
 		return fs
 	}
@@ -87,12 +97,20 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	fs = append(fs, checkAlsoLines(p, code)...)
 	fs = append(fs, checkHiddenNames(ctx, env, p, hidden)...)
 	fs = append(fs, checkShownFix(p, code, fixed)...)
+	if p.Review.Change {
+		fs = append(fs, checkChange(p, before, code)...)
+	}
 	if rejected(fs) {
 		return fs
 	}
+	if p.Review.Change {
+		if bs := buildCode(ctx, env, p, "before", before); len(bs) > 0 {
+			return append(fs, bs...)
+		}
+	}
 
 	// Rule 3: code builds, tests/ follow the browser runner's contract and pass.
-	if bs := buildCode(ctx, env, p, code); len(bs) > 0 {
+	if bs := buildCode(ctx, env, p, "code", code); len(bs) > 0 {
 		return append(fs, bs...)
 	}
 	if env.lang().vetsCode() {
@@ -238,12 +256,19 @@ func checkAlsoLines(p *content.Problem, code map[string][]byte) []Finding {
 		}
 	}
 	for i, is := range p.Review.Issues {
-		max := lineCount(code[is.File])
 		for k, a := range is.AlsoLines {
+			file := a.File
+			if file == "" {
+				file = is.File
+			}
+			src, ok := code[file]
+			max := lineCount(src)
 			where := fmt.Sprintf("issues[%d].alsoLines[%d]", i, k)
-			at := place{is.File, a.Line}
-			if a.Line < 1 || a.Line > max {
-				fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("%s: line %d outside 1..%d of %s", where, a.Line, max, is.File)})
+			at := place{file, a.Line}
+			if !ok && a.File != "" {
+				fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("%s: file %q is not in code/", where, file)})
+			} else if a.Line < 1 || a.Line > max {
+				fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("%s: line %d outside 1..%d of %s", where, a.Line, max, file)})
 			} else if by, ok := taken[at]; ok {
 				fs = append(fs, schema(p, "%s: line %d is already in %s", where, a.Line, by)...)
 			} else {
@@ -253,6 +278,33 @@ func checkAlsoLines(p *content.Problem, code map[string][]byte) []Finding {
 				fs = append(fs, schema(p, "%s: why is empty", where)...)
 			}
 		}
+	}
+	return fs
+}
+
+// A change is worth choosing files in from three on; past five it takes longer to
+// read than to judge.
+const minChangeFiles, maxChangeFiles = 3, 5
+
+// checkChange requires the two sides of a change to be one: every file of
+// before/ is still in code/ (the screen has no place for a removed file) and at
+// least one line differs.
+func checkChange(p *content.Problem, before, code map[string][]byte) []Finding {
+	var fs []Finding
+	if n := len(code); n < minChangeFiles || n > maxChangeFiles {
+		fs = append(fs, schema(p, "code/: a change across files has %d..%d files, got %d", minChangeFiles, maxChangeFiles, n)...)
+	}
+	changed := len(code) != len(before)
+	for _, name := range sortedKeys(before) {
+		after, ok := code[name]
+		if !ok {
+			fs = append(fs, schema(p, "before/%s: not in code/; a change cannot remove a file", name)...)
+			continue
+		}
+		changed = changed || string(after) != string(before[name])
+	}
+	if !changed {
+		fs = append(fs, schema(p, "before/: same files as code/; nothing changed")...)
 	}
 	return fs
 }
@@ -346,17 +398,17 @@ func checkFixedClean(ctx context.Context, env Env, p *content.Problem, fixed, al
 	return fs
 }
 
-// buildCode checks that the files of code/ compile: E_TIMEOUT on a timeout,
+// buildCode checks that the files of dir compile: E_TIMEOUT on a timeout,
 // E_SCHEMA with the compiler output otherwise.
-func buildCode(ctx context.Context, env Env, p *content.Problem, code map[string][]byte) []Finding {
-	res, f := toolIn(ctx, env, p, "code", code, opBuild)
+func buildCode(ctx context.Context, env Env, p *content.Problem, dir string, files map[string][]byte) []Finding {
+	res, f := toolIn(ctx, env, p, dir, files, opBuild)
 	switch {
 	case f != nil:
 		return []Finding{*f}
 	case res.TimedOut:
-		return []Finding{{p.ID, "E_TIMEOUT", "code/: compile check exceeded " + env.timeout().String()}}
+		return []Finding{{p.ID, "E_TIMEOUT", dir + "/: compile check exceeded " + env.timeout().String()}}
 	case res.ExitCode != 0:
-		return []Finding{{p.ID, "E_SCHEMA", "code/ does not compile:\n" + clip(res.Stdout+res.Stderr)}}
+		return []Finding{{p.ID, "E_SCHEMA", dir + "/ does not compile:\n" + clip(res.Stdout+res.Stderr)}}
 	}
 	return nil
 }

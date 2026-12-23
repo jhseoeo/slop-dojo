@@ -103,6 +103,24 @@ func TestTypeScriptReview(t *testing.T) {
 	}
 }
 
+// A change across files is a review with the files before it.
+func TestTypeScriptChange(t *testing.T) {
+	const id = "review.change.001"
+	for name, c := range map[string]struct {
+		edits edit
+		sub   string
+		want  []string
+	}{
+		"ok":             {nil, "", nil},
+		"before-broken":  {edit{"before/main.ts": "readOrders(text) ==> readOrder(text)"}, "before/ does not compile", []string{"E_SCHEMA"}},
+		"before-format":  {edit{"before/main.ts": "return ` ==> return  `"}, "before/", []string{"E_FORMAT"}},
+		"removed":        {edit{"before/old.ts": "export const a = 1;\n"}, "before/old.ts", []string{"E_SCHEMA"}},
+		"also-elsewhere": {edit{"problem.json": `"file": "sum.ts" ==> "file": "none.ts"`}, "none.ts", []string{"E_LINES_RANGE"}},
+	} {
+		t.Run(name, func(t *testing.T) { checkTS(t, id, c.edits, c.sub, c.want...) })
+	}
+}
+
 // A rejection nobody handles is what go test -race is to Go: fixed/ may pass
 // every assertion and still leave work behind.
 func TestTypeScriptFixedLeavesRejection(t *testing.T) {

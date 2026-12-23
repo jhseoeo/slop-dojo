@@ -257,6 +257,46 @@ func TestCleanReview(t *testing.T) {
 	}
 }
 
+// A change across files does not say which lesson it is about, neither by its id
+// nor by where it is, and waits for the lessons it draws on.
+func TestChangeReview(t *testing.T) {
+	const id = "review.change.001"
+	change := func(c *content.Catalog) *content.Problem {
+		p := prob(c, reviewID)
+		p.ID, p.Dir, p.Review.Change = id, "", true
+		p.Prereqs = append([]string{}, p.Concepts...)
+		for _, x := range c.Pitfalls {
+			p.Prereqs = append(p.Prereqs, x.Concepts...)
+		}
+		for i := range c.Curriculum.Units {
+			for j := range c.Curriculum.Units[i].Rounds {
+				r := &c.Curriculum.Units[i].Rounds[j]
+				r.Practice, r.Assessment = nil, nil
+			}
+		}
+		return p
+	}
+	if got := mutated(t, func(c *content.Catalog) { change(c) }); len(got) != 0 {
+		t.Errorf("change outside the curriculum: got %v", got)
+	}
+	if got := mutated(t, func(c *content.Catalog) { change(c).Prereqs = nil }); !got[id+" E_SCHEMA"] {
+		t.Errorf("change without prereqs: got %v", got)
+	}
+	if got := mutated(t, func(c *content.Catalog) { change(c).Review.Change = false }); !got[id+" E_SCHEMA"] {
+		t.Errorf("id of a change on one file: got %v", got)
+	}
+	if got := mutated(t, func(c *content.Catalog) { change(c).ID = reviewID }); !got[reviewID+" E_SCHEMA"] {
+		t.Errorf("change named after a structure: got %v", got)
+	}
+	got := mutated(t, func(c *content.Catalog) {
+		change(c)
+		c.Curriculum.Units[0].Rounds[0].Practice = []string{id}
+	})
+	if !got["curriculum.basics.r1 E_REF"] {
+		t.Errorf("change in a lesson: got %v", got)
+	}
+}
+
 func TestIssueHiddenTestsByKind(t *testing.T) {
 	got := mutated(t, func(c *content.Catalog) { prob(c, reviewID).Review.Issues[0].HiddenTests = nil })
 	if !got[reviewID+" E_SCHEMA"] {

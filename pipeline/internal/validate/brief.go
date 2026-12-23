@@ -25,7 +25,7 @@ func validateBrief(ctx context.Context, env Env, p *content.Problem) ([]Finding,
 		if rejected(f) {
 			return f, true
 		}
-		fs = buildCode(ctx, env, p, code)
+		fs = buildCode(ctx, env, p, "code", code)
 	}
 	for _, d := range []string{"tests", "hidden", "wrong", "fixed"} {
 		if _, err := os.Stat(filepath.Join(p.Dir, d)); err == nil {

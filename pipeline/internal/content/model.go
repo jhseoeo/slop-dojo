@@ -90,7 +90,13 @@ type WriteSpec struct {
 // Issues or Clean: Clean means the code is fine as it is, there is no fixed/,
 // and the notes say why lines that look wrong are right for this request.
 // Clean reviews are only used as later reviews, never in the curriculum.
+//
+// Change marks a review of a change across files: before/ holds the files the
+// AI was given and code/ the same files after its change. The learner picks
+// which files to read. Its id is review.change.<nnn>, which names no lesson, and
+// it is only used as a later review.
 type ReviewSpec struct {
+	Change  bool        `json:"change,omitempty"`
 	Request Text        `json:"request"` // what the learner asked the AI for
 	Summary SummarySpec `json:"summary"`
 	Issues  []Issue     `json:"issues"` // at least one "mismatch", or empty with Clean
@@ -122,16 +128,18 @@ type Issue struct {
 	Pitfall     string     `json:"pitfall"`
 	File        string     `json:"file"`                // file name inside code/
 	Lines       [2]int     `json:"lines"`               // [start, end], 1-based, inclusive
-	AlsoLines   []AlsoLine `json:"alsoLines,omitempty"` // lines of File outside Lines where the right instruction also fits
+	AlsoLines   []AlsoLine `json:"alsoLines,omitempty"` // lines outside Lines where the right instruction also fits
 	Explanation Text       `json:"explanation"`
 	GradingNote *Text      `json:"gradingNote,omitempty"`
 	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
 	HiddenTests []string   `json:"hiddenTests,omitempty"`
 }
 
-// AlsoLine: a mark on Line is graded like a mark on the issue's own Lines. Why
-// is a note for authors on what one would write there; learners never see it.
+// AlsoLine: a mark on Line is graded like a mark on the issue's own Lines. File
+// is the issue's own file when empty. Why is a note for authors on what one
+// would write there; learners never see it.
 type AlsoLine struct {
+	File string `json:"file,omitempty"`
 	Line int    `json:"line"`
 	Why  string `json:"why"`
 }

@@ -267,6 +267,73 @@ func TestAlsoLines(t *testing.T) {
 	}
 }
 
+func TestAlsoLineInAnotherFile(t *testing.T) {
+	code := map[string][]byte{"main.go": []byte("1\n2\n3\n"), "b.go": []byte("1\n2\n")}
+	for _, tc := range []struct {
+		name string
+		also content.AlsoLine
+		want []string
+	}{
+		{"ok", content.AlsoLine{File: "b.go", Line: 2, Why: "이유"}, nil},
+		{"line of an issue there", content.AlsoLine{File: "b.go", Line: 1, Why: "이유"}, []string{"E_SCHEMA"}},
+		{"after that file", content.AlsoLine{File: "b.go", Line: 3, Why: "이유"}, []string{"E_LINES_RANGE"}},
+		{"no such file", content.AlsoLine{File: "c.go", Line: 1, Why: "이유"}, []string{"E_LINES_RANGE"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &content.Problem{ID: "review.x.001", Review: &content.ReviewSpec{Issues: []content.Issue{
+				{File: "main.go", Lines: [2]int{2, 2}, AlsoLines: []content.AlsoLine{tc.also}},
+				{File: "b.go", Lines: [2]int{1, 1}},
+			}}}
+			var got []string
+			for _, f := range checkAlsoLines(p, code) {
+				got = append(got, f.Code)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("codes = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCheckChange(t *testing.T) {
+	files := func(pairs ...string) map[string][]byte {
+		m := map[string][]byte{}
+		for i := 0; i < len(pairs); i += 2 {
+			m[pairs[i]] = []byte(pairs[i+1])
+		}
+		return m
+	}
+	for _, tc := range []struct {
+		name         string
+		before, code map[string][]byte
+		want         int
+	}{
+		{"changed file", files("a.go", "1", "b.go", "1", "c.go", "1"), files("a.go", "2", "b.go", "1", "c.go", "1"), 0},
+		{"new file", files("a.go", "1", "b.go", "1"), files("a.go", "1", "b.go", "1", "c.go", "1"), 0},
+		{"nothing changed", files("a.go", "1", "b.go", "1", "c.go", "1"), files("a.go", "1", "b.go", "1", "c.go", "1"), 1},
+		{"removed file", files("a.go", "1", "b.go", "1", "c.go", "1", "d.go", "1"), files("a.go", "1", "b.go", "1", "c.go", "1"), 1},
+		{"two files", files("a.go", "1", "b.go", "1"), files("a.go", "2", "b.go", "1"), 1},
+		{"six files", files("a.go", "1"), files("a.go", "1", "b.go", "", "c.go", "", "d.go", "", "e.go", "", "f.go", ""), 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if fs := checkChange(&content.Problem{ID: "review.change.001"}, tc.before, tc.code); len(fs) != tc.want {
+				t.Errorf("findings = %+v, want %d", fs, tc.want)
+			}
+		})
+	}
+}
+
+// before/ belongs to a change and to nothing else.
+func TestReviewBeforeWithoutChange(t *testing.T) {
+	p := cleanProblem(t)
+	if err := os.Mkdir(filepath.Join(p.Dir, "before"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := codes(ValidateProblem(context.Background(), reviewEnv, p)); !reflect.DeepEqual(got, []string{"E_SCHEMA"}) {
+		t.Errorf("codes = %v, want [E_SCHEMA]", got)
+	}
+}
+
 // The check runs as part of validating a review.
 func TestReviewAlsoLineInsideTheIssue(t *testing.T) {
 	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
