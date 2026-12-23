@@ -22,8 +22,8 @@
       {
         "pitfall": "erased-types",
         "text": {
-          "ko": "가격이 숫자가 아닐 수 있으니 실행할 때 확인하고, 숫자로 바꿀 수 없으면 에러를 낸다.",
-          "en": "A price may not be a number, so check it at run time and throw an error if it cannot be turned into one."
+          "ko": "`price`가 숫자가 아닐 수 있으니 실행할 때 확인하고, 숫자로 바꿀 수 없으면 에러를 낸다.",
+          "en": "`price` may not be a number, so check it at run time and throw an error if it cannot be turned into one."
         },
         "explanation": {
           "ko": "타입만 적어 달라고 하면 `as`로 끝난다. 밖에서 온 값은 코드가 직접 확인해야 한다.",

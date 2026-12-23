@@ -7,7 +7,7 @@ import { applyConditions, boxVerdict, type BriefWork } from '@/brief/rewrite'
 import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type BriefSummary, type BriefVerdict } from '@/brief/types'
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
-import { Markdown } from '@/markdown/Markdown'
+import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
 import { useCombo } from './combo'
@@ -210,7 +210,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
                   >
                     <div className="flex items-start justify-between gap-3">
                       <p className="font-semibold">
-                        {c.text} <span className="text-sm font-normal text-graphite">{c.name}</span>
+                        <InlineMarkdown source={c.text} /> <span className="text-sm font-normal text-graphite">{c.name}</span>
                       </p>
                       {w && <span className={`shrink-0 text-label-md ${VERDICT_COLOR[w.verdict]}`}>{t(`verdict.${w.verdict}`)}</span>}
                     </div>
