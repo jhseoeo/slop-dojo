@@ -1,0 +1,31 @@
+{
+  "name": "@prolang/py-runner",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node --disable-warning=ExperimentalWarning scripts/build.ts",
+    "test": "vitest run",
+    "predemo": "pnpm run build",
+    "demo": "vite",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@prolang/runner": "workspace:*",
+    "esbuild": "0.28.2",
+    "pyodide": "314.0.8"
+  },
+  "devDependencies": {
+    "@astral-sh/ruff-wasm-nodejs": "0.17.8",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "pyright": "1.1.414",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

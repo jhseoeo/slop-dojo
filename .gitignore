@@ -4,6 +4,8 @@ test-results/
 packages/go-runner/test/fixtures/out/
 packages/ts-runner/dist/
 packages/ts-runner/demo/public/
+packages/py-runner/dist/
+packages/py-runner/demo/public/
 # generate temp dirs left by a hard kill (safe to delete)
 content/**/.gen-*
 # web app

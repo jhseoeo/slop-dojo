@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>py-runner demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; max-width: 900px; }
+      textarea { width: 100%; height: 220px; font-family: ui-monospace, monospace; font-size: 13px; }
+      pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; min-height: 2em; }
+    </style>
+  </head>
+  <body>
+    <h1>py-runner demo</h1>
+    <textarea id="src" spellcheck="false">import asyncio
+from dataclasses import dataclass
+
+
+@dataclass
+class Order:
+    drink: str
+    ready: bool = False
+
+
+async def main() -> None:
+    await asyncio.sleep(0.1)
+    print(Order("latte"))
+
+
+asyncio.run(main())
+</textarea>
+    <p><button id="run">run</button> <button id="cancel">cancel</button> <span id="time"></span></p>
+    <pre id="out"></pre>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
