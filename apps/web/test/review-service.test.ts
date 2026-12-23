@@ -159,7 +159,9 @@ describe('rewriting an answer', () => {
   test('the key is given only after an attempt', async () => {
     await expect(revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko')).rejects.toThrow('E_BAD_INPUT')
     await grade('[wrong] x')
-    expect((await revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko'))[0]!.instruction).toContain(KEY_TEXT)
+    const [first] = await revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko')
+    expect(first!.instruction).toContain(KEY_TEXT)
+    expect(first!.card).toMatchObject({ id: 'card.maps.001', title: 'map' })
     await expect(revealReviewForUser(deps(), uid, 'brief.nil-map-write.001', 'ko')).rejects.toThrow('E_BAD_INPUT')
     await expect(revealReviewForUser(deps(), uid, null, 'ko')).rejects.toThrow('E_BAD_INPUT')
   })

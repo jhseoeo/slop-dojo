@@ -6,6 +6,7 @@ import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { withGradingBudget } from '../grading/budget.ts'
+import { pitfallCard } from '../learn/lessonCard.ts'
 import { learnedFrom } from '../mastery/learned.ts'
 import { firstAnswerGiven, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
@@ -87,7 +88,12 @@ export async function revealReviewForUser(
 ): Promise<ReviewKey> {
   const problem = findReview(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new Error('E_BAD_INPUT')
-  return reviewKey(content, problem, locale)
+  return Promise.all(
+    reviewKey(content, problem, locale).map(async (is) => {
+      const card = await pitfallCard(content, is.pitfallId, locale)
+      return card ? { ...is, card } : is
+    }),
+  )
 }
 
 const RANK = { correct: 2, partial: 1, wrong: 0, neutral: -1 } as const

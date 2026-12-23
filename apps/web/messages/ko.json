@@ -80,7 +80,9 @@
     }
   },
   "card": {
-    "output": "실행 결과"
+    "output": "실행 결과",
+    "recall": "{title} 설명 다시 보기",
+    "recallLines": "줄 번호는 이 글 아래에 있는 예제 코드의 번호예요."
   },
   "quiz": {
     "question": "실행하면 무엇이 출력될까요?",

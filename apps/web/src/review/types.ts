@@ -1,4 +1,5 @@
 // 리뷰 채점의 한도와 결과 타입. 클라이언트(ReviewStep)도 쓰므로 zod 같은 서버 의존성을 두지 않는다.
+import type { LessonCard } from '../learn/lessonCard.ts'
 import type { LearnedEvent } from '../mastery/learned.ts'
 
 export const MAX_MARKS = 10
@@ -25,8 +26,8 @@ export type ReviewGradeResult = {
 // 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
 export type CleanNote = { file: string; lines: [number, number]; explanation: string }
 
-// 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예.
-export type ReviewKey = { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string }[]
+// 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
+export type ReviewKey = { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string; card?: LessonCard }[]
 
 export type ReviewSummary = 'correct' | 'partial' | 'wrong'
 

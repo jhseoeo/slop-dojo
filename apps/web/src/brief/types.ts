@@ -1,5 +1,6 @@
 // 조건 쓰기 채점의 한도와 결과 타입 (설계 구조·지시 4.2). 클라이언트(BriefStep)도 쓰므로 서버 의존성을 두지 않는다.
 import type { GradingFallback } from '../grading/budget.ts'
+import type { LessonCard } from '../learn/lessonCard.ts'
 import type { LearnedEvent } from '../mastery/learned.ts'
 
 export { MAX_REASON } from '../review/types.ts' // 줄 하나의 글자 수 한도 (리뷰 지시와 같다)
@@ -21,8 +22,8 @@ export type BriefGradeResult = {
   learned: LearnedEvent[]
 }
 
-// 정답 키: 꼭 적어야 할 조건.
-export type BriefKey = { name: string; text: string; explanation: string }[]
+// 정답 키: 꼭 적어야 할 조건. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
+export type BriefKey = { name: string; text: string; explanation: string; card?: LessonCard }[]
 
 export type BriefSummary = 'correct' | 'partial' | 'wrong'
 

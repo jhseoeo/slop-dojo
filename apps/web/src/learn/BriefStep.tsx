@@ -8,9 +8,11 @@ import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type 
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
+import { CardRecall } from './CardRecall'
 import { useCombo } from './combo'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { useLanguage } from './LanguageProvider'
+import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
 const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-jade', partial: 'text-ink', missed: 'text-red-pen' }
@@ -19,7 +21,8 @@ const VERDICT_BORDER: Record<BriefVerdict, string> = { covered: 'border-jade', p
 // 조건 쓰기 (설계 구조·지시 4.2): 요청(과 읽기 전용 코드)을 보고, AI에게 맡기기 전에 꼭 적을 조건을 한 줄에 하나씩 쓴다.
 // 빈 칸은 보내지 않는다. 채점 뒤에는 칸마다 판정과 피드백, 놓친 조건은 개수만 보여 주고 그 자리에서 고쳐 다시 낸다.
 // 꼭 적어야 할 조건(key)은 다 적었거나 "답 보기"를 눌렀을 때 서버에서 받고, 받은 뒤에는 다시 낼 수 없다.
-export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief' }> }) {
+// lessonCard: 레슨에서 풀 때 그 레슨의 설명 카드. 답 밑에 다시 넣지 않는다.
+export function BriefStep({ view, lessonCard }: { view: Extract<ProblemView, { type: 'brief' }>; lessonCard?: string }) {
   const language = useLanguage()
   const t = useTranslations('brief')
   const tr = useTranslations('review')
@@ -29,6 +32,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
   const [judged, setJudged] = useState<Record<number, string>>({}) // 채점받은 칸 → 그때 쓴 글
   const [key, setKey] = useState<BriefKey | null>(null)
   const firstResult = useRef<BriefSummary | null>(null) // 이 화면에서 낸 첫 답의 결과
+  const [caught, setCaught] = useState<ReadonlySet<number> | null>(null) // 처음 채점받은 답에서 맞은 조건
   const [showEmpty, setShowEmpty] = useState(false)
   const { submitting, failed, expiredNext, submit: grade } = useGradeSubmit()
   const { report, update } = useCombo()
@@ -70,6 +74,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
         // 대체 채점(한도·실패)은 채점하지 않았으므로 판정도 콤보도 그대로 둔다.
         if (!r.conditions || !next) return
         setWork(next)
+        setCaught((c) => c ?? new Set(next.flatMap((w, k) => (w.verdict === 'covered' ? [k] : []))))
         setJudged(Object.fromEntries(filled.map((i) => [i, lines[i]!.trim()])))
         // 콤보와 단계 결과는 첫 답만. 새로고침한 뒤의 답(retry)은 콤보에 넣지 않는다.
         if (!r.retry || !firstResult.current) {
@@ -218,6 +223,7 @@ export function BriefStep({ view }: { view: Extract<ProblemView, { type: 'brief'
           )}
         </div>
       )}
+      {key && <CardRecall cards={missedCards(key, caught ?? new Set(), lessonCard)} />}
     </Workspace>
   )
 }

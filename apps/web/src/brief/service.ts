@@ -7,6 +7,7 @@ import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import { withGradingBudget } from '../grading/budget.ts'
 import type { Locale } from '../i18n/locale.ts'
+import { pitfallCard } from '../learn/lessonCard.ts'
 import { learnedFrom } from '../mastery/learned.ts'
 import { firstAnswerGiven, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { BriefGrader } from './ai.ts'
@@ -105,5 +106,10 @@ export async function revealBriefForUser(
 ): Promise<BriefKey> {
   const problem = findBrief(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new BriefInputError()
-  return briefKey(content, problem, locale)
+  return Promise.all(
+    briefKey(content, problem, locale).map(async (c, k) => {
+      const card = await pitfallCard(content, problem.brief.conditions[k]!.pitfall, locale)
+      return card ? { ...c, card } : c
+    }),
+  )
 }

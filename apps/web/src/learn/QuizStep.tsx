@@ -9,10 +9,12 @@ import { recordAttemptAction } from '@/progress/actions'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
 import { useCombo } from './combo'
 import { useLanguage } from './LanguageProvider'
+import { CardRecall } from './CardRecall'
+import type { LessonCard } from './lessonCard'
 import { Workspace } from './Workspace'
 
-// 출력 예측 퀴즈. 한 번 고르면 잠그고 정답·해설을 보여 준다.
-export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }> }) {
+// 출력 예측 퀴즈. 한 번 고르면 잠그고 정답·해설을 보여 준다. card: 틀렸을 때 답 밑에 둘 설명 카드.
+export function QuizStep({ view, card }: { view: Extract<ProblemView, { type: 'quiz' }>; card?: LessonCard }) {
   const language = useLanguage()
   const t = useTranslations('quiz')
   const [picked, setPicked] = useState<number | null>(null)
@@ -42,6 +44,7 @@ export function QuizStep({ view }: { view: Extract<ProblemView, { type: 'quiz' }
         ))}
       </div>
       {picked !== null && <ChoiceFeedback role="status" correct={picked === view.answer} explanation={view.explanation} />}
+      {picked !== null && picked !== view.answer && card && <CardRecall cards={[card]} />}
     </Workspace>
   )
 }

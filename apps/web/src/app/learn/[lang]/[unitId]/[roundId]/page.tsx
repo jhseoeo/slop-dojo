@@ -45,7 +45,7 @@ export default async function RoundPage({
 
   const base = [round.card, ...round.practice, ...round.assessment]
   const steps = [
-    ...(await problemSteps(language, base, locale)),
+    ...(await problemSteps(language, base, locale, { lessonCard: round.card })),
     ...(await problemSteps(language, extras, locale, { review: true })).map((step) => ({ ...step, extra: true })),
   ]
   const optional = await problemSteps(language, round.optional ?? [], locale)

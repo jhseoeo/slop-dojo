@@ -10,7 +10,8 @@ test.setTimeout(30_000) // 실행기를 쓰지 않아서 기본값(3분)까지 �
 test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.config.ts starts')
 
 const step = (page: Page, id: string) => page.locator(`[data-step="${id}"]`)
-const line = (page: Page, id: string, n: number) => step(page, id).locator(`[data-line="${n}"]`)
+// 답 밑에 펼치는 설명 카드에도 줄 번호가 있어 왼쪽 코드 열에서만 찾는다.
+const line = (page: Page, id: string, n: number) => step(page, id).locator(`[data-code-column] [data-line="${n}"]`)
 const press = (page: Page, id: string, name: string) => step(page, id).getByRole('button', { name, exact: true }).click()
 const next = (page: Page) => page.getByRole('button', { name: '다음', exact: true }).click()
 const recap = (page: Page) => page.locator('[data-recap] li')
@@ -100,6 +101,7 @@ test("today's review from opening it to the last screen, over several days", asy
     await expect(line(page, TWO, 10)).toHaveAttribute('data-state', 'correct')
     await expect(s.locator('[data-model-instruction]')).toHaveCount(2)
     await expect(s.locator('[data-rewrite]')).toHaveCount(0)
+    await expect(s.locator('[data-card-recall]')).toHaveCount(0) // 놓친 것은 카드가 없는 관례다
   })
 
   await test.step('도중에 새로고침해도 같은 문제의 같은 자리에 남는다', async () => {
@@ -121,10 +123,32 @@ test("today's review from opening it to the last screen, over several days", asy
     await nothing.click()
     await expect(s.getByText('이 코드에는 고칠 곳이 있어요.')).toBeVisible()
     await expect(s.locator('[data-rewrite]')).toContainText('아직 못 찾은 곳 1개')
+    // 답이 열리기 전에는 어느 밑구조인지 알려 주지 않는다.
+    await expect(s.locator('[data-card-recall]')).toHaveCount(0)
     await press(page, ONE, '답 보기')
     await expect(line(page, ONE, 6)).toHaveAttribute('data-state', 'answer')
     await expect(s.locator('[data-model-instruction]')).toContainText('키가 있는지 확인해 줘')
     await expect(s.locator('[data-rewrite]')).toHaveCount(0)
+  })
+
+  await test.step('놓친 밑구조의 설명 카드를 그 자리에서 키보드로 여닫고, 새로고침하면 답과 함께 닫힌다', async () => {
+    const s = step(page, ONE)
+    const card = s.locator('[data-card-recall]')
+    const body = card.getByText('Go의 해시 테이블이다')
+    await expect(card).toHaveCount(1)
+    await expect(body).toBeHidden()
+    const url = page.url()
+    await card.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    await expect(body).toBeVisible()
+    await expect(card.getByTestId('code-view')).toBeVisible()
+    await expect(card.getByTestId('expected-output')).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(body).toBeHidden()
+    expect(page.url()).toBe(url)
+    await page.reload()
+    await expect(step(page, ONE)).toBeVisible()
+    await expect(page.locator('[data-card-recall], [data-model-instruction]')).toHaveCount(0)
   })
 
   await test.step('끝 화면은 새로고침 전에 푼 것까지 첫 답을 보여 주고, 트랙에는 할 복습이 없다', async () => {

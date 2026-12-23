@@ -80,7 +80,9 @@
     }
   },
   "card": {
-    "output": "Output"
+    "output": "Output",
+    "recall": "Read the {title} explanation again",
+    "recallLines": "Line numbers refer to the example code below this text."
   },
   "quiz": {
     "question": "What does it print?",

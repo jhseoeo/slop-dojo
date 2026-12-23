@@ -10,10 +10,12 @@ import { gradeReview, revealReview } from '@/review/actions'
 import { applyGrades, canRewrite, marksToSend, solvedIssues, type WorkMark } from '@/review/rewrite'
 import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewKey, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo, type ComboResult } from './combo'
+import { CardRecall } from './CardRecall'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 import { useLanguage } from './LanguageProvider'
+import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
@@ -56,14 +58,16 @@ function Lines({ file, lines: [from, to] }: { file: string; lines: [number, numb
 // 다 잡았거나 "답 보기"를 눌렀을 때 서버에서 받는다. 받은 뒤에는 다시 낼 수 없어서 베껴 낼 수 없다.
 // ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
 // 복습(hideCounts)에는 "고칠 것 없음"이 늘 있다. 고칠 것 없는 코드면 무엇을 내든 해설(clean)이 바로 열리고 끝난다.
+// lessonCard: 레슨에서 풀 때 그 레슨의 설명 카드. 답 밑에 다시 넣지 않는다.
 // hideCounts: 복습에서는 몇 곳인지 미리 알려 주지 않는다. AI 코드를 받을 때도 모르기 때문이다. 제출하면 남은 수가 나온다.
-export function ReviewStep({ view, hideCounts = false }: { view: Extract<ProblemView, { type: 'review' }>; hideCounts?: boolean }) {
+export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Extract<ProblemView, { type: 'review' }>; hideCounts?: boolean; lessonCard?: string }) {
   const language = useLanguage()
   const t = useTranslations('review')
   const [marks, setMarks] = useState<WorkMark[]>([])
   const [result, setResult] = useState<ReviewGradeResult | null>(null) // 마지막 채점
   const [key, setKey] = useState<ReviewKey | null>(null)
   const firstResult = useRef<ComboResult | null>(null) // 이 화면에서 낸 첫 답의 결과
+  const [caught, setCaught] = useState<ReadonlySet<number> | null>(null) // 첫 답에서 잡은 곳
   const { submitting, failed, expiredNext, submit: grade } = useGradeSubmit()
   const [showMissing, setShowMissing] = useState(false)
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
@@ -140,6 +144,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
       },
       ({ r, next, key }) => {
         setMarks(next)
+        setCaught((c) => c ?? solvedIssues(next))
         setResult(r)
         setKey(key)
         setShowMissing(false)
@@ -333,6 +338,7 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
           ))}
         </div>
       )}
+      {key && <CardRecall cards={missedCards(key, caught ?? new Set(), lessonCard)} />}
     </Workspace>
   )
 }
