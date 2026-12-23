@@ -65,7 +65,8 @@
 - [x] 여섯 번째 레슨 `await-gap`. 고른 구조 여섯은 다 썼다
 - [x] 여러 파일에 걸친 변경 리뷰 둘 (`review.change.001`, `002`). 설계 `docs/superpowers/specs/2026-12-24-change-review-design.md`
 - [x] 고칠 것 없는 변경 (`review.change.003`), Go의 첫 변경 리뷰 (`content/go`의 `review.change.001`)
-- [ ] 변경 리뷰를 Python으로 넓히기 (설계 7장). Go에는 고칠 것 없는 변경이 아직 없다. 셋째 자리는 피한다
+- [x] Python의 첫 변경 리뷰 (`content/python`의 `review.change.001`)
+- [ ] Python의 `review.change.002`(고칠 것 없음)와 `003`(하나). 순서와 까닭은 설계 6장. Go에는 고칠 것 없는 변경이 아직 없다. 셋째 자리는 피한다
 - [ ] 구조 사이에 끼울 관례 셋 (`map-for-keys`, `readonly-input`, `exhaustive-never`)
 
 ## 세 번째 언어: Python
