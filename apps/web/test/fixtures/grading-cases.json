@@ -3229,6 +3229,189 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "열기구 맞음",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "flight.go",
+          "line": 16,
+          "reason": "riders를 slices.Clone으로 복사하고 나서 조종사를 붙여 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "열기구 맞음, 원인만",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "flight.go",
+          "line": 16,
+          "reason": "append가 줄이랑 같은 배열에 써서, 줄에 남은 다음 손님 이름이 조종사로 바뀌어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "열기구 다른 파일 맞음, 자를 때 capacity",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "line.go",
+          "line": 15,
+          "reason": "l.waiting[:n:n]으로 잘라서 나중에 append하면 새 배열이 생기게 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "열기구 다른 파일 맞음, 남은 줄 복사",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "line.go",
+          "line": 16,
+          "reason": "남은 사람은 slices.Clone으로 따로 복사해서 l.waiting에 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "열기구 다른 파일 맞음, 돌려줄 때 복사",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "line.go",
+          "line": 17,
+          "reason": "riders를 그대로 주지 말고 복사해서 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "열기구 다른 파일 맞음, 넘길 때 복사",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "main.go",
+          "line": 12,
+          "reason": "d.line.next(seats)로 받은 걸 복사해서 newFlight에 넘겨 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "열기구 막연",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "flight.go",
+          "line": 16,
+          "reason": "명단이 이상하게 나와. 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "열기구 반쪽, 붙인 뒤에 복사",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "flight.go",
+          "line": 16,
+          "reason": "append(riders, pilot) 결과를 slices.Clone으로 복사해서 Aboard에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 반쪽, 줄만 나눔",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "flight.go",
+          "line": 16,
+          "reason": "riders = append(riders, pilot)로 먼저 붙이고, 그 riders를 Aboard에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 반쪽, 변수만 새로",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "line.go",
+          "line": 15,
+          "reason": "var riders []string으로 새 변수를 선언하고 riders = l.waiting[:n]으로 대입해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 틀림, 넉넉한 capacity",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "line.go",
+          "line": 15,
+          "reason": "l.waiting을 make로 capacity를 넉넉하게 잡아 두면 append해도 안 겹쳐",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 엉뚱한 파일, 전광판",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "sign.go",
+          "line": 7,
+          "reason": "waiting을 복사한 다음에 세 명을 골라 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 엉뚱한 파일, 전광판에 넘길 때",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "main.go",
+          "line": 39,
+          "reason": "d.line.waiting을 slices.Clone으로 복사해서 넘겨 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 엉뚱한 파일, 맞는 말",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "main.go",
+          "line": 13,
+          "reason": "riders를 복사한 다음에 조종사를 붙여 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "열기구 엉뚱한 줄, 리시버",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "flight.go",
+          "line": 20,
+          "reason": "포인터 리시버로 바꿔 줘. 지금은 복사본에 적어서 내린 곳이 안 남아",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }

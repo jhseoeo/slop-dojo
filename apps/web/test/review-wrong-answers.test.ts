@@ -6,7 +6,8 @@ import { buildContentBundle } from '@/content/build'
 import { validateAiVerdicts, type RawMarkVerdict } from '@/review/ai'
 import { caseRunner } from './helpers/grading-cases.ts'
 
-const WRONG: [problem: string, line: number, reasons: string[]][] = [
+const WRONG: [problem: string, line: number, reasons: string[], file?: string][] = [
+  ['review.change.001', 16, ['pilot을 append한 다음에 slices.Clone으로 복사해 줘', 'slices.Clone은 쓰지 말고 그대로 둬', 'slices.Clone'], 'flight.go'],
   ['review.defer-timing.001', 23, ['s.Resume()을 s.Pause()보다 먼저 불러 줘', 'defer s.Resume()은 쓰지 말아 줘', 's.Resume']],
   ['review.defer-timing.002', 20, ['defer 없이 notify를 여기서 바로 불러 줘', 'defer func()로 감싸지 말아 줘', 'defer func']],
   ['review.defer-timing.003', 24, ['answer := ""를 defer 안으로 옮겨 줘', '(answer string)으로 이름 붙이지 말아 줘', 'answer string']],
@@ -41,9 +42,9 @@ test('naming the key’s function never turns a verdict into correct', async () 
   const run = await caseRunner()
   const raised: string[] = []
   let checked = 0
-  for (const [problem, line, reasons] of WRONG) {
+  for (const [problem, line, reasons, file] of WRONG) {
     await run(
-      { name: problem, problem, marks: [{ line, reason: reasons[0]!, expect: 'wrong' }] },
+      { name: problem, problem, marks: [{ line, ...(file && { file }), reason: reasons[0]!, expect: 'wrong' }] },
       {
         brief: async () => [],
         review: async (req) => {

@@ -1,0 +1,91 @@
+{
+  "id": "review.change.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "slices"
+  ],
+  "pitfalls": [
+    "slice-window"
+  ],
+  "prereqs": [
+    "maps",
+    "slices",
+    "structs"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 네 파일은 한 패키지라 `import` 없이 서로의 함수와 타입을 쓴다.\n- `strings.Join(names, \", \")`는 이름을 쉼표로 이어 글 하나로 만든다.\n- `min(3, len(waiting))`은 둘 중 작은 수다."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "열기구 체험장 매표소에서 쓰는 프로그램을 고쳐 줘. 지금은 열기구가 뜰 때 줄 선 순서대로 태우고 탑승 명단을 만들어. 이 명단 맨 끝에 조종사 이름도 넣어 줘. 사고가 나면 구조대가 보는 명단이라 탄 사람이 다 있어야 해. 그리고 바람에 따라 내리는 곳이 달라. 열기구가 내릴 때마다, 다시 띄우기 전에 내린 곳을 적을 거야. 적으면 데리러 가는 차에 오늘 내린 열기구마다 몇 명이 어디에 있는지 모두 보여 줘. 입구 전광판에는 지금처럼 다음에 탈 세 사람을 띄워 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "조종사를 줄 맨 앞에 세우고, 내린 곳이 정해지면 그 줄에서 뺀다."
+        },
+        {
+          "ko": "탑승 명단에 조종사를 넣고, 내린 곳과 사람 수를 알려 준다."
+        },
+        {
+          "ko": "내린 곳이 가까운 사람끼리 묶어서 다음 열기구에 태운다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`newFlight`가 손님 뒤에 조종사를 붙인다. `land`가 내린 곳을 적고 `pickUps`가 사람 수와 함께 보여 준다. 누구를 태울지는 줄 선 순서 그대로다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "slice-window",
+        "file": "flight.go",
+        "lines": [
+          16,
+          16
+        ],
+        "alsoLines": [
+          {
+            "line": 15,
+            "why": "newFlight를 여는 줄이다. riders를 복사한 뒤에 조종사를 붙이라고 적으면 고쳐진다."
+          },
+          {
+            "file": "line.go",
+            "line": 15,
+            "why": "줄에서 손님을 잘라 내는 줄이다. 복사하거나 capacity까지 자르라고 적으면 고쳐진다."
+          },
+          {
+            "file": "line.go",
+            "line": 16,
+            "why": "남은 줄을 정하는 줄이다. 남은 사람을 복사해 새 slice로 두라고 적으면 고쳐진다."
+          },
+          {
+            "file": "line.go",
+            "line": 17,
+            "why": "손님을 돌려주는 줄이다. 복사해서 돌려주라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.go",
+            "line": 12,
+            "why": "손님을 넘기는 줄이다. 복사해서 넘기라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`line.go`의 `next`는 줄의 앞부분을 잘라서 준다. 손님 `riders`와 남은 줄 `l.waiting`은 같은 배열을 본다. `riders`의 capacity가 배열 끝까지라서, 조종사를 `append`하면 바로 뒤 칸을 덮어쓴다. 거기는 줄에 남은 첫 사람의 자리다. 셋을 태우면 넷째 손님이 줄에서 사라지고, 전광판과 다음 명단에는 그 자리에 앞 열기구의 조종사가 나온다. 보이는 테스트는 조종사를 붙인 뒤에 남은 줄을 보지 않는다.\n\n`riders`를 복사한 뒤에 붙인다.\n\n```go\naboard := append(slices.Clone(riders), pilot)\nreturn Flight{Balloon: balloon, Aboard: aboard}\n```\n\n`line.go`에서 `l.waiting[:n:n]`으로 잘라도 된다. 세 번째 숫자가 capacity도 `n`으로 줄여서, `append`가 새 배열을 만든다. `sign.go`도 줄의 slice를 그대로 받지만 읽기만 해서 괜찮다."
+        },
+        "gradingNote": {
+          "ko": "조종사를 붙인 뒤에도 줄에 남은 첫 사람이 그대로 있고, 명단 끝에는 조종사가 있어야 고친 것이다. `riders`나 남은 줄 가운데 하나를 `append`하기 전에 복사하면 어느 파일에서 하든 고친 것이다.\n\n`append`한 결과를 복사하는 것은 이미 덮어쓴 뒤라 틀린다. `riders = append(riders, pilot)`처럼 줄을 나누기만 하는 것도 틀린다. `sign.go`나 `sign`에 넘기는 줄을 복사하는 것은 손님이 이미 사라진 뒤라 틀린다."
+        },
+        "instruction": {
+          "ko": "`newFlight`에서 `riders`를 `slices.Clone`으로 복사한 다음 `pilot`을 `append`해 줘. 지금은 줄과 배열을 같이 써서, 줄에 남은 첫 손님 자리에 조종사가 들어가."
+        },
+        "hiddenTests": [
+          "TestNobodyInLineIsLost"
+        ]
+      }
+    ]
+  }
+}

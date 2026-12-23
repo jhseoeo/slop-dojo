@@ -33,7 +33,7 @@ const deps = (over: Partial<ReviewDeps> = {}): ReviewDeps => ({
   now: () => new Date(`${DAY}T00:00:00Z`),
   ...over,
 })
-const mk = (line: number, reason: string) => ({ file: 'main.go', line, reason })
+const mk = (line: number, reason: string, file = 'main.go') => ({ file, line, reason })
 const input = (...marks: ReturnType<typeof mk>[]) => ({ problemId: 'review.nil-map-write.001', marks })
 const rows = async <T>(q: ReturnType<typeof sql>) => ((await db.execute(q)) as unknown as { rows: T[] }).rows
 
@@ -216,7 +216,7 @@ describe('lines outside the key where the right instruction also fits', () => {
     real = await buildContentBundle('../../content/go', { includeCandidates: true })
   })
   const places = () =>
-    Object.values(real.problems).flatMap((p) => (p.type === 'review' ? p.review.issues.flatMap((is, issue) => (is.alsoLines ?? []).map((a) => ({ problemId: p.id, issue, is, line: a.line }))) : []))
+    Object.values(real.problems).flatMap((p) => (p.type === 'review' ? p.review.issues.flatMap((is, issue) => (is.alsoLines ?? []).map((a) => ({ problemId: p.id, issue, is, line: a.line, file: a.file ?? is.file }))) : []))
   // 답마다 첫 답이 되도록 사용자를 새로 만든다.
   let n = 0
   const grade = async (problemId: string, marks: ReturnType<typeof mk>[], grader: ReviewGrader = fakeGrader) => {
@@ -227,11 +227,11 @@ describe('lines outside the key where the right instruction also fits', () => {
 
   test('get the same verdict, record and review date as the key line', async () => {
     expect(places().length).toBeGreaterThan(0)
-    for (const { problemId, issue, is, line } of places()) {
+    for (const { problemId, issue, is, line, file } of places()) {
       for (const say of ['고쳐 줘', '[partial] 고쳐 줘', '[wrong] 고쳐 줘', '[fail] 고쳐 줘']) {
         const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-        const there = await grade(problemId, [mk(line, say)])
-        const key = await grade(problemId, [mk(is.lines[0], say)])
+        const there = await grade(problemId, [mk(line, say, file)])
+        const key = await grade(problemId, [mk(is.lines[0], say, is.file)])
         error.mockRestore()
         expect(there, `${problemId}:${line} ${say}`).toEqual(key)
         expect(there.r.marks[0]!.issue, `${problemId}:${line}`).toBe(issue)
@@ -241,17 +241,17 @@ describe('lines outside the key where the right instruction also fits', () => {
 
   test('the model gets the line that was clicked, aimed at the issue', async () => {
     const seen = vi.fn(fakeGrader)
-    for (const { problemId, issue, line } of places()) {
-      await grade(problemId, [mk(line, 'x')], seen)
-      expect(seen.mock.lastCall![0].marks).toEqual([{ id: 0, file: 'main.go', line, reason: 'x', target: issue }])
+    for (const { problemId, issue, line, file } of places()) {
+      await grade(problemId, [mk(line, 'x', file)], seen)
+      expect(seen.mock.lastCall![0].marks).toEqual([{ id: 0, file, line, reason: 'x', target: issue }])
     }
   })
 
   test('with the key line in the same answer, one is right and the other already caught', async () => {
-    for (const { problemId, issue, is, line } of places()) {
-      const { r } = await grade(problemId, [mk(line, 'x'), mk(is.lines[0], 'x')])
+    for (const { problemId, issue, is, line, file } of places()) {
+      const { r } = await grade(problemId, [mk(line, 'x', file), mk(is.lines[0], 'x', is.file)])
       expect(r.marks, `${problemId}:${line}`).toMatchObject([{ verdict: 'correct', issue }, { verdict: 'neutral', issue }])
-      const late = await grade(problemId, [mk(line, '[wrong] x'), mk(is.lines[0], 'x')])
+      const late = await grade(problemId, [mk(line, '[wrong] x', file), mk(is.lines[0], 'x', is.file)])
       expect(late.r.marks, `${problemId}:${line}`).toMatchObject([{ verdict: 'wrong', issue }, { verdict: 'correct', issue }])
     }
   })
@@ -259,11 +259,16 @@ describe('lines outside the key where the right instruction also fits', () => {
   test('every other line is still off the key', async () => {
     for (const p of Object.values(real.problems)) {
       if (p.type !== 'review' || p.review.clean) continue
-      const lines = p.files.code![0]!.content.trimEnd().split('\n').length
-      const taken = p.review.issues.flatMap((is) => [...Array.from({ length: is.lines[1] - is.lines[0] + 1 }, (_, k) => is.lines[0] + k), ...(is.alsoLines ?? []).map((a) => a.line)])
-      expect(new Set(taken).size, p.id).toBe(taken.length) // 한 줄은 한 정답에만 걸린다
-      const off = Array.from({ length: lines }, (_, k) => k + 1).filter((l) => !taken.includes(l))
-      expect(gradeByLines(p.review.issues, off.map((l) => mk(l, 'x'))), p.id).toEqual(off.map(() => ({ verdict: 'wrong' })))
+      for (const { name, content } of p.files.code!) {
+        const lines = content.trimEnd().split('\n').length
+        const taken = p.review.issues.flatMap((is) => [
+          ...(is.file === name ? Array.from({ length: is.lines[1] - is.lines[0] + 1 }, (_, k) => is.lines[0] + k) : []),
+          ...(is.alsoLines ?? []).filter((a) => (a.file ?? is.file) === name).map((a) => a.line),
+        ])
+        expect(new Set(taken).size, `${p.id} ${name}`).toBe(taken.length) // 한 줄은 한 정답에만 걸린다
+        const off = Array.from({ length: lines }, (_, k) => k + 1).filter((l) => !taken.includes(l))
+        expect(gradeByLines(p.review.issues, off.map((l) => mk(l, 'x', name))), `${p.id} ${name}`).toEqual(off.map(() => ({ verdict: 'wrong' })))
+      }
     }
   })
 })
