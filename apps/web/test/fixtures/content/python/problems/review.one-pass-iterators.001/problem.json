@@ -1,0 +1,65 @@
+{
+  "id": "review.one-pass-iterators.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "iterators"
+  ],
+  "pitfalls": [
+    "one-pass-iterators"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "기부 내역 파일을 읽어서 총액과 가장 큰 금액을 구해 줘.",
+      "en": "Read the donation file and work out the total and the largest amount."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "기부 내역을 훑어 총액과 최댓값을 구한다",
+          "en": "It goes over the donations for a total and a maximum"
+        },
+        {
+          "ko": "이름마다 기부 금액을 더한다",
+          "en": "It adds up the amounts for each name"
+        },
+        {
+          "ko": "금액이 큰 순서로 늘어놓는다",
+          "en": "It sorts by amount"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`sum`과 `max`를 차례로 부른다.",
+        "en": "It calls `sum` and then `max`."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "one-pass-iterators",
+        "file": "main.py",
+        "lines": [
+          25,
+          25
+        ],
+        "explanation": {
+          "ko": "`read_donations`가 주는 것은 generator라 `sum`이 다 돌고 나면 비어 있다. `max`는 볼 것이 없어 `0`을 준다.",
+          "en": "`read_donations` gives a generator, and it is empty once `sum` is done. `max` finds nothing and returns `0`."
+        },
+        "instruction": {
+          "ko": "금액을 먼저 list로 모은 다음 총액과 최댓값을 구해 줘.",
+          "en": "Collect the amounts in a list first, then work out the total and the maximum."
+        },
+        "hiddenTests": [
+          "test_summarizes_what_was_read"
+        ]
+      }
+    ]
+  }
+}

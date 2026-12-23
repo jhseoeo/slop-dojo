@@ -1,4 +1,4 @@
-// 파이프라인 검증기(pipeline/internal/tstool)가 부르는 명령. 폴더의 .ts 파일을 보고 결과를 result.json에 쓴다.
+// 파이프라인 검증기(pipeline/internal/nodetool)가 부르는 명령. 폴더의 .ts 파일을 보고 결과를 result.json에 쓴다.
 //   node host/cli.ts source|names|check|run|test|lint <폴더>
 // 종료 코드는 명령이 돌았는지만 뜻한다. 타입 오류나 실패한 테스트는 result.json에 있다.
 import type { Diagnostic, SourceFile, TestCaseResult } from '@prolang/runner'

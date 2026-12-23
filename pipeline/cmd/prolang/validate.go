@@ -9,6 +9,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
+	"sync"
 
 	"prolang/internal/content"
 	"prolang/internal/gotool"
@@ -21,7 +23,7 @@ type commonFlags struct {
 }
 
 func (c *commonFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&c.lang, "lang", "", "go or typescript (default typescript if the root directory has that name, else go)")
+	fs.StringVar(&c.lang, "lang", "", "go, typescript or python (default: the name of the root directory if it is one of these, else go)")
 	fs.StringVar(&c.root, "root", "", "content directory (default <repo>/content/<lang>)")
 	fs.StringVar(&c.manifest, "manifest", "", "Go toolchain manifest (default <repo>/toolchain/go/dist/go1.27.4/manifest.json)")
 }
@@ -39,17 +41,20 @@ func findRepoRoot(dir string) (string, error) {
 	}
 }
 
+// languages are the ones content can be in.
+var languages = []string{"go", "typescript", "python"}
+
 // resolve fills in default paths; the repo root is only searched for when a
 // default is needed.
 func (c *commonFlags) resolve() error {
 	if c.lang == "" {
 		c.lang = "go"
-		if filepath.Base(c.root) == "typescript" {
-			c.lang = "typescript"
+		if base := filepath.Base(c.root); slices.Contains(languages, base) {
+			c.lang = base
 		}
 	}
-	if c.lang != "go" && c.lang != "typescript" {
-		return fmt.Errorf("--lang %q: want go or typescript", c.lang)
+	if !slices.Contains(languages, c.lang) {
+		return fmt.Errorf("--lang %q: want go, typescript or python", c.lang)
 	}
 	if c.root != "" && c.manifest != "" {
 		return nil
@@ -120,6 +125,31 @@ func (s *session) check(ctx context.Context, p *content.Problem, requireEn bool)
 	return r
 }
 
+// checkAll checks the problems and returns the results in the same order. The
+// go command uses every core by itself; the tools that run in Node use one, so
+// those problems are checked a few at a time.
+func (s *session) checkAll(ctx context.Context, probs []*content.Problem) []validate.Result {
+	atOnce := 4
+	if s.env.Lang == "go" {
+		atOnce = 1
+	}
+	results := make([]validate.Result, len(probs))
+	slots := make(chan struct{}, atOnce)
+	var wg sync.WaitGroup
+	for i, p := range probs {
+		slots <- struct{}{}
+		if ctx.Err() != nil {
+			break
+		}
+		wg.Go(func() {
+			defer func() { <-slots }()
+			results[i] = s.check(ctx, p, p.Status == "approved")
+		})
+	}
+	wg.Wait()
+	return results
+}
+
 // refErrorsFor returns the catalog's ref errors, restricted to the given
 // problem ids when ids is non-empty.
 func (s *session) refErrorsFor(ids []string) []content.RefError {
@@ -179,16 +209,13 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 	ctx, stop := interruptContext()
 	defer stop()
 	failed := len(rep.RefErrors) > 0
-	for _, p := range probs {
-		r := s.check(ctx, p, p.Status == "approved")
-		if ctx.Err() != nil { // findings from killed go commands mean nothing
-			fmt.Fprintln(stderr, "error: interrupted; no results reported")
-			return 1
-		}
-		if len(r.Findings) > 0 {
-			failed = true
-		}
-		rep.Results = append(rep.Results, r)
+	rep.Results = append(rep.Results, s.checkAll(ctx, probs)...)
+	if ctx.Err() != nil { // findings from killed commands mean nothing
+		fmt.Fprintln(stderr, "error: interrupted; no results reported")
+		return 1
+	}
+	for _, r := range rep.Results {
+		failed = failed || len(r.Findings) > 0
 	}
 
 	if *asJSON {

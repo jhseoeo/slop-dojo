@@ -1,0 +1,65 @@
+{
+  "id": "review.coroutine-waits.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "async"
+  ],
+  "pitfalls": [
+    "coroutine-waits"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "항공권과 호텔 가격을 동시에 물어봐서 견적을 만들어 줘.",
+      "en": "Ask for the flight and hotel prices at the same time and make a quote."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "두 가격을 물어 견적에 담는다",
+          "en": "It asks for two prices and puts them in a quote"
+        },
+        {
+          "ko": "더 싼 쪽만 견적에 담는다",
+          "en": "It keeps the cheaper one"
+        },
+        {
+          "ko": "한쪽이 실패하면 다시 묻는다",
+          "en": "It asks again when one fails"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "두 값을 기다려 `Quote`를 만든다.",
+        "en": "It waits for two values and makes a `Quote`."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "coroutine-waits",
+        "file": "main.py",
+        "lines": [
+          15,
+          17
+        ],
+        "explanation": {
+          "ko": "async 함수를 부르면 coroutine만 생기고 일은 시작하지 않는다. 하나를 `await`해 끝낸 다음에야 다른 하나가 시작한다.",
+          "en": "Calling an async function only makes a coroutine, and no work starts. The second begins only after `await` has seen the first to its end."
+        },
+        "instruction": {
+          "ko": "`asyncio.gather`로 두 가격을 한꺼번에 물어봐 줘.",
+          "en": "Ask for both prices at once with `asyncio.gather`."
+        },
+        "hiddenTests": [
+          "test_asks_both_at_the_same_time"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "review.names-not-copies.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "names"
+  ],
+  "pitfalls": [
+    "names-not-copies"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "재고가 바뀔 때마다 그때의 재고를 기록해서 돌려줘.",
+      "en": "Record the stock after every change and return the records."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "재고를 차례로 바꾸며 기록을 쌓는다",
+          "en": "It changes the stock step by step and collects records"
+        },
+        {
+          "ko": "마지막 재고만 돌려준다",
+          "en": "It returns the final stock only"
+        },
+        {
+          "ko": "바뀐 재료의 이름만 모은다",
+          "en": "It collects the names of what changed"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "바꿀 때마다 `history`에 하나씩 넣는다.",
+        "en": "It appends to `history` once per change."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "names-not-copies",
+        "file": "main.py",
+        "lines": [
+          15,
+          15
+        ],
+        "explanation": {
+          "ko": "`history`에는 같은 dict가 여러 번 들어간다. 나중에 바뀐 값이 앞의 기록에도 보여 모든 기록이 마지막 재고가 된다.",
+          "en": "The same dict goes into `history` each time. Later changes show in the earlier records, so every record is the final stock."
+        },
+        "instruction": {
+          "ko": "기록할 때마다 `current`를 복사해서 넣어 줘.",
+          "en": "Append a copy of `current` each time."
+        },
+        "hiddenTests": [
+          "test_each_entry_is_the_stock_at_that_time"
+        ]
+      }
+    ]
+  }
+}

@@ -23,7 +23,7 @@ const (
 
 // Env carries what validators need besides the problem itself.
 type Env struct {
-	Lang       string          // "go" (also when empty) or "typescript"; see lang.go
+	Lang       string          // "go" (also when empty), "typescript" or "python"; see lang.go
 	Allowed    map[string]bool // Go: importable packages (manifest packages + unsafe)
 	Timeout    time.Duration   // per build, test or lint command; zero means 60s
 	RunTimeout time.Duration   // per program run; zero means 10s

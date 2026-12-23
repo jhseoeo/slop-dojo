@@ -1,0 +1,65 @@
+{
+  "id": "review.def-runs-once.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "definitions"
+  ],
+  "pitfalls": [
+    "def-runs-once"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "올해 일곱 살이 되는지 알려 주는 함수를 만들어 줘. 서버는 몇 달씩 켜 둬.",
+      "en": "Write a function that tells whether someone turns seven this year. The server stays up for months."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "올해에서 태어난 해를 빼 7인지 본다",
+          "en": "It subtracts the birth year from this year and checks for 7"
+        },
+        {
+          "ko": "생일이 지났는지 본다",
+          "en": "It checks whether the birthday has passed"
+        },
+        {
+          "ko": "일곱 살이 되는 날짜를 구한다",
+          "en": "It finds the date of the seventh birthday"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "연도만 비교한다.",
+        "en": "It compares years only."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "def-runs-once",
+        "file": "main.py",
+        "lines": [
+          3,
+          3
+        ],
+        "explanation": {
+          "ko": "모듈의 값은 서버가 켜질 때 한 번 정해진다. 해가 바뀌어도 작년으로 계산한다.",
+          "en": "A module's value is set once, when the server starts. After New Year it still counts with last year."
+        },
+        "instruction": {
+          "ko": "올해는 `turns_seven` 안에서 부를 때마다 구해 줘.",
+          "en": "Work out the current year inside `turns_seven`, on every call."
+        },
+        "hiddenTests": [
+          "test_still_right_after_new_year"
+        ]
+      }
+    ]
+  }
+}

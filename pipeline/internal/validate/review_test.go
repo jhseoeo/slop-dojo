@@ -85,7 +85,7 @@ func TestReviewFixedNotClean(t *testing.T) {
 
 // _test.go files in code/, a name shared by tests/ and hidden/.
 func TestReviewFileLayout(t *testing.T) {
-	r := checkReview(t, rid(7), "code/extra_test.go: must not be a _test.go file", "E_SCHEMA", "E_SCHEMA")
+	r := checkReview(t, rid(7), "code/extra_test.go: must not be a *_test.go file", "E_SCHEMA", "E_SCHEMA")
 	if !strings.Contains(r.Findings[1].Message, "hidden/main_test.go: same file name exists in tests/") {
 		t.Errorf("second finding: %s", r.Findings[1].Message)
 	}

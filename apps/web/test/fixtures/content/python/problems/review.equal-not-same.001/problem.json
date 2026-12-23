@@ -1,0 +1,65 @@
+{
+  "id": "review.equal-not-same.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "equality"
+  ],
+  "pitfalls": [
+    "equal-not-same"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "대기 줄에서 이 주문 앞에 몇 잔이 있는지 알려 줘. 같은 음료를 두 번 시킨 손님도 있어.",
+      "en": "Tell how many cups come before this order in the queue. Some people order the same drink twice."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "줄에서 주문의 자리를 찾아 돌려준다",
+          "en": "It finds the order's place in the queue"
+        },
+        {
+          "ko": "줄에 있는 음료의 가짓수를 센다",
+          "en": "It counts the kinds of drinks"
+        },
+        {
+          "ko": "다 만든 주문을 줄에서 뺀다",
+          "en": "It removes finished orders"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`index`는 처음 찾은 자리를 준다.",
+        "en": "`index` gives the first place it finds."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "equal-not-same",
+        "file": "main.py",
+        "lines": [
+          11,
+          11
+        ],
+        "explanation": {
+          "ko": "`index`는 `==`로 찾고 dataclass의 `==`는 내용을 비교한다. 똑같은 음료를 시킨 앞 주문을 찾아 2 대신 0을 준다.",
+          "en": "`index` looks with `==`, and a dataclass compares contents. It finds an earlier order for the same drink and returns 0 instead of 2."
+        },
+        "instruction": {
+          "ko": "내용이 같은 주문이 아니라 받은 `order` 바로 그 object의 자리를 `is`로 찾아 줘.",
+          "en": "Find the place of the very object `order`, using `is`, not of one with equal contents."
+        },
+        "hiddenTests": [
+          "test_the_same_drink_ordered_twice"
+        ]
+      }
+    ]
+  }
+}

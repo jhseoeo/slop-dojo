@@ -25,11 +25,16 @@ var tsEnv = Env{Lang: "typescript", Pitfalls: map[string]content.Pitfall{
 // "old ==> new" replaced once in it. An empty text removes the file.
 func checkTS(t *testing.T, id string, edits map[string]string, sub string, want ...string) {
 	t.Helper()
+	checkFixture(t, tsEnv, tsProblems, id, edits, sub, want...)
+}
+
+func checkFixture(t *testing.T, env Env, problems, id string, edits map[string]string, sub string, want ...string) {
+	t.Helper()
 	t.Parallel()
 	reviewSlots <- struct{}{}
 	defer func() { <-reviewSlots }()
 	dir := filepath.Join(t.TempDir(), id)
-	if err := os.CopyFS(dir, os.DirFS(filepath.Join(tsProblems, id))); err != nil {
+	if err := os.CopyFS(dir, os.DirFS(filepath.Join(problems, id))); err != nil {
 		t.Fatal(err)
 	}
 	for name, text := range edits {
@@ -51,7 +56,6 @@ func checkTS(t *testing.T, id string, edits map[string]string, sub string, want 
 			t.Fatal(err)
 		}
 	}
-	env := tsEnv
 	env.RunTimeout = 4 * time.Second
 	r := ValidateProblem(context.Background(), env, loadOne(t, dir))
 	if want == nil {
@@ -76,12 +80,12 @@ func TestTypeScriptReview(t *testing.T) {
 	}{
 		"ok":            {nil, "", nil},
 		"format":        {edit{"code/main.ts": "return JSON ==> return  JSON"}, "main.ts", []string{"E_FORMAT"}},
-		"syntax":        {edit{"code/main.ts": "return JSON ==> return return JSON"}, "cannot parse", []string{"E_SCHEMA"}},
+		"syntax":        {edit{"code/main.ts": "return JSON ==> return return JSON"}, "cannot be used", []string{"E_SCHEMA"}},
 		"import":        {edit{"code/main.ts": `interface Member ==> import "node:fs";` + "\n\ninterface Member"}, "node:fs", []string{"E_IMPORT"}},
 		"vitest-import": {edit{"code/main.ts": `interface Member ==> import "vitest";` + "\n\ninterface Member"}, "vitest", []string{"E_IMPORT"}},
 		"hangul":        {edit{"code/main.ts": "interface Member ==> // 회원\ninterface Member"}, "main.ts:1", []string{"E_I18N"}},
 		"no-main":       {edit{"fixed/main.ts": "", "fixed/other.ts": "export const a = 1;\n"}, "no main.ts", []string{"E_SCHEMA"}},
-		"test-name":     {edit{"tests/plain.ts": "export const a = 1;\n", "tests/main.ts": "export const b = 1;\n"}, "must end in .test.ts", []string{"E_SCHEMA", "E_SCHEMA"}},
+		"test-name":     {edit{"tests/plain.ts": "export const a = 1;\n", "tests/main.ts": "export const b = 1;\n"}, "must be named *.test.ts", []string{"E_SCHEMA", "E_SCHEMA"}},
 		"type-error":    {edit{"code/main.ts": "stringify(profile) ==> stringify(profil)"}, "TS2552", []string{"E_SCHEMA"}},
 		"lint":          {edit{"code/main.ts": "const profile: ==> let profile:"}, "prefer-const", []string{"E_TOOL_CATCHES"}},
 		"template-name": {edit{"tests/main.test.ts": "test(\"the profile has the name and the join date\" ==> test(`the profile ${String(1)}`"}, "plain string", []string{"E_TEST_CONTRACT"}},
@@ -167,7 +171,7 @@ for (const f of [() => process.getBuiltinModule("fs").readFileSync("/etc/hosts")
   }
 }
 `)}
-	r, err := tsLang{}.run(context.Background(), tsEnv, files, opRun)
+	r, err := tsLang.run(context.Background(), tsEnv, files, opRun)
 	if err != nil || r.Stdout != "undefined\nERR_ACCESS_DENIED\nERR_ACCESS_DENIED\n" {
 		t.Fatalf("%v %+v", err, r)
 	}

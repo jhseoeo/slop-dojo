@@ -1,0 +1,65 @@
+{
+  "id": "review.def-runs-once.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "definitions"
+  ],
+  "pitfalls": [
+    "def-runs-once"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "자전거를 빌릴 때마다 새 대여 번호를 붙여 줘.",
+      "en": "Give each bike rental a new code."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "자전거와 시간, 번호가 든 대여를 만든다",
+          "en": "It makes a rental with a bike, minutes and a code"
+        },
+        {
+          "ko": "빌려 간 자전거의 개수를 센다",
+          "en": "It counts the bikes that are out"
+        },
+        {
+          "ko": "번호로 대여를 찾는다",
+          "en": "It finds a rental by code"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "번호는 `Rental`의 기본값에서 온다.",
+        "en": "The code comes from a default in `Rental`."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "def-runs-once",
+        "file": "main.py",
+        "lines": [
+          9,
+          9
+        ],
+        "explanation": {
+          "ko": "클래스를 읽을 때 `uuid4()`가 한 번 불리고 그 값이 기본값이 된다. 그래서 모든 대여의 번호가 같다.",
+          "en": "`uuid4()` is called once, when the class is read, and that value becomes the default. Every rental gets the same code."
+        },
+        "instruction": {
+          "ko": "`default_factory`를 써서 대여를 만들 때마다 번호를 새로 만들어 줘.",
+          "en": "Use `default_factory` so that a new code is made for each rental."
+        },
+        "hiddenTests": [
+          "test_each_rental_has_its_own_code"
+        ]
+      }
+    ]
+  }
+}

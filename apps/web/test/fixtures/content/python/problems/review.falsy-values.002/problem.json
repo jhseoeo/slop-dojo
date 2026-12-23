@@ -1,0 +1,65 @@
+{
+  "id": "review.falsy-values.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "온실 센서들의 평균 온도를 구해 줘. 값이 오지 않은 센서는 빼고 계산해 줘.",
+      "en": "Work out the average temperature of the greenhouse sensors. Leave out sensors that sent nothing."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "온도가 있는 센서만 모아 평균을 낸다",
+          "en": "It averages the sensors that have a temperature"
+        },
+        {
+          "ko": "가장 높은 온도와 낮은 온도의 가운데를 구한다",
+          "en": "It takes the middle of the highest and lowest"
+        },
+        {
+          "ko": "값이 없는 센서를 0도로 친다",
+          "en": "It counts a sensor without a value as 0 degrees"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "값을 거르고 남은 것의 합을 개수로 나눈다.",
+        "en": "It filters the values and divides their sum by their number."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          11,
+          11
+        ],
+        "explanation": {
+          "ko": "`if r.celsius`는 `0.0`도 거른다. 0도와 6도의 평균이 3도가 아니라 6도로 나온다.",
+          "en": "`if r.celsius` also drops `0.0`. The average of 0 and 6 degrees comes out as 6, not 3."
+        },
+        "instruction": {
+          "ko": "온도가 `None`인 센서만 빼 줘. 0도는 평균에 넣어 줘.",
+          "en": "Leave out only the sensors whose temperature is `None`. Count 0 degrees in the average."
+        },
+        "hiddenTests": [
+          "test_zero_degrees_counts"
+        ]
+      }
+    ]
+  }
+}

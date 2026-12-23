@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"prolang/internal/content"
 	"prolang/internal/gotool"
@@ -57,15 +56,15 @@ func briefProof(ctx context.Context, env Env, p *content.Problem) []Finding {
 		fs = append(fs, schema(p, "wrong/: %d variants for %d conditions, want at least one each", len(wrongs), n)...)
 	}
 
-	suffix := env.lang().testSuffix()
+	lang := env.lang()
 	code := map[string]map[string][]byte{"fixed": fixed}
 	for n, files := range wrongs {
 		code["wrong/"+n] = files
 	}
 	for _, dir := range sortedMapKeys(code) {
 		for _, name := range sortedKeys(code[dir]) {
-			if strings.HasSuffix(name, suffix) {
-				fs = append(fs, schema(p, "%s/%s: must not be a %s file", dir, name, suffix)...)
+			if lang.isTest(name) {
+				fs = append(fs, schema(p, "%s/%s: must not be a %s file", dir, name, lang.testFile())...)
 			}
 		}
 	}
@@ -74,8 +73,8 @@ func briefProof(ctx context.Context, env Env, p *content.Problem) []Finding {
 		files map[string][]byte
 	}{{"tests", tests}, {"hidden", hidden}} {
 		for _, name := range sortedKeys(d.files) {
-			if !strings.HasSuffix(name, suffix) {
-				fs = append(fs, schema(p, "%s/%s: test files must end in %s", d.dir, name, suffix)...)
+			if !lang.isTest(name) {
+				fs = append(fs, schema(p, "%s/%s: test files must be named %s", d.dir, name, lang.testFile())...)
 			}
 		}
 	}

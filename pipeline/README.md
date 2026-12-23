@@ -31,10 +31,14 @@ TypeScript 문제는 `--lang typescript`로 검증한다(`--root`의 이름이 `
 `<repo>/content/typescript`이고 manifest는 보지 않는다. 도구는 `packages/ts-runner`에 있으니 저장소 루트에서 `pnpm install`을
 먼저 하고, Node 24가 PATH에 있어야 한다. Go 명령처럼 빈 `HOME`과 허용한 환경변수만 받고, 문제의 코드를 돌릴 때는
 Node의 `--permission`으로 임시 디렉터리 밖의 파일과 다른 프로세스를 막는다. `generate`와 `translate`는 프롬프트가 Go용이라
-TypeScript를 받지 않는다. 규칙은 [`content/SCHEMA.md`](../content/SCHEMA.md)의 "TypeScript"에 있다.
+다른 언어를 받지 않는다. 규칙은 [`content/SCHEMA.md`](../content/SCHEMA.md)의 "TypeScript"에 있다.
+
+Python 문제는 `--lang python`이다. 도구는 `packages/py-runner`에 있고 방식은 TypeScript와 같다. 컴퓨터에 Python이 없어도 된다.
+레슨이 아직 없어 `content/python`도 없다. 확인용 문제로 돌려 볼 수 있다. 규칙은 같은 문서의 "Python"에 있다.
 
 ```sh
 GOTOOLCHAIN=go1.27.4 go run ./cmd/prolang validate --root ../apps/web/test/fixtures/content/typescript   # 확인용 문제
+GOTOOLCHAIN=go1.27.4 go run ./cmd/prolang validate --root ../apps/web/test/fixtures/content/python
 ```
 
 ## 명령

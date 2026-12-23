@@ -1,0 +1,35 @@
+{
+  "id": "brief.falsy-values.001",
+  "type": "brief",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI에게 보낼 요청을 직접 쓴다.",
+    "en": "Write the request you would send to the AI."
+  },
+  "brief": {
+    "request": {
+      "ko": "알림을 끄는 시각을 돌려주는 함수가 필요하다. 사용자는 0시부터 23시까지 고를 수 있고, 고르지 않은 사람은 22시로 한다.",
+      "en": "You need a function that returns the hour when alerts go quiet. People can pick any hour from 0 to 23, and it is 22 for those who picked none."
+    },
+    "conditions": [
+      {
+        "pitfall": "falsy-values",
+        "text": {
+          "ko": "0시를 고른 사람은 0시를 그대로 쓰고, 고르지 않은 `None`에만 22시를 쓴다.",
+          "en": "Keep 0 for people who picked 0, and use 22 only for `None`."
+        },
+        "explanation": {
+          "ko": "없으면 22시로 하라고만 하면 `hour or 22`가 나오기 쉽다. `0`도 거짓이라 자정을 고른 사람이 22시로 바뀐다.",
+          "en": "If you only say to use 22 when there is none, you often get `hour or 22`. `0` is false too, so people who picked midnight are moved to 22."
+        }
+      }
+    ]
+  }
+}

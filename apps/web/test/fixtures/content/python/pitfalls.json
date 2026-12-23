@@ -1,0 +1,114 @@
+[
+  {
+    "id": "falsy-values",
+    "name": {
+      "ko": "있는 값도 거짓이 된다",
+      "en": "A value that is there can count as false"
+    },
+    "summary": {
+      "ko": "`if`와 `or`는 `None`만 거르지 않는다. `0`, 빈 문자열, 빈 list도 거짓이라 없는 값과 똑같이 다뤄진다.",
+      "en": "`if` and `or` do not only skip `None`. `0`, an empty string and an empty list are false too, so they are treated like a value that is missing."
+    },
+    "concepts": [
+      "empty"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  },
+  {
+    "id": "names-not-copies",
+    "name": {
+      "ko": "대입은 이름만 하나 더 붙인다",
+      "en": "Assignment only adds a name"
+    },
+    "summary": {
+      "ko": "`a = b`는 값을 복사하지 않고 같은 값에 이름을 하나 더 붙인다. 한 이름으로 list를 고치면 다른 이름으로 봐도 바뀌어 있다.",
+      "en": "`a = b` copies nothing. It gives the same value one more name, so a list changed through one name is changed for the other."
+    },
+    "concepts": [
+      "names"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  },
+  {
+    "id": "one-pass-iterators",
+    "name": {
+      "ko": "generator는 한 번 돌면 빈다",
+      "en": "A generator is empty after one pass"
+    },
+    "summary": {
+      "ko": "generator는 값을 모아 둔 것이 아니라 하나씩 만드는 일이다. 돌기 시작해야 몸통이 실행되고, 한 번 다 돌면 남는 것이 없다.",
+      "en": "A generator holds no values. It makes them one at a time: its body starts when the loop does, and after one pass nothing is left."
+    },
+    "concepts": [
+      "iterators"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
+    "id": "def-runs-once",
+    "name": {
+      "ko": "기본값은 def를 읽을 때 한 번 정해진다",
+      "en": "Defaults are set once, when def runs"
+    },
+    "summary": {
+      "ko": "기본값, 클래스에 적은 값, 모듈의 값은 파일을 읽을 때 한 번 계산된다. 부를 때마다 다시 계산되는 것은 함수 몸통뿐이다.",
+      "en": "Default values, values in a class body and values in a module are computed once, when the file is read. Only the body of a function runs on every call."
+    },
+    "concepts": [
+      "definitions"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
+    "id": "equal-not-same",
+    "name": {
+      "ko": "==는 내용을 비교한다",
+      "en": "== compares contents"
+    },
+    "summary": {
+      "ko": "dataclass와 list의 `==`는 내용이 같으면 참이다. `in`, `index`, `remove`도 `==`를 써서, 내용이 같은 앞엣것을 찾는다.",
+      "en": "For a dataclass or a list, `==` is true when the contents match. `in`, `index` and `remove` use it, so they find the first one with equal contents."
+    },
+    "concepts": [
+      "equality"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
+    "id": "coroutine-waits",
+    "name": {
+      "ko": "async 함수는 부르기만 해서는 시작하지 않는다",
+      "en": "Calling an async function does not start it"
+    },
+    "summary": {
+      "ko": "async 함수를 부르면 coroutine만 생기고 몸통은 그대로 있다. `await`하거나 task로 만들어야 시작한다.",
+      "en": "Calling an async function only makes a coroutine. Its body starts when you `await` it or turn it into a task."
+    },
+    "concepts": [
+      "async"
+    ],
+    "difficulty": 3,
+    "kind": "structure"
+  },
+  {
+    "id": "ordered-dedupe",
+    "name": {
+      "ko": "순서를 지키며 겹친 값을 뺄 때는 dict.fromkeys를 쓴다",
+      "en": "Use dict.fromkeys to drop repeats and keep the order"
+    },
+    "summary": {
+      "ko": "`set`은 넣은 순서를 지키지 않는다. `dict`는 지키므로 `list(dict.fromkeys(xs))`로 겹친 값만 뺀다.",
+      "en": "A `set` does not keep the order things were added. A `dict` does, so `list(dict.fromkeys(xs))` drops only the repeats."
+    },
+    "concepts": [
+      "names"
+    ],
+    "difficulty": 1,
+    "kind": "idiom"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "id": "quiz.falsy-values.001",
+  "type": "quiz",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이 코드는 무엇을 출력할까?",
+    "en": "What does this code print?"
+  },
+  "quiz": {
+    "choices": [
+      "1",
+      "2",
+      "3"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "`if s`는 `None`과 함께 `0`도 거른다. 0점을 받은 사람이 답하지 않은 사람처럼 빠져 `5` 하나만 남는다.",
+      "en": "`if s` drops `0` along with `None`. Someone who scored 0 is left out like someone who never answered, so only `5` remains."
+    }
+  }
+}

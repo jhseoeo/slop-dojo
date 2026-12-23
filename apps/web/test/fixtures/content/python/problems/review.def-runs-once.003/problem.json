@@ -1,0 +1,65 @@
+{
+  "id": "review.def-runs-once.003",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "definitions"
+  ],
+  "pitfalls": [
+    "def-runs-once"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "배송비를 계산해 줘. 무료 배송 기준은 관리자가 바꿀 수 있어.",
+      "en": "Work out the shipping fee. An admin can change the amount for free shipping."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "산 금액이 기준을 넘으면 0원을 돌려준다",
+          "en": "It returns 0 when the total reaches the limit"
+        },
+        {
+          "ko": "무료 배송까지 남은 금액을 돌려준다",
+          "en": "It returns how much is left until free shipping"
+        },
+        {
+          "ko": "기준이 바뀌면 배송비를 올린다",
+          "en": "It raises the fee when the limit changes"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`free_from`과 견주어 0이나 3000을 고른다.",
+        "en": "It compares with `free_from` and picks 0 or 3000."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "def-runs-once",
+        "file": "main.py",
+        "lines": [
+          12,
+          12
+        ],
+        "explanation": {
+          "ko": "기본값은 `def`를 읽을 때 한 번 정해진다. 관리자가 기준을 바꿔도 처음의 50000원으로 계산한다.",
+          "en": "A default is set once, when `def` runs. When the admin changes the limit, it still counts with the first 50000."
+        },
+        "instruction": {
+          "ko": "무료 배송 기준은 함수 안에서 `shop.free_shipping_from`을 읽어 줘.",
+          "en": "Read `shop.free_shipping_from` inside the function."
+        },
+        "hiddenTests": [
+          "test_the_new_limit_applies"
+        ]
+      }
+    ]
+  }
+}

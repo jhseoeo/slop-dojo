@@ -57,19 +57,19 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	}
 
 	// Rule 1: file naming.
-	suffix := env.lang().testSuffix()
+	lang := env.lang()
 	for _, d := range []struct {
 		dir   string
 		files map[string][]byte
 		test  bool
 	}{{"tests", tests, true}, {"hidden", hidden, true}, {"code", code, false}, {"fixed", fixed, false}} {
 		for _, name := range sortedKeys(d.files) {
-			isTest := strings.HasSuffix(name, suffix)
+			isTest := lang.isTest(name)
 			switch {
 			case d.test && !isTest:
-				fs = append(fs, schema(p, "%s/%s: test files must end in %s", d.dir, name, suffix)...)
+				fs = append(fs, schema(p, "%s/%s: test files must be named %s", d.dir, name, lang.testFile())...)
 			case !d.test && isTest:
-				fs = append(fs, schema(p, "%s/%s: must not be a %s file", d.dir, name, suffix)...)
+				fs = append(fs, schema(p, "%s/%s: must not be a %s file", d.dir, name, lang.testFile())...)
 			}
 		}
 	}

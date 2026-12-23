@@ -1,0 +1,65 @@
+{
+  "id": "review.falsy-values.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "예약 요금을 계산해 줘. 할인율을 정하지 않은 예약에는 기본 할인 10%를 적용해 줘.",
+      "en": "Work out the price of a booking. When no discount is set, use the default of 10%."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "요금에서 할인율만큼 뺀다",
+          "en": "It takes the discount off the price"
+        },
+        {
+          "ko": "박마다 할인율을 다르게 적용한다",
+          "en": "It uses a different discount for each night"
+        },
+        {
+          "ko": "할인율이 없으면 에러를 낸다",
+          "en": "It raises an error when there is no discount"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "할인율을 정하고, 박 수와 요금을 곱한 값에서 그만큼 뺀다.",
+        "en": "It settles the discount, then takes it off nights times the rate."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          14,
+          14
+        ],
+        "explanation": {
+          "ko": "`or`는 `0`도 거짓으로 본다. 할인이 없다고 `0`을 적은 예약에 10%가 붙어 50000원이 45000원이 된다.",
+          "en": "`or` counts `0` as false. A booking that says `0`, meaning no discount, gets 10% and 50000 becomes 45000."
+        },
+        "instruction": {
+          "ko": "`discount_percent`가 `None`일 때만 기본 할인율을 써 줘. `0`은 0%로 계산해 줘.",
+          "en": "Use the default only when `discount_percent` is `None`. Treat `0` as 0%."
+        },
+        "hiddenTests": [
+          "test_zero_means_no_discount"
+        ]
+      }
+    ]
+  }
+}

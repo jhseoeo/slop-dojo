@@ -1,0 +1,65 @@
+{
+  "id": "review.ordered-dedupe.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "names"
+  ],
+  "pitfalls": [
+    "ordered-dedupe"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "지나간 역을 처음 지난 순서대로, 겹치지 않게 돌려줘.",
+      "en": "Return the stations passed, in the order first passed and without repeats."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "겹친 역을 뺀 목록을 돌려준다",
+          "en": "It returns the stations without repeats"
+        },
+        {
+          "ko": "가장 많이 지난 역을 고른다",
+          "en": "It picks the station passed most often"
+        },
+        {
+          "ko": "역마다 지난 횟수를 센다",
+          "en": "It counts the passes for each station"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`set`으로 겹친 것을 뺀다.",
+        "en": "It drops repeats with a `set`."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "ordered-dedupe",
+        "file": "main.py",
+        "lines": [
+          2,
+          2
+        ],
+        "explanation": {
+          "ko": "`set`은 넣은 순서를 지키지 않아 역의 순서가 섞인다.",
+          "en": "A `set` does not keep the order, so the stations come out mixed up."
+        },
+        "instruction": {
+          "ko": "`dict.fromkeys`로 겹친 역을 빼서 처음 지난 순서를 지켜 줘.",
+          "en": "Drop the repeats with `dict.fromkeys` so that the order stays."
+        },
+        "hiddenTests": [
+          "test_keeps_the_order_of_the_first_visit"
+        ]
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 TypeScript 코드를 타입 검사하고 돌리고 채점한다. 같은 코드를 두 곳에서 쓴다.
 
 - **브라우저**: `TsRunner`. 웹 앱이 `LanguageRunner`(`@prolang/runner`)로 부른다.
-- **검증**: `host/cli.ts`. 파이프라인이 Node로 부른다 (`pipeline/internal/tstool`). eslint와 prettier는 여기서만 쓴다.
+- **검증**: `host/cli.ts`. 파이프라인이 Node로 부른다 (`pipeline/internal/nodetool`). eslint와 prettier는 여기서만 쓴다.
 
 타입 검사(`src/compile.ts`)와 실행(`src/exec.ts`)이 하나라서, 검증을 통과한 문제가 브라우저에서 다르게 채점되지 않는다.
 

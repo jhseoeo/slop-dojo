@@ -17,7 +17,8 @@ import (
 type goLang struct{}
 
 func (goLang) ext() string              { return ".go" }
-func (goLang) testSuffix() string       { return "_test.go" }
+func (goLang) isTest(name string) bool  { return strings.HasSuffix(name, "_test.go") }
+func (goLang) testFile() string         { return "*_test.go" }
 func (goLang) lintOps() []op            { return []op{opVet, opLint} }
 func (goLang) vetsCode() bool           { return false }
 func (goLang) testDecl(n string) string { return fmt.Sprintf("func %s(t *testing.T)", n) }

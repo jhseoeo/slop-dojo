@@ -1,0 +1,31 @@
+{
+  "units": [
+    {
+      "id": "empty",
+      "title": {
+        "ko": "빈 값",
+        "en": "Empty values"
+      },
+      "rounds": [
+        {
+          "id": "falsy-values",
+          "concepts": [
+            "empty"
+          ],
+          "card": "card.falsy-values.001",
+          "practice": [
+            "quiz.falsy-values.001",
+            "review.falsy-values.002"
+          ],
+          "assessment": [
+            "review.falsy-values.001",
+            "brief.falsy-values.001"
+          ],
+          "optional": [
+            "write.falsy-values.001"
+          ]
+        }
+      ]
+    }
+  ]
+}

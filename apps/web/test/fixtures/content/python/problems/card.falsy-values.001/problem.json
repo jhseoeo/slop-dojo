@@ -1,0 +1,19 @@
+{
+  "id": "card.falsy-values.001",
+  "type": "card",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "세 번 부르는데 두 번은 `unknown`이 나온다. `or`는 왼쪽이 거짓이면 오른쪽을 고르는데, `None`뿐 아니라 `0`도 거짓이다.",
+    "en": "Two of the three calls print `unknown`. `or` takes the right side when the left is false, and `0` is false just as `None` is."
+  },
+  "card": {
+    "expectedOutput": "3\nunknown\nunknown\n"
+  }
+}

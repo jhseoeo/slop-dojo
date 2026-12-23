@@ -4,7 +4,7 @@
 `pipeline/`의 `prolang` CLI가 이를 생성·검증·승인한다. 웹 앱은 `status == "approved"`인 문제만 쓴다.
 
 JSON 형식과 검증 규칙의 뜻은 언어와 상관없이 같다. 이 문서는 Go의 도구 이름으로 규칙을 적고,
-TypeScript에서 그 자리에 무엇이 오는지는 맨 끝의 "TypeScript" 절에 모았다.
+TypeScript와 Python에서 그 자리에 무엇이 오는지는 맨 끝의 "TypeScript", "Python" 절에 모았다.
 
 ## 디렉터리 구조
 
@@ -235,7 +235,7 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | --- | --- |
 | `E_SCHEMA` | 형식 위반: 디렉터리·파일 이름 규칙, 패키지 이름, 보기 규칙, 컴파일 안 되는 `code/` 등 |
 | `E_REF` | 없는 개념·함정·문제를 가리킴, 또는 커리큘럼 자리에 맞지 않는 유형 |
-| `E_GOFMT` / `E_FORMAT` | gofmt / prettier 결과와 다름 |
+| `E_GOFMT` / `E_FORMAT` | gofmt / prettier(TypeScript)나 ruff format(Python) 결과와 다름 |
 | `E_IMPORT` | 허용 목록에 없는 import (호스트 전용 디렉터리는 표준 라이브러리 밖 import) |
 | `E_I18N` | 텍스트 한국어 누락, `approved`인데 영어 누락, 번역문의 코드 조각이 원문과 다름, 코드 주석·리터럴에 한글 |
 | `E_OUTPUT_MISMATCH` | 실행 출력이 기대와 다름, 실행 실패(0이 아닌 종료), 출력이 64 KiB를 넘음 |
@@ -249,7 +249,7 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | `E_NOT_DETECTED` | `mismatch` issue의 숨은 테스트가 `code/`에서 하나도 실패하지 않음 |
 | `E_UNMAPPED_FAILURE` | 어느 issue에도 적히지 않은 숨은 테스트가 `code/`에서 실패함 |
 | `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트(`tests/` + `hidden/`)에서 깨끗하지 않음 |
-| `E_TOOL_CATCHES` | TypeScript 리뷰의 `code/`를 `tsc`나 eslint가 이미 지적함 |
+| `E_TOOL_CATCHES` | TypeScript나 Python 리뷰의 `code/`를 도구(`tsc`, eslint / pyright, ruff)가 이미 지적함 |
 | `E_TOOL` | 검증 도구가 돌지 않음. 코드에 대한 판정이 아니다 |
 | `E_NO_MANIFEST` | 브라우저 툴체인 manifest가 없음 (`pnpm toolchain:build`) |
 
@@ -293,4 +293,28 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 - 리뷰의 `code/`도 `tsc`와 eslint가 조용해야 한다(`E_TOOL_CATCHES`). Go에는 없는 규칙이다. 도구가 짚어 주는 실수는 문제로 내지 않는다.
 - `expectedOutput`은 Node의 `console.log`와 같은 모양이다. 다만 Promise는 끝났어도 `Promise { <pending> }`으로 찍히니 바로 찍지 않는다.
 - 카드와 퀴즈는 값을 하나씩 찍는다. object와 배열을 찍는 모양을 외우게 하지 않는다.
+- 브라우저 제한은 Go와 같다: 실행 5초, 출력 64 KiB.
+
+## Python
+
+`prolang validate --lang python`(또는 이름이 `python`인 `--root`)로 검증한다. 도구는 `packages/py-runner/package.json`에
+버전을 고정해 두었고 Node 24로 돈다. 컴퓨터에 깔린 Python은 쓰지 않는다. 코드는 브라우저와 같은 Pyodide(CPython 3.14.2)에서 돈다.
+
+| 위 규칙의 | Python에서는 |
+| --- | --- |
+| `.go`, `_test.go` | `.py`, `test_*.py` |
+| gofmt (`E_GOFMT`) | `ruff format` 기본값 (`E_FORMAT`) |
+| `package main` | 테스트가 아닌 디렉터리마다 `main.py`. 카드, 퀴즈, 쓰기의 실행은 이 파일에서 시작한다 |
+| import 허용 목록, 표준 라이브러리만 | 옆 파일과 `pipeline/internal/validate/lang_node.go`의 `pyModules`에 적은 표준 모듈. 테스트 파일은 `pytest`도. 호스트 전용 디렉터리도 같다 |
+| 주석과 문자열의 한글 금지 | 파일 어디에도 한글 금지 |
+| `go build` | 문법 검사. 타입 오류는 `fixed/`와 리뷰의 `code/`에서만 본다 |
+| `func TestXxx(t *testing.T)`, `hiddenTests`의 이름 | `def test_이름() -> None:`. `hiddenTests`에는 함수 이름을 그대로 적는다 |
+| 테스트 계약 (`E_TEST_CONTRACT`) | 이름은 돌리기 전에 글에서 센다. pytest가 찾은 이름과 같아야 한다 |
+| `go vet`, staticcheck | pyright strict와 ruff. ruff에서 끈 규칙은 `packages/py-runner/host/ruff.ts`에 까닭과 함께 있다 |
+| `go test -race` | 테스트 실행 그대로. `await`하지 않은 coroutine이 남거나 끝나지 않는 것을 기다리면 그 테스트가 실패한다 |
+
+- 리뷰의 `code/`도 pyright와 ruff가 조용해야 한다(`E_TOOL_CATCHES`).
+- set을 그대로 찍지 않는다. 여기서는 해시를 고정해 순서가 늘 같지만 진짜 Python에서는 실행마다 다르다.
+- 모듈의 값을 바꾸는 테스트는 `monkeypatch`를 써서 되돌린다. 뒤 테스트가 같은 모듈을 본다.
+- 스레드, 프로세스, 소켓은 없다. `asyncio`는 된다.
 - 브라우저 제한은 Go와 같다: 실행 5초, 출력 64 KiB.

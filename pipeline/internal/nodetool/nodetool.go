@@ -1,8 +1,9 @@
-// Package tstool checks and runs TypeScript with the pinned tools of
-// packages/ts-runner: tsc, eslint, prettier and the same test runner the
-// browser uses. Each call starts one Node process on a throwaway directory,
-// with the limits package gotool sets for Go.
-package tstool
+// Package nodetool checks and runs TypeScript and Python with the pinned tools
+// of packages/ts-runner (tsc, eslint, prettier) and packages/py-runner
+// (pyright, ruff, and CPython built as WebAssembly), and with the same test
+// runners the browser uses. Each call starts one Node process on a throwaway
+// directory, with the limits package gotool sets for Go.
+package nodetool
 
 import (
 	"context"
@@ -17,10 +18,19 @@ import (
 	"prolang/internal/gotool"
 )
 
+// Host is a package of this repository with a host/cli.ts that knows the
+// commands below.
+type Host string
+
+const (
+	TypeScript Host = "ts-runner"
+	Python     Host = "py-runner"
+)
+
 // Source is what `source` reports for one file.
 type Source struct {
 	Formatted bool     `json:"formatted"`
-	Error     string   `json:"error"` // syntax error, if it does not parse
+	Error     string   `json:"error"` // why it cannot be used, such as a syntax error
 	Imports   []string `json:"imports"`
 }
 
@@ -48,7 +58,7 @@ type Test struct {
 	Output string `json:"output"`
 }
 
-// Report is the result of `check`, `lint`, `run` and `test`; each fills the
+// Report is the result of `check`, `lint`, `run`, `test` and `strict`; each fills the
 // fields it has. With Diagnostics, nothing was run.
 type Report struct {
 	Names
@@ -78,10 +88,14 @@ func nodePath() string {
 	return node
 }
 
-// Do runs one command of packages/ts-runner/host/cli.ts on files and decodes
+// runsCode names the commands that run the code of files, which gets no rights
+// outside its directory.
+var runsCode = map[string]bool{"run": true, "test": true, "strict": true}
+
+// Do runs one command of the host's cli.ts on files and decodes
 // its result into out. timedOut means the code was still running when time was
 // up. An error means the tool broke; it is no verdict on the code.
-func Do(ctx context.Context, timeout time.Duration, command string, files map[string][]byte, out any) (timedOut bool, err error) {
+func (h Host) Do(ctx context.Context, timeout time.Duration, command string, files map[string][]byte, out any) (timedOut bool, err error) {
 	w, err := gotool.NewDir(files)
 	if err != nil {
 		return false, err
@@ -93,20 +107,20 @@ func Do(ctx context.Context, timeout time.Duration, command string, files map[st
 	}
 	repo := filepath.Dir(gotool.PipelineRoot())
 	args := []string{"--disable-warning=ExperimentalWarning"}
-	if command == "run" || command == "test" { // the only commands that run the code
+	if runsCode[command] {
 		args = append(args, "--permission", "--allow-fs-write="+dir)
 		for _, d := range []string{dir, filepath.Join(repo, "packages"), filepath.Join(repo, "node_modules")} {
 			args = append(args, "--allow-fs-read="+d)
 		}
 	}
-	args = append(args, filepath.Join(repo, "packages", "ts-runner", "host", "cli.ts"), command, dir)
+	args = append(args, filepath.Join(repo, "packages", string(h), "host", "cli.ts"), command, dir)
 	res := gotool.RunCmd(ctx, timeout, dir, gotool.BaseEnv(dir), nodePath(), args...)
 	if res.TimedOut {
 		return true, nil
 	}
 	b, err := os.ReadFile(filepath.Join(dir, "result.json"))
 	if res.ExitCode != 0 || err != nil {
-		return false, fmt.Errorf("ts-runner %s failed (exit %d; `pnpm install` done, Node 24?): %s", command, res.ExitCode, strings.TrimSpace(res.Stderr+res.Stdout))
+		return false, fmt.Errorf("%s %s failed (exit %d; `pnpm install` done, Node 24?): %s", h, command, res.ExitCode, strings.TrimSpace(res.Stderr+res.Stdout))
 	}
 	return false, json.Unmarshal(b, out)
 }

@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 
 	"prolang/internal/content"
 )
@@ -32,10 +31,10 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	wrongNames := sortedMapKeys(wrongs)
 
 	// File naming: tests/ holds only test files, learner code none.
-	suffix := env.lang().testSuffix()
+	lang := env.lang()
 	for _, name := range sortedKeys(tests) {
-		if !strings.HasSuffix(name, suffix) {
-			fs = append(fs, schema(p, "tests/%s: test files must end in %s", name, suffix)...)
+		if !lang.isTest(name) {
+			fs = append(fs, schema(p, "tests/%s: test files must be named %s", name, lang.testFile())...)
 		}
 	}
 	code := map[string]map[string][]byte{"starter": starter, "solution": solution}
@@ -44,8 +43,8 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	}
 	for _, dir := range sortedMapKeys(code) {
 		for _, name := range sortedKeys(code[dir]) {
-			if strings.HasSuffix(name, suffix) {
-				fs = append(fs, schema(p, "%s/%s: learner code must not be a %s file", dir, name, suffix)...)
+			if lang.isTest(name) {
+				fs = append(fs, schema(p, "%s/%s: learner code must not be a %s file", dir, name, lang.testFile())...)
 			}
 			if _, clash := tests[name]; clash {
 				fs = append(fs, schema(p, "%s/%s: same file name exists in tests/", dir, name)...)

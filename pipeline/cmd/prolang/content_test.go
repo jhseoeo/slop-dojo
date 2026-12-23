@@ -98,9 +98,9 @@ func roundTrip(t *testing.T, src string) {
 	}
 }
 
-// The TypeScript fixtures live with the web tests, which use them too. The
+// The TypeScript and Python fixtures live with the web tests, which use them too. The
 // language comes from the directory name; --lang says it for any other name.
-func TestTypeScriptRoot(t *testing.T) {
+func TestOtherLanguageRoots(t *testing.T) {
 	src, _ := repoContent(t)
 	root := filepath.Join(src, "..", "..", "apps", "web", "test", "fixtures", "content", "typescript")
 	if code, out, errOut := cli(t, "validate", "--root", root, "card.erased-types.001", "review.shallow-copy.001"); code != 0 ||
@@ -110,8 +110,17 @@ func TestTypeScriptRoot(t *testing.T) {
 	if code, out, _ := cli(t, "validate", "--lang", "go", "--root", root, "card.erased-types.001"); code != 1 || !bytes.Contains([]byte(out), []byte("no .go files")) {
 		t.Fatalf("--lang go: exit %d\n%s", code, out)
 	}
-	if code, _, errOut := cli(t, "validate", "--lang", "rust"); code != 1 || errOut != "error: --lang \"rust\": want go or typescript\n" {
+	if code, _, errOut := cli(t, "validate", "--lang", "rust"); code != 1 || errOut != "error: --lang \"rust\": want go, typescript or python\n" {
 		t.Fatalf("--lang rust: exit %d %q", code, errOut)
+	}
+	// Python has fixtures only: no problem of it ships yet.
+	python := filepath.Join(filepath.Dir(root), "python")
+	if code, out, errOut := cli(t, "validate", "--root", python, "card.falsy-values.001", "review.names-not-copies.001"); code != 0 ||
+		out != "PASS card.falsy-values.001\nHUMAN review.names-not-copies.001\n" {
+		t.Fatalf("python: exit %d\n%s%s", code, out, errOut)
+	}
+	if code, _, errOut := cli(t, "translate", "--root", python); code != 1 || errOut == "" {
+		t.Fatalf("translate python: exit %d %q", code, errOut)
 	}
 	// Neither command may send a TypeScript problem to a prompt written for Go.
 	if code, _, errOut := cli(t, "generate", "--root", root, "--type", "quiz", "--topic", "erased-types"); code != 1 || errOut == "" {

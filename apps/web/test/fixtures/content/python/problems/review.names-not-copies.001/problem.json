@@ -1,0 +1,65 @@
+{
+  "id": "review.names-not-copies.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "names"
+  ],
+  "pitfalls": [
+    "names-not-copies"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "택배 상자에 붙일 스티커 목록을 만들어 줘. 20kg이 넘으면 heavy를 더해 줘. 다시 뽑아도 같은 목록이 나와야 해.",
+      "en": "Make the list of stickers for a parcel. Add heavy when it weighs over 20 kg. Printing again must give the same list."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "상자의 스티커에 무게 스티커를 더해 돌려준다",
+          "en": "It returns the parcel's stickers plus one for weight"
+        },
+        {
+          "ko": "무거운 상자만 골라낸다",
+          "en": "It picks out the heavy parcels"
+        },
+        {
+          "ko": "스티커를 이름 순서로 늘어놓는다",
+          "en": "It sorts the stickers by name"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "무게를 보고 스티커를 하나 더할지 정한다.",
+        "en": "It looks at the weight and decides whether to add one."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "names-not-copies",
+        "file": "main.py",
+        "lines": [
+          14,
+          15
+        ],
+        "explanation": {
+          "ko": "`labels`는 `parcel.labels`에 붙은 다른 이름이고 `+=`는 그 list를 고친다. 다시 뽑으면 `heavy`가 두 번 들어간다.",
+          "en": "`labels` is another name for `parcel.labels`, and `+=` changes that list. Printing again gives `heavy` twice."
+        },
+        "instruction": {
+          "ko": "`parcel.labels`는 그대로 두고 새 list를 만들어 돌려줘.",
+          "en": "Leave `parcel.labels` as it is and return a new list."
+        },
+        "hiddenTests": [
+          "test_printing_again_gives_the_same_labels"
+        ]
+      }
+    ]
+  }
+}

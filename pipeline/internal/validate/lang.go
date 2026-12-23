@@ -10,7 +10,7 @@ import (
 
 // op is one thing a validator asks of a language's tools. The rules in this
 // package say when each is needed and what its outcome means; lang_go.go and
-// lang_ts.go say which command it is.
+// lang_node.go say which command it is.
 type op int
 
 const (
@@ -27,7 +27,8 @@ const (
 // language is what differs between the languages of the content.
 type language interface {
 	ext() string            // source files end in this
-	testSuffix() string     // and test files in this
+	isTest(string) bool     // whether a file with this name holds tests
+	testFile() string       // what such a name looks like, for messages
 	label(o op) string      // the command's name in messages
 	lintOps() []op          // fixed/ must be silent under these, in order
 	vetsCode() bool         // a review's code/ must pass opVet too
@@ -40,8 +41,11 @@ type language interface {
 }
 
 func (e Env) lang() language {
-	if e.Lang == "typescript" {
-		return tsLang{}
+	switch e.Lang {
+	case "typescript":
+		return tsLang
+	case "python":
+		return pyLang
 	}
 	return goLang{}
 }
