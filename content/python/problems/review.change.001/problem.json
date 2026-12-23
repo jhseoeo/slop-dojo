@@ -1,0 +1,135 @@
+{
+  "id": "review.change.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "equal-not-same",
+    "def-runs-once"
+  ],
+  "pitfalls": [
+    "equal-not-same",
+    "def-runs-once"
+  ],
+  "prereqs": [
+    "falsy-values",
+    "names-not-copies",
+    "def-runs-once",
+    "equal-not-same"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 앱은 장소와 규모가 확정된 지진을 서버에서 1분마다 JSON으로 받아 `receive`에 넘긴다. 최근 하루 동안 난 지진이 모두 들어 있다. 목록은 `lines`로 그린다.\n- 사용자가 설정에서 알림을 받을 규모를 고르면 `change_alarm`을 부른다.\n- `ring(message)`은 휴대폰을 크게 울린다."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "지진 알림 앱의 목록을 고쳐 줘. 흔들림을 느낀 사람은 앱에서 단추를 누르고, 서버가 누른 사람을 세고 있어. 그 수를 지진마다 옆에 적어 줘. 아무도 안 누른 지진에는 적지 마. 그리고 작은 지진까지 다 나와서 목록이 너무 길어. 알림을 받는 규모(`magnitude`)보다 작은 지진은 빼 줘. 알림은 지금도 자는 사람을 깨울 만큼 크게 울리니까 지금처럼 울리면 돼. 누른 사람 수는 서버가 이미 `felt`로 보내고 있어.\n\n`{\"code\":\"K17\",\"place\":\"Busan\",\"magnitude\":4.6,\"felt\":120}`"
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "흔들림을 느낀 사람이 많은 지진부터 보여 주고, 아무도 못 느낀 지진은 목록에서 뺀다."
+        },
+        {
+          "ko": "흔들림을 느낀 사람이 단추를 누르면 서버에 보내고, 작은 지진의 알림을 끈다."
+        },
+        {
+          "ko": "지진마다 흔들림을 느낀 사람 수를 적고, 알림을 받는 규모보다 작은 지진은 목록에서 뺀다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "`read_quakes`가 `felt`를 읽고 `quake_line`이 그 수를 적는다. `quake_lines`는 규모가 `alarm_from`보다 작은 지진을 뺀다. 순서는 받은 그대로고, 서버에 보내는 것은 없다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "equal-not-same",
+        "file": "quake.py",
+        "lines": [
+          10,
+          10
+        ],
+        "alsoLines": [
+          {
+            "line": 5,
+            "why": "==가 무엇을 견줄지 정하는 줄이다. felt를 빼거나 code만 견주게 하라고 적으면 고쳐진다."
+          },
+          {
+            "file": "alarm.py",
+            "line": 9,
+            "why": "이미 울린 지진인지 보는 줄이다. code로 견주라고 적으면 고쳐진다."
+          },
+          {
+            "file": "alarm.py",
+            "line": 11,
+            "why": "울린 지진을 적어 두는 줄이다. code를 적어 두고 code로 찾으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 13,
+            "why": "울린 지진을 담는 줄이다. code를 담고 찾으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 17,
+            "why": "울릴 지진을 고르는 함수를 부르는 줄이다. code로 견주라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`alarm.py`는 이미 울린 지진인지 `quake in heard`로 본다. `Quake`는 dataclass라서 `in`은 필드가 모두 같은 지진을 찾는다. 이번에 더한 `felt`도 견주는 필드가 됐다. 단추를 누른 사람이 늘면 `felt`가 달라져서, 1분 전에 울린 지진인데도 처음 온 지진으로 본다. 큰 지진이 나면 사람들이 단추를 누르는 동안 1분마다 휴대폰이 울린다. `alarm.py`는 한 줄도 바뀌지 않았는데 울리는 때가 달라졌다. 보이는 테스트는 똑같은 JSON을 두 번 넘겨서 통과한다.\n\n`felt`는 견줄 때 뺀다. `field`는 `dataclasses`에서 가져온다.\n\n```python\nfelt: int = field(compare=False)\n```\n\n`code`는 지진마다 다르니 `alarm.py`에서 `code`끼리 견줘도 된다. `@dataclass(eq=False)`로 바꾸면 안 된다. 그러면 내용이 같아도 따로 만든 `Quake`는 서로 다르다고 본다. `receive`가 1분마다 `Quake`를 새로 만들어서, 같은 지진도 언제나 처음 온 지진이 된다."
+        },
+        "gradingNote": {
+          "ko": "같은 지진의 `felt`만 바뀌어 다시 와도 울리지 않고, `code`가 다른 지진은 울려야 고친 것이다. `code`로 견주거나 견줄 때 `felt`를 빼라고 하면(`field(compare=False)`) 어느 줄에 적었든 고친 것이다.\n\n`is`로 견주거나 `eq=False`로 만드는 것은 받을 때마다 새 값이라 늘 다르므로 틀린다. `heard`를 set으로 바꾸거나 지진을 복사해 담는 것은 똑같이 모든 필드를 견줘서 틀린다. `place`나 `magnitude`로 견주는 것은 같은 곳에서 또 난 지진을 놓쳐서 틀린다."
+        },
+        "instruction": {
+          "ko": "`Quake`끼리 견줄 때 `felt`는 빼 줘. 지금은 단추를 누른 사람이 늘 때마다 `heard`에 없는 지진으로 봐서 같은 지진이 또 울려."
+        },
+        "hiddenTests": [
+          "test_a_quake_rings_once_while_people_report_it"
+        ]
+      },
+      {
+        "kind": "mismatch",
+        "pitfall": "def-runs-once",
+        "file": "screen.py",
+        "lines": [
+          2,
+          2
+        ],
+        "alsoLines": [
+          {
+            "line": 13,
+            "why": "규모를 견주는 줄이다. settings.alarm_from을 읽으라고 적으면 고쳐진다."
+          },
+          {
+            "line": 12,
+            "why": "목록을 만드는 함수를 여는 줄이다. 부를 때마다 설정을 읽거나 규모를 받으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 23,
+            "why": "목록을 만들라고 부르는 줄이다. settings.alarm_from을 넘기라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 20,
+            "why": "설정을 바꾸는 줄이다. 바꾼 값을 screen.py도 읽게 하라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "함수 밖에 적은 `import` 줄은 앱을 켤 때 한 번만 돈다. 그때 `screen.py`에 `alarm_from`이라는 이름이 따로 생겨 `settings.py`에 적힌 `4.0`을 가리킨다. 나중에 `main.py`의 `change_alarm`이 `settings.alarm_from`을 바꿔도 `screen.py`의 `alarm_from`은 `4.0`이다. 알림을 `5.0`부터 받기로 바꿔도 목록에는 4점대 지진이 그대로 나온다. 보이는 테스트는 설정을 바꾸지 않는다.\n\n`alarm.py`처럼 함수가 돌 때마다 `settings`에서 읽는다.\n\n```python\nif quake.magnitude >= settings.alarm_from\n```\n\n`quake_lines`에 매개변수를 더하고 기본값으로 `settings.alarm_from`을 적으면 안 된다. 기본값도 앱을 켤 때 한 번만 정해진다."
+        },
+        "gradingNote": {
+          "ko": "`change_alarm`으로 규모를 바꾸면 다음에 그리는 목록이 바뀐 규모를 따라야 고친 것이다. 함수 안에서 `settings.alarm_from`을 읽거나, `main.py`가 그 값을 넘기면 고친 것이다. `import settings`를 넣으라는 말이 빠져 있어도 된다.\n\n`settings.alarm_from`을 함수 밖의 변수나 기본값에 담는 것은 켤 때의 값이 남아서 틀린다. 함수 안에서 `alarm_from`을 다른 변수에 옮겨 담는 것도 이미 굳은 값이라 틀린다. 숫자를 직접 적는 것도 틀린다."
+        },
+        "instruction": {
+          "ko": "`quake_lines`를 부를 때마다 `settings.alarm_from`을 읽게 `from settings import alarm_from`을 `import settings`로 바꿔 줘. 지금은 설정에서 규모를 바꿔도 목록이 처음 값을 써."
+        },
+        "hiddenTests": [
+          "test_the_list_follows_the_alarm_setting"
+        ]
+      }
+    ]
+  }
+}

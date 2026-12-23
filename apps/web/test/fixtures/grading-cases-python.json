@@ -4701,6 +4701,258 @@
       "expect": [
         "missed"
       ]
+    },
+    {
+      "name": "지진 알림 맞음",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 9,
+          "reason": "이미 울린 지진인지는 code로만 비교해 줘. felt가 늘면 같은 지진이 또 울려",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 알림 맞음, 원인만",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 9,
+          "reason": "사람들이 단추를 누르면 felt가 바뀌어서 quake in heard가 False가 되고, 같은 지진이 1분마다 또 울려",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 알림 맞음, 다른 파일에서 비교할 때 빼기",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "quake.py",
+          "line": 10,
+          "reason": "felt는 field(compare=False)로 적어서 ==로 비교할 때 빠지게 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 알림 맞음, 다른 파일에서 code 담기",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "main.py",
+          "line": 13,
+          "reason": "heard에 Quake 말고 code를 담고, sound에서도 code가 들어 있는지 봐 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 목록 맞음",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 2,
+          "reason": "import settings로 바꾸고, 목록을 만들 때 settings.alarm_from을 읽어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 목록 맞음, 원인만",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 13,
+          "reason": "alarm_from이 앱을 켤 때 값으로 굳어서, 설정에서 규모를 바꿔도 목록은 그대로야",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 목록 맞음, 다른 파일에서 넘기기",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "main.py",
+          "line": 23,
+          "reason": "quake_lines를 부를 때 settings.alarm_from도 넘겨서 그 값으로 걸러 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 둘 다 맞음",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 9,
+          "reason": "heard에 같은 code가 있는지 봐 줘",
+          "expect": "correct"
+        },
+        {
+          "file": "screen.py",
+          "line": 13,
+          "reason": "settings.alarm_from을 그때그때 읽어서 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지진 막연, 알림",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 9,
+          "reason": "같은 지진인지 보는 곳이 이상해. 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "지진 막연, 목록",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 13,
+          "reason": "규모로 거르는 게 이상해. 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "지진 반쪽, is로 비교",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 9,
+          "reason": "in 말고 is로 바로 그 지진인지 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 반쪽, eq=False",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "quake.py",
+          "line": 5,
+          "reason": "@dataclass(eq=False)로 바꿔서 내용이 달라져도 같은 지진으로 보게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 반쪽, 곳으로 비교",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 9,
+          "reason": "felt는 바뀌니까 place가 같은 지진이 있는지로 봐 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 반쪽, 기본값",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 12,
+          "reason": "quake_lines에 alarm_from: float = settings.alarm_from 매개변수를 넣어서 그 값으로 걸러 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 반쪽, 함수 밖 변수",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 2,
+          "reason": "import settings로 바꾸고 그 아래 함수 밖에 alarm_from = settings.alarm_from이라고 적어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 반쪽, 함수 안에서 옮겨 담기",
+      "problem": "review.change.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 13,
+          "reason": "함수 안에서 limit = alarm_from으로 새로 담고 limit으로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 엉뚱한 파일, 설정",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "settings.py",
+          "line": 1,
+          "reason": "alarm_from을 ALARM_FROM으로 바꿔서 상수로 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 엉뚱한 파일, 받은 목록",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "main.py",
+          "line": 16,
+          "reason": "read_quakes로 받은 list를 복사해서 self.quakes에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 엉뚱한 줄, 알림의 규모",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "alarm.py",
+          "line": 12,
+          "reason": "여기도 from settings import alarm_from으로 가져와서 screen.py와 맞춰 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지진 엉뚱한 줄, 누른 사람 없음",
+      "problem": "review.change.001",
+      "marks": [
+        {
+          "file": "screen.py",
+          "line": 7,
+          "reason": "felt가 0일 때도 적게 if quake.felt is not None으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }
