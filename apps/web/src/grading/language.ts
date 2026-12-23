@@ -35,7 +35,7 @@ const WORDS: Partial<Record<LanguageId, Omit<GradingWords, 'name'>>> = {
     terms: 'None, list, dict, set, tuple, dataclass, generator, iterator, coroutine, await',
     never: '리스트, 딕셔너리, 튜플, 데이터클래스, 제너레이터, 이터레이터, 코루틴, 어웨이트',
     inside:
-      '참조|얕은|깊은|거짓|한 번 돌|한 번도 돌|한 번만 (?:돌|쓸|쓰|읽)|두 번 (?:돌|쓸|쓰)|다시 (?:돌|읽)|다 돌|돌지 않|꺼내|꺼낸|꺼낼|꺼냈|이미 비|소진|남은 (?:것|값)|list(?:로|에) (?:담|모)|넣은 (?:다음|뒤)|(?:받|적|구하|더하|세|돌)기 전|내주|내준|남게|이미 \\S+에서 나|기다리|기다려|동시에|제너레이터|이터레이터|코루틴|데이터클래스|어웨이트|\\b(?:truth\\w*|falsy|none|references?|alias\\w*|shallow\\w*|deep\\w*|mutat\\w*|generators?|iterat\\w*|exhaust\\w*|consum\\w*|drain\\w*|yield\\w*|laz(?:y|ily)|coroutines?|await\\w*|concurren\\w*|identity)(?![a-z])',
+      '참조|얕은|깊은|거짓|한 번 돌|한 번도 돌|한 번만 (?:돌|쓸|쓰|읽)|두 번 (?:돌|쓸|쓰)|다시 (?:돌|읽)|다 돌|돌지 않|꺼내|꺼낸|꺼낼|꺼냈|이미 비|소진|남은 (?:것|값)|list(?:로|에) (?:담|모)|넣은 (?:다음|뒤)|(?:받|적|구하|더하|세|돌)기 전|내주|내준|남게|이미 \\S+에서 나|기다리|기다려|동시에|기본값|(?:부를|호출할|만들|적을|안내할) 때마다|(?:읽을|켤|시작할|정의할|불러올) 때 (?:한 번|이미|정해|만들|계산|담|읽|돌|굳|값)|한 번(?:만)? (?:정해|정하|담|만들|계산|구하|실행|불리|불러|읽히)|미리 (?:정해|계산|만들|구해|읽|담)|굳어|굳은|굳는|고정(?:돼|되|된)|함수 (?:안|밖|바깥)|안에서 (?:만들|구하|구해|부르|불러|읽|꺼내|채우|채워)|지금 (?:구한|읽은)|(?:새로|다시) (?:구하|구해|꺼내|계산|읽|만들)|언제 (?:읽|구하|정하|정해|계산|만들|기준|도는)|값을 그대로 쓰|제너레이터|이터레이터|코루틴|데이터클래스|어웨이트|\\b(?:defaults?|default_factory|evaluat\\w*|truth\\w*|falsy|none|references?|alias\\w*|shallow\\w*|deep\\w*|mutat\\w*|generators?|iterat\\w*|exhaust\\w*|consum\\w*|drain\\w*|yield\\w*|laz(?:y|ily)|coroutines?|await\\w*|concurren\\w*|identity)(?![a-z])',
   },
 }
 

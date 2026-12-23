@@ -11,6 +11,10 @@ const MUSEUM = '`map`으로 한꺼번에 부르지 말고 `for`로 돌면서 `aw
 const TICKET = '`desk.last = next`를 `print`를 기다리기 전으로 옮겨 줘. 지금은 찍는 동안 다른 기계가 같은 번호를 읽어 가.'
 const HELPER = '`helper`에는 `??`를 쓰지 말고 `change.helper`가 `undefined`일 때만 지금 담당을 써 줘. `null`이면 `null`을 넣어 줘. 지금은 담당을 비우라고 해도 원래 사람이 남아.'
 const HELPER_REQ = '돌보는 사람이 못 오게 되면 `helper`가 `null`로 와. 그러면 담당을 비워 줘.'
+const FEED = '`at`의 기본값은 `None`으로 두고, 안 넘겼으면 `feed` 안에서 `time.time()`을 불러 줘. 지금은 앱을 켠 시각이 계속 적혀.'
+const FEED_REQ = '먹인 양(`ml`)만 누르면 지금 먹인 것으로 `log`에 적어. 깜빡하고 늦게 적을 때는 먹인 시각(`at`)도 함께 넘길게. 앱은 거실 태블릿에 며칠씩 켜 둬.'
+const STATION = '오늘 날짜는 `late_checks` 안에서 부를 때마다 구해 줘. 지금은 프로그램을 켠 날이 `TODAY`에 남아서 그 뒤로 밀린 점검이 안 나와.'
+const STATION_REQ = '그날이 지난 장비의 이름을 모아 줘. 이 프로그램은 정거장 컴퓨터에 몇 달씩 켜 두고, 승무원이 아침마다 `late_checks`를 불러서 밀린 점검부터 해.'
 const CARGO = '`weights`를 `list(map(int, lines))`로 담아 두고 써 줘. 지금은 `sum`이 다 꺼내 가서 한도를 넘어도 빈 list가 나와.'
 const CARGO_REQ = '다 더해서 `limit` 이하면 빈 list를 돌려줘. 넘으면 무거운 것부터 무게를 모두 돌려줘.'
 const KIOSK = '`buy`에서 돈을 적기 전에 `movie.on_sale`을 확인하고, 판매가 끝났으면 바로 에러를 내 줘. 지금은 표를 처음 꺼낼 때에야 확인해서 돈이 먼저 나가.'
@@ -30,6 +34,7 @@ test.each<Case>([
   // 코드로 먼저 적은 것을 말로 되풀이한다
   ['python', CARGO, CARGO_REQ, 'map 말고 (int(line) for line in lines)로 바꿔 줘', '괄호로 만든 generator로 바꿔도 한도를 넘는 짐이 있으면 여전히 빈 list가 나와요.'],
   ['python', KIOSK, KIOSK_REQ, 'list(tickets(movie, seats, printer))로 담아 줘', 'list로 담으면 판매가 끝난 영화에서 돈은 먼저 안 나가지만, 표가 한꺼번에 찍혀서 나와요.'],
+  ['python', FEED, FEED_REQ, '지금 시각을 돌려주는 now() 함수를 만들어서 at: float = now()로 바꿔 줘', 'now()를 기본값으로 넣어도 at을 안 넘기면 여전히 앱을 켠 시각이 적혀요.'],
 ])('a result is kept: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe(feedback)
   // 요청을 모르면 봐주지 않는다. 조건 쓰기가 그렇다.
@@ -50,6 +55,9 @@ test.each<Case>([
   ['python', KIOSK, KIOSK_REQ, '돈을 먼저 적고 tickets를 불러 줘', '돈을 먼저 적으면 판매가 끝난 영화에서도 카드에 금액이 남고, 에러는 표를 꺼낼 때에야 나요.'],
   ['python', CABLE, CABLE_REQ, 'break 대신 return group으로 바로 돌려줘', 'return group으로 바꿔도 자리가 찬 뒤 줄에서 꺼낸 다음 사람은 다음 차에 못 타고 사라져요.'],
   ['python', CARGO, CARGO_REQ, 'sum(weights)를 total에 담아 줘', 'total에 담아도 합을 구하고 나면 이미 비어 있어서 여전히 빈 값이 나와요.'],
+  // 언제 정해지는 값인지: 켠 시각이 적힌다는 것은 결과이고, 한 번 정해진다는 것은 원인이다
+  ['python', STATION, STATION_REQ, 'get_today() 함수를 만들고 TODAY = get_today()로 바꿔 줘', '함수로 빼도 TODAY에 한 번 담기면 며칠 뒤에 열었을 때 밀린 점검이 목록에 여전히 안 나와요.'],
+  ['python', FEED, FEED_REQ, '먹인 시각이 이상해', '기본값이 켤 때 정해져서 방금 먹인 것도 몇 시간 전으로 나와요.'],
 ])('a text that tells is dropped even in the words of the request: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswer(feedback, learner, [key], language, request)).toBe('')
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe('')
