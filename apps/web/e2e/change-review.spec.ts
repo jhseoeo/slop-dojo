@@ -51,7 +51,7 @@ test('the learner opens files one at a time and can compare what changed', async
   expect(await column.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
 
   // 파일이 여럿이어도 보이는 테스트가 돈다.
-  await press(page, '예제 테스트 실행')
+  await press(page, '보이는 테스트 실행')
   await expect(step(page).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
 })
 

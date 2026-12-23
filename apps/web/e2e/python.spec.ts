@@ -43,7 +43,7 @@ test('a new learner picks Python, finishes the lesson and the next day’s revie
   await next(page)
 
   // 보이는 테스트는 어긋난 코드에서도 통과한다.
-  await press(page, REVIEW, '예제 테스트 실행')
+  await press(page, REVIEW, '보이는 테스트 실행')
   await expect(step(page, REVIEW).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
   await next(page)
 
@@ -161,7 +161,7 @@ test('a review shows the download, a failure and the result without scrolling', 
     await r.abort()
   })
   await page.goto(`${ROUND}?step=4`)
-  const button = step(page, id).getByRole('button', { name: '예제 테스트 실행', exact: true })
+  const button = step(page, id).getByRole('button', { name: '보이는 테스트 실행', exact: true })
   const { y, height } = (await button.boundingBox())!
   await page.setViewportSize({ width: 1280, height: Math.ceil(y + height + 80) })
   await button.click()
@@ -184,7 +184,7 @@ test('only Python pages fetch the Python runner', async ({ page }) => {
   const visit = async (path: string, id: string) => {
     scripts.length = artifacts.length = 0
     await page.goto(path)
-    await press(page, id, '예제 테스트 실행')
+    await press(page, id, '보이는 테스트 실행')
     await expect(step(page, id).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
     return { code: scripts.some((s) => s.includes('pyodide.asm.wasm')), files: artifacts.filter((a) => a.startsWith(ARTIFACTS)).length }
   }

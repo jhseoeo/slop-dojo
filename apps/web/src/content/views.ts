@@ -28,6 +28,7 @@ export type ProblemView =
       code: CodeFileView[]
       files: SourceFile[] // 배포하는 code/ 원본. 보이는 테스트를 브라우저에서 돌릴 때 쓴다
       tests: SourceFile[]
+      testCode: CodeFileView[] // 펼쳐 보는 보이는 테스트
       counts: { mismatch: number; practice: number }
     }
   | { id: string; type: 'brief'; prompt: string; request: string; code: CodeFileView[]; conditionCount: number; maxLines: 5 }
@@ -89,6 +90,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         code: await (p.files.before ? changedFiles(p.files.before, p.files.code ?? []) : highlightFiles(p.files.code)),
         files: p.files.code ?? [],
         tests: p.files.tests ?? [],
+        testCode: await highlightFiles(p.files.tests),
         counts: {
           mismatch: p.review.issues.filter((i) => i.kind === 'mismatch').length,
           practice: p.review.issues.filter((i) => i.kind === 'practice').length,

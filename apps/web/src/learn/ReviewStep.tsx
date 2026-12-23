@@ -18,6 +18,7 @@ import { CardRecall } from './CardRecall'
 import { ChangeFiles, panelId } from './ChangeFiles'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
+import { useVisibleTestCode } from './VisibleTestCode'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 import { useLanguage } from './LanguageProvider'
 import { missedCards } from './missedCards'
@@ -36,7 +37,7 @@ function ReviewFile({
 }: {
   file: CodeFileView
   items: Map<number, ReactNode>
-  empty: string | null
+  empty: ReactNode
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
   onLineClick?: (line: number) => void
@@ -96,6 +97,7 @@ export function ReviewStep({
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
   const { report, update } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
+  const testCode = useVisibleTestCode(view.testCode)
   const clean = result?.clean ?? null // 고칠 것 없는 코드의 해설
   const over = key !== null || clean !== null // 답이 열려서 더 낼 수 없다
   // 끝 화면에서 다시 열면 고쳐 쓴 답 대신 첫 답을 보여 준다.
@@ -134,6 +136,21 @@ export function ReviewStep({
   useEffect(() => {
     if (result) outcomeRef.current?.scrollIntoView({ block: 'start' })
   }, [result, key])
+
+  // 요청이 길면 질문이 화면 아래에 있다. 보기에는 초점을 주지 않는다: Enter를 한 번 더 누르면 답이 골라진다.
+  const questionRef = useRef<HTMLDivElement>(null)
+  function showQuestion() {
+    questionRef.current?.focus({ preventScroll: true })
+    questionRef.current?.scrollIntoView({ block: 'nearest' })
+  }
+  const locked = t.rich('railLocked', {
+    question: t(change ? 'summary.changeQuestion' : 'summary.question'),
+    link: (text) => (
+      <button type="button" onClick={showQuestion} className="cursor-pointer text-ink underline underline-offset-4 hover:text-graphite">
+        {text}
+      </button>
+    ),
+  })
 
   function pickSummary(i: number) {
     if (summaryPick !== null) return
@@ -326,7 +343,7 @@ export function ReviewStep({
     <ReviewFile
       key={f.name}
       file={f}
-      empty={over ? null : unlocked ? t(change ? 'change.railEmpty' : 'railEmpty') : t('railLocked')}
+      empty={over ? null : unlocked ? t(change ? 'change.railEmpty' : 'railEmpty') : locked}
       lineState={lineState(f.name)}
       lineNote={lineNote(f.name)}
       // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
@@ -348,7 +365,7 @@ export function ReviewStep({
         )
       }
     >
-      <Markdown source={intro} />
+      {testCode.inIntro(intro) ?? <Markdown source={intro} />}
       <RequestPanel request={view.request} />
       {codeNotes.length > 0 && (
         <div data-code-notes className="space-y-1">
@@ -356,7 +373,7 @@ export function ReviewStep({
           <Markdown source={codeNotes.join('\n\n')} />
         </div>
       )}
-      <SummaryQuestion summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
+      <SummaryQuestion ref={questionRef} summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
       {!(hideCounts && result) && (
         <div className="space-y-1">
@@ -388,6 +405,7 @@ export function ReviewStep({
           <GradeAlerts failed={failed} expiredNext={expiredNext} />
         </div>
       )}
+      {testCode.code}
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
         <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">

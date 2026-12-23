@@ -1,7 +1,7 @@
 import { expect, type Page } from './fixtures'
 
 export const step = (page: Page) => page.locator('[data-step="review.nil-map-write.001"]')
-export const line = (page: Page, n: number) => step(page).locator(`[data-line="${n}"]`)
+export const line = (page: Page, n: number) => step(page).locator(`[data-code-column] [data-line="${n}"]`)
 export const summary = (page: Page) => step(page).locator('[data-summary]')
 
 export async function openReview(page: Page) {

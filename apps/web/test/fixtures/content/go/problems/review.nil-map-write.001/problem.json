@@ -12,7 +12,7 @@
     "maps"
   ],
   "prompt": {
-    "ko": "활동 로그에서 사용자마다 어떤 동작을 몇 번 했는지 세는 코드다. AI에게 시켜서 받았다.\n\n- `make`는 빈 map을 만든다.",
+    "ko": "활동 로그에서 사용자마다 어떤 동작을 몇 번 했는지 세는 코드다. AI에게 시켜서 받았다. 보이는 테스트는 통과한다.\n\n- `make`는 빈 map을 만든다.",
     "en": "This code counts how many times each user performed each action in an activity log. An AI wrote it."
   },
   "review": {

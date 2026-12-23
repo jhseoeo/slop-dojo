@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { ProblemView } from '@/content/views'
 import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
+import type { Ref } from 'react'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
 
 type Summary = Extract<ProblemView, { type: 'review' }>['summary']
@@ -16,17 +17,20 @@ export function SummaryQuestion({
   open,
   change = false,
   onPick,
+  ref,
 }: {
   summary: Summary
   picked: number | null
   open: boolean
   change?: boolean
   onPick: (i: number) => void
+  ref?: Ref<HTMLDivElement>
 }) {
   const t = useTranslations('review')
   const at = picked ?? (open ? -1 : null)
   return (
-    <div data-summary className="space-y-3">
+    // 코드 위 안내를 누르면 초점이 여기로 온다. 이미 보이는 자리여도 어디인지 알게 테두리가 생긴다.
+    <div ref={ref} data-summary tabIndex={-1} className="-mx-3 scroll-my-6 space-y-3 rounded-sm px-3 focus:outline-2 focus:outline-offset-4 focus:outline-blue-pencil">
       <p className="text-headline-md">{t(change ? 'summary.changeQuestion' : 'summary.question')}</p>
       <div className="border-t border-rule">
         {summary.choices.map((c, i) => (

@@ -15,7 +15,7 @@ test.describe('English browser', () => {
       if (before) await chooseEnglishBefore(page, baseURL)
       await page.goto('/learn/go/basics/maps?step=4')
       await expectKorean(page)
-      await expect(page.getByText('이 코드는 무엇을 하나요?').filter({ visible: true })).toBeVisible()
+      await expect(page.locator('[data-summary]:visible').getByText('이 코드는 무엇을 하나요?')).toBeVisible()
       await page.goto('/dex/go')
       await expectKorean(page)
       await expect(page.getByRole('link', { name: '도감' })).toBeVisible()

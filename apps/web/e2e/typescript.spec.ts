@@ -71,7 +71,7 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await next(page)
 
   // 보이는 테스트는 어긋난 코드에서도 통과한다.
-    await press(page, REVIEW, '예제 테스트 실행')
+    await press(page, REVIEW, '보이는 테스트 실행')
   await expect(step(page, REVIEW).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
   await next(page)
 

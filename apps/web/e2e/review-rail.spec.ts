@@ -16,7 +16,7 @@ async function open(page: Page) {
 test('instruction box opens right under its line, inside the code panel', async ({ page }) => {
   await open(page)
   await mark(page, 18, '안쪽 map이 nil')
-  const code = await box(step(page).getByTestId('code-view'))
+  const code = await box(step(page).locator('[data-code-column]').getByTestId('code-view'))
   const it = await box(item(page, 18))
   const ln = await box(line(page, 18))
   expect(it.y).toBeGreaterThanOrEqual(ln.y + ln.height - 1)
