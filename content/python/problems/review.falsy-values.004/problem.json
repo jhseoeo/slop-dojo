@@ -1,0 +1,62 @@
+{
+  "id": "review.falsy-values.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [
+    "falsy-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `list[str | None]`은 문자열과 `None`이 섞여 있을 수 있는 list다.\n- `continue`는 아래 줄을 돌리지 않고 다음 값으로 넘어간다. `rstrip()`은 문자열 끝의 공백을 지운다."
+  },
+  "review": {
+    "request": {
+      "ko": "노래방 화면에 띄울 가사를 만들어 줘. 화면은 list의 한 줄을 네 박 동안 띄우고 다음 줄로 넘어가. 악보 프로그램은 노래를 네 박씩 잘라 그동안 부를 가사를 한 줄씩 줘. 간주에는 부를 가사가 없어서 빈 문자열이 와. 악보 사이에 적어 둔 연주자용 메모는 박자와 상관없고 `None`으로 와. 메모는 빼 줘. 줄 끝에 붙은 공백도 지워 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "화면에 띄울 줄을 골라 끝의 공백을 지우고 순서대로 모은다."
+        },
+        {
+          "ko": "줄마다 화면에 띄울 시각을 계산한다."
+        },
+        {
+          "ko": "같은 가사가 되풀이되면 한 번만 남긴다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "줄을 하나씩 보면서 거를 것을 거르고 나머지의 끝 공백을 지운다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          4,
+          5
+        ],
+        "explanation": {
+          "ko": "빈 문자열도 거짓이라 `not line`은 메모(`None`)와 간주(`\"\"`)를 함께 건너뛴다. 화면은 네 박마다 한 줄씩 넘어가므로 간주가 두 줄 빠지면 다음 가사가 여덟 박 먼저 나온다. 보이는 테스트에는 간주가 없어서 통과한다.\n\n`None`만 건너뛴다.\n\n```python\nif line is None:\n    continue\n```\n\n간주는 `\"\"`로 남아 그 네 박 동안 화면이 빈다. 메모까지 `\"\"`로 바꿔 남기면 안 된다. 메모는 박자를 차지하지 않아서 이번에는 가사가 늦게 나온다."
+        },
+        "gradingNote": {
+          "ko": "간주(`\"\"`)는 한 줄씩 그대로 남고 메모(`None`)는 빠져야 고친 것이다. 간주 여러 줄을 한 줄로 줄이거나, 간주 자리에 앞 가사를 한 번 더 넣거나, 메모까지 남기는 지시는 틀린다. `line == \"\"`일 때 건너뛰라는 지시는 간주가 여전히 빠지므로 틀린다. `not line.strip()`으로 바꾸라는 지시도 간주가 빠지고 `None`에서 에러가 나므로 틀린다."
+        },
+        "instruction": {
+          "ko": "`line`이 `None`일 때만 건너뛰고 빈 문자열은 그대로 넣어 줘. 지금은 간주가 빠져서 다음 가사가 먼저 나와."
+        },
+        "hiddenTests": [
+          "test_the_screen_stays_empty_between_verses"
+        ]
+      }
+    ]
+  }
+}

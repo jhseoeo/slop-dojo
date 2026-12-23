@@ -1,0 +1,25 @@
+{
+  "id": "quiz.falsy-values.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "생일 케이크에 꽂을 초의 색을 적는 코드다. `list[str] | None`은 문자열이 든 list이거나 `None`이라는 뜻이다. `\" \".join(chosen)`은 list의 문자열을 공백으로 이어 준다."
+  },
+  "quiz": {
+    "choices": [
+      "red blue\nwhite\nwhite",
+      "red blue\n\nwhite",
+      "True\nwhite\nwhite",
+      "red blue white\nwhite\nwhite"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "`[\"red\", \"blue\"]`는 비어 있지 않아서 참이다. `or`는 그 list를 그대로 돌려주고 오른쪽은 보지 않는다.\n\n`[]`와 `None`은 둘 다 거짓이라 `[\"white\"]`가 나온다. 초를 색 없이 두겠다고 한 사람(`[]`)과 아직 답하지 않은 사람(`None`)을 이 코드는 가르지 못한다."
+    }
+  }
+}

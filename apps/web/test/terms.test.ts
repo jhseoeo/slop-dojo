@@ -42,8 +42,8 @@ test('TypeScript lessons write object in the original', () => {
 
 // 굳은 음차라 다른 글에서는 막지 않지만, Python 글에서는 코드에 나오는 그대로 쓴다.
 test('Python lessons write list, dict and the like in the original', () => {
-  const files = jsonFiles(join(ROOT, 'apps/web/test/fixtures/content/python'))
-  expect(files.length).toBeGreaterThan(5)
+  const files = [...jsonFiles(join(ROOT, 'content/python')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content/python'))]
+  expect(files.length).toBeGreaterThan(15)
   const banned = /리스트|딕셔너리|튜플|제너레이터|이터레이터|코루틴|데이터 ?클래스|데코레이터|객체|얼리어스|파이썬/
   expect(files.filter((f) => banned.test(readFileSync(f, 'utf8')))).toEqual([])
 })

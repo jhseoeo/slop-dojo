@@ -1,0 +1,16 @@
+{
+  "id": "card.falsy-values.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`def`는 함수를 만든다. 괄호 안의 `value: object`는 어떤 값이든 받는다는 뜻이고 `-> str`은 문자열을 돌려준다는 뜻이다. Python에는 중괄호가 없다. 콜론 뒤에 들여쓴 줄이 한 덩어리라서 3번 줄은 `if`의 조건이 참일 때만 돌고, 4번 줄은 함수의 줄이다. 함수 밖에 있는 7번 줄부터는 위에서 차례로 돈다.\n\n`if` 뒤에는 아무 값이나 올 수 있다. 참이나 거짓이 아닌 값이 오면 Python이 참인지 거짓인지 정한다. `False`와 비었거나 0인 값은 거짓이고 나머지는 참이다.\n\n- `None`은 값이 없다는 뜻이다. 다른 언어의 `null`에 해당한다.\n- `0`, 빈 문자열 `\"\"`, 빈 list `[]`도 `None`처럼 거짓이다. list는 값을 순서대로 담는 배열이다.\n- 11번 줄의 `[0]`은 값이 하나 들어 있어서, 12번 줄의 `\"0\"`은 글자가 하나 있어서 참이다. 안에 든 것이 0인지는 보지 않는다.\n\nJavaScript에서는 빈 배열이 참이지만 Python에서는 빈 list가 거짓이다.\n\n`not value`는 이것을 뒤집는다. `value`가 `None`이어도 `0`이어도 `[]`여도 `not value`는 참이다."
+  },
+  "card": {
+    "expectedOutput": "false\nfalse\nfalse\nfalse\ntrue\ntrue\n"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "review.falsy-values.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [
+    "falsy-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `[food.name for food in fridge if 조건]`은 `fridge`에서 조건이 참인 음식만 골라 이름을 list로 모은다.\n- `a and b`는 `a`가 거짓으로 보는 값이면 `b`를 보지 않는다. `None <= 3`은 에러라서 `None`인 음식은 먼저 걸러야 한다."
+  },
+  "review": {
+    "request": {
+      "ko": "냉장고 앱에서 소비 기한이 사흘 이하로 남은 음식의 이름을 모아 줘. 저녁거리를 고를 때 볼 거야. `days_left`는 소비 기한까지 남은 날이고 내일까지면 1이야. 기한을 적지 않은 음식은 `None`이니까 빼 줘. 기한이 지난 음식은 앱이 미리 치워서 들어오지 않아."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "기한이 사흘 이하로 남은 음식의 이름을 모은다."
+        },
+        {
+          "ko": "기한이 얼마 안 남은 음식부터 순서대로 이름을 늘어놓는다."
+        },
+        {
+          "ko": "기한을 적지 않은 음식의 이름을 모은다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "조건에 맞는 음식만 고른다. 순서는 `fridge`에 든 그대로다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          11,
+          11
+        ],
+        "explanation": {
+          "ko": "오늘까지인 음식은 `days_left`가 `0`이다. `0`은 거짓이라 `and`의 왼쪽에서 걸러지고 `<= 3`은 보지도 않는다. 오늘 먹지 않으면 버릴 우유가 목록에서 빠진다. 보이는 테스트에는 오늘까지인 음식이 없어서 통과한다.\n\n`None`만 거른다.\n\n```python\nif food.days_left is not None and food.days_left <= 3\n```\n\n`(food.days_left or 0) <= 3`으로 바꾸면 우유는 나오지만 기한을 적지 않은 꿀까지 따라 나온다."
+        },
+        "gradingNote": {
+          "ko": "0인 음식은 들어가고 `None`인 음식은 빠져야 고친 것이다. 앞의 `food.days_left and`는 그대로 두고 `>= 0`을 더하거나 3을 다른 수로 바꾸라는 지시는 0이 여전히 앞에서 걸러지므로 틀린다. 앞의 검사를 아예 없애라는 지시는 `None <= 3`에서 에러가 나므로 틀린다. 0이거나 3 이하인 것을 고르라고 하면서 `None`은 계속 빼는 지시는 맞다. 0인 음식도 목록에 넣고 기한이 없는 것은 계속 빼라고만 적어도 조건을 어떻게 바꿀지 말한 지시라 맞다."
+        },
+        "instruction": {
+          "ko": "`food.days_left`가 `None`인지 `is not None`으로 확인하고 3 이하인 것을 골라 줘. 지금은 오늘까지라 0인 음식이 빠져."
+        },
+        "hiddenTests": [
+          "test_food_that_goes_off_today"
+        ]
+      }
+    ]
+  }
+}

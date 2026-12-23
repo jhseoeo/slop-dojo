@@ -24,6 +24,7 @@ test.each([
   ['go', 'test/fixtures/content/go'],
   ['go', '../../content/go'],
   ['typescript', '../../content/typescript'],
+  ['python', '../../content/python'],
 ] as const)('%s (%s): the grader gets every note, the browser gets none', async (language, dir) => {
   const content = await buildContentBundle(dir, { includeCandidates: true })
   const db = await testDb()

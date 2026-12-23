@@ -37,11 +37,16 @@ func TestRepositoryContentValidates(t *testing.T) {
 	}
 }
 
-// The TypeScript problems that ship need no manifest: their tools come with
-// packages/ts-runner.
-func TestRepositoryTypeScriptContentValidates(t *testing.T) {
+// The TypeScript and Python problems that ship need no manifest: their tools
+// come with packages/ts-runner and packages/py-runner.
+func TestRepositoryTypeScriptContentValidates(t *testing.T) { validates(t, "typescript") }
+
+func TestRepositoryPythonContentValidates(t *testing.T) { validates(t, "python") }
+
+func validates(t *testing.T, lang string) {
+	t.Helper()
 	src, _ := repoContent(t)
-	code, out, errOut := cli(t, "validate", "--root", filepath.Join(src, "..", "typescript"))
+	code, out, errOut := cli(t, "validate", "--root", filepath.Join(src, "..", lang))
 	if code != 0 {
 		t.Fatalf("validate exit %d\n%s%s", code, out, errOut)
 	}
@@ -52,7 +57,7 @@ func TestRepositoryTypeScriptContentValidates(t *testing.T) {
 // never reformat it.
 func TestRepositoryContentRoundTrips(t *testing.T) {
 	src, _ := repoContent(t)
-	for _, lang := range []string{"go", "typescript"} {
+	for _, lang := range []string{"go", "typescript", "python"} {
 		t.Run(lang, func(t *testing.T) { roundTrip(t, filepath.Join(src, "..", lang)) })
 	}
 }

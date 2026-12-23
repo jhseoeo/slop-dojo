@@ -1,0 +1,16 @@
+[
+  {
+    "id": "falsy-values",
+    "name": {
+      "ko": "있는 값도 거짓이 된다"
+    },
+    "summary": {
+      "ko": "조건 자리에서는 None뿐 아니라 False, 0, 빈 문자열, 빈 list도 거짓이다. 그래서 if x나 x or y로 값이 없는지 물으면 적어 둔 0이나 비워 둔 list까지 없는 값으로 다룬다. 값이 없을 때만 다르게 하려면 is None으로 묻는다. 빈 값과 없는 값을 똑같이 다뤄도 되는 요청이면 or를 그대로 써도 된다."
+    },
+    "concepts": [
+      "falsy-values"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  }
+]

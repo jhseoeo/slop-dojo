@@ -1,0 +1,72 @@
+{
+  "id": "review.falsy-values.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [
+    "falsy-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `bell: bool | None = None`은 `Room`을 만들 때 `bell`을 적지 않으면 `None`이 들어간다는 뜻이다.\n- `for room in school.rooms:`는 교실을 하나씩 꺼내 아래 줄을 돌린다. `append`는 list의 맨 뒤에 값을 더한다."
+  },
+  "review": {
+    "request": {
+      "ko": "학교 방송 앱에서 종을 울릴 교실의 이름을 모아 줘. `school.bell`은 학교 전체 설정이야. 선생님은 자기 교실의 `room.bell`을 직접 켜거나 끌 수 있어. 손대지 않은 교실은 `None`이고 학교 설정을 따라. 듣기 시험을 보는 교실은 선생님이 시험 전에 종을 꺼 둬."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "교실마다 종을 울릴지 정하고, 울릴 교실의 이름을 모은다."
+        },
+        {
+          "ko": "선생님이 종을 직접 켠 교실의 이름만 모은다."
+        },
+        {
+          "ko": "교실마다 정한 값으로 학교 전체 설정을 바꾼다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "교실마다 `rings`를 정해서 참이면 이름을 더한다. 학교 설정은 읽기만 한다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          19,
+          19
+        ],
+        "alsoLines": [
+          {
+            "line": 18,
+            "why": "교실을 하나씩 도는 줄이다. `room.bell`이 `False`면 건너뛰라고 적으면 고쳐진다."
+          },
+          {
+            "line": 20,
+            "why": "이름을 더할지 정하는 줄이다. 선생님이 끈 교실은 빼라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`or`는 왼쪽이 거짓이면 오른쪽을 쓴다. 선생님이 종을 끈 교실은 `room.bell`이 `False`다. `None`과 똑같이 거짓이라 학교 설정으로 넘어가고, 학교 종이 켜져 있으면 듣기 시험을 보는 교실에도 종이 울린다. 보이는 테스트에는 종을 끈 교실이 없어서 통과한다.\n\n`None`일 때만 학교 설정을 쓴다.\n\n```python\nrings = school.bell if room.bell is None else room.bell\n```\n\n`is not None`은 값이 있는지만 묻고 `False`도 있는 값이다. 그래서 19번 줄을 `room.bell is not None or school.bell`로 바꾸거나 20번 줄을 `if rings is not None`으로 바꾸면 끈 교실에도 여전히 종이 울린다."
+        },
+        "gradingNote": {
+          "ko": "끈 교실은 울리지 않고, 켠 교실은 학교 종이 꺼져 있어도 울리고, 손대지 않은 교실은 학교 설정을 따라야 고친 것이다. 셋 가운데 하나라도 깨지는 지시는 틀린다.\n\n`or`의 양쪽 순서를 바꾸거나 `rings`를 `True`와 비교하거나 `bool()`로 감싸는 것은 결과가 그대로라 틀린다. `room.bell`이나 `rings`가 `None`이 아니면 울리라는 지시도 틀린다. 끈 교실의 `False`도 `None`이 아니다. `or`를 `and`로 바꾸라는 지시는 손대지 않은 교실이 모두 조용해지므로 틀린다. 끈 교실(`False`)만 건너뛰라는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`room.bell`이 `None`일 때만 `school.bell`을 쓰고, 아니면 `room.bell`을 그대로 써 줘. 지금은 선생님이 끈 교실도 학교 설정을 따라가서 종이 울려."
+        },
+        "hiddenTests": [
+          "test_a_teacher_turns_the_bell_off"
+        ]
+      }
+    ]
+  }
+}

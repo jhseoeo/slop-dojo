@@ -1,0 +1,62 @@
+{
+  "id": "review.falsy-values.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [
+    "falsy-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `employee in door.allowed`는 list에 그 이름이 있으면 `True`, 없으면 `False`다."
+  },
+  "review": {
+    "request": {
+      "ko": "연구소 출입문에 직원이 카드를 대면 열어 줄지 정하는 함수를 만들어 줘. `allowed`는 그 문으로 들어갈 수 있는 직원의 이름이야. 로비처럼 명단을 두지 않은 문은 `allowed`가 `None`이고 직원이면 누구나 지나가. 부서를 옮기거나 그만둔 직원은 그날 바로 명단에서 지워."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "문의 명단과 직원의 이름을 보고 문을 열어 줄지 정한다."
+        },
+        {
+          "ko": "명단에 없는 사람이 오면 그 사람을 명단에 넣고 열어 준다."
+        },
+        {
+          "ko": "명단에 있는 사람이 모두 들어왔는지 확인한다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "앞의 조건에 걸리면 바로 열어 주고, 아니면 이름이 명단에 있는지 본다. 명단을 바꾸지는 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          11,
+          12
+        ],
+        "explanation": {
+          "ko": "빈 list도 거짓이라 `not door.allowed`는 `None`일 때도 `[]`일 때도 참이다. 명단에 있던 마지막 사람이 부서를 옮기면 명단은 `[]`가 된다. 아무도 못 들어가야 할 문이 모든 직원에게 열린다. 보이는 테스트에는 명단이 빈 문이 없어서 통과한다.\n\n명단을 두지 않은 문인지는 `None`으로만 가린다.\n\n```python\nif door.allowed is None:\n    return True\n```\n\n명단이 `[]`이면 다음 줄로 넘어가고, 빈 list에는 어떤 이름도 없으니 `False`가 나온다. 조건은 두고 12번 줄만 `return False`로 바꾸면 명단을 두지 않은 로비까지 닫힌다."
+        },
+        "gradingNote": {
+          "ko": "명단이 빈 문은 닫히고, 명단이 `None`인 문은 누구에게나 열려야 고친 것이다. 한쪽만 되는 지시는 틀린다. 11번 줄의 조건은 그대로 두고 `True`를 `False`로 바꾸라는 지시는 로비처럼 명단이 없는 문까지 닫으므로 틀린다. `len(door.allowed) == 0`으로 바꾸라는 지시는 빈 명단인 문이 여전히 열리고 명단이 `None`인 문에서는 에러가 나므로 틀린다. 빈 명단을 `None`으로 바꾸라는 지시도 여전히 모두에게 열리므로 틀린다. 빈 명단이면 열지 말라고 그 앞에서 따로 막는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`door.allowed`가 `None`일 때만 누구에게나 열어 줘. 지금은 명단에 남은 사람이 없어도 모두에게 열려."
+        },
+        "hiddenTests": [
+          "test_nobody_is_left_on_the_list"
+        ]
+      }
+    ]
+  }
+}

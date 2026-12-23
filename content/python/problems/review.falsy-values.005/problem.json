@@ -1,0 +1,60 @@
+{
+  "id": "review.falsy-values.005",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "falsy-values"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `field(default_factory=list[str])`은 `stylists`를 적지 않으면 빈 list를 새로 만들어 넣는다는 뜻이다.\n- `f\"{who}, please come in\"`은 `{}` 자리에 값을 넣어 만든 문자열이다. `visit.stylists[0]`은 list의 첫 값이다."
+  },
+  "review": {
+    "request": {
+      "ko": "미용실 대기 화면에 다음 손님을 부르는 글을 만들어 줘. 손님이 앱에 별명을 적어 두면 별명으로 불러. 별명을 적은 적이 없으면 `None`이고 적었다가 지우면 빈 문자열이야. 그럴 때는 이름으로 불러. `stylists`는 원하는 미용사를 바라는 순서대로 고른 list이고, 첫 번째 미용사가 준비됐다고 알려 줘. 아무나 괜찮은 손님은 아무도 고르지 않아. 그러면 들어오라고만 적어."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "부를 이름을 정하고, 고른 미용사가 있으면 그 미용사가 준비됐다고 적는다."
+        },
+        {
+          "ko": "고른 미용사마다 손님을 부르는 글을 하나씩 만든다."
+        },
+        {
+          "ko": "별명과 이름을 나란히 적어 손님을 부른다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`who`에는 별명과 이름 가운데 하나만 들어간다. 미용사는 첫 번째만 쓴다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.py",
+        "lines": [
+          12,
+          12
+        ],
+        "explanation": {
+          "ko": "`or`는 `None`과 빈 문자열을 가르지 않는다. 이 요청에서는 별명을 적은 적이 없어도, 지웠어도 이름으로 부르니 그대로 맞는다. `is None`으로 바꾸면 별명을 지운 손님을 빈 이름으로 부른다."
+        }
+      },
+      {
+        "file": "main.py",
+        "lines": [
+          13,
+          13
+        ],
+        "explanation": {
+          "ko": "`stylists`에는 `None`이 오지 않는다. 비어 있으면 아무나 괜찮다는 뜻이라 `not`으로 물어도 맞는다."
+        }
+      }
+    ]
+  }
+}

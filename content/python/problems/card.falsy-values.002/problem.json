@@ -1,0 +1,16 @@
+{
+  "id": "card.falsy-values.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "화분에 물을 준 지 며칠 됐는지 적은 기록이다. 1번 줄은 Python에 딸려 오는 `dataclass`를 가져온다. `@dataclass`를 붙인 `class`는 이름과 타입을 적은 값들을 하나로 묶는다. `Plant(\"fern\", 3)`처럼 만들고 `fern.days`처럼 꺼낸다. 7번 줄의 `int | None`은 정수이거나 `None`이라는 뜻이다. 물 준 기록이 없는 `cactus`는 `None`이고, 오늘 물을 준 `mint`는 `0`이다.\n\n`a or b`는 참이나 거짓을 돌려주지 않는다. `a`가 참으로 보는 값이면 `a`를, 아니면 `b`를 그대로 돌려준다. 그래서 14번 줄은 `3`이고 15번 줄은 `no record`다. 16번 줄도 `no record`다. `0`이 거짓이라서 오늘 물을 준 화분이 기록 없는 화분처럼 나온다.\n\n값이 없는지만 물을 때는 `is None`을 쓴다. `0`은 `None`이 아니라서 19번 줄은 `False`다. `is not None`은 반대로 값이 있는지 묻는다.\n\n21번 줄의 `a if 조건 else b`는 가운데에 있는 조건이 참이면 `a`, 아니면 `b`다. `None`일 때만 `no record`를 고르니 `mint`의 `0`이 그대로 나온다."
+  },
+  "card": {
+    "expectedOutput": "3\nno record\nno record\nTrue\nFalse\n0\n"
+  }
+}
