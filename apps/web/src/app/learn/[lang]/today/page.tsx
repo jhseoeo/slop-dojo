@@ -9,7 +9,7 @@ import { requireOpenLanguage } from '@/language-param'
 import { languageName } from '@/languages'
 import { RoundSession } from '@/learn/RoundSession'
 import { problemSteps } from '@/learn/steps'
-import { getReviewOutcomes, openReview } from '@/mastery/repo'
+import { getReviewAttempts, openReview, outcomesOf } from '@/mastery/repo'
 import { learnPath, reviewPath } from '@/paths'
 
 // 복습만 푸는 화면. 문제는 회차 뒤에 덧붙이는 복습과 같은 스케줄러가 고른다 (설계 3.6). 할 복습이 없으면 트랙 화면으로 돌아간다.
@@ -26,6 +26,7 @@ export default async function ReviewPage({
   const user = await requirePageUser(reviewPath(language, resuming ? step : undefined))
   const ids = await openReview(getDb(), user.id, language, getContent(language), { resuming, now: new Date() })
   if (ids.length === 0) redirect(learnPath(language))
+  const attempts = await getReviewAttempts(getDb(), user.id, language)
   const t = await getTranslations('round')
 
   return (
@@ -42,10 +43,10 @@ export default async function ReviewPage({
         </div>
       }
       round={null}
-      steps={await problemSteps(language, ids, (await getLocale()) as Locale, { review: true })}
+      steps={await problemSteps(language, ids, (await getLocale()) as Locale, { review: true, attempts })}
       next={null}
       initialStep={resuming ? Number(step) : 1}
-      before={await getReviewOutcomes(getDb(), user.id, language, getContent(language))}
+      before={outcomesOf(getContent(language), attempts)}
     />
   )
 }

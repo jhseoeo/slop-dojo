@@ -2,14 +2,17 @@
 // 화면(RoundSession)도 쓰는 순수 함수라 DB를 부르지 않는다.
 import type { AttemptResult } from './repo.ts'
 
-// 리뷰·조건 쓰기 시도의 detail 중 여기서 보는 것 (review/service.ts, brief/service.ts가 쓴다).
+// 시도의 detail 중 다시 읽는 것 (review/service.ts, brief/service.ts, progress/actions.ts가 쓴다). feedback과 picked는 예전 기록에 없다.
 export type AnswerDetail = {
   retry?: boolean
   revealed?: boolean
   fallback?: string | null
   ungraded?: boolean
-  marks?: { verdict: string; issue?: number | null }[]
-  conditions?: { verdict: string }[]
+  mode?: 'ai' | 'lines' | 'code'
+  marks?: { verdict: string; issue?: number | null; file?: string; line?: number; reason?: string; feedback?: string }[]
+  lines?: string[]
+  conditions?: { verdict: string; line?: number | null; feedback?: string }[]
+  picked?: number
 }
 
 // AI가 채점하지 못한 답은 첫 답으로 치지 않는다. 줄 위치만으로 틀렸다고 알려 준 답은 첫 답이다.
@@ -22,6 +25,12 @@ export function isFirstAnswer(d: AnswerDetail | null): boolean {
 export type StepOutcome = { result: AttemptResult; fixed: boolean; settled: boolean; clean?: true }
 export type AttemptRow = { problemId: string; type: string; result: AttemptResult; detail: AnswerDetail | null }
 
+// 끝 화면이 결과로 삼는 답. 첫 답이 정해지지 않았으면 다시 쓴 것이 아닌 마지막 답, 채점받지 못한 답뿐이면 그 마지막.
+export function firstRow(rows: AttemptRow[]): AttemptRow | undefined {
+  const graded = rows.filter((r) => !r.detail?.ungraded)
+  return graded.find((r) => isFirstAnswer(r.detail)) ?? graded.filter((r) => !r.detail?.retry).at(-1) ?? graded[0] ?? rows.at(-1)
+}
+
 // 한 문제의 시도(오래된 것부터) → 끝 화면의 결과. 채점받은 답이 없으면 null.
 // keyCount: 리뷰의 어긋난 곳이나 조건의 수. 다시 낼 때는 못 맞힌 것만 채점하므로 맞힌 것을 모아서 본다.
 export function stepOutcome(rows: AttemptRow[], keyCount: number): StepOutcome | null {
@@ -32,14 +41,15 @@ export function stepOutcome(rows: AttemptRow[], keyCount: number): StepOutcome |
   if (last.type === 'write') return { result: graded.some((r) => r.result === 'correct') ? 'correct' : last.result, fixed: false, settled: false }
   const first = graded.find((r) => isFirstAnswer(r.detail))
   const pending = graded.filter((r) => !r.detail?.retry).at(-1)
-  const { result } = first ?? pending ?? graded[0]!
+  const { result } = firstRow(graded)!
   const solved = new Set(graded.flatMap((r) => solvedKeys(r.detail)))
   // 출력 예측은 한 번 고르면 답이 보여서, 새로고침하고 다시 골라도 고쳐 맞힌 것으로 치지 않는다.
   const all = keyCount > 0 && solved.size === keyCount
   return { result, fixed: result !== 'correct' && all, settled: first !== undefined || pending === undefined }
 }
 
-function solvedKeys(d: AnswerDetail | null): number[] {
+// 이 답에서 맞힌 어긋난 곳이나 조건의 번호.
+export function solvedKeys(d: AnswerDetail | null): number[] {
   return [
     ...(d?.marks ?? []).flatMap((m) => (m.verdict === 'correct' && typeof m.issue === 'number' ? [m.issue] : [])),
     ...(d?.conditions ?? []).flatMap((c, k) => (c.verdict === 'covered' ? [k] : [])),

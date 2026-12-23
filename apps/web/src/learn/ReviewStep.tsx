@@ -10,6 +10,8 @@ import { gradeReview, revealReview } from '@/review/actions'
 import { applyGrades, canRewrite, marksToSend, solvedIssues, type WorkMark } from '@/review/rewrite'
 import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewKey, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo, type ComboResult } from './combo'
+import { useRecall } from './recall'
+import type { SavedReview } from './savedAnswer'
 import { CardRecall } from './CardRecall'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
@@ -56,28 +58,43 @@ function Lines({ file, lines: [from, to] }: { file: string; lines: [number, numb
 // AI에게 보낼 지시를 한 줄씩 쓴다(②). 보이는 테스트는 언제든 돌려 볼 수 있다(늘 통과한다).
 // 채점 뒤에는 판정과 피드백만 보여 주고, 틀림·거의인 지시를 그 자리에서 고쳐 다시 낸다. 모범 지시와 해설(key)은
 // 다 잡았거나 "답 보기"를 눌렀을 때 서버에서 받는다. 받은 뒤에는 다시 낼 수 없어서 베껴 낼 수 없다.
-// ①의 답은 저장하지 않는다: 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
+// ①의 답은 저장하지 않는다: 답을 열기 전에 새로고침하면 줄 표시와 함께 처음 상태(잠김)로 돌아간다.
 // 복습(hideCounts)에는 "고칠 것 없음"이 늘 있다. 고칠 것 없는 코드면 무엇을 내든 해설(clean)이 바로 열리고 끝난다.
+// saved: 새로고침하기 전에 낸 첫 답. 답을 이미 열었으면 열린 채로 시작한다.
 // lessonCard: 레슨에서 풀 때 그 레슨의 설명 카드. 답 밑에 다시 넣지 않는다.
 // hideCounts: 복습에서는 몇 곳인지 미리 알려 주지 않는다. AI 코드를 받을 때도 모르기 때문이다. 제출하면 남은 수가 나온다.
-export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Extract<ProblemView, { type: 'review' }>; hideCounts?: boolean; lessonCard?: string }) {
+export function ReviewStep({
+  view,
+  hideCounts = false,
+  lessonCard,
+  saved,
+}: {
+  view: Extract<ProblemView, { type: 'review' }>
+  hideCounts?: boolean
+  lessonCard?: string
+  saved?: SavedReview
+}) {
   const language = useLanguage()
   const t = useTranslations('review')
-  const [marks, setMarks] = useState<WorkMark[]>([])
-  const [result, setResult] = useState<ReviewGradeResult | null>(null) // 마지막 채점
-  const [key, setKey] = useState<ReviewKey | null>(null)
+  const reopened = saved && (saved.key || saved.result.clean) ? saved : null
+  const [current, setMarks] = useState<WorkMark[]>(reopened?.first ?? [])
+  const [first, setFirst] = useState<WorkMark[] | null>(saved?.first ?? null) // 첫 답과 그 판정
+  const [result, setResult] = useState<ReviewGradeResult | null>(reopened?.result ?? null) // 마지막 채점
+  const [key, setKey] = useState<ReviewKey | null>(reopened?.key ?? null)
   const firstResult = useRef<ComboResult | null>(null) // 이 화면에서 낸 첫 답의 결과
-  const [caught, setCaught] = useState<ReadonlySet<number> | null>(null) // 첫 답에서 잡은 곳
   const { submitting, failed, expiredNext, submit: grade } = useGradeSubmit()
   const [showMissing, setShowMissing] = useState(false)
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
   const { report, update } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
-  const unlocked = summaryPick !== null
-  const issueCount = view.counts.mismatch + view.counts.practice
-  const solved = solvedIssues(marks)
   const clean = result?.clean ?? null // 고칠 것 없는 코드의 해설
   const over = key !== null || clean !== null // 답이 열려서 더 낼 수 없다
+  // 끝 화면에서 다시 열면 고쳐 쓴 답 대신 첫 답을 보여 준다.
+  const recall = useRecall() && over
+  const marks = recall && first ? first : current
+  const unlocked = summaryPick !== null || over
+  const issueCount = view.counts.mismatch + view.counts.practice
+  const solved = solvedIssues(marks)
 
   // 해설은 요청과 질문 아래에 생겨 화면 밖일 때가 많다. 채점이 끝나거나 답을 열면 오른쪽 열을 결과 처음으로 옮긴다.
   const outcomeRef = useRef<HTMLDivElement>(null)
@@ -144,7 +161,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
       },
       ({ r, next, key }) => {
         setMarks(next)
-        setCaught((c) => c ?? solvedIssues(next))
+        setFirst((f) => (!r.retry || !f ? next : f))
         setResult(r)
         setKey(key)
         setShowMissing(false)
@@ -153,7 +170,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
           firstResult.current = summarizeMarks(r.marks, issueCount)
           report(firstResult.current, r.retry ? 'step' : undefined)
         } else if (!r.clean && firstResult.current !== 'correct' && solvedIssues(next).size === issueCount) update({ fixed: true })
-        update({ open: !key && !r.clean, ...(r.clean && { clean: true }) })
+        update({ open: !key && !r.clean, ...(r.clean && { clean: true }), ...(key && { names: key.map((is) => is.pitfallName) }) })
       },
     )
   }
@@ -163,7 +180,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
       () => revealReview(language, view.id),
       (k) => {
         setKey(k)
-        update({ open: false })
+        update({ open: false, names: k.map((is) => is.pitfallName) })
       },
       'reveal',
     )
@@ -263,7 +280,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
     >
       <Markdown source={view.prompt} />
       <RequestPanel request={view.request} />
-      <SummaryQuestion summary={view.summary} picked={summaryPick} onPick={pickSummary} />
+      <SummaryQuestion summary={view.summary} picked={summaryPick} open={over} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
       {!(hideCounts && result) && (
         <div className="space-y-1">
@@ -297,7 +314,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
       )}
       <VisibleTestResults busy={tests.busy} shown={tests.shown} />
       {result && (
-        <div ref={outcomeRef} role="status" className="scroll-mt-6 space-y-4">
+        <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
           {clean && (
             <div data-clean className="space-y-2">
               <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
@@ -308,6 +325,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
           {!key && result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
           {key && result.retry && solved.size === issueCount && <p className="text-sm text-graphite">{t('rewrite.solved')}</p>}
+          {key && (recall || reopened) && first?.length === 0 && <p className="text-sm text-graphite">{t('saidNothing')}</p>}
           {!over && (
             <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal}>
               <GradeAlerts failed={failed} expiredNext={expiredNext} />
@@ -338,7 +356,7 @@ export function ReviewStep({ view, hideCounts = false, lessonCard }: { view: Ext
           ))}
         </div>
       )}
-      {key && <CardRecall cards={missedCards(key, caught ?? new Set(), lessonCard)} />}
+      {key && <CardRecall cards={missedCards(key, solvedIssues(first ?? []), lessonCard)} />}
     </Workspace>
   )
 }

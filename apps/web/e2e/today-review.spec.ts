@@ -131,7 +131,7 @@ test("today's review from opening it to the last screen, over several days", asy
     await expect(s.locator('[data-rewrite]')).toHaveCount(0)
   })
 
-  await test.step('놓친 밑구조의 설명 카드를 그 자리에서 키보드로 여닫고, 새로고침하면 답과 함께 닫힌다', async () => {
+  await test.step('놓친 밑구조의 설명 카드를 그 자리에서 키보드로 여닫고, 새로고침해도 답은 열려 있다', async () => {
     const s = step(page, ONE)
     const card = s.locator('[data-card-recall]')
     const body = card.getByText('Go의 해시 테이블이다')
@@ -148,15 +148,33 @@ test("today's review from opening it to the last screen, over several days", asy
     expect(page.url()).toBe(url)
     await page.reload()
     await expect(step(page, ONE)).toBeVisible()
-    await expect(page.locator('[data-card-recall], [data-model-instruction]')).toHaveCount(0)
+    await expect(s.locator('[data-model-instruction]')).toContainText('키가 있는지 확인해 줘')
+    await expect(card).toHaveCount(1)
+    await expect(body).toBeHidden()
+    // 다시 고르거나 다시 낼 수 없다.
+    await expect(s.getByRole('button', { name: /재고표에서 물건의 수를 찾아/ })).toBeDisabled()
+    await expect(s.getByRole('button', { name: /제출|고칠 것 없음/ })).toHaveCount(0)
   })
 
   await test.step('끝 화면은 새로고침 전에 푼 것까지 첫 답을 보여 주고, 트랙에는 할 복습이 없다', async () => {
     await finish(page)
-    const results = ['코드 리뷰거의, 다시 써서 맞음', '코드 리뷰틀림']
+    const results = [/코드 리뷰.*거의, 다시 써서 맞음다시 보기$/, /코드 리뷰.*틀림다시 보기$/]
     await expect(recap(page)).toHaveText(results)
     await page.reload()
     await expect(recap(page)).toHaveText(results)
+    // 새로고침한 뒤에도 줄을 누르면 고쳐 쓴 답이 아니라 첫 답이 열린다.
+    const url = page.url()
+    await recap(page).first().getByRole('button').click()
+    const two = step(page, TWO)
+    await expect(line(page, TWO, 9)).toHaveAttribute('data-state', 'correct')
+    await expect(line(page, TWO, 10)).toHaveAttribute('data-state', 'answer') // 첫 답에서 놓친 곳
+    await expect(two.getByLabel('9번 줄 지시')).toHaveValue('앞의 세 명을 복사해 줘')
+    await expect(two.locator('[data-model-instruction]')).toHaveCount(2)
+    await page.getByRole('button', { name: '끝 화면으로' }).click()
+    await recap(page).last().getByRole('button').click()
+    await expect(step(page, ONE).getByText('처음에 "고칠 것 없음"을 냈어요.')).toBeVisible()
+    await page.getByRole('button', { name: '끝 화면으로' }).click()
+    expect(page.url()).toBe(url)
     await page.getByRole('link', { name: '단원 목록으로' }).click()
     await expect(page).toHaveURL(/\/learn\/go$/)
     await expect(page.locator('[data-next-review]')).toContainText('지금 할 복습은 없어요.')

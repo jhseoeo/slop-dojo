@@ -31,7 +31,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   const detail = {
     mode: graded.mode,
     fallback: graded.fallback ?? null,
-    marks: marks.map((m, i) => ({ ...m, verdict: graded.marks[i]!.verdict, issue: graded.marks[i]!.issue ?? null })),
+    marks: marks.map((m, i) => ({ ...m, verdict: graded.marks[i]!.verdict, issue: graded.marks[i]!.issue ?? null, feedback: graded.marks[i]!.feedback })),
   }
   const retry = await firstAnswerGiven(db, userId, language, problem.id, now())
   // 줄 위치로 돌아간 채점도 판정은 판정이라 숙련도에 반영한다.
@@ -88,6 +88,11 @@ export async function revealReviewForUser(
 ): Promise<ReviewKey> {
   const problem = findReview(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new Error('E_BAD_INPUT')
+  return openReviewKey(content, problem, locale)
+}
+
+// 답을 연 사람에게 주는 키: 정답과 밑구조를 가르친 설명 카드. 답을 열었는지는 부르는 쪽이 확인한다.
+export function openReviewKey(content: ContentBundle, problem: PreparedReview['problem'], locale: Locale): Promise<ReviewKey> {
   return Promise.all(
     reviewKey(content, problem, locale).map(async (is) => {
       const card = await pitfallCard(content, is.pitfallId, locale)

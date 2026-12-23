@@ -68,7 +68,7 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
   const verdicts = graded?.map((v): BriefVerdict => v?.verdict ?? 'missed') ?? null
 
   const detail = verdicts
-    ? { lines, conditions: verdicts.map((verdict, k) => ({ verdict, line: graded![k]?.line ?? null })) }
+    ? { lines, conditions: verdicts.map((verdict, k) => ({ verdict, line: graded![k]?.line ?? null, feedback: verdict === 'missed' ? '' : graded![k]?.feedback })) }
     : { lines, ungraded: true, fallback }
   const retry = await firstAnswerGiven(db, userId, language, problem.id, now())
   // 채점했으면 조건별 결과로 숙련도를 갱신한다. 대체 채점은 partial이라 세지 않는다(설계 3.7).
@@ -106,6 +106,11 @@ export async function revealBriefForUser(
 ): Promise<BriefKey> {
   const problem = findBrief(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new BriefInputError()
+  return openBriefKey(content, problem, locale)
+}
+
+// 답을 연 사람에게 주는 키: 조건과 밑구조를 가르친 설명 카드. 답을 열었는지는 부르는 쪽이 확인한다.
+export function openBriefKey(content: ContentBundle, problem: BriefProblem, locale: Locale): Promise<BriefKey> {
   return Promise.all(
     briefKey(content, problem, locale).map(async (c, k) => {
       const card = await pitfallCard(content, problem.brief.conditions[k]!.pitfall, locale)

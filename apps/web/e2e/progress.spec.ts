@@ -48,11 +48,11 @@ test('answers given before a reload still show on the finished screen', async ({
   await page.getByRole('button', { name: '다음' }).click()
   await page.getByRole('button', { name: '다음' }).click()
   const recap = page.locator('[data-recap] li')
-  await expect(recap.filter({ hasText: '코드 리뷰' })).toHaveText('코드 리뷰틀림')
+  await expect(recap.filter({ hasText: '코드 리뷰' })).toContainText('틀림')
   await expect(recap.filter({ hasText: '건너뜀' })).toHaveCount(3)
   // 끝 화면에서 새로고침해도 남는다.
   await page.reload()
-  await expect(recap.filter({ hasText: '코드 리뷰' })).toHaveText('코드 리뷰틀림')
+  await expect(recap.filter({ hasText: '코드 리뷰' })).toContainText('틀림')
 })
 
 test('continue skips a step that was already answered', async ({ page }) => {
@@ -64,5 +64,5 @@ test('continue skips a step that was already answered', async ({ page }) => {
   await page.getByRole('link', { name: /이어서 하기/ }).click()
   await expect(page.getByText('5 / 5')).toBeVisible()
   await page.getByRole('button', { name: '다음' }).click()
-  await expect(page.locator('[data-recap] li').filter({ hasText: '코드 리뷰' })).toHaveText('코드 리뷰맞음')
+  await expect(page.locator('[data-recap] li').filter({ hasText: '코드 리뷰' })).toContainText('맞음')
 })

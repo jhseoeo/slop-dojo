@@ -50,12 +50,14 @@ export async function completeRoundAction(language: string, unitId: string, roun
 }
 
 // 퀴즈·쓰기 결과는 브라우저가 채점하므로 클라이언트가 알린다. 리뷰는 서버 채점이 직접 남긴다.
-// 숙련도 변화(SkillEvent)를 돌려준다.
-export async function recordAttemptAction(a: { language: string; problemId: string; result: 'correct' | 'wrong' }): Promise<SkillEvent[]> {
+// picked는 출력 예측에서 고른 보기. 끝 화면에서 다시 볼 때 쓴다. 숙련도 변화(SkillEvent)를 돌려준다.
+export async function recordAttemptAction(a: { language: string; problemId: string; result: 'correct' | 'wrong'; picked?: number }): Promise<SkillEvent[]> {
   const user = await requireUser()
   const lang = languageOf(a?.language)
   const problem = typeof a.problemId === 'string' ? getProblem(lang, a.problemId) : undefined
   if (!problem || (problem.type !== 'quiz' && problem.type !== 'write')) throw badInput()
   if (a.result !== 'correct' && a.result !== 'wrong') throw badInput()
-  return recordAndLearn(getDb(), user.id, lang, problem, { result: a.result })
+  const picked = problem.type === 'quiz' ? a.picked : undefined
+  if (picked !== undefined && !(Number.isInteger(picked) && picked >= 0 && picked < (problem.type === 'quiz' ? problem.quiz.choices.length : 0))) throw badInput()
+  return recordAndLearn(getDb(), user.id, lang, problem, { result: a.result, ...(picked !== undefined && { detail: { picked } }) })
 }

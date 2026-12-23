@@ -9,20 +9,22 @@ import { recordAttemptAction } from '@/progress/actions'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
 import { useCombo } from './combo'
 import { useLanguage } from './LanguageProvider'
+import type { SavedQuiz } from './savedAnswer'
 import { CardRecall } from './CardRecall'
 import type { LessonCard } from './lessonCard'
 import { Workspace } from './Workspace'
 
 // 출력 예측 퀴즈. 한 번 고르면 잠그고 정답·해설을 보여 준다. card: 틀렸을 때 답 밑에 둘 설명 카드.
-export function QuizStep({ view, card }: { view: Extract<ProblemView, { type: 'quiz' }>; card?: LessonCard }) {
+// saved: 새로고침하기 전에 고른 답.
+export function QuizStep({ view, card, saved }: { view: Extract<ProblemView, { type: 'quiz' }>; card?: LessonCard; saved?: SavedQuiz }) {
   const language = useLanguage()
   const t = useTranslations('quiz')
-  const [picked, setPicked] = useState<number | null>(null)
+  const [picked, setPicked] = useState<number | null>(saved?.picked ?? null)
   const { report } = useCombo()
   function pick(i: number) {
     setPicked(i)
     report(i === view.answer ? 'correct' : 'wrong')
-    recordAttemptAction({ language, problemId: view.id, result: i === view.answer ? 'correct' : 'wrong' }).catch((e: unknown) =>
+    recordAttemptAction({ language, problemId: view.id, result: i === view.answer ? 'correct' : 'wrong', picked: i }).catch((e: unknown) =>
       console.warn('attempt not saved', e),
     )
   }
@@ -43,7 +45,7 @@ export function QuizStep({ view, card }: { view: Extract<ProblemView, { type: 'q
           </ChoiceButton>
         ))}
       </div>
-      {picked !== null && <ChoiceFeedback role="status" correct={picked === view.answer} explanation={view.explanation} />}
+      {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === view.answer} explanation={view.explanation} />}
       {picked !== null && picked !== view.answer && card && <CardRecall cards={[card]} />}
     </Workspace>
   )

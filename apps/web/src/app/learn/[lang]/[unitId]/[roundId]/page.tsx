@@ -11,7 +11,7 @@ import { requireOpenLanguage } from '@/language-param'
 import { RoundSession } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { problemSteps } from '@/learn/steps'
-import { getLearnedConcepts, getRoundOutcomes, openRoundExtras } from '@/mastery/repo'
+import { getLearnedConcepts, getRoundAttempts, openRoundExtras, outcomesOf } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
 import { languageName } from '@/languages'
 import { learnPath, roundPath } from '@/paths'
@@ -39,14 +39,15 @@ export default async function RoundPage({
   // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
   const learned = await getLearnedConcepts(db, user.id, language, content, round)
   const extras = await openRoundExtras(db, user.id, language, content, unit.id, round, { resuming, learned, now: new Date() })
-  const before = await getRoundOutcomes(db, user.id, language, content, unit.id, round.id)
+  const attempts = await getRoundAttempts(db, user.id, language, unit.id, round.id)
+  const before = outcomesOf(content, attempts)
   const missing = missingPrereqs(language, content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
   const base = [round.card, ...round.practice, ...round.assessment]
   const steps = [
-    ...(await problemSteps(language, base, locale, { lessonCard: round.card })),
-    ...(await problemSteps(language, extras, locale, { review: true })).map((step) => ({ ...step, extra: true })),
+    ...(await problemSteps(language, base, locale, { lessonCard: round.card, attempts })),
+    ...(await problemSteps(language, extras, locale, { review: true, attempts })).map((step) => ({ ...step, extra: true })),
   ]
   const optional = await problemSteps(language, round.optional ?? [], locale)
   const nr = nextRound(content.curriculum, unit.id, round.id)

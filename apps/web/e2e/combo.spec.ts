@@ -8,8 +8,10 @@ test.use({ locale: 'ko-KR' })
 const quiz = (page: Page) => page.locator('[data-step="quiz.maps.001"]')
 const combo = (page: Page) => page.locator('[data-combo]')
 
+// 답한 문제는 ?step으로 다시 열면 답이 열린 채라 레슨을 처음부터 연다.
 async function quizAnswer(page: Page, right: boolean) {
-  await page.goto('/learn/go/basics/maps?step=2')
+  await page.goto('/learn/go/basics/maps')
+  await page.getByRole('button', { name: '다음' }).click()
   await quiz(page)
     .getByRole('button', { name: right ? '3 0 true 0 false' : '2 0 false 0 false' })
     .click()

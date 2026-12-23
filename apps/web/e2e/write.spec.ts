@@ -41,7 +41,7 @@ test('a failed write shows as wrong, not skipped, on the finished screen', async
   await expect(step(page).getByTestId('test-result')).toHaveCount(3)
   await expect(next).not.toHaveClass(/btn-primary/) // 고쳐서 다시 채점하는 것이 먼저다
   for (let i = 0; i < 3; i++) await next.click()
-  await expect(page.locator('[data-recap] li').filter({ hasText: '코드 쓰기' })).toHaveText('코드 쓰기틀림')
+  await expect(page.locator('[data-recap] li').filter({ hasText: '코드 쓰기' })).toContainText('틀림')
 })
 
 test('solution passes and reveals the explanation', async ({ page }) => {

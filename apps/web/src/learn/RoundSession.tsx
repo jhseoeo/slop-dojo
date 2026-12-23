@@ -8,11 +8,14 @@ import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { mergeOutcome, type StepOutcome } from '@/progress/results'
 import { useRunner } from '@/runner/RunnerProvider'
+import { Recap, StepResult, type RecapRow } from './Recap'
+import { RecallContext } from './recall'
 import { StepResults, useCombo, type ComboResult, type StepProgress } from './combo'
 import { useLanguage } from './LanguageProvider'
 
+// label: 어느 문제인지 떠올릴 한 줄. opened: 새로고침하기 전에 답을 열었다. names: 답이 열렸을 때 적을 밑구조나 개념 이름.
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
-export type RoundStep = { id: string; type: ProblemView['type']; node: ReactNode; extra?: boolean }
+export type RoundStep = { id: string; type: ProblemView['type']; label: string; names: string[]; opened: boolean; node: ReactNode; extra?: boolean }
 
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
@@ -40,6 +43,9 @@ export function RoundSession({
 }) {
   const t = useTranslations()
   const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length + 1 + optional.length ? initialStep - 1 : 0))
+  // 끝 화면에서 줄을 눌러 연 문제. recall은 이미 답이 열려 있어서 다시 보기만 한다. 주소와 진도는 끝 화면에 그대로 둔다.
+  const [visit, setVisit] = useState<{ id: string; recall: boolean } | null>(null)
+  const [left, setLeft] = useState<string | null>(null) // 방금 보고 온 문제. 끝 화면에서 그 줄에 포커스를 되돌린다
   const { prepare } = useRunner()
   const language = useLanguage()
   const { combo } = useCombo()
@@ -84,7 +90,33 @@ export function RoundSession({
       return
     }
     document.querySelectorAll<HTMLElement>(`[data-step-index="${index}"] [data-scroll]`).forEach((el) => el.scrollTo({ top: 0 }))
-  }, [index])
+    // 누른 줄이 사라지므로 포커스를 연 문제로 옮긴다. 다시 볼 때는 오른쪽은 해설, 왼쪽은 내가 표시한 줄(없으면 놓친 줄)로 옮긴다.
+    if (!visit) return
+    const step = document.querySelector<HTMLElement>(`[data-step-index="${index}"]`)
+    step?.focus({ preventScroll: true })
+    if (!visit.recall) return
+    // 출력 예측은 해설 바로 위에 내가 고른 보기가 있어서 둘 다 보일 만큼만 내린다.
+    step?.querySelector('[data-outcome]')?.scrollIntoView({ block: step.querySelector('[data-choice]') ? 'nearest' : 'start' })
+    const code = step?.querySelector('[data-code-column]')
+    ;(code?.querySelector('input') ?? code?.querySelector('[data-state="answer"]'))?.scrollIntoView({ block: 'center' })
+  }, [index, visit])
+
+  const returnRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (left) returnRef.current?.focus()
+  }, [left])
+
+  function open({ step, opened }: RecapRow) {
+    setLeft(null)
+    setVisit({ id: step.id, recall: opened && step.type !== 'write' }) // 쓰기는 고친 코드가 그대로 남아 있어 이어서 고칠 수 있다
+    setIndex(steps.indexOf(step))
+  }
+
+  function back() {
+    setLeft(visit!.id)
+    setVisit(null)
+    setIndex(steps.length)
+  }
 
   function go(to: number) {
     setIndex(to)
@@ -98,6 +130,12 @@ export function RoundSession({
     window.history.replaceState(null, '', url)
   }
 
+  // 답이 열렸는지. 쓰기의 해설은 통과해야 열리고, 새로고침하면 코드와 함께 사라진다.
+  function isOpened(s: RoundStep) {
+    const r = results[s.id]
+    if (s.type === 'write') return r?.result === 'correct'
+    return s.opened || (s.type === 'quiz' ? r?.result !== undefined : r?.open === false)
+  }
   const shownResult = (s: RoundStep) => mergeOutcome(before[s.id], results[s.id], s.type)
   const done = index === steps.length
   const extraStep = optional[index - steps.length - 1] // 열어 둔 선택 문제
@@ -109,7 +147,7 @@ export function RoundSession({
   const solved = currentResult?.result
   const nextIsPrimary =
     current?.type === 'card' ||
-    (current?.type === 'write' ? solved === 'correct' : currentResult?.open === undefined ? solved !== undefined : !currentResult.open)
+    (current?.type === 'write' ? solved === 'correct' : currentResult?.open === undefined ? solved !== undefined || current?.opened : !currentResult.open)
   return (
     <div className="flex h-[calc(100dvh-var(--spacing-header))] flex-col">
       <div className="flex min-h-12 items-center gap-6 border-b border-rule px-6 py-2">
@@ -139,31 +177,28 @@ export function RoundSession({
         {all.map(
           (s, i) =>
             s && (
-              <div key={s.id} hidden={i !== index} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="h-full">
-                <StepNode id={s.id} record={record}>
-                  {s.node}
-                </StepNode>
+              <div key={s.id} hidden={i !== index} tabIndex={-1} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="h-full outline-none">
+                <RecallContext value={visit?.recall === true && visit.id === s.id}>
+                  <StepNode id={s.id} record={record}>
+                    {s.node}
+                  </StepNode>
+                </RecallContext>
               </div>
             ),
         )}
         {done && (
           <div className="h-full overflow-y-auto px-8 py-16">
-            <div className="max-w-xl space-y-6">
+            <div className="max-w-2xl space-y-6">
               <h2 className="text-headline-lg">{round ? t('round.done') : t('round.reviewDone')}</h2>
-              {steps.some((s) => shownResult(s)) && (
-                <ol data-recap className="border-t border-rule">
-                  {steps
+              {steps.some((s) => s.type !== 'card') && (
+                <Recap
+                  rows={steps
                     .filter((s) => s.type !== 'card')
-                    .map((s) => {
-                      const { result: r, fixed, clean } = shownResult(s) ?? {}
-                      return (
-                        <li key={s.id} className="flex items-baseline justify-between gap-6 border-b border-rule py-3">
-                          <span>{t(`round.stepType.${s.type}`)}</span>
-                          <StepResult r={r} fixed={fixed} clean={clean} />
-                        </li>
-                      )
-                    })}
-                </ol>
+                    .map((s) => ({ step: s, outcome: shownResult(s), opened: isOpened(s), names: [...new Set(results[s.id]?.names ?? s.names)] }))}
+                  onOpen={open}
+                  focusRef={returnRef}
+                  focusId={left}
+                />
               )}
               <div className="flex flex-wrap gap-3">
                 {next ? (
@@ -198,32 +233,22 @@ export function RoundSession({
       {/* 끝 화면에는 바를 두지 않는다: 할 일은 화면 안의 다음 레슨 버튼 하나다 */}
       {!done && (
         <nav className="flex items-center justify-between border-t border-rule px-6 py-3">
-          {!extraStep && (
+          {!extraStep && !visit && (
             <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
               {t('common.prev')}
             </button>
           )}
           {extraStep && <p className="text-sm text-graphite">{t('round.optional.note')}</p>}
+          {visit && <p className="text-sm text-graphite">{visit.recall && t('round.recap.note')}</p>}
           {current?.extra && (
             <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
           )}
-          <button type="button" onClick={() => go(extraStep ? steps.length : index + 1)} className={`btn ${nextIsPrimary ? 'btn-primary' : ''}`}>
-            {extraStep ? t('round.optional.back') : t('common.next')}
+          <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn ${nextIsPrimary ? 'btn-primary' : ''}`}>
+            {extraStep || visit ? t('round.optional.back') : t('common.next')}
           </button>
         </nav>
       )}
     </div>
-  )
-}
-
-// clean: 고칠 것 없는 코드에 지적을 남겼으면 "거의" 대신 어떤 문제였는지 적는다.
-function StepResult({ r, fixed, clean }: { r?: ComboResult; fixed?: boolean; clean?: true }) {
-  const t = useTranslations('round')
-  return (
-    <span className={r === 'correct' ? 'text-jade' : r === 'wrong' ? 'text-red-pen' : 'text-graphite'}>
-      {t(`result.${clean && r === 'partial' ? 'clean' : (r ?? 'skipped')}`)}
-      {fixed && <span className="text-graphite">, {t('fixed')}</span>}
-    </span>
   )
 }
 

@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import { getReviewOutcomes, getRoundOutcomes, openReview, openRoundExtras, recordAndLearn } from '@/mastery/repo'
+import { getReviewAttempts, getRoundOutcomes, openReview, openRoundExtras, outcomesOf, recordAndLearn } from '@/mastery/repo'
 import { mergeOutcome, resumeStep, stepOutcome, type AnswerDetail, type AttemptRow } from '@/progress/results'
 import { testDb } from './helpers/db.ts'
 
@@ -97,7 +97,7 @@ describe('getRoundOutcomes', () => {
     await record('review.slice-window.006', 'partial', 1, { mode: 'code', marks: [mark('neutral')] })
     await record('review.value-copy.004', 'wrong', 2, { mode: 'code', marks: [] })
     await record('review.value-copy.004', 'correct', 3, { mode: 'ai', retry: true, marks: [mark('correct', 0)] })
-    expect(await getReviewOutcomes(db, 'u1', 'go', content)).toEqual({
+    expect(outcomesOf(content, await getReviewAttempts(db, 'u1', 'go'))).toEqual({
       'review.slice-window.006': { result: 'partial', fixed: false, settled: true, clean: true },
       'review.value-copy.004': { result: 'wrong', fixed: true, settled: true },
     })
@@ -106,6 +106,6 @@ describe('getRoundOutcomes', () => {
   test('reviews keep their own list', async () => {
     await openReview(db, 'u1', 'go', content, { resuming: false, now: at(0) })
     await recordAndLearn(db, 'u1', 'go', content.problems['quiz.maps.001']!, { result: 'correct' }, at(1))
-    expect(await getReviewOutcomes(db, 'u1', 'go', content)).toMatchObject({ 'quiz.maps.001': { result: 'correct' } })
+    expect(outcomesOf(content, await getReviewAttempts(db, 'u1', 'go'))).toMatchObject({ 'quiz.maps.001': { result: 'correct' } })
   })
 })

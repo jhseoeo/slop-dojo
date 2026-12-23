@@ -66,9 +66,15 @@
       "partial": "Partly right",
       "wrong": "Wrong",
       "skipped": "Skipped",
+      "ungraded": "Not graded",
       "clean": "Nothing to fix"
     },
     "todayReview": "Today's review",
+    "recap": {
+      "again": "View again",
+      "solve": "Solve it",
+      "note": "This is your first answer. Looking again doesn't change your field guide count or review dates."
+    },
     "reviewDone": "Review done",
     "fixed": "then fixed",
     "optional": {
@@ -189,6 +195,7 @@
       "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with what this line does."
     },
     "nothing": "Nothing to fix",
+    "saidNothing": "Your first answer was \"Nothing to fix\".",
     "clean": {
       "right": "Right. There is nothing to fix here.",
       "rightBody": "It also passes tests you did not see. Problems like this do not change your field guide count or review date.",

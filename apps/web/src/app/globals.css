@@ -446,6 +446,19 @@
   .round-row:hover {
     background: var(--c-surface);
   }
+  /* 끝 화면의 문제 한 줄. 줄 전체가 버튼이다 */
+  .recap-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0.5rem 0.75rem 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .recap-row:hover {
+    background: var(--c-surface);
+  }
 }
 
 @layer components {

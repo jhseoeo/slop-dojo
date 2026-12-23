@@ -198,32 +198,30 @@ export async function openRoundExtras(
   return extras
 }
 
-// 이번에 연 회차에서 이미 푼 문제의 결과 (끝 화면, 이어서 하기). 덧붙인 문제를 저장한 때가 회차를 새로 연 때라,
+// 이번에 연 회차에서 낸 답 (문제 id → 오래된 것부터). 덧붙인 문제를 저장한 때가 회차를 새로 연 때라,
 // 그 뒤의 시도만 본다. 새로고침과 이어서 하기는 그때를 바꾸지 않는다.
-export async function getRoundOutcomes(
-  db: Db,
-  userId: string,
-  language: LanguageId,
-  content: ContentBundle,
-  unitId: string,
-  roundId: string,
-): Promise<Record<string, StepOutcome>> {
+export async function getRoundAttempts(db: Db, userId: string, language: LanguageId, unitId: string, roundId: string): Promise<Map<string, AttemptRow[]>> {
   const [opened] = await db
     .select({ at: roundExtras.createdAt })
     .from(roundExtras)
     .where(
       and(eq(roundExtras.userId, userId), eq(roundExtras.language, language), eq(roundExtras.unitId, unitId), eq(roundExtras.roundId, roundId)),
     )
-  if (!opened) return {}
+  const byProblem = new Map<string, AttemptRow[]>()
+  if (!opened) return byProblem
   const rows = await db
     .select({ problemId: attempt.problemId, type: attempt.type, result: attempt.result, detail: attempt.detail })
     .from(attempt)
     .where(and(eq(attempt.userId, userId), eq(attempt.language, language), gte(attempt.createdAt, opened.at)))
     .orderBy(asc(attempt.id))
-  const byProblem = new Map<string, AttemptRow[]>()
   for (const r of rows as AttemptRow[]) byProblem.set(r.problemId, [...(byProblem.get(r.problemId) ?? []), r])
+  return byProblem
+}
+
+// 이미 푼 문제의 결과 (끝 화면, 이어서 하기).
+export function outcomesOf(content: ContentBundle, attempts: Map<string, AttemptRow[]>): Record<string, StepOutcome> {
   const outcomes: Record<string, StepOutcome> = {}
-  for (const [id, of] of byProblem) {
+  for (const [id, of] of attempts) {
     const p = Object.hasOwn(content.problems, id) ? content.problems[id] : undefined
     if (!p) continue
     const o = stepOutcome(of, p.type === 'review' ? p.review.issues.length : p.type === 'brief' ? p.brief.conditions.length : 0)
@@ -232,8 +230,10 @@ export async function getRoundOutcomes(
   return outcomes
 }
 
-export const getReviewOutcomes = (db: Db, userId: string, language: LanguageId, content: ContentBundle) =>
-  getRoundOutcomes(db, userId, language, content, ...REVIEW_SLOT)
+export const getRoundOutcomes = async (db: Db, userId: string, language: LanguageId, content: ContentBundle, unitId: string, roundId: string) =>
+  outcomesOf(content, await getRoundAttempts(db, userId, language, unitId, roundId))
+
+export const getReviewAttempts = (db: Db, userId: string, language: LanguageId) => getRoundAttempts(db, userId, language, ...REVIEW_SLOT)
 
 // 트랙 화면이 보여 주는 복습 상태: 지금 풀 문제 수와 다음 복습 시각.
 export type ReviewStatus = { due: number; nextAt: Date | null }
