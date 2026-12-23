@@ -52,7 +52,7 @@
           }
         ],
         "explanation": {
-          "ko": "할인이 끝나면 `product`에 `salePrice`가 없어서 11번 줄은 `undefined`를 담는다. `JSON.stringify`는 `undefined`인 필드를 빼 버린다. 라벨은 받지 않은 항목을 그대로 두기 때문에 옛 할인 가격이 계속 보인다. 손님은 할인 가격을 보고 골랐는데 계산대에서는 원래 가격을 낸다. 보이는 테스트는 할인이 없는 상품의 가격만 확인해서 통과한다.\n\n할인이 없으면 `null`을 보낸다.\n\n```ts\nsalePrice: product.salePrice ?? null,\n```\n\n0이나 원래 가격을 보내면 지워지지 않고 그 값이 할인 가격으로 나온다.\n\n늘 `null`을 넣으면 안 된다. 할인하는 상품의 할인 가격까지 라벨에서 지워진다. 할인이 없을 때 `name`과 `price`까지 `null`로 보내도 틀린다. 상품 이름과 가격까지 라벨에서 지워진다."
+          "ko": "할인이 끝나면 `product`에 `salePrice`가 없어서 11번 줄은 `undefined`를 담는다. `JSON.stringify`는 `undefined`인 필드를 빼 버린다. 라벨은 받지 않은 항목을 그대로 두기 때문에 옛 할인 가격이 계속 보인다. 손님은 할인 가격을 보고 골랐는데 계산대에서는 원래 가격을 낸다. 보이는 테스트는 할인이 없는 상품의 가격만 확인해서 통과한다.\n\n할인이 없으면 `null`을 보낸다.\n\n```ts\nsalePrice: product.salePrice ?? null,\n```\n\n0이나 원래 가격을 보내면 지워지지 않고 그 값이 할인 가격으로 나온다.\n\n늘 `null`을 넣으면 안 된다. 할인하는 상품의 할인 가격까지 라벨에서 지워진다. 할인 가격을 `price`에 대신 넣어도 원래 가격이 안 보이므로 틀린다. 할인이 없을 때 `name`과 `price`까지 `null`로 보내도 틀린다. 상품 이름과 가격까지 라벨에서 지워진다."
         },
         "instruction": {
           "ko": "할인이 없으면 `salePrice`에 `null`을 넣어 줘. 지금은 `undefined`라 JSON에서 빠지고 라벨에 옛 할인 가격이 남아."

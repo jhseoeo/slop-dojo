@@ -45,7 +45,7 @@
           49
         ],
         "explanation": {
-          "ko": "실패한 번호를 로그에 남기려고 sendSMS가 `*LimitError`를 감쌌는데, 확인하는 쪽이 그걸 모른다. `err.(*LimitError)`는 바깥 에러의 타입만 보기 때문에 `ok`가 늘 `false`다. 서비스가 300초를 기다리라고 해도 60초를 돌려주니 다시 보내도 또 막힌다. 보이는 테스트는 막혔을 때 기다릴 초가 0이 아닌지만 봐서 통과한다. `errors.As`는 안에 든 원인까지 찾는다.\n\n```go\nvar limit *LimitError\nif errors.As(err, &limit) {\n\treturn i, limit.Seconds\n}\n```\n\n초도 맞고 로그에 번호도 남아야 고친 것이다. sendSMS가 감싸지 않고 `post`의 에러를 그대로 돌려주면 초는 맞지만 로그에 `too many messages`만 찍히므로 틀린다. 실패하면 늘 `g.Wait`를 돌려줘도 틀린다. 서비스가 꺼져서 실패했을 때는 60을 돌려줘야 한다."
+          "ko": "실패한 번호를 로그에 남기려고 sendSMS가 `*LimitError`를 감쌌는데, 확인하는 쪽이 그걸 모른다. `err.(*LimitError)`는 바깥 에러의 타입만 보기 때문에 `ok`가 늘 `false`다. 서비스가 300초를 기다리라고 해도 60초를 돌려주니 다시 보내도 또 막힌다. 보이는 테스트는 막혔을 때 기다릴 초가 0이 아닌지만 봐서 통과한다. `errors.As`는 안에 든 원인까지 찾는다.\n\n```go\nvar limit *LimitError\nif errors.As(err, &limit) {\n\treturn i, limit.Seconds\n}\n```\n\n초도 맞고 로그에 번호도 남아야 고친 것이다. sendSMS가 감싸지 않고 `post`의 에러를 그대로 돌려주면 초는 맞지만 로그에 `too many messages`만 찍히므로 틀린다. 로그에 `err` 대신 꺼낸 `limit`을 찍어도 똑같이 틀린다. 실패하면 늘 `g.Wait`를 돌려줘도 틀린다. 서비스가 꺼져서 실패했을 때는 60을 돌려줘야 한다."
         },
         "instruction": {
           "ko": "`err.(*LimitError)` 대신 `errors.As`로 찾아 줘. sendSMS가 에러를 감싸서 지금은 막혀도 서비스가 알려 준 초가 아니라 60초가 나와."

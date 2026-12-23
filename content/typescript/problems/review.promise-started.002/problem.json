@@ -60,7 +60,7 @@
           }
         ],
         "explanation": {
-          "ko": "`takeOff()`를 부르는 순간 드론이 뜬다. 바람은 그다음에 잰다. 초속 14미터인 날에 `too windy`를 돌려주지만 드론은 이미 바다 위에 있다. `await flight`에 가지 않아도 드론은 멈추지 않는다. 보이는 테스트는 돌려준 글만 본다.\n\n바람을 확인한 다음에 `takeOff()`를 부른다.\n\n```ts\nconst wind = await drone.measureWind();\nif (wind > 10) {\n  return \"too windy\";\n}\nreturn await drone.takeOff();\n```\n\n7번 줄과 8번 줄의 순서만 바꾸면 모자란다. 바람을 먼저 재기는 하지만, 10을 넘는지 보기 전에 드론이 뜬다. `takeOff()` 앞에 `await`를 붙이면 약을 다 나른 다음에 바람을 잰다."
+          "ko": "`takeOff()`를 부르는 순간 드론이 뜬다. 바람은 그다음에 잰다. 초속 14미터인 날에 `too windy`를 돌려주지만 드론은 이미 바다 위에 있다. `await flight`에 가지 않아도 드론은 멈추지 않는다. 보이는 테스트는 돌려준 글만 본다.\n\n바람을 확인한 다음에 `takeOff()`를 부른다.\n\n```ts\nconst wind = await drone.measureWind();\nif (wind > 10) {\n  return \"too windy\";\n}\nreturn await drone.takeOff();\n```\n\n7번 줄과 8번 줄의 순서만 바꾸면 모자란다. 바람을 먼저 재기는 하지만, 10을 넘는지 보기 전에 드론이 뜬다. `takeOff()` 앞에 `await`를 붙이면 약을 다 나른 다음에 바람을 잰다.\n\n10보다 작을 때만 띄우게 바꾸면 틀린다. 딱 10미터인 날은 10을 넘지 않으니 띄워야 한다."
         },
         "instruction": {
           "ko": "`takeOff()`를 맨 앞에서 부르지 말고, 바람이 10을 넘지 않는 것을 확인한 다음에 불러 줘. 지금은 바람이 세도 드론이 먼저 떠."

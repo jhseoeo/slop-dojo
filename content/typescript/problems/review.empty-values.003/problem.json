@@ -52,7 +52,7 @@
           }
         ],
         "explanation": {
-          "ko": "숫자가 아닌 값은 두 가지다. 답하지 않은 사람은 `null`이고, 짧은 문진표를 쓴 사람은 필드가 없어서 `undefined`가 나온다. 이 조건은 둘을 함께 뽑는다. 질문을 받은 적도 없는 사람이 왜 답하지 않았냐는 전화를 받는다. 보이는 테스트에는 짧은 문진표가 없어서 통과한다.\n\n`null`인 사람만 고른다.\n\n```ts\n.filter((checkup) => checkup.drinksPerWeek === null)\n```\n\n`(checkup.drinksPerWeek ?? null) === null`은 소용없다. `??`가 `undefined`도 `null`로 바꿔 버린다."
+          "ko": "숫자가 아닌 값은 두 가지다. 답하지 않은 사람은 `null`이고, 짧은 문진표를 쓴 사람은 필드가 없어서 `undefined`가 나온다. 이 조건은 둘을 함께 뽑는다. 질문을 받은 적도 없는 사람이 왜 답하지 않았냐는 전화를 받는다. 보이는 테스트에는 짧은 문진표가 없어서 통과한다.\n\n`null`인 사람만 고른다.\n\n```ts\n.filter((checkup) => checkup.drinksPerWeek === null)\n```\n\n`(checkup.drinksPerWeek ?? null) === null`은 소용없다. `??`가 `undefined`도 `null`로 바꿔 버린다.\n\n0은 마시지 않는다는 답이다. `null`이거나 0인 사람을 고르면 이미 답한 사람에게도 전화하므로 틀린다."
         },
         "instruction": {
           "ko": "`drinksPerWeek`가 `null`인 사람만 골라 줘. 지금은 짧은 문진표라 `drinksPerWeek`가 아예 없는 사람도 뽑혀."

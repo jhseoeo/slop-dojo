@@ -56,7 +56,7 @@
           }
         ],
         "explanation": {
-          "ko": "`fares`의 키는 요금표에서 온 object이고 `ride`는 승차 기록에서 온 object다. 출발지와 도착지가 같아도 다른 object라서 `get`은 `undefined`를 돌려주고 `?? 0`이 0으로 바꾼다. 요금표에 있는 구간을 타도 한 달 요금이 0원이다. 보이는 테스트는 요금표에 넣은 object를 승차 기록에도 그대로 쓴다.\n\n출발지와 도착지로 만든 문자열을 키로 쓴다.\n\n```ts\nconst fares = new Map<string, number>();\nfares.set(\n  `${fare.route.from}/${fare.route.to}`,\n  fare.won,\n);\n\nconst key = `${ride.from}/${ride.to}`;\ntotal += fares.get(key) ?? 0;\n```\n\n18번 줄에서 `table.find`로 `from`과 `to`가 모두 같은 요금을 찾아도 된다. `find`는 조건에 맞는 첫 번째 값을 돌려준다.\n\n`JSON.stringify`로 만든 키는 여기서 맞지 않는다. 승차 기록은 `from`이 앞이고 요금표는 `to`가 앞이라 문자열이 다르다. `ride`를 복사해서 찾는 것도 새 object라 소용없다."
+          "ko": "`fares`의 키는 요금표에서 온 object이고 `ride`는 승차 기록에서 온 object다. 출발지와 도착지가 같아도 다른 object라서 `get`은 `undefined`를 돌려주고 `?? 0`이 0으로 바꾼다. 요금표에 있는 구간을 타도 한 달 요금이 0원이다. 보이는 테스트는 요금표에 넣은 object를 승차 기록에도 그대로 쓴다.\n\n출발지와 도착지로 만든 문자열을 키로 쓴다.\n\n```ts\nconst fares = new Map<string, number>();\nfares.set(\n  `${fare.route.from}/${fare.route.to}`,\n  fare.won,\n);\n\nconst key = `${ride.from}/${ride.to}`;\ntotal += fares.get(key) ?? 0;\n```\n\n18번 줄에서 `table.find`로 `from`과 `to`가 모두 같은 요금을 찾아도 된다. `find`는 조건에 맞는 첫 번째 값을 돌려준다.\n\n`JSON.stringify`로 만든 키는 여기서 맞지 않는다. 승차 기록은 `from`이 앞이고 요금표는 `to`가 앞이라 문자열이 다르다. `ride`를 복사해서 찾는 것도 새 object라 소용없다.\n\n`from`과 `to`를 정렬해서 이은 키도 틀린다. 서울에서 수원으로 간 기록이 수원에서 서울로 가는 요금을 찾는다."
         },
         "instruction": {
           "ko": "`Map`의 키를 object 말고 `from`과 `to`를 이은 문자열로 바꿔 줘. 넣을 때와 찾을 때 똑같이 만들어 줘. 지금은 요금을 찾지 못해서 0원이 돼."
