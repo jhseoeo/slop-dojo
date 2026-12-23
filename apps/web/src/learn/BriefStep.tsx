@@ -113,11 +113,13 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
     ...(count('missed') > 0 ? [t('rewrite.missing', { n: count('missed') })] : []),
   ]
 
+  // 놓친 조건의 피드백은 무엇을 놓쳤는지 말해 버리므로 서버가 늘 비운다 (brief/types.ts). 다른 피드백도 정답을 말하면 걸러진다. 그 자리에는 정해 둔 안내를 보여 준다.
+  const say = (w: BriefWork) => w.feedback || (w.verdict === 'covered' ? '' : t(w.verdict === 'partial' ? 'feedback.partial' : 'feedback.missed'))
+
   // 칸 밑의 판정. 고친 글은 아직 채점 전이라 "조건이 아니에요"는 글이 그대로일 때만 보인다.
   function boxNote(i: number) {
     if (!work || key || judged[i] === undefined) return null
-    // 채점기의 피드백이 정답을 말해서 걸러졌으면 정해 둔 안내를 보여 준다.
-    const notes = new Set(work.flatMap((w) => (w.box !== i ? [] : [w.feedback || (w.verdict === 'partial' ? t('feedback.partial') : '')])))
+    const notes = new Set(work.flatMap((w) => (w.box === i ? [say(w)] : [])))
     const v = boxVerdict(work, i)
     if (v === 'none') return lines[i]!.trim() === judged[i] ? <p className="text-sm text-graphite">{t('rewrite.notNeeded')}</p> : null
     return (
@@ -192,7 +194,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
           <LearnedBanner learned={result.learned} />
           {key && result.retry && work?.every((w) => w.verdict === 'covered') && <p className="text-sm text-graphite">{tr('rewrite.solved')}</p>}
           {!key && (
-            <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={changed} onSubmit={submit} onReveal={reveal}>
+            <RewriteBar left={left} note={count('missed') > 0 ? t('feedback.unmet') : undefined} settled={result.settled} submitting={submitting} canSubmit={changed} onSubmit={submit} onReveal={reveal}>
               <GradeAlerts failed={failed} expiredNext={expiredNext} />
             </RewriteBar>
           )}
@@ -220,9 +222,9 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
                       </p>
                     )}
                     <Markdown source={c.explanation} />
-                    {w?.feedback && (
+                    {w && say(w) && (
                       <p data-feedback className="text-sm text-graphite">
-                        {w.feedback}
+                        {say(w)}
                       </p>
                     )}
                   </li>

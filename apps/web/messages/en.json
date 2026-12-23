@@ -235,7 +235,9 @@
       "notNeeded": "Not one of the conditions this request needs."
     },
     "feedback": {
-      "partial": "The AI can't tell what to do from this line alone. Write what you want done, and how."
+      "partial": "The AI can't tell what to do from this line alone. Write what you want done, and how.",
+      "unmet": "Even if the AI follows every line you wrote, there is still a case where the result is not what the request asks for. Read the request again and look for that case.",
+      "missed": "From what you wrote, there is no telling whether the AI would meet this condition."
     }
   },
   "login": {

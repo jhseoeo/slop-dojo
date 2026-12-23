@@ -89,6 +89,7 @@ export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
 // 채점 뒤 고쳐 쓰는 동안: 남은 것, 다시 제출, 답 보기. 정답을 열면 사라진다.
 export function RewriteBar({
   left,
+  note,
   settled,
   submitting,
   canSubmit,
@@ -97,6 +98,7 @@ export function RewriteBar({
   children,
 }: {
   left: string[]
+  note?: string | undefined // 남은 것을 찾는 데 도움이 될 말
   settled: boolean
   submitting: boolean
   canSubmit: boolean
@@ -108,6 +110,11 @@ export function RewriteBar({
   return (
     <div data-rewrite className="space-y-3">
       {left.length > 0 && <p className="text-headline-md tabular-nums">{left.join(', ')}</p>}
+      {note && (
+        <p data-feedback className="text-sm text-graphite">
+          {note}
+        </p>
+      )}
       {settled && <p className="text-sm text-graphite">{t('rewrite.firstOnly')}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={!canSubmit || submitting} onClick={onSubmit} className="btn btn-primary">

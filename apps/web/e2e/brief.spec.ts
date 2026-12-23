@@ -62,6 +62,7 @@ test('almost and missed: rewrite in place without seeing the key', async ({ page
   await expect(box(page, 2)).toContainText('fake partial')
   await expect(box(page, 3)).toContainText('이 요청에 꼭 적어야 할 조건은 아니에요.')
   await expect(step(page).locator('[data-rewrite]')).toContainText('고쳐 쓸 조건 1개')
+  await expect(step(page).locator('[data-rewrite] [data-feedback]')).toHaveCount(0)
   await expect(step(page).getByRole('button', { name: '다시 제출' })).toBeInViewport({ ratio: 1 })
   await expect(step(page).getByRole('button', { name: '다시 제출' })).toBeDisabled()
   await expect(step(page).locator('[data-condition]')).toHaveCount(0)
@@ -70,6 +71,8 @@ test('almost and missed: rewrite in place without seeing the key', async ({ page
   await lineInput(page, 2).fill('잘 모르겠다') // 다시 써서 또 틀림
   await resubmit(page)
   await expect(step(page).locator('[data-rewrite]')).toContainText('아직 안 적은 조건 1개')
+  await expect(step(page).locator('[data-rewrite] [data-feedback]')).toHaveText('지금 적은 말을 AI가 다 지켜도 요청대로 되지 않는 경우가 남아 있어요. 요청을 다시 읽고 어떤 경우인지 찾아보세요.')
+  expect(await page.content()).not.toContain('잘라 낸 slice는')
   await expect(box(page, 1)).toHaveAttribute('data-verdict', 'covered')
 
   await lineInput(page, 2).fill('[ok] 자른 slice는 복사해 줘')
@@ -94,6 +97,7 @@ test('show the answer: missed conditions are marked missed', async ({ page }) =>
   const conditions = step(page).locator('[data-condition]')
   await expect(conditions.nth(1)).toHaveAttribute('data-verdict', 'missed')
   await expect(conditions.nth(1)).toContainText('놓침')
+  await expect(conditions.nth(1).locator('[data-feedback]')).toHaveText('적은 말만 보고는 AI가 이 조건을 지킬지 알 수 없어요.')
   await expect(step(page).locator('[data-rewrite]')).toHaveCount(0)
 })
 
