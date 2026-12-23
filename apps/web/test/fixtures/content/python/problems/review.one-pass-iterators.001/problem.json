@@ -29,7 +29,7 @@
           "en": "It adds up the amounts for each name"
         },
         {
-          "ko": "금액이 큰 순서로 늘어놓는다",
+          "ko": "금액이 큰 순서로 정렬한다",
           "en": "It sorts by amount"
         }
       ],

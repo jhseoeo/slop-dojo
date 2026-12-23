@@ -10,7 +10,7 @@
     "types"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `` `${show.startsAt} ${show.title}` ``은 두 값을 넣어 만든 문자열이다.\n- `localeCompare`는 두 문자열의 순서를 견준다. `shows.sort`는 괄호 안의 함수로 둘씩 견줘 `shows`의 순서를 바꾼다. 여기서는 `startsAt`의 글자 순서가 앞인 공연이 앞에 온다.\n- `{ lines }`는 `{ lines: lines }`를 줄여 쓴 것이다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `` `${show.startsAt} ${show.title}` ``은 두 값을 넣어 만든 문자열이다.\n- `localeCompare`는 두 문자열의 순서를 비교한다. `shows.sort`는 괄호 안의 함수로 둘씩 비교해 `shows`의 순서를 바꾼다. 여기서는 `startsAt`의 글자 순서가 앞인 공연이 앞에 온다.\n- `{ lines }`는 `{ lines: lines }`를 줄여 쓴 것이다."
   },
   "review": {
     "request": {

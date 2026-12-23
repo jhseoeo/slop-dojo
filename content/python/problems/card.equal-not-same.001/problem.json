@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`@dataclass`를 붙인 클래스는 `==`로 내용을 견준다. `color`와 `ml`처럼 클래스 안에 적은 필드가 모두 같으면 `True`다. `mine`과 `yours`는 따로 만들었지만 색과 크기가 같아서 14번 줄은 `True`다. JavaScript의 `===`는 내용이 같아도 따로 만든 object면 다르다고 하는데, 여기서는 반대다.\n\n`is`는 내용을 보지 않는다. 두 이름이 똑같은 하나를 함께 가리키는지만 본다.\n\n```\nmine  --+\n        +--> Mug(\"blue\", 300)\nsame  --+\nyours -----> Mug(\"blue\", 300)\n```\n\n`==`는 필드를 하나도 빼지 않고 본다. 17번 줄에서 크기만 바꿨는데 18번 줄은 `False`다."
+    "ko": "`@dataclass`를 붙인 클래스는 `==`로 내용을 비교한다. `color`와 `ml`처럼 클래스 안에 적은 필드가 모두 같으면 `True`다. `mine`과 `yours`는 따로 만들었지만 색과 크기가 같아서 14번 줄은 `True`다. JavaScript의 `===`는 내용이 같아도 따로 만든 object면 다르다고 하는데, 여기서는 반대다.\n\n`is`는 내용을 보지 않는다. 두 이름이 똑같은 하나를 함께 가리키는지만 본다.\n\n```\nmine  --+\n        +--> Mug(\"blue\", 300)\nsame  --+\nyours -----> Mug(\"blue\", 300)\n```\n\n`==`는 필드를 하나도 빼지 않고 본다. 17번 줄에서 크기만 바꿨는데 18번 줄은 `False`다."
   },
   "card": {
     "expectedOutput": "True\nFalse\nTrue\nFalse\n"

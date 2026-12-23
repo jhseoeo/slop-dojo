@@ -450,7 +450,7 @@ export function ReviewStep({
                   </p>
                 )}
               </div>
-              {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 견줄 예를 둔다. */}
+              {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 비교할 예를 둔다. */}
               <div data-model-instruction className="space-y-2">
                 <p className="text-sm text-graphite">{t('modelInstruction')}</p>
                 <div className="rounded-md bg-screen px-4 py-3">

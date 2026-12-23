@@ -86,7 +86,7 @@ test('right line, wrong instruction: rewrite in place, wrong again, then right',
   await resubmit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
   await expect(step(page).locator('[data-model-instruction]')).toContainText(MODEL_INSTRUCTION)
-  await expect(step(page).getByText('다 맞혔어요. 도감 횟수와 복습 날짜는 첫 답 그대로예요.')).toBeVisible()
+  await expect(step(page).getByText('다 맞혔어요. 도감에 적힌 횟수와 복습 날짜는 첫 답 그대로예요.')).toBeVisible()
   await expect(step(page).locator('[data-learned]')).toHaveCount(0)
   await expect(page.getByRole('button', { name: '다음' })).toHaveClass(/btn-primary/)
   await expect(page.locator('[data-combo]')).toHaveCount(0) // 첫 답이 틀려서 끊긴 채다

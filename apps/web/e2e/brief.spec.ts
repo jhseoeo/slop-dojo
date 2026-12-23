@@ -78,7 +78,7 @@ test('almost and missed: rewrite in place without seeing the key', async ({ page
   await lineInput(page, 2).fill('[ok] 자른 slice는 복사해 줘')
   await resubmit(page)
   await expect(step(page).locator('[data-condition]')).toHaveCount(2)
-  await expect(step(page).getByText('다 맞혔어요. 도감 횟수와 복습 날짜는 첫 답 그대로예요.')).toBeVisible()
+  await expect(step(page).getByText('다 맞혔어요. 도감에 적힌 횟수와 복습 날짜는 첫 답 그대로예요.')).toBeVisible()
 })
 
 test('feedback dropped for telling the answer is replaced by fixed guidance', async ({ page }) => {

@@ -68,6 +68,21 @@ test('content and fixtures write Go terms in the original', () => {
   expect(offenders(files, true)).toEqual([])
 })
 
+// 말로는 안 쓰는 낱말 (SCHEMA.md "글에 쓰는 말"). 채점하는 모델이 읽는 글은 열린 뒤로 고칠 수 없어 뺀다.
+const GRADED = /^\/(review\/issues\/\d+\/(explanation|instruction|gradingNote)|brief\/conditions)\//
+
+test('text the grader does not read uses words people say', () => {
+  const bad: string[] = []
+  const walk = (v: unknown, path: string, file: string) => {
+    if (typeof v === 'string') {
+      if (/견(주|줘|준|줄|줬)|늘어놓/.test(v) && !GRADED.test(path)) bad.push(`${file.slice(ROOT.length + 1)}${path}`)
+    } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${path}/${k}`, file)
+  }
+  const files = [...jsonFiles(join(ROOT, 'content')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content')), join(ROOT, 'apps/web/messages/ko.json')]
+  for (const f of files) walk(JSON.parse(readFileSync(f, 'utf8')), '', f)
+  expect(bad).toEqual([])
+})
+
 // 저장소 전체. 용량은 "다운로드 용량"처럼 Go와 상관없는 뜻으로도 쓰여서 여기서는 뺀다.
 // docs/superpowers/는 날짜가 박힌 설계·계획 기록이라 그때 쓴 말을 그대로 둔다.
 // 규칙을 정의하는 파일(용어표, 프롬프트, 이 테스트)은 쓰지 말아야 할 말을 예로 적는다.

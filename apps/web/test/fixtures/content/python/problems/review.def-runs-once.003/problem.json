@@ -35,7 +35,7 @@
       ],
       "answer": 0,
       "explanation": {
-        "ko": "`free_from`과 견주어 0이나 3000을 고른다.",
+        "ko": "`free_from`과 비교해 0이나 3000을 고른다.",
         "en": "It compares with `free_from` and picks 0 or 3000."
       }
     },

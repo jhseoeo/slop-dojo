@@ -37,7 +37,7 @@ async function highlightFiles(files: SourceFile[] = []): Promise<CodeFileView[]>
   return Promise.all(files.map(async (f) => ({ name: f.name, lines: await highlightCode(f.name, f.content) })))
 }
 
-// 변경 리뷰의 파일: 바뀌기 전과 견줘 새 줄과 없어진 줄을 붙인다.
+// 변경 리뷰의 파일: 바뀌기 전과 비교해 새 줄과 없어진 줄을 붙인다.
 async function changedFiles(before: SourceFile[], after: SourceFile[]): Promise<CodeFileView[]> {
   const files = await highlightFiles(after)
   return Promise.all(

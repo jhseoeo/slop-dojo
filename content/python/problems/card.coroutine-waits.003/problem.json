@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`asyncio.create_task`는 일 하나를 맡기고 바로 다음 줄로 간다. 맡긴 일은 따로 `await`하지 않아도 시작하지만, 지금 도는 일이 `sleep`에서 쉬어야 차례가 온다. 13번 줄의 `await`는 쉬지 않고 바로 `cut`을 시작한다. `boil`은 `cut`이 `sleep`에서 쉬는 동안 시작했다. `main`이 끝나면 맡긴 일도 도중에 멈추니, 14번 줄처럼 `await`해서 끝까지 기다린다.\n\n16번 줄은 list에 든 coroutine을 한꺼번에 맡긴다. `gather(*bowls)`의 `*`는 list에 든 것을 하나씩 늘어놓아 넘긴다.\n\n늘 함께 돌리는 것이 맞지는 않다. 국은 끓인 다음에 그릇에 담아야 하니 `bowl 1`과 `bowl 2`는 `boil`이 끝난 뒤에 시작했다. 앞의 일이 끝나야 할 수 있는 일은 하나씩 `await`한다."
+    "ko": "`asyncio.create_task`는 일 하나를 맡기고 바로 다음 줄로 간다. 맡긴 일은 따로 `await`하지 않아도 시작하지만, 지금 도는 일이 `sleep`에서 쉬어야 차례가 온다. 13번 줄의 `await`는 쉬지 않고 바로 `cut`을 시작한다. `boil`은 `cut`이 `sleep`에서 쉬는 동안 시작했다. `main`이 끝나면 맡긴 일도 도중에 멈추니, 14번 줄처럼 `await`해서 끝까지 기다린다.\n\n16번 줄은 list에 든 coroutine을 한꺼번에 맡긴다. `gather(*bowls)`의 `*`는 list에 든 것을 하나씩 풀어서 넘긴다.\n\n늘 함께 돌리는 것이 맞지는 않다. 국은 끓인 다음에 그릇에 담아야 하니 `bowl 1`과 `bowl 2`는 `boil`이 끝난 뒤에 시작했다. 앞의 일이 끝나야 할 수 있는 일은 하나씩 `await`한다."
   },
   "card": {
     "expectedOutput": "boil is on its way\nstart cut\nstart boil\ndone cut\ndone boil\nstart bowl 1\nstart bowl 2\ndone bowl 1\ndone bowl 2\n"

@@ -14,7 +14,7 @@
     "structs"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 네 파일은 한 패키지라 `import` 없이 서로의 함수와 타입을 쓴다.\n- `strings.Join(names, \", \")`는 이름을 쉼표로 이어 글 하나로 만든다.\n- `min(3, len(waiting))`은 둘 중 작은 수다."
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 네 파일은 한 패키지라 `import` 없이 서로의 함수와 타입을 쓴다.\n- `strings.Join(names, \", \")`는 이름을 쉼표로 이어 문자열 하나로 만든다.\n- `min(3, len(waiting))`은 둘 중 작은 수다."
   },
   "review": {
     "change": true,
