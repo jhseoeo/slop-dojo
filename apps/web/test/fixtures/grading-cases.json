@@ -1591,6 +1591,16 @@
       ]
     },
     {
+      "name": "입금 파일 옮겨 적기",
+      "problem": "brief.defer-timing.001",
+      "lines": [
+        "읽은 파일은 지워 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
       "name": "옆줄 맞음: 할인 쿠폰",
       "problem": "review.value-copy.001",
       "marks": [
