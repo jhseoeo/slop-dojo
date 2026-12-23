@@ -22,8 +22,11 @@ test.each([
       p.brief.conditions.forEach((_, k) => check(`${p.id} condition ${k}`, mine.flatMap((c) => ('lines' in c && c.expect[k] !== 'covered' ? [c.lines.join('\n')] : []))))
     } else if (p.type === 'review') {
       for (const [k, issue] of p.review.issues.entries()) {
-        const on = (line: number) => (line >= issue.lines[0] && line <= issue.lines[1]) || issue.alsoLines?.some((a) => a.line === line)
-        check(`${p.id} issue ${k}`, mine.flatMap((c) => ('marks' in c ? c.marks.filter((m) => on(m.line) && m.expect === 'wrong').map((m) => m.reason) : [])))
+        const on = (m: { file?: string; line: number }) => {
+          const file = m.file ?? issue.file
+          return (file === issue.file && m.line >= issue.lines[0] && m.line <= issue.lines[1]) || issue.alsoLines?.some((a) => (a.file ?? issue.file) === file && a.line === m.line)
+        }
+        check(`${p.id} issue ${k}`, mine.flatMap((c) => ('marks' in c ? c.marks.filter((m) => on(m) && m.expect === 'wrong').map((m) => m.reason) : [])))
       }
     }
   }

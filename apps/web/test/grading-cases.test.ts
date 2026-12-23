@@ -45,8 +45,10 @@ test.each([
   for (const c of cases) {
     expect(problems[c.problem], c.name).toBeDefined()
     if (!('marks' in c)) continue
-    const lines = readFileSync(`../../content/${language}/problems/${c.problem}/code/${MAIN[language]}`, 'utf8').split('\n').length - 1
-    for (const m of c.marks) expect(m.line, c.name).toBeLessThanOrEqual(lines)
+    for (const m of c.marks) {
+      const lines = readFileSync(`../../content/${language}/problems/${c.problem}/code/${m.file ?? MAIN[language]}`, 'utf8').split('\n').length - 1
+      expect(m.line, c.name).toBeLessThanOrEqual(lines)
+    }
   }
 })
 
@@ -57,11 +59,11 @@ test.each(Object.keys(MAIN) as (keyof typeof MAIN)[])('every %s issue points at 
   let compared = 0
   for (const p of Object.values(problems)) {
     if (p.type !== 'review' || p.review.issues.length === 0) continue
-    const read = (dir: string) => readFileSync(`../../content/${language}/problems/${p.id}/${dir}/${MAIN[language]}`, 'utf8').split('\n')
-    const [code, fixed] = [read('code'), read('fixed')]
-    if (code.length !== fixed.length) continue
-    compared++
-    for (const { lines } of p.review.issues) {
+    const read = (dir: string, file: string) => readFileSync(`../../content/${language}/problems/${p.id}/${dir}/${file}`, 'utf8').split('\n')
+    for (const { file, lines } of p.review.issues) {
+      const [code, fixed] = [read('code', file), read('fixed', file)]
+      if (code.length !== fixed.length) continue
+      compared++
       if (code.slice(lines[0] - 1, lines[1]).every((l, k) => l === fixed[lines[0] - 1 + k])) off.push(`${p.id} ${lines.join('-')}`)
     }
   }

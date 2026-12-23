@@ -1,0 +1,82 @@
+{
+  "id": "review.change.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy"
+  ],
+  "pitfalls": [
+    "shallow-copy"
+  ],
+  "prereqs": [
+    "types",
+    "empty-values",
+    "shallow-copy",
+    "reference-equality"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- `main.ts`가 나머지 파일의 함수를 불러 쓴다. `from \"./trucks\"`는 `trucks.ts`에서 가져온다는 뜻이다.\n- `low.sort((a, b) => a.water - b.water)`는 `low`를 물이 적은 차부터 세운다."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "소방서 상황실 프로그램에 소방차마다 물이 몇 리터 남았는지 넣어 줘. 현장에 간 대원이 무전으로 남은 물을 알려 오면 상황판에 적을 거야. 상황판에는 물이 1000리터보다 적은 차를 맨 위에, 적은 순서대로 보여 줘. 지금도 신고가 들어올 때마다 그때 차들이 어디 있었는지 기록해 뒀다가 나중에 조사 보고서로 꺼내 봐. 이 보고서에 물도 넣어 줘. 신고를 받았을 때 물이 넉넉한 차를 보냈는지 보려는 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "물이 1000리터보다 적은 차를 상황판에서 빼고 다른 차를 대신 보낸다."
+        },
+        {
+          "ko": "무전으로 받은 물을 상황판에 적고, 상황판과 조사 보고서에 물을 보여 준다."
+        },
+        {
+          "ko": "차가 움직일 때마다 쓴 물을 계산해서 남은 물을 줄인다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`setWater`가 무전으로 받은 값을 적고, `screen.ts`와 `report.ts`가 위치 옆에 물을 함께 보여 준다. 물을 계산하거나 차를 고르지는 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "shallow-copy",
+        "file": "trucks.ts",
+        "lines": [
+          18,
+          21
+        ],
+        "alsoLines": [
+          {
+            "line": 17,
+            "why": "setWater를 여는 줄이다. truck을 새로 만들어 넣으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "record.ts",
+            "line": 13,
+            "why": "기록을 담는 줄이다. truck도 하나씩 새로 만들어 담으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.ts",
+            "line": 11,
+            "why": "기록을 부르는 줄이다. truck까지 복사한 상황판을 넘기라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`record.ts`의 `[...board.trucks]`는 배열만 새로 만들고, 안에 든 차는 상황판과 같은 object다. 지금까지는 괜찮았다. `moveTruck`은 차를 고치지 않고 새 object를 만들어 넣기 때문이다. 새로 들어온 `setWater`는 차를 그 자리에서 고친다. 신고를 받은 뒤에 물이 줄면 이미 남긴 기록의 물도 줄어서, 3000리터를 싣고 간 차가 보고서에는 200리터로 나온다. 보이는 테스트는 신고를 받은 뒤에 물을 바꾸지 않는다.\n\n`moveTruck`처럼 새 object를 만들어 넣는다.\n\n```ts\nboard.trucks = board.trucks.map((truck) =>\n  truck.name === name ? { ...truck, water: liters } : truck,\n);\n```\n\n`record.ts`에서 `board.trucks.map((truck) => ({ ...truck }))`로 차까지 복사해 담아도 된다. `screen.ts`의 `sort`는 `filter`가 새로 만든 배열을 정렬하니 `board.trucks`의 순서는 그대로다."
+        },
+        "gradingNote": {
+          "ko": "신고 뒤에 `setWater`를 불러도 기록의 물이 그대로이고 상황판의 물은 바뀌어야 고친 것이다.\n\n배열만 한 번 더 복사하는 것은 틀린다. `setWater`에서 `board.trucks = [...board.trucks]`를 하거나 `record.ts`에서 `[...board.trucks]`를 다시 해도 안에 든 차는 같은 object다. 찾은 차를 `{ ...truck }`으로 복사해 물만 고치고 `board.trucks`에 넣지 않으면 상황판의 물이 바뀌지 않는다. 보고서를 만들 때 복사하는 것은 이미 바뀐 뒤라 늦다.\n\n신고를 받을 때 `main.ts`에서 `board.trucks`를 `structuredClone`으로 복사해 `recordCall`에 넘기는 것은 안에 든 차까지 복사하니 고친 것이다. `map`으로 돌면서 그 차만 새 object로 바꾸라는 말은 그 결과를 `board.trucks`에 넣으라는 말로 읽는다."
+        },
+        "instruction": {
+          "ko": "`setWater`에서 찾은 `truck`을 바로 고치지 말고, `moveTruck`처럼 `water`를 바꾼 새 object를 만들어 `board.trucks`에 넣어 줘. 지금은 신고 때 남긴 기록의 물까지 바뀌어."
+        },
+        "hiddenTests": [
+          "the report keeps the water from the time of the call"
+        ]
+      }
+    ]
+  }
+}
