@@ -56,9 +56,6 @@
           "ko": "`name`과 `joinedOn`만 넣은 새 object를 만들어 JSON으로 바꾼다.",
           "en": "Make a new object with only `name` and `joinedOn` and turn that into JSON."
         },
-        "hiddenTests": [
-          "nothing else is sent"
-        ],
         "example": {
           "file": "profile.test.ts",
           "steps": [
@@ -70,7 +67,10 @@
               "out": "{\"id\":7,\"name\":\"Mina\",\"joinedOn\":\"2026-03-02\",\"email\":\"m@a.kr\",\"passwordHash\":\"x1\"}"
             }
           ]
-        }
+        },
+        "hiddenTests": [
+          "nothing else is sent"
+        ]
       }
     ]
   }
