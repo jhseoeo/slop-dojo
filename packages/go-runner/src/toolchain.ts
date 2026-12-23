@@ -6,7 +6,7 @@ import { buildTree } from './tar'
 import { findTestNames, findUnsupportedTests, generateTestMain, LEARNER_PKG } from './testmain'
 import type { BuildOutcome, Diagnostic, SourceFile, ToolchainArtifacts } from './types'
 import { runWasi } from './wasi'
-import { codedError } from './workers/protocol'
+import { codedError } from '@prolang/runner'
 
 const NAME_RE = /^[A-Za-z0-9_]+\.go$/
 const TOOL_OUTPUT_LIMIT = 1024 * 1024

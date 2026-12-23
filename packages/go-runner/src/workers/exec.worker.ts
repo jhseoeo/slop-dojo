@@ -1,6 +1,7 @@
 // 실행 워커: 실행마다 새로 만들고, 시간 초과나 취소 때 메인 스레드가 terminate()한다.
 import { runWasi } from '../wasi'
-import { toWireError, type ExecRequest, type ExecResponse, type WorkerScope } from './protocol'
+import { toWireError } from '@prolang/runner'
+import type { ExecRequest, ExecResponse, WorkerScope } from './protocol'
 
 const scope = self as unknown as WorkerScope
 const post = (m: ExecResponse) => scope.postMessage(m)

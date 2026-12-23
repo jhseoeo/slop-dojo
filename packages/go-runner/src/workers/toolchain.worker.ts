@@ -2,7 +2,8 @@
 // 메인 스레드는 산출물 바이트를 들고 있지 않는다.
 import { loadArtifacts } from '../artifacts'
 import { GoToolchain } from '../toolchain'
-import { toWireError, type ToolchainRequest, type ToolchainResponse, type WorkerScope } from './protocol'
+import { toWireError } from '@prolang/runner'
+import type { ToolchainRequest, ToolchainResponse, WorkerScope } from './protocol'
 
 const scope = self as unknown as WorkerScope
 const post = (m: ToolchainResponse, transfer: Transferable[] = []) => scope.postMessage(m, transfer)

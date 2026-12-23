@@ -338,7 +338,7 @@ test('the exec worker codes an invalid module as E_EXEC_COMPILE', async () => {
 })
 
 test('a coded worker error keeps its cause as detail on the wire', async () => {
-  const { codedError, toWireError } = await import('../src/workers/protocol')
+  const { codedError, toWireError } = await import('@prolang/runner')
   expect(toWireError(codedError('E_TOOLCHAIN_TRAP', 'RuntimeError: unreachable'), 'E_BUILD_FAILED'))
     .toEqual({ error: 'E_TOOLCHAIN_TRAP', detail: 'RuntimeError: unreachable' })
   expect(toWireError(new Error('E_NO_TESTS'), 'E_BUILD_FAILED')).toEqual({ error: 'E_NO_TESTS' })

@@ -67,7 +67,8 @@ runner.run(files, { timeoutMs: 0 }).catch((e: RunnerError) => e.code) // 'E_INVA
 
 ## 앱에 붙일 때
 
-- 패키지는 빌드하지 않은 TypeScript(`src/index.ts`)를 그대로 내보낸다. Next.js에서는 `transpilePackages: ['@prolang/go-runner']`가 필요하다.
+- 패키지는 빌드하지 않은 TypeScript(`src/index.ts`)를 그대로 내보낸다. Next.js에서는 `transpilePackages: ['@prolang/runner', '@prolang/go-runner']`가 필요하다.
+  결과의 모양과 오류 코드는 두 실행기가 같이 쓰는 `@prolang/runner`에 있다.
 - 워커는 `new Worker(new URL('./workers/x.worker.ts', import.meta.url), { type: 'module' })`로 만든다. 이 번들링은
   Vite(데모, e2e)와 Next.js 16.5 Turbopack(`next build`/`next start`, `apps/web/e2e/smoke.spec.ts`, 2026-12-14)에서 확인했다.
 - 산출물(`toolchain/go/dist/go1.27.4/`)은 git에 넣지 않는다 (`.gitignore`). 저장소 루트에서 `pnpm toolchain:build`로 만든다

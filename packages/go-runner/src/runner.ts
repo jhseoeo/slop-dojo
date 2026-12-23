@@ -1,6 +1,6 @@
 // GoRunner: 웹 앱이 쓰는 유일한 진입점. 빌드는 오래 사는 툴체인 워커에서, 실행은 실행마다 새로 만드는
 // 실행 워커에서 한다. 시간 초과·취소는 실행 워커를 terminate()해서 끝낸다.
-import { isRunnerErrorCode } from './errors'
+import { codedError, DEFAULT_TIMEOUT_MS, errorMessage, invalidOption, isCode, isRunnerErrorCode } from '@prolang/runner'
 import { gradeTests } from './grade'
 import { TEST_ARGS } from './testmain'
 import type {
@@ -13,9 +13,8 @@ import type {
   SourceFile,
   TestOutcome,
 } from './types'
-import { codedError, errorMessage, isCode, type ExecResponse, type ToolchainRequest, type ToolchainResponse } from './workers/protocol'
+import type { ExecResponse, ToolchainRequest, ToolchainResponse } from './workers/protocol'
 
-export const DEFAULT_TIMEOUT_MS = 5000
 export const BUILD_TIMEOUT_MS = 20000
 // 실행 워커가 모듈 컴파일을 마치고 'started'를 보내기까지의 상한 (시간 제한과 별개).
 const EXEC_START_TIMEOUT_MS = 20000
@@ -320,15 +319,4 @@ function asCoded(e: unknown): Error {
 function hasRunnerCode(e: Error): boolean {
   const code = (e as { code?: unknown }).code
   return typeof code === 'string' && isRunnerErrorCode(code) && e.message.split(' ', 1)[0] === code
-}
-
-const MAX_TIMEOUT_MS = 2 ** 31 - 1 // setTimeout 상한
-
-// 잘못된 옵션 이름. 없으면 undefined.
-function invalidOption(opts: RunOptions): 'timeoutMs' | 'maxOutputBytes' | undefined {
-  const t = opts.timeoutMs
-  if (t !== undefined && !(typeof t === 'number' && Number.isFinite(t) && t > 0 && t <= MAX_TIMEOUT_MS)) return 'timeoutMs'
-  const m = opts.maxOutputBytes
-  if (m !== undefined && !(Number.isSafeInteger(m) && m > 0)) return 'maxOutputBytes'
-  return undefined
 }
