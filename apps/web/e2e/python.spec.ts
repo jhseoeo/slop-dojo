@@ -1,18 +1,20 @@
-// Python은 아직 준비 중이라 배포된 사이트에서는 열리지 않는다. 이 서버에서만 미리 열어(playwright.config.ts의 PROLANG_PREVIEW_LANGUAGES)
-// 레슨과 실행기가 끝까지 도는지, 다른 언어를 공부하는 사람은 Python 파일을 받지 않는지 본다.
-// 문제는 test/fixtures/content/python의 확인용이다.
+// 새로 로그인한 사람이 Python을 골라 레슨을 끝내고 다음 날 복습까지 푼다. 실행기, 도감, 다른 언어와 섞이지 않는지도 본다.
+// 문제는 test/fixtures/content/python의 확인용이다. 사이트에 나가는 문제는 content/python에 있다.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures'
+import { TIME_PORT } from './time-port'
 
 test.use({ locale: 'ko-KR' })
 test.setTimeout(60_000)
 test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.config.ts starts')
 
 const ROUND = '/learn/python/empty/falsy-values'
+const REVIEW = 'review.falsy-values.002' // 레슨에서는 풀지 않고 넘겨서 다음 날 복습에 나온다
 const WRITE = 'write.falsy-values.001'
 const ARTIFACTS = '/artifacts/py314.0.8'
 const file = (path: string) => readFileSync(`test/fixtures/content/python/problems/${WRITE}/${path}`, 'utf8')
 
+const others = (page: Page) => page.locator('[data-languages] a')
 const step = (page: Page, id: string) => page.locator(`[data-step="${id}"]`)
 const line = (page: Page, id: string, n: number) => step(page, id).locator(`[data-code-column] [data-line="${n}"]`)
 const press = (page: Page, id: string, name: string) => step(page, id).getByRole('button', { name, exact: true }).click()
@@ -24,33 +26,37 @@ async function setCode(page: Page, code: string) {
   await page.keyboard.insertText(code)
 }
 
-test('a new learner picks Python from three languages and finishes the lesson', async ({ page }) => {
-  await page.goto('/learn/go')
-  const others = page.locator('[data-languages] a')
-  await expect(others).toHaveText(['Python', 'TypeScript'])
-  await others.first().click()
+test('a new learner picks Python, finishes the lesson and the next day’s review', async ({ page, user }) => {
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/learn\/go$/)
+  await expect(others(page)).toHaveText(['Python', 'TypeScript'])
+  await others(page).first().click()
   await expect(page).toHaveURL(/\/learn\/python$/)
-  await expect(others).toHaveText(['Go', 'TypeScript'])
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Python')
+  await expect(page.locator('[data-only-lesson]')).toHaveText('Python 레슨은 지금 이 하나가 전부예요.')
+  await expect(page.locator('[data-soon]')).toHaveText('Rust는 준비 중이에요.')
+  await expect(others(page)).toHaveText(['Go', 'TypeScript'])
   await page.locator('[data-todo]').getByRole('link').click()
   await expect(step(page, 'card.falsy-values.001').locator('[data-line="2"]').first()).toContainText('return str(stock or "unknown")')
   await next(page)
   await press(page, 'quiz.falsy-values.001', '1')
   await next(page)
 
-  const first = 'review.falsy-values.002'
-  await press(page, first, '온도가 있는 센서만 모아 평균을 낸다')
-  await line(page, first, 11).click()
-  await expect(step(page, first).getByLabel('11번 줄 지시')).toHaveAttribute('placeholder', /None 말고 빈 list/)
-  await step(page, first).getByLabel('11번 줄 지시').fill('None만 빼고 0도는 넣어 줘')
-  await press(page, first, '제출')
-  await expect(line(page, first, 11)).toHaveAttribute('data-state', 'correct')
+  // 보이는 테스트는 어긋난 코드에서도 통과한다.
+  await press(page, REVIEW, '예제 테스트 실행')
+  await expect(step(page, REVIEW).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
   await next(page)
 
-  // 보이는 테스트는 어긋난 코드에서도 통과한다.
-  const second = 'review.falsy-values.001'
-  await press(page, second, '예제 테스트 실행')
-  await expect(step(page, second).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
+  const review = 'review.falsy-values.001'
+  await press(page, review, '요금에서 할인율만큼 뺀다')
+  await line(page, review, 14).click()
+  const box = step(page, review).getByLabel('14번 줄 지시')
+  await expect(box).toHaveAttribute('placeholder', /None 말고 빈 list/)
+  await box.fill('None일 때만 기본 할인율을 써 줘')
+  await press(page, review, '제출')
+  await expect(line(page, review, 14)).toHaveAttribute('data-state', 'correct')
   await next(page)
+
   const brief = step(page, 'brief.falsy-values.001')
   await brief.getByLabel('조건 1', { exact: true }).fill('[ok] 0시는 그대로 써 줘')
   await press(page, 'brief.falsy-values.001', '제출')
@@ -58,6 +64,44 @@ test('a new learner picks Python from three languages and finishes the lesson', 
   await next(page)
   await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
   await expect(page.locator(`[data-optional="${WRITE}"]`)).toContainText('Python 문법을 손으로')
+
+  await expect(async () => {
+    await page.goto('/learn/python')
+    await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(1, { timeout: 1000 })
+  }).toPass()
+  await page.getByRole('link', { name: '도감', exact: true }).click()
+  await expect(page).toHaveURL(/\/dex\/python$/)
+  await expect(page.getByRole('heading', { name: 'Python 도감', exact: true })).toBeVisible()
+
+  // 진도와 복습은 언어마다 따로다. 첫 화면은 마지막으로 공부한 언어를 연다.
+  for (const other of ['go', 'typescript']) {
+    await page.goto(`/learn/${other}`)
+    await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(0)
+  }
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/learn\/python$/)
+
+  // 다음 날. 넘긴 문제가 Python 복습에만 나온다.
+  const moved = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=1`)
+  expect(moved.ok()).toBe(true)
+  await page.goto('/learn/typescript')
+  await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
+  await expect(others(page)).toHaveText(['Go', 'Python · 복습 1개'])
+  await others(page).last().click()
+  await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 1개 풀기' }).click()
+  await expect(page).toHaveURL(/\/learn\/python\/today(\?|$)/)
+  await expect(page.locator('[data-step^="review."]:visible')).toHaveAttribute('data-step', REVIEW)
+  await press(page, REVIEW, '온도가 있는 센서만 모아 평균을 낸다')
+  await line(page, REVIEW, 11).click()
+  await step(page, REVIEW).getByLabel('11번 줄 지시').fill('None만 빼고 0도는 넣어 줘')
+  await press(page, REVIEW, '제출')
+  await expect(line(page, REVIEW, 11)).toHaveAttribute('data-state', 'correct')
+  await next(page)
+  await expect(page.getByText('복습 끝', { exact: true })).toBeVisible()
+  await expect(async () => {
+    await page.goto('/learn/typescript')
+    await expect(others(page)).toHaveText(['Go', 'Python'], { timeout: 1000 })
+  }).toPass()
 })
 
 test('writing: output, failed and passed tests, errors, endless loops', async ({ page }) => {

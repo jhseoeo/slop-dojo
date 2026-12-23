@@ -1,35 +1,18 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 import { LANGUAGES, getLanguage, isLanguageId, openLanguage } from '@/languages'
 import { dexPath, learnPath, roundPath } from '@/paths'
 
-test('Go and TypeScript are open; the rest are coming soon', () => {
-  expect(LANGUAGES.filter((l) => l.status === 'open').map((l) => l.id)).toEqual(['go', 'typescript'])
-  expect(LANGUAGES.filter((l) => l.status === 'soon').map((l) => l.id)).toEqual(['python', 'rust'])
+test('Go, Python and TypeScript are open; Rust is coming soon', () => {
+  expect(LANGUAGES.filter((l) => l.status === 'open').map((l) => l.id)).toEqual(['go', 'python', 'typescript'])
+  expect(LANGUAGES.filter((l) => l.status === 'soon').map((l) => l.id)).toEqual(['rust'])
   expect(new Set(LANGUAGES.map((l) => l.id)).size).toBe(LANGUAGES.length)
-})
-
-afterEach(() => {
-  vi.unstubAllEnvs()
-  vi.resetModules()
-})
-
-// e2e 서버만 준비 중인 언어를 미리 연다. 변수 하나만 잘못 들어간 배포에서는 열리지 않아야 한다.
-test('a coming-soon language opens only on the e2e server', async () => {
-  const python = async () => {
-    vi.resetModules()
-    return (await import('@/languages')).openLanguage('python')
-  }
-  expect(await python()).toBeNull()
-  vi.stubEnv('PROLANG_PREVIEW_LANGUAGES', 'python')
-  expect(await python()).toBeNull()
-  vi.stubEnv('PROLANG_E2E', '1')
-  expect(await python()).toBe('python')
 })
 
 test.each([
   ['go', 'go'],
   ['typescript', 'typescript'],
-  ['python', null], // 준비 중
+  ['python', 'python'],
+  ['rust', null], // 준비 중
   ['cobol', null],
   ['Go', null],
   ['', null],
