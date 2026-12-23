@@ -33,6 +33,8 @@ const SAME_IDEA: [word: RegExp, said: RegExp][] = [
   [/기다|await/i, /기다|await/i],
   [/^키|key/i, /키|key/i],
   [/타입|type/i, /타입|type|\bas \w/i],
+  [/^list(?:로|에) /, /\blist\(/],
+  [/^generators?$/i, /generator|\(\S+ for \w+ in /i],
 ]
 
 const VALUE = '["\'`]?<?(?:nil|null|undefined|none|true|false|빈 (?:값|배열|목록))>?["\'`]?'

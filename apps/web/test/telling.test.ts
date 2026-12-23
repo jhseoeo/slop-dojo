@@ -11,6 +11,12 @@ const MUSEUM = '`map`으로 한꺼번에 부르지 말고 `for`로 돌면서 `aw
 const TICKET = '`desk.last = next`를 `print`를 기다리기 전으로 옮겨 줘. 지금은 찍는 동안 다른 기계가 같은 번호를 읽어 가.'
 const HELPER = '`helper`에는 `??`를 쓰지 말고 `change.helper`가 `undefined`일 때만 지금 담당을 써 줘. `null`이면 `null`을 넣어 줘. 지금은 담당을 비우라고 해도 원래 사람이 남아.'
 const HELPER_REQ = '돌보는 사람이 못 오게 되면 `helper`가 `null`로 와. 그러면 담당을 비워 줘.'
+const CARGO = '`weights`를 `list(map(int, lines))`로 담아 두고 써 줘. 지금은 `sum`이 다 꺼내 가서 한도를 넘어도 빈 list가 나와.'
+const CARGO_REQ = '다 더해서 `limit` 이하면 빈 list를 돌려줘. 넘으면 무거운 것부터 무게를 모두 돌려줘.'
+const KIOSK = '`buy`에서 돈을 적기 전에 `movie.on_sale`을 확인하고, 판매가 끝났으면 바로 에러를 내 줘. 지금은 표를 처음 꺼낼 때에야 확인해서 돈이 먼저 나가.'
+const KIOSK_REQ = '발권기는 손님이 표를 뽑을 때마다 다음 표를 꺼내 갈 거야. 판매가 끝난 영화면 돈을 받지 말고 에러를 내 줘.'
+const CABLE = '`group`에 이름을 넣은 다음에 자리가 찼는지 보고 멈춰 줘. 지금은 다음 사람을 꺼내 놓고 멈춰서 그 사람이 다음 차에도 못 타.'
+const CABLE_REQ = '`waiting`에서 하나씩 꺼내면 오늘 탈 손님의 이름이 줄 선 순서대로 나오고, 마지막 손님이 나오면 끝나.'
 const LOCKER = '`unlock()`을 `for` 안으로 옮겨서 돌 때마다 신호를 새로 보내 줘. 지금은 한 번만 보내고 같은 결과를 세 번 기다려.'
 
 test.each<Case>([
@@ -21,6 +27,9 @@ test.each<Case>([
   ['typescript', HELPER, HELPER_REQ, '??를 ||로 바꿔 줘', '||로 바꿔도 담당을 비우려고 null을 보내면 지금 담당자가 그대로 남아요.'],
   ['typescript', '`title`과 `notice`만 골라서 넣어 줘. 지금은 보낸 JSON에 `seats`가 있으면 정원도 바뀌어.', '정원(`seats`)은 결제한 요금제로 정해져.', 'as RoomChange 말고 as Room으로 읽어 줘', 'as Room으로 읽어도 보낸 JSON에 seats를 넣으면 정원이 500명으로 바뀌는 결과는 그대로예요.'],
   ['python', '`room.bell`이 `None`일 때만 `school.bell`을 써 줘.', '', 'bool(room.bell)로 바꿔서 확인해 줘', 'bool()로 감싸도 선생님이 끈 교실에서 학교 종이 켜져 있으면 여전히 종이 울려요.'],
+  // 코드로 먼저 적은 것을 말로 되풀이한다
+  ['python', CARGO, CARGO_REQ, 'map 말고 (int(line) for line in lines)로 바꿔 줘', '괄호로 만든 generator로 바꿔도 한도를 넘는 짐이 있으면 여전히 빈 list가 나와요.'],
+  ['python', KIOSK, KIOSK_REQ, 'list(tickets(movie, seats, printer))로 담아 줘', 'list로 담으면 판매가 끝난 영화에서 돈은 먼저 안 나가지만, 표가 한꺼번에 찍혀서 나와요.'],
 ])('a result is kept: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe(feedback)
   // 요청을 모르면 봐주지 않는다. 조건 쓰기가 그렇다.
@@ -37,6 +46,10 @@ test.each<Case>([
   ['typescript', LOCKER, '`unlock()`은 문을 열라는 블루투스 신호를 한 번 보내.', '세 번 말고 다섯 번 기다리게 해 줘', 'unlock()을 돌 때마다 새로 부르지 않아서 문은 여전히 안 열려요.'],
   ['typescript', HELPER, HELPER_REQ, 'helper가 있는지 확인해 줘', '`helper`가 undefined로 오면 지금 담당이 그대로 남아요.'],
   ['typescript', TICKET, '', 'await', '찍기를 기다리기 전에 적어요.'],
+  // 하나씩 꺼내는 값: 요청에 "꺼내면"이 있어도 언제 꺼냈는지는 원인이다
+  ['python', KIOSK, KIOSK_REQ, '돈을 먼저 적고 tickets를 불러 줘', '돈을 먼저 적으면 판매가 끝난 영화에서도 카드에 금액이 남고, 에러는 표를 꺼낼 때에야 나요.'],
+  ['python', CABLE, CABLE_REQ, 'break 대신 return group으로 바로 돌려줘', 'return group으로 바꿔도 자리가 찬 뒤 줄에서 꺼낸 다음 사람은 다음 차에 못 타고 사라져요.'],
+  ['python', CARGO, CARGO_REQ, 'sum(weights)를 total에 담아 줘', 'total에 담아도 합을 구하고 나면 이미 비어 있어서 여전히 빈 값이 나와요.'],
 ])('a text that tells is dropped even in the words of the request: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswer(feedback, learner, [key], language, request)).toBe('')
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe('')

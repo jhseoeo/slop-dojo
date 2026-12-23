@@ -35,7 +35,7 @@ const WORDS: Partial<Record<LanguageId, Omit<GradingWords, 'name'>>> = {
     terms: 'None, list, dict, set, tuple, dataclass, generator, iterator, coroutine, await',
     never: '리스트, 딕셔너리, 튜플, 데이터클래스, 제너레이터, 이터레이터, 코루틴, 어웨이트',
     inside:
-      '참조|얕은|깊은|거짓|한 번 돌|다 돌|기다리|기다려|동시에|제너레이터|이터레이터|코루틴|데이터클래스|어웨이트|\\b(?:truth\\w*|falsy|none|references?|alias\\w*|shallow\\w*|deep\\w*|mutat\\w*|generators?|iterat\\w*|exhaust\\w*|coroutines?|await\\w*|concurren\\w*|identity)(?![a-z])',
+      '참조|얕은|깊은|거짓|한 번 돌|한 번도 돌|한 번만 (?:돌|쓸|쓰|읽)|두 번 (?:돌|쓸|쓰)|다시 (?:돌|읽)|다 돌|돌지 않|꺼내|꺼낸|꺼낼|꺼냈|이미 비|소진|남은 (?:것|값)|list(?:로|에) (?:담|모)|넣은 (?:다음|뒤)|(?:받|적|구하|더하|세|돌)기 전|내주|내준|남게|이미 \\S+에서 나|기다리|기다려|동시에|제너레이터|이터레이터|코루틴|데이터클래스|어웨이트|\\b(?:truth\\w*|falsy|none|references?|alias\\w*|shallow\\w*|deep\\w*|mutat\\w*|generators?|iterat\\w*|exhaust\\w*|consum\\w*|drain\\w*|yield\\w*|laz(?:y|ily)|coroutines?|await\\w*|concurren\\w*|identity)(?![a-z])',
   },
 }
 
