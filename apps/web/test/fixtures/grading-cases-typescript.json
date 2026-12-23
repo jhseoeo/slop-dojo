@@ -280,6 +280,28 @@
       ]
     },
     {
+      "name": "경매 옆줄 맞음, 넣는 줄",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "highest에 넣을 때 Number(bid.amount)로 바꿔서 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "경매 옆줄 틀림, 넣는 줄 as",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "bid.amount as number로 적어서 highest가 숫자가 되게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
       "name": "경매 이름만",
       "problem": "review.erased-types.003",
       "marks": [
@@ -1019,6 +1041,604 @@
       "lines": [
         "시각은 15:00처럼 문자열이야",
         "고친 주문 전체를 돌려줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "산책 맞음",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "dogs도 새 배열로 복사해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "산책 맞음, 새 배열 넣기",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "push 말고 [...last.dogs, newDog]로 새 배열을 만들어서 next.dogs에 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "산책 맞음, 원인만",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "next.dogs랑 last.dogs가 같은 배열이라 지난번 예약에도 새 개가 들어가",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "산책 맞음, structuredClone",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "spread 말고 structuredClone(last)으로 안쪽까지 복사해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "산책 막연",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "지난번 예약 요금이 잘못 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "산책 틀림, spread 한 번 더",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "{ ...last }로 한 번 더 복사한 다음에 써 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 틀림, let",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "const 말고 let으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 틀림, freeze",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "Object.freeze(last)를 먼저 불러서 지난번 예약이 안 바뀌게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 틀림, as",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "뒤에 as Walk를 붙여 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 틀림, 넣은 다음 복사",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "push한 다음에 next.dogs를 [...next.dogs]로 복사해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 이름만",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "spread",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "산책 엉뚱한 줄",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 3,
+          "reason": "dogs에는 빈 문자열이 못 들어가게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 맞음",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "item을 바로 고치지 말고 재료마다 새 object를 만들어서 곱한 양을 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "레시피 맞음, 안쪽까지 복사",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "재료 object까지 복사해 줘. 지금은 배열만 새거야",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "레시피 맞음, structuredClone",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "structuredClone(recipe)로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "레시피 맞음, 원인만",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "scaled에 든 재료가 recipe에 든 재료랑 같은 object라서 1인분 양이 계속 곱해져",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "레시피 막연",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "인분을 여러 번 바꾸면 양이 이상해져",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "레시피 틀림, slice",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "recipe.slice()로 복사해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 틀림, 배열 한 번 더",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "scaled를 [...scaled]로 한 번 더 복사해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 틀림, let",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "const를 let으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 틀림, 풀어 쓰기",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "*= 말고 item.grams = item.grams * servings로 풀어서 써 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 틀림, freeze",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "Object.freeze(recipe)로 막아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 이름만",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "map",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "레시피 엉뚱한 줄",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "servings가 0보다 큰지 먼저 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 맞음",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "요일마다 새 배열을 하나씩 만들어서 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "급식 맞음, Array.from",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "Array.from({ length: 5 }, () => [])로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "급식 맞음, 원인만",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "다섯 칸이 전부 같은 배열을 가리켜서 한 요일에 넣으면 다 들어가",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "급식 옆줄 맞음",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "push하지 말고 그 요일 칸에 새 배열을 만들어서 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "급식 막연",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "메뉴가 다른 요일에도 나와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "급식 틀림, structuredClone",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "만든 week를 structuredClone으로 복사해서 써 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 틀림, 빈 배열 복사",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "fill([...[]])처럼 빈 배열을 복사해서 채워 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 틀림, 배열 복사",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "[...week]로 복사한 다음에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 틀림, 번호",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "week[dish.day - 1]로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 이름만",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "fill",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "급식 엉뚱한 줄",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 3,
+          "reason": "name에 빈 문자열이 오면 에러를 내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 맞음",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "history에 넣을 때 boxes도 복사해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 맞음, 새 배열 넣기",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "push 말고 새 배열을 만들어서 editor.slide.boxes에 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 맞음, structuredClone",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "structuredClone(editor.slide)를 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 맞음, 원인만",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "history에 넣은 slide도 같은 boxes를 써서 기록에도 글상자가 들어가",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 옆줄 맞음",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 19,
+          "reason": "editor.slide.boxes에서 마지막 글상자를 하나 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 막연",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 19,
+          "reason": "되돌리기를 눌러도 글상자가 그대로 있어",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 틀림, 순서",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "글상자를 먼저 넣고 나서 history에 기록해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 틀림, 꺼낼 때 복사",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 19,
+          "reason": "before를 { ...before }로 복사해서 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 틀림, 꺼낼 때 boxes 복사",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 19,
+          "reason": "before.boxes까지 새 배열로 복사해서 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 틀림, 그대로 넣기",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "복사하지 말고 editor.slide를 그대로 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 이름만",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "history",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 엉뚱한 줄",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "text가 비어 있으면 넣지 말아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견적 맞음",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "처음 견적서는 항목 금액까지 그대로 둬 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "견적 맞음, 방법",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "항목도 하나씩 새 object로 복사한 다음에 금액을 바꿔 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "견적 맞음, 결과로",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "새 견적서를 만들고 나서도 처음 견적서에는 원래 금액이 남아 있어야 해"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "견적 막연",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "견적서를 복사해서 고쳐 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "견적 틀림, items만 복사",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "{ ...quote, items: [...quote.items] }로 복사하고 나서 금액을 바꿔 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "견적 틀림, 바로 고치기",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "받은 견적서의 금액을 바로 고쳐서 돌려줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "견적 옮겨 적기",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "상담 화면에서 항목마다 얼마를 깎았는지 보여 줄 거야",
+        "새 번호와 새 금액을 넣은 견적서를 돌려줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "견적 엉뚱한 조건",
+      "problem": "brief.shallow-copy.001",
+      "lines": [
+        "없는 항목 이름이면 에러를 내 줘"
       ],
       "expect": [
         "missed"
