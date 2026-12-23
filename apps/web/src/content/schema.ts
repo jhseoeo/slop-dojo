@@ -30,6 +30,7 @@ export const IssueSchema = z.strictObject({
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
   alsoLines: z.array(z.strictObject({ line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다
   explanation: TextSchema,
+  gradingNote: TextSchema.optional(), // 고친 것으로 치지 않을 반쪽 고침. 채점기에만 해설 뒤에 이어 보낸다(graderExplanation). 화면에 싣지 않는다
   instruction: TextSchema,
   hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사
 })
@@ -37,7 +38,7 @@ export const IssueSchema = z.strictObject({
 // 고칠 것 없는 리뷰의 해설: 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
 export const CleanNoteSchema = z.strictObject({ file: z.string().min(1), lines: IssueSchema.shape.lines, explanation: TextSchema })
 
-export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema })
+export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema, gradingNote: IssueSchema.shape.gradingNote })
 
 const common = {
   id,

@@ -114,7 +114,7 @@ describe('grading', () => {
     expect(req.conditions[0]).toEqual({
       name: expect.any(String),
       text: 'Create the inner map for a user seen for the first time',
-      explanation: 'Without creating it, the write goes to a nil map and panics.',
+      explanation: 'Without creating it, the write goes to a nil map and panics.\n\nFor the grader only: asking to recover from the panic is not enough.', // 해설 뒤에 gradingNote
     })
   })
 

@@ -419,6 +419,18 @@ func TestProblemTextsIncludeNewFields(t *testing.T) {
 			t.Errorf("brief texts missing %q in %v", w, got)
 		}
 	}
+	// gradingNote is optional: listed only where it is written.
+	if containsStr(got, "brief.conditions[1].gradingNote") {
+		t.Errorf("a condition without gradingNote lists one: %v", got)
+	}
+	b.Brief.Conditions[1].GradingNote = &content.Text{Ko: "글"}
+	prob(c, reviewID).Review.Issues[0].GradingNote = &content.Text{Ko: "글"}
+	if got := keys(b); !containsStr(got, "brief.conditions[1].gradingNote") {
+		t.Errorf("brief texts miss the grading note: %v", got)
+	}
+	if got := keys(prob(c, reviewID)); !containsStr(got, "review.issues[0].gradingNote") {
+		t.Errorf("review texts miss the grading note: %v", got)
+	}
 }
 
 func containsStr(s []string, v string) bool {

@@ -30,6 +30,9 @@ func ProblemTexts(p *Problem) []NamedText {
 			out = append(out,
 				NamedText{fmt.Sprintf("review.issues[%d].explanation", i), &r.Issues[i].Explanation},
 				NamedText{fmt.Sprintf("review.issues[%d].instruction", i), &r.Issues[i].Instruction})
+			if note := r.Issues[i].GradingNote; note != nil {
+				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].gradingNote", i), note})
+			}
 		}
 		for i := range r.Clean {
 			out = append(out, NamedText{fmt.Sprintf("review.clean[%d].explanation", i), &r.Clean[i].Explanation})
@@ -41,6 +44,9 @@ func ProblemTexts(p *Problem) []NamedText {
 			out = append(out,
 				NamedText{fmt.Sprintf("brief.conditions[%d].text", i), &p.Brief.Conditions[i].Text},
 				NamedText{fmt.Sprintf("brief.conditions[%d].explanation", i), &p.Brief.Conditions[i].Explanation})
+			if note := p.Brief.Conditions[i].GradingNote; note != nil {
+				out = append(out, NamedText{fmt.Sprintf("brief.conditions[%d].gradingNote", i), note})
+			}
 		}
 	}
 	return out

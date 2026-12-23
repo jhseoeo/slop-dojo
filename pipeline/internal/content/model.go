@@ -114,6 +114,9 @@ type SummarySpec struct {
 // Issue: Kind "mismatch" is code that does not do what was asked (needs
 // HiddenTests that expose it); "practice" is code that works but is not
 // idiomatic Go (no HiddenTests).
+//
+// GradingNote says which half fixes are still wrong. Only the grading model
+// reads it, appended to Explanation as further paragraphs; learners never see it.
 type Issue struct {
 	Kind        string     `json:"kind"` // "mismatch" | "practice"
 	Pitfall     string     `json:"pitfall"`
@@ -121,6 +124,7 @@ type Issue struct {
 	Lines       [2]int     `json:"lines"`               // [start, end], 1-based, inclusive
 	AlsoLines   []AlsoLine `json:"alsoLines,omitempty"` // lines of File outside Lines where the right instruction also fits
 	Explanation Text       `json:"explanation"`
+	GradingNote *Text      `json:"gradingNote,omitempty"`
 	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
 	HiddenTests []string   `json:"hiddenTests,omitempty"`
 }
@@ -139,10 +143,12 @@ type BriefSpec struct {
 	Conditions []Condition `json:"conditions"`
 }
 
+// Condition: GradingNote is for the grading model only, as in Issue.
 type Condition struct {
 	Pitfall     string `json:"pitfall"`
 	Text        Text   `json:"text"`
 	Explanation Text   `json:"explanation"`
+	GradingNote *Text  `json:"gradingNote,omitempty"`
 }
 
 // Catalog is a whole language directory (e.g. content/go) in memory.

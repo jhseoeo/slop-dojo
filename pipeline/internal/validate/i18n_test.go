@@ -25,6 +25,11 @@ func i18nProblem(prompt, expl content.Text) *content.Problem {
 }
 
 func TestCheckI18n(t *testing.T) {
+	noted := func(note content.Text) *content.Problem {
+		p := i18nProblem(content.Text{Ko: "가"}, content.Text{Ko: "나"})
+		p.Review.Issues[1].GradingNote = &note
+		return p
+	}
 	ok := content.Text{Ko: "`make`로 만든다", En: "Create it with `make`"}
 	tests := []struct {
 		name      string
@@ -44,6 +49,8 @@ func TestCheckI18n(t *testing.T) {
 			i18nProblem(content.Text{Ko: "```go\nx := 1\n```와 `y`", En: "`y` and\n```\nx := 1\n```"}, ok), true, ""},
 		{"fenced content not double counted as inline",
 			i18nProblem(content.Text{Ko: "```\na `b` c\n```", En: "```\na `b` c\n```"}, ok), true, ""},
+		{"grading note empty", noted(content.Text{}), false, "review.issues[1].gradingNote: ko text is empty"},
+		{"grading note filled", noted(content.Text{Ko: "글"}), false, ""},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

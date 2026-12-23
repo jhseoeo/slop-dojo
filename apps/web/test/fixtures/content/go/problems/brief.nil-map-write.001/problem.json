@@ -31,6 +31,10 @@
         "explanation": {
           "ko": "안쪽 map을 만들지 않으면 nil map에 써서 panic이 난다.",
           "en": "Without creating it, the write goes to a nil map and panics."
+        },
+        "gradingNote": {
+          "ko": "채점기만 읽는 글: panic을 recover로 넘기라는 말로는 모자란다.",
+          "en": "For the grader only: asking to recover from the panic is not enough."
         }
       },
       {

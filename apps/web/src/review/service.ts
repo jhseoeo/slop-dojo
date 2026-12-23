@@ -1,7 +1,7 @@
 // 리뷰 채점 흐름 (설계 3.7, 5.2): 검증 → 줄 위치로 겨냥한 issue 정하기 → 하루 한도 예약 → AI 판정 → 합치기 → 시도 기록.
 // AI가 실패하면 한도를 돌려주고 줄 위치 채점으로 답한다. 정답 키는 답에 싣지 않고 revealReviewForUser로만 준다.
 import type { ContentBundle } from '../content/build.ts'
-import { pickText } from '../content/text.ts'
+import { graderExplanation, pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import type { Locale } from '../i18n/locale.ts'
@@ -68,7 +68,7 @@ async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMar
         lines: is.lines,
         kind: is.kind,
         pitfallName: issues[k]!.pitfallName,
-        explanation: pickText(is.explanation, 'en'),
+        explanation: graderExplanation(is),
         instruction: pickText(is.instruction, 'en'),
       })),
       marks: toJudge,

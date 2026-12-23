@@ -2,7 +2,7 @@
 // 한도를 넘었거나 AI가 실패하면 채점하지 않는다. 콤보에는 반영하지 않고 시도는 "채점 안 됨"으로 남긴다.
 import { z } from 'zod'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
-import { pickText } from '../content/text.ts'
+import { graderExplanation, pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import { withGradingBudget } from '../grading/budget.ts'
@@ -57,7 +57,7 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
       conditions: conditions.map((c, k) => ({
         name: key[k]!.name,
         text: pickText(c.text, 'en'),
-        explanation: pickText(c.explanation, 'en'),
+        explanation: graderExplanation(c),
       })),
       lines,
       locale,

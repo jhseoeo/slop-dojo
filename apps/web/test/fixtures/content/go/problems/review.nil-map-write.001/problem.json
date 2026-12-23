@@ -60,6 +60,10 @@
           "ko": "바깥 map은 `make`로 만들었지만 안쪽 map은 아무도 만들지 않는다. 처음 보는 사용자의 `counts[e.User]`는 zero value인 `nil` map이고 거기에 `++`로 쓰는 순간 panic(`assignment to entry in nil map`)이 난다. 이벤트가 하나라도 있으면 첫 이벤트에서 바로 터진다.\n\n안쪽 map이 없으면 만들어 넣은 뒤 쓴다.\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```\n\n중첩 구조가 꼭 필요하지 않다면 `map[Event]int`처럼 두 값을 묶은 struct를 키로 쓰면 안쪽 map 자체가 필요 없다.",
           "en": "The outer map is created with `make`, but nobody creates the inner maps. For a user seen for the first time, `counts[e.User]` is the zero value, a `nil` map, and writing to it with `++` panics (`assignment to entry in nil map`).\n\nCreate the inner map when it is missing, then write:\n\n```go\nactions, ok := counts[e.User]\nif !ok {\n\tactions = make(map[string]int)\n\tcounts[e.User] = actions\n}\nactions[e.Action]++\n```"
         },
+        "gradingNote": {
+          "ko": "채점기만 읽는 글: 바깥 map의 크기만 미리 정해 주면 고친 것이 아니다.",
+          "en": "For the grader only: sizing the outer map in advance does not fix it."
+        },
         "instruction": {
           "ko": "사용자별 안쪽 map이 없으면 `make`로 먼저 만들고 나서 횟수를 올려 줘. 지금은 이벤트가 하나만 있어도 panic이 나.",
           "en": "Create the inner per-user map with `make` before incrementing. Right now a single event makes it panic."

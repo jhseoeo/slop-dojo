@@ -128,10 +128,15 @@ content/go/
     - 넣기 전에 그 줄에 적을 지시를 써 보고, 지시에 적힌 것만 고친 `code/`가 그 issue의 `hiddenTests`를 통과하는지 돌려 본다.
       지시에 없는 변경을 덧붙여야 통과하면 적지 않는다.
     - 두 issue의 지시를 다 적을 만한 줄이면 그 줄에 더 자연스러운 쪽 하나에만 적고, 고르기 어려우면 적지 않는다.
+  - `gradingNote`: 채점하는 모델에만 주는 글 (`Text`). 없으면 뺀다. 앱은 채점할 때 `explanation` 뒤에 빈 줄을 두고 이어 보낸다.
+    학습자에게는 답을 연 뒤에도 보이지 않는다(`apps/web/test/grading-note.test.ts`). 저장소가 공개라 파일로는 볼 수 있다.
+    - 적는 것: 고친 것으로 치지 않을 반쪽 고침과 그 까닭, 무엇까지 되어야 고친 것인지. 맞지만 해설에 넣으면 길어지는 다른 고침도 여기에 적는다. 모두 그대로 고친 코드로 숨은 테스트를 돌려 보고 적는다.
+    - 채점하는 모델이 맞다고 한 반쪽 고침은 여기에 적는다. `explanation`을 늘리지 않는다.
   - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준). 채점하는 모델과 학습자가 정답으로 읽는다.
     - 적힌 것만 그대로 고친 `code/`가 `tests/`와 그 issue의 `hiddenTests`를 통과해야 한다. 돌려 보고 적는다.
     - `fixed/`는 이 지시대로 고친 코드다. 다른 방법으로 고쳤으면 둘 중 하나를 바꾼다.
-    - `explanation`에서 "이렇게 해도 된다"고 말하는 다른 방법도 돌려 본 것만 적는다. 그럴듯하지만 고쳐지지 않는 방법이 있으면 왜 안 되는지 적는다.
+    - `explanation`에서 "이렇게 해도 된다"고 말하는 다른 방법도 돌려 본 것만 적는다.
+    - `explanation`은 학습자가 읽는 글이다. 무엇이 왜 어긋나는지와 어떻게 고치는지를 적고, 고쳐지지 않는 방법은 읽고 배울 것이 있는 하나 정도만 적는다. 나머지는 `gradingNote`에 적는다.
   - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
 - `clean`: 고칠 것이 없는 문제에만 있다(1개 이상, `issues`와 함께 쓰지 않는다). 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄마다
   `file`, `lines`, `explanation`(왜 그대로 둬도 되는지, `Text`)을 적는다. `pitfalls`는 `[]`이고 `fixed/`는 두지 않는다.
@@ -141,6 +146,7 @@ content/go/
 - `request`: 학습자가 AI에게 보낼 요청의 상황 (`Text`).
 - `conditions`: 1..5개. 좋은 요청이 밝혀야 하는 조건.
   각 조건은 `pitfall`(함정 id), `text`(조건, `Text`), `explanation`(해설, `Text`).
+  `gradingNote`(채점하는 모델에만 주는 글, `Text`)는 Issue와 같고 없으면 뺀다. 조건으로 치지 않을 말과 그 까닭을 적는다.
 
 ## 교차 참조 검사 (`CheckRefs`)
 
@@ -211,7 +217,7 @@ content/go/
 `hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
 import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
 검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
-배포되는 것은 `code/`와 `tests/`뿐이다. `hidden/`, `fixed/`, `issues`, `instruction`은 학습자에게 보내지 않는다.
+배포되는 것은 `code/`와 `tests/`뿐이다. `hidden/`, `fixed/`, `issues`(`explanation`, `instruction`)는 답을 열기 전에는 학습자에게 보내지 않는다. `gradingNote`는 답을 연 뒤에도 보내지 않는다.
 
 ### brief
 `code/`가 있으면 위 공통 검사(gofmt, import 허용 목록, `package main`, 영어 규칙)를 하고 컴파일을 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
