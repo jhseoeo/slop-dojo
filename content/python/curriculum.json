@@ -25,6 +25,32 @@
           ]
         }
       ]
+    },
+    {
+      "id": "names",
+      "title": {
+        "ko": "이름과 값"
+      },
+      "rounds": [
+        {
+          "id": "names-not-copies",
+          "concepts": [
+            "names-not-copies"
+          ],
+          "card": "card.names-not-copies.001",
+          "moreCards": [
+            "card.names-not-copies.002"
+          ],
+          "practice": [
+            "quiz.names-not-copies.001",
+            "review.names-not-copies.001"
+          ],
+          "assessment": [
+            "review.names-not-copies.002",
+            "brief.names-not-copies.001"
+          ]
+        }
+      ]
     }
   ]
 }

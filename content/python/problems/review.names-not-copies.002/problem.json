@@ -1,0 +1,72 @@
+{
+  "id": "review.names-not-copies.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "names-not-copies"
+  ],
+  "pitfalls": [
+    "names-not-copies"
+  ],
+  "prereqs": [
+    "names-not-copies"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `f\": {len(encore)} encore\"`는 `{}` 자리에 값을 넣어 만든 문자열이다. `len(encore)`는 list에 든 값의 개수다.\n- `\"\\n\"`은 줄바꿈이고, `\"\\n\".join(songs)`는 곡을 한 줄에 하나씩 이어 준다."
+  },
+  "review": {
+    "request": {
+      "ko": "공연 스태프에게 보낼 글을 만들어 줘. 첫 줄에는 앙코르가 몇 곡인지 적고, 그 아래에 본공연 곡(`songs`)과 앙코르 곡(`encore`)을 부르는 순서대로 한 줄에 하나씩 적어. 관객이 보는 앱은 공연 내내 이 `songs`로 다음 곡을 알려 줘. 앙코르는 부르기 전까지 관객에게 비밀이야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "앙코르가 몇 곡인지 적고 본공연 곡과 앙코르 곡을 이어서 적은 글을 만든다."
+        },
+        {
+          "ko": "본공연에서 부른 곡을 앙코르 곡에서 뺀 글을 만든다."
+        },
+        {
+          "ko": "관객에게 보여 줄 다음 곡 하나를 글로 적는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`title` 아래에 `songs`와 `encore`의 곡이 한 줄에 하나씩 이어진다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "names-not-copies",
+        "file": "main.py",
+        "lines": [
+          4,
+          4
+        ],
+        "alsoLines": [
+          {
+            "line": 1,
+            "why": "`songs`를 받는 줄이다. 받은 list를 복사해서 쓰라고 적으면 고쳐진다."
+          },
+          {
+            "line": 5,
+            "why": "글로 잇는 줄이다. `songs`는 그대로 두고 여기서 두 list를 이으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "list의 `+=`는 있던 list의 뒤에 값을 더한다. 함수 안의 `songs`는 관객 앱이 쓰는 list와 같은 list다. 스태프에게 보낼 글을 만드는 순간 앙코르 곡이 관객 앱의 목록에도 들어간다. 보이는 테스트는 돌려받은 글만 본다.\n\n`+`로 이으면 새 list가 생긴다.\n\n```python\nsongs = songs + encore\n```\n\n이제 `songs`는 새 list를 가리키고, 넘겨받은 list는 그대로다. 3번 줄도 `+=`지만 문자열이라 새로 만들어진다."
+        },
+        "gradingNote": {
+          "ko": "글에는 본공연 곡 다음에 앙코르 곡이 나오고, 넘겨받은 `songs`와 `encore`는 둘 다 그대로여야 고친 것이다. `songs.extend(encore)`나 반복문에서 `append`로 바꾸라는 지시는 여전히 `songs`를 고치므로 틀린다. `encore += songs`로 바꾸라는 지시는 순서가 뒤집히고 `encore`가 바뀌므로 틀린다. `encore`를 복사하라는 지시, 더한 다음에 `songs`를 복사하라는 지시는 `songs`가 이미 늘었으므로 틀린다. 앙코르를 글에서 빼라는 지시도 틀린다. 3번 줄의 `title +=`는 문자열이라 고칠 것이 없다. `songs`를 먼저 복사하라는 지시, 두 list를 따로 이어 글을 만들라는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`songs += encore` 대신 `songs + encore`로 새 list를 만들어서 써 줘. 지금은 관객 앱이 쓰는 `songs`에도 앙코르 곡이 들어가."
+        },
+        "hiddenTests": [
+          "test_the_audience_does_not_see_the_encore"
+        ]
+      }
+    ]
+  }
+}

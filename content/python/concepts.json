@@ -4,5 +4,11 @@
     "name": {
       "ko": "None과 거짓으로 보는 값"
     }
+  },
+  {
+    "id": "names-not-copies",
+    "name": {
+      "ko": "대입과 복사"
+    }
   }
 ]

@@ -1,0 +1,25 @@
+{
+  "id": "quiz.names-not-copies.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "names-not-copies"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "둘이 장 볼 것을 적는 코드다. `remove`는 list에서 그 값을 하나 뺀다."
+  },
+  "quiz": {
+    "choices": [
+      "['eggs']\n['tea', 'jam']",
+      "['milk', 'eggs']\n['tea', 'jam']",
+      "['tea', 'jam']\n['tea', 'jam']",
+      "['eggs']\n['eggs', 'tea', 'jam']"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "3번 줄까지는 `mine`과 `yours`가 같은 list다. `yours`에서 `milk`를 빼면 `mine`에서도 빠진다.\n\n4번 줄은 list를 고치지 않는다. `yours`가 새 list를 가리키게 한다. 이때부터 둘은 다른 list라서 `jam`은 `mine`에 들어가지 않는다."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "review.names-not-copies.005",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "names-not-copies"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "names-not-copies"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `f\" {floor}F\"`는 `{}` 자리에 값을 넣어 만든 문자열이다. `floor`가 `2`면 `\" 2F\"`가 된다."
+  },
+  "review": {
+    "request": {
+      "ko": "학교 건물의 층 안내판을 주문하려고 해. 건물 이름과 층을 받아서 층마다 `Library 2F`처럼 적은 글을 하나씩 `signs` 뒤에 넣어 줘. 건물마다 이 함수를 한 번씩 부르고, 다 부르면 `signs`를 인쇄소에 한꺼번에 보낼 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "층마다 안내판 글을 만들어 `signs`의 뒤에 넣는다."
+        },
+        {
+          "ko": "층마다 안내판 글을 만들어 새 list로 돌려준다."
+        },
+        {
+          "ko": "`signs`에 이미 있는 글에 층을 덧붙인다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "돌려주는 값은 없다. 만든 글은 넘겨받은 `signs`에 들어간다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.py",
+        "lines": [
+          3,
+          4
+        ],
+        "explanation": {
+          "ko": "`text`와 `building`은 잠깐 같은 문자열이다. 문자열은 고칠 수 없어서 `+=`는 새 문자열을 만들고 `text`가 그것을 가리키게 한다. `building`은 다음 층에서도 `Library` 그대로다."
+        }
+      },
+      {
+        "file": "main.py",
+        "lines": [
+          5,
+          5
+        ],
+        "explanation": {
+          "ko": "넘겨받은 list를 고치지만 이번에는 그것이 맡은 일이다. `signs`를 복사해서 넣으면 부른 쪽의 `signs`는 빈 채로 남아 인쇄소에 보낼 것이 없다."
+        }
+      }
+    ]
+  }
+}

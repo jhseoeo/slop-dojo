@@ -1,0 +1,16 @@
+{
+  "id": "card.names-not-copies.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "names-not-copies"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "2번 줄의 `bag = packed`는 list를 복사하지 않는다. 1번 줄에서 만든 list에 `bag`이라는 이름을 하나 더 붙인다. 이름은 둘이고 list는 하나다. 그래서 `bag`에 넣은 `rope`가 `packed`를 찍어도 나온다.\n\n```\npacked --+\n         +--> ['tent', 'lamp', 'rope']\nbag    --+\n```\n\n`is`는 두 이름이 같은 하나를 가리키는지 묻는다. 6번 줄은 `True`다.\n\n8번 줄의 `list(packed)`는 새 list를 만들어 값을 옮겨 담는다. 이제 list가 둘이라 `spare`에 넣은 `stove`는 `packed`에 없고, 12번 줄은 `False`다.\n\nGo나 C#의 struct는 대입하면 복사되지만, Python의 대입은 무엇이든 복사하지 않는다. `dataclass`로 만든 값도 그렇다. 값을 list에 넣거나 함수에서 돌려줄 때도 복사하지 않는다."
+  },
+  "card": {
+    "expectedOutput": "['tent', 'lamp', 'rope']\nTrue\n['tent', 'lamp', 'rope']\nFalse\n"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "review.names-not-copies.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "names-not-copies"
+  ],
+  "pitfalls": [
+    "names-not-copies"
+  ],
+  "prereqs": [
+    "names-not-copies"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `list[list[str]]`는 문자열 list를 여러 개 담은 list다.\n- `clear()`는 list에 든 값을 모두 뺀다."
+  },
+  "review": {
+    "request": {
+      "ko": "드라마 대본을 장면별로 나눠 줘. 대본은 한 줄씩 들어 있고, `CUT`이라고만 적힌 줄에서 다음 장면으로 넘어가. `CUT`은 어느 장면에도 넣지 마. 나눈 장면은 순서대로 한 묶음씩 돌려줘. 장면마다 나오는 배우가 달라서 배우에게는 자기 장면만 보내."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "`CUT`이 나올 때마다 그때까지 모은 줄을 한 장면으로 넣는다."
+        },
+        {
+          "ko": "`CUT`이 몇 번 나오는지 세어 장면 번호를 붙인다."
+        },
+        {
+          "ko": "`CUT` 바로 앞에 있는 줄만 장면마다 하나씩 모은다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`scene`에 줄을 모으다가 `CUT`이 나오면 `scenes`에 넣는다. 마지막 장면은 반복이 끝난 뒤에 넣는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "names-not-copies",
+        "file": "main.py",
+        "lines": [
+          6,
+          7
+        ],
+        "alsoLines": [
+          {
+            "line": 3,
+            "why": "`scene`을 만드는 줄이다. 한 번만 만들지 말고 장면마다 새로 만들라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`append`도 복사하지 않는다. `scenes`에 넣은 것은 `scene`이 가리키는 바로 그 list다. 장면이 바뀔 때마다 `clear`로 비우고 같은 list를 또 넣으니, 장면이 셋이면 `scenes`에는 같은 list가 세 번 들어 있다. 셋 다 마지막 장면이 되고, 앞 장면의 배우도 마지막 장면을 받는다. 보이는 테스트는 장면의 수와 마지막 장면만 본다.\n\n비우지 말고 장면마다 새 list로 시작한다.\n\n```python\nscenes.append(scene)\nscene = []\n```\n\n`scene`만 새 list를 가리키게 되고, 앞에 넣은 장면은 그대로 남는다."
+        },
+        "gradingNote": {
+          "ko": "장면마다 자기 줄만 들어 있어야 고친 것이다. `clear`를 `append`보다 먼저 하라는 지시는 넣기 전에 비우고 여전히 같은 list라 틀린다. `clear`를 없애기만 하라는 지시는 모든 장면에 대본 전체가 들어가므로 틀린다. `del scene[:]`로 바꾸라는 지시는 `clear`와 같아서 틀린다. 마지막에 `scenes`를 복사해서 돌려주라는 지시는 안에 든 list가 이미 같은 하나라 틀린다. 넣을 때 `scene`을 복사하라는 지시, `CUT`마다 새 list를 만들라는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`scene.clear()`로 비우지 말고 `scene = []`로 새 list를 만들어 줘. 지금은 모든 장면이 같은 list라 마지막 장면만 남아."
+        },
+        "hiddenTests": [
+          "test_each_scene_keeps_its_own_lines"
+        ]
+      }
+    ]
+  }
+}

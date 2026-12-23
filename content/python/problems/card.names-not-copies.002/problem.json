@@ -1,0 +1,16 @@
+{
+  "id": "card.names-not-copies.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "names-not-copies"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "함수에 넘길 때도 이름만 하나 더 붙는다. 6번 줄에서 `order`를 넘기면 함수 안의 `cart`가 같은 list를 가리킨다. 그래서 함수가 끝난 뒤에도 `order`에 `tea`가 들어 있다. `-> None`은 돌려주는 값이 없는 함수라는 뜻이다.\n\n`+=`는 왼쪽이 무엇이냐에 따라 다르다.\n\n- list에 쓰면 있던 list의 뒤에 값을 더한다. 10번 줄은 `more`로 `soup`을 넣었지만 `order`도 같은 list라서 늘어난다.\n- `more + [\"cake\"]`는 둘을 이은 새 list를 만든다. 13번 줄부터 `more`는 새 list를 가리킨다. `order`는 그대로다.\n- 문자열과 숫자는 한번 만들면 고칠 수 없다. 19번 줄의 `+=`는 새 문자열을 만들고, `full`은 그때부터 새 문자열을 가리킨다. `name`은 그대로다.\n\n`more = …`는 `more`가 가리키는 것만 바꾼다. `order`에는 아무 일도 없다. `append`나 list의 `+=`처럼 값을 고치는 줄이 있으면, 그 값을 다른 이름으로도 쓰는지 본다."
+  },
+  "card": {
+    "expectedOutput": "['rice', 'tea']\n['rice', 'tea', 'soup']\n['rice', 'tea', 'soup']\n['rice', 'tea', 'soup', 'cake']\nMina\nMina Kim\n"
+  }
+}
