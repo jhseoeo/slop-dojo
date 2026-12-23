@@ -134,6 +134,7 @@
   },
   "review": {
     "request": "What you asked the AI",
+    "codeNotes": "About the code",
     "summary": {
       "question": "What does this code do?",
       "changeQuestion": "What does this change do?"

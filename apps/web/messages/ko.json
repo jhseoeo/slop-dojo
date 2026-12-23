@@ -134,6 +134,7 @@
   },
   "review": {
     "request": "AI에게 보낸 요청",
+    "codeNotes": "코드 설명",
     "summary": {
       "question": "이 코드는 무엇을 하나요?",
       "changeQuestion": "이 변경은 무엇을 하나요?"

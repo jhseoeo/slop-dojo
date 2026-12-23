@@ -95,3 +95,14 @@ test('the rest of the repo writes Go terms in the original', () => {
   )
   expect(bad).toEqual([])
 })
+
+// 리뷰 화면은 지문의 첫 문단 바로 뒤에 요청을 놓는다. 코드 설명이 첫 문단에 붙어 있으면 AI에게 시킨 말로 읽힌다 (SCHEMA.md).
+test('a review opens with what was asked, notes about the code come after', () => {
+  const bad = jsonFiles(join(ROOT, 'content'))
+    .filter((f) => /\/review\.[^/]+\/problem\.json$/.test(f))
+    .flatMap((f) => {
+      const [intro, ...notes] = (JSON.parse(readFileSync(f, 'utf8')).prompt.ko as string).split('\n\n')
+      return /받았다\. 보이는 테스트는 통과한다\.$/.test(intro!) && notes.every((n) => n.startsWith('- ')) ? [] : [f]
+    })
+  expect(bad).toEqual([])
+})

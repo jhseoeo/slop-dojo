@@ -23,6 +23,13 @@ test('shows the request and counts', async ({ page }) => {
   await expect(summary(page).getByText('이 코드는 무엇을 하나요?')).toBeVisible()
 })
 
+test('what was asked comes before the notes about the code', async ({ page }) => {
+  await open(page)
+  const y = async (text: RegExp) => (await step(page).getByText(text).first().boundingBox())!.y
+  const at = [await y(/AI에게 시켜서 받았다/), await y(/함수 만들어 줘/), await y(/^코드 설명$/), await y(/빈 map을 만든다/), await y(/^이 코드는 무엇을 하나요/)]
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+})
+
 test('lines are locked until the summary is answered', async ({ page }) => {
   await open(page)
   await expect(step(page).getByText('오른쪽 질문에 먼저 답하면 줄을 누를 수 있어요.')).toBeVisible()

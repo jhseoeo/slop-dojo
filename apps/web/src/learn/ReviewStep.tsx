@@ -105,6 +105,9 @@ export function ReviewStep({
   const issueCount = view.counts.mismatch + view.counts.practice
   const solved = solvedIssues(marks)
 
+  // 지문의 첫 문단은 요청을 여는 말이고 나머지는 코드 설명이다 (SCHEMA.md). 설명이 요청 앞에 오면 시킨 말로 읽힌다.
+  const [intro = '', ...codeNotes] = view.prompt.split('\n\n')
+
   const change = view.code.some((f) => f.change)
   const [picked, setPicked] = useState<string | null>(null) // 변경 리뷰에서 연 파일
   // 답이 열린 채 시작했으면 놓친 파일부터, 없으면 표시한 파일을 연다.
@@ -345,8 +348,14 @@ export function ReviewStep({
         )
       }
     >
-      <Markdown source={view.prompt} />
+      <Markdown source={intro} />
       <RequestPanel request={view.request} />
+      {codeNotes.length > 0 && (
+        <div data-code-notes className="space-y-1">
+          <p className="text-sm text-graphite">{t('codeNotes')}</p>
+          <Markdown source={codeNotes.join('\n\n')} />
+        </div>
+      )}
       <SummaryQuestion summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
       {!(hideCounts && result) && (
