@@ -47,6 +47,7 @@
     {
       "name": "웨비나 틀림, === true",
       "problem": "review.erased-types.001",
+      "half": true,
       "marks": [
         {
           "line": 9,
@@ -386,6 +387,7 @@
     {
       "name": "스터디 방 틀림",
       "problem": "review.erased-types.004",
+      "half": true,
       "marks": [
         {
           "line": 13,
@@ -454,6 +456,7 @@
     {
       "name": "저울 모자람, Number",
       "problem": "brief.erased-types.001",
+      "half": true,
       "lines": [
         "grams를 Number로 바꿔서 계산해 줘"
       ],
@@ -464,6 +467,7 @@
     {
       "name": "저울 틀림, 0으로",
       "problem": "brief.erased-types.001",
+      "half": true,
       "lines": [
         "grams가 없으면 0으로 치고 계산해 줘"
       ],
@@ -573,6 +577,7 @@
     {
       "name": "돌봄 틀림, ?? null",
       "problem": "review.empty-values.001",
+      "half": true,
       "marks": [
         {
           "line": 14,
@@ -1008,6 +1013,7 @@
     {
       "name": "꽃 틀림, 비면 원래 값",
       "problem": "brief.empty-values.001",
+      "half": true,
       "lines": [
         "값이 비어 있으면 원래 값을 써 줘"
       ],
@@ -1018,6 +1024,7 @@
     {
       "name": "꽃 틀림, null 무시",
       "problem": "brief.empty-values.001",
+      "half": true,
       "lines": [
         "null로 온 항목은 무시하고 원래 주문을 그대로 둬"
       ],
@@ -1596,6 +1603,7 @@
     {
       "name": "견적 막연",
       "problem": "brief.shallow-copy.001",
+      "half": true,
       "lines": [
         "견적서를 복사해서 고쳐 줘"
       ],
@@ -1606,6 +1614,7 @@
     {
       "name": "견적 틀림, items만 복사",
       "problem": "brief.shallow-copy.001",
+      "half": true,
       "lines": [
         "{ ...quote, items: [...quote.items] }로 복사하고 나서 금액을 바꿔 줘"
       ],
@@ -1768,6 +1777,7 @@
     {
       "name": "테니스 틀림, 코트만",
       "problem": "review.reference-equality.001",
+      "half": true,
       "marks": [
         {
           "line": 7,
@@ -1911,6 +1921,7 @@
     {
       "name": "교통 틀림, 출발지만",
       "problem": "review.reference-equality.002",
+      "half": true,
       "marks": [
         {
           "line": 12,
@@ -2164,6 +2175,7 @@
     {
       "name": "정수기 틀림, 동만",
       "problem": "review.reference-equality.004",
+      "half": true,
       "marks": [
         {
           "line": 7,
@@ -2257,6 +2269,7 @@
     {
       "name": "달력 틀림, ==",
       "problem": "brief.reference-equality.001",
+      "half": true,
       "lines": [
         "=== 말고 ==로 날짜를 비교해 줘"
       ],
@@ -2267,6 +2280,7 @@
     {
       "name": "달력 틀림, 새 Date",
       "problem": "brief.reference-equality.001",
+      "half": true,
       "lines": [
         "누른 날을 new Date(day)로 바꾼 다음 ===로 비교해 줘"
       ],
@@ -2308,6 +2322,7 @@
     {
       "name": "포스터 반쪽, 종이만",
       "problem": "review.empty-values.002",
+      "half": true,
       "marks": [
         {
           "line": 16,
@@ -2319,6 +2334,7 @@
     {
       "name": "문진표 반쪽, 필드가 있으면",
       "problem": "review.empty-values.003",
+      "half": true,
       "marks": [
         {
           "line": 9,
@@ -2330,6 +2346,7 @@
     {
       "name": "라벨 반쪽, 늘 null",
       "problem": "review.empty-values.004",
+      "half": true,
       "marks": [
         {
           "line": 11,
@@ -2341,6 +2358,7 @@
     {
       "name": "지원자 반쪽, 연봉을 0으로",
       "problem": "review.erased-types.002",
+      "half": true,
       "marks": [
         {
           "line": 14,
@@ -2352,6 +2370,7 @@
     {
       "name": "경매 반쪽, 숫자로 바꾸고 >=",
       "problem": "review.erased-types.003",
+      "half": true,
       "marks": [
         {
           "line": 10,
@@ -2363,6 +2382,7 @@
     {
       "name": "산책 반쪽, 새 개만",
       "problem": "review.shallow-copy.001",
+      "half": true,
       "marks": [
         {
           "line": 8,
@@ -2374,6 +2394,7 @@
     {
       "name": "레시피 반쪽, 다시 나누기",
       "problem": "review.shallow-copy.002",
+      "half": true,
       "marks": [
         {
           "line": 12,
@@ -2385,6 +2406,7 @@
     {
       "name": "급식 반쪽, 메뉴 있는 요일만",
       "problem": "review.shallow-copy.003",
+      "half": true,
       "marks": [
         {
           "line": 7,
@@ -2396,6 +2418,7 @@
     {
       "name": "되돌리기 반쪽, 빈 배열",
       "problem": "review.shallow-copy.004",
+      "half": true,
       "marks": [
         {
           "line": 12,
@@ -2407,6 +2430,7 @@
     {
       "name": "사진 반쪽, 밝기만",
       "problem": "review.reference-equality.003",
+      "half": true,
       "marks": [
         {
           "line": 11,
@@ -2506,6 +2530,7 @@
     {
       "name": "박물관 반쪽, 두 문장씩",
       "problem": "review.promise-started.001",
+      "half": true,
       "marks": [
         {
           "line": 10,
@@ -2517,6 +2542,7 @@
     {
       "name": "박물관 반쪽, 1초씩 늦게",
       "problem": "review.promise-started.001",
+      "half": true,
       "marks": [
         {
           "line": 10,
@@ -2638,6 +2664,7 @@
     {
       "name": "드론 반쪽, 순서만",
       "problem": "review.promise-started.002",
+      "half": true,
       "marks": [
         {
           "line": 7,
@@ -2649,6 +2676,7 @@
     {
       "name": "드론 반쪽, 결과 버리기",
       "problem": "review.promise-started.002",
+      "half": true,
       "marks": [
         {
           "line": 9,
@@ -2770,6 +2798,7 @@
     {
       "name": "택배함 반쪽, 한 번 더",
       "problem": "review.promise-started.003",
+      "half": true,
       "marks": [
         {
           "line": 9,
@@ -2781,6 +2810,7 @@
     {
       "name": "택배함 반쪽, 미리 세 번",
       "problem": "review.promise-started.003",
+      "half": true,
       "marks": [
         {
           "line": 4,
@@ -2891,6 +2921,7 @@
     {
       "name": "견인차 반쪽, 나중에 취소",
       "problem": "review.promise-started.004",
+      "half": true,
       "marks": [
         {
           "line": 13,
@@ -2902,6 +2933,7 @@
     {
       "name": "견인차 반쪽, far 취소",
       "problem": "review.promise-started.004",
+      "half": true,
       "marks": [
         {
           "line": 13,
@@ -3004,6 +3036,7 @@
     {
       "name": "녹음기 반쪽, 먼저 부르기",
       "problem": "brief.promise-started.001",
+      "half": true,
       "lines": [
         "erase보다 upload를 먼저 불러 줘"
       ],
@@ -3014,6 +3047,7 @@
     {
       "name": "녹음기 반쪽, 한 파일씩",
       "problem": "brief.promise-started.001",
+      "half": true,
       "lines": [
         "파일을 하나씩 차례로 처리해 줘"
       ],
@@ -3024,6 +3058,7 @@
     {
       "name": "녹음기 반쪽, 1초",
       "problem": "brief.promise-started.001",
+      "half": true,
       "lines": [
         "upload를 부르고 1초 뒤에 erase를 불러 줘"
       ],
@@ -3034,6 +3069,7 @@
     {
       "name": "녹음기 반쪽, 끝나기만",
       "problem": "brief.promise-started.001",
+      "half": true,
       "lines": [
         "올리기가 성공하든 실패하든 끝날 때까지 기다린 다음에 지워 줘"
       ],
@@ -3049,6 +3085,198 @@
       ],
       "expect": [
         "missed"
+      ]
+    },
+    {
+      "name": "돌봄 반쪽, 빈 문자열",
+      "problem": "review.empty-values.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 14,
+          "reason": "change.helper가 null이면 빈 문자열을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "포스터 반쪽, 합친 다음 빼기",
+      "problem": "review.empty-values.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "둘을 합친 다음에 값이 undefined인 필드를 빼 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 반쪽, 에러",
+      "problem": "review.empty-values.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 7,
+          "reason": "읽은 다음 drinksPerWeek가 없는 문진표가 하나라도 있으면 에러를 내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 반쪽, 전부 null",
+      "problem": "review.empty-values.004",
+      "half": true,
+      "marks": [
+        {
+          "line": 11,
+          "reason": "할인이 없으면 name이랑 price까지 전부 null로 보내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 반쪽, 빈 문자열만",
+      "problem": "review.erased-types.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 9,
+          "reason": "agreed가 빈 문자열이 아닌 사람만 골라 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지원자 반쪽, 직무 빠뜨림",
+      "problem": "review.erased-types.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 14,
+          "reason": "고른 지원자마다 이름이랑 포트폴리오만 넣은 새 object를 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "경매 반쪽, 글자 수",
+      "problem": "review.erased-types.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 11,
+          "reason": "금액의 글자 수가 더 많은 입찰이 이기게 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 반쪽, 늘릴 때만",
+      "problem": "review.erased-types.004",
+      "half": true,
+      "marks": [
+        {
+          "line": 14,
+          "reason": "change의 seats가 원래 정원보다 크면 원래 정원으로 되돌려 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 반쪽, 다시 빼기",
+      "problem": "review.shallow-copy.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 8,
+          "reason": "새 개를 넣은 다음에 last.dogs에서는 그 개를 다시 빼 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 반쪽, 곱한 다음 복사",
+      "problem": "review.shallow-copy.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 12,
+          "reason": "다 곱한 다음에 scaled를 structuredClone으로 복사해서 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 반쪽, 월요일만",
+      "problem": "review.shallow-copy.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 7,
+          "reason": "fill로 채운 다음에 week[0]에만 새 배열을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 반쪽, 되돌릴 때 비우기",
+      "problem": "review.shallow-copy.004",
+      "half": true,
+      "marks": [
+        {
+          "line": 19,
+          "reason": "되돌릴 때 slide의 boxes를 빈 배열로 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 반쪽, 하나라도",
+      "problem": "review.reference-equality.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 7,
+          "reason": "court나 hour 가운데 하나라도 같은 예약이 있으면 찬 자리로 봐 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 반쪽, 찾을 때만",
+      "problem": "review.reference-equality.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 18,
+          "reason": "찾을 때만 `${ride.from}/${ride.to}`로 찾아 줘. 넣는 쪽은 그대로 둬",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 반쪽, 늘 false",
+      "problem": "review.reference-equality.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 11,
+          "reason": "저장할지 묻지 않게 늘 false를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 반쪽, 0으로",
+      "problem": "review.reference-equality.004",
+      "half": true,
+      "marks": [
+        {
+          "line": 7,
+          "reason": "못 찾아서 -1이 나오면 0으로 바꿔 줘",
+          "expect": "wrong"
+        }
       ]
     }
   ]
