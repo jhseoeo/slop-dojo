@@ -3760,6 +3760,527 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "번호표 맞음, 위로",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "이 줄을 print보다 위로 올려 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "번호표 맞음, 먼저 올려 두기",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "종이를 뽑기 전에 desk.last부터 올려 둬. 그래야 옆 기계가 다음 번호를 가져가",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "번호표 맞음, 읽고 바로 저장",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "번호를 읽은 바로 다음 줄에서 desk.last에 저장해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "번호표 맞음, 원인만",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "인쇄가 끝나기를 기다리는 동안 다른 기계도 같은 desk.last를 읽어 가",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "번호표 반쪽, 찍고 1 늘리기",
+      "problem": "review.await-gap.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "인쇄한 다음에 next를 넣지 말고 desk.last를 1 늘려 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "번호표 맞음, await 빼기",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "print 앞의 await를 빼고 바로 desk.last에 적어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "번호표 반쪽, 걸리면 1 줄이기",
+      "problem": "review.await-gap.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "이 줄을 print 위로 올리고, 인쇄가 실패하면 desk.last를 다시 1 줄여 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "번호표 반쪽, 찍고 다시 읽기",
+      "problem": "review.await-gap.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 9,
+          "reason": "인쇄가 끝나면 desk.last를 다시 읽고, 그사이 바뀌었으면 그 값에 1을 더해서 적어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "번호표 틀림, let",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "const 말고 let으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "번호표 막연",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "같은 번호가 두 장 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "번호표 이름만",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "await",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "번호표 엉뚱한 줄",
+      "problem": "review.await-gap.001",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "paper 대신 빈 문자열을 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "카약 맞음, 허락 뒤에 확인",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "부모가 허락한 다음에 구명조끼가 남았는지 한 번 더 봐 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "카약 맞음, 확인 옮기기",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "이 확인을 push 바로 위로 옮겨 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "카약 맞음, 먼저 넣고 빼기",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "부모한테 묻기 전에 이름부터 넣어서 자리를 맡아 두고, 안 된다고 하면 그 이름을 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "카약 맞음, 원인만",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "부모 답을 기다리는 동안 다른 아이가 들어와서 남은 자리가 없어질 수 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "카약 옆줄 맞음, push",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "넣기 직전에 trip.kids.length가 jackets보다 작은지 보고 아니면 full을 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "카약 반쪽, 먼저 넣기만",
+      "problem": "review.await-gap.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "askParent를 부르기 전에 이름부터 push해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "카약 반쪽, 변수에 담아 두기",
+      "problem": "review.await-gap.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 13,
+          "reason": "자리가 남았는지를 변수에 담아 두고, push하기 전에 그 변수를 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "카약 반쪽, 묻기 전에 또 확인",
+      "problem": "review.await-gap.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "askParent를 부르기 바로 전에 자리를 한 번 더 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "카약 반쪽, 먼저 든 아이 빼기",
+      "problem": "review.await-gap.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 20,
+          "reason": "허락을 받고 나서 자리가 찼으면 맨 앞 아이를 빼고 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "카약 틀림, >",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 13,
+          "reason": ">=를 >로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "카약 막연",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "구명조끼보다 아이가 많이 타. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "카약 이름만",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "askParent",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "카약 엉뚱한 줄",
+      "problem": "review.await-gap.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "not allowed 대신 빈 문자열을 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "약 맞음, 아직 그 약일 때만",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "답이 왔을 때 화면이 아직 그 약일 때만 적어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "약 맞음, 버리기",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "기다리는 동안 다른 약을 눌렀으면 이 답은 버려 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "약 옆줄 맞음, 번호 매기기",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "누를 때마다 번호를 하나씩 올려 두고, 답이 왔을 때 번호가 그대로일 때만 적어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "약 결과만",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "먼저 누른 약의 답이 늦게 오면 지금 보고 있는 약 밑에 그 답이 적혀",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "약 맞음, 원인만",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "기다리는 동안 다른 약을 눌러서 screen.pill이 바뀌었는데 이 줄은 그걸 안 보고 그냥 적어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "약 반쪽, 이름도 바꾸기",
+      "problem": "review.await-gap.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "dose를 적을 때 screen.pill도 pill로 다시 적어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "약 반쪽, loading일 때만",
+      "problem": "review.await-gap.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "screen.dose가 아직 loading일 때만 적어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "약 반쪽, 받기 전에 확인",
+      "problem": "review.await-gap.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 15,
+          "reason": "fetchDose를 부르기 전에 screen.pill이 pill인지 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "약 반쪽, 새로 누른 것 무시",
+      "problem": "review.await-gap.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 13,
+          "reason": "다른 약의 답을 기다리는 중이면 새로 누른 것은 무시해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "약 틀림, 빈 문자열",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "loading 말고 빈 문자열을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "약 막연",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "먹는 법이 다른 약 걸로 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "약 이름만",
+      "problem": "review.await-gap.003",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "screen.dose",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "기부 맞음, 같이 기다리기",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "보낸 답이 오기 전에 또 누르면 새로 보내지 말고 앞에 보낸 것의 답을 같이 기다려 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "기부 맞음, 무시",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "보내는 중에 누른 것은 무시해 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "기부 맞음, 결과로",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "버튼을 여러 번 눌러도 돈이 두 번 나가면 안 돼. 앞 요청이 아직 안 끝났을 때도"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "기부 반쪽, 끝난 신청서만",
+      "problem": "brief.await-gap.001",
+      "half": true,
+      "lines": [
+        "기부가 끝난 신청서면 다시 보내지 마"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "기부 반쪽, 1초",
+      "problem": "brief.await-gap.001",
+      "half": true,
+      "lines": [
+        "1초 안에 두 번 누르면 한 번으로 쳐 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "기부 반쪽, 표시만",
+      "problem": "brief.await-gap.001",
+      "half": true,
+      "lines": [
+        "보내는 동안 기다리는 중이라는 표시를 보여 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "기부 막연",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "중복 기부를 조심해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "기부 원인만",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "send를 기다리는 동안 donate가 또 불릴 수 있어"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "기부 옮겨 적기",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "화면에 아무 변화가 없으면 또 누르는 사람이 많아"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "기부 엉뚱한 조건",
+      "problem": "brief.await-gap.001",
+      "lines": [
+        "금액이 0보다 큰지 확인해 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
     }
   ]
 }
