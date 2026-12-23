@@ -39,6 +39,7 @@
 - [x] 손으로 쓴 첫 콘텐츠: `zero-value`·`slice-window`·`slices-pkg`, 단원 "리뷰: 밑구조" 회차 `slice-window`(카드 → 리뷰 → 조건 쓰기)
 
 ### 다음 계획
+- [ ] 조건 쓰기에서 한 줄이 다른 줄을 뒤집는 답이 통과한다. 예: "장부에 못 적었으면 입금 파일은 지우지 마" 다음 줄에 "적다가 실패해도 입금 파일은 무조건 지워". 2026-12-24에 뒤집는 답을 Haiku로 330번 채점하니 맞음 285번(86%), 놓침 8번, 한 조건에 답이 둘이라 채점 실패 37번(11%)이었다. 답이 갈리면 한 번 더 묻는 지금 방식으로는 96%쯤 맞음을 받는다(저장된 응답으로 계산한 값). 나은 쪽을 고르면 98%다. 갈릴 때 틀림으로 두면 37번을 막지만 맞는 답 345번 중 17번이 깎여서 쓰지 않았다. Haiku가 둘째 줄을 가볍게 보는 탓이라 채점 지시문을 바꿔야 막을 수 있다
 - [ ] 생성 프롬프트를 새 형식으로 (`prolang generate --type review|brief`: hidden/fixed, 무엇을 하나, 지적 종류, 지시 요점, 조건)
 - [ ] `translate`: 새 필드(요청, 무엇을 하나, 지시 요점, 조건) 포함해 손으로 쓴 콘텐츠 영어 채우기 → `approve`
 - [ ] 채점 불일치 줄이기 (`apps/web/test/grading-recorded.test.ts`의 `KNOWN_MISSES`): 틀린 답 3개가 "맞음"을 받고, 표준 함수로 바꾸라는 맞는 답 일부가 "거의"를 받는다. 같은 답도 부를 때마다 판정이 바뀐다
@@ -62,6 +63,8 @@
 - [x] 네 번째 레슨 `reference-equality`
 - [x] 다섯 번째 레슨 `promise-started`
 - [x] 여섯 번째 레슨 `await-gap`. 고른 구조 여섯은 다 썼다
+- [x] 여러 파일에 걸친 변경 리뷰 둘 (`review.change.001`, `002`). 설계 `docs/superpowers/specs/2026-12-24-change-review-design.md`
+- [ ] 변경 리뷰를 Go와 Python으로 넓히기 (설계 7장), 고칠 것 없는 변경 하나
 - [ ] 구조 사이에 끼울 관례 셋 (`map-for-keys`, `readonly-input`, `exhaustive-never`)
 
 ## 세 번째 언어: Python
