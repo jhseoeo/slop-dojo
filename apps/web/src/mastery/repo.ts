@@ -138,6 +138,20 @@ export async function getLearnedConcepts(db: Db, userId: string, language: Langu
   return learned
 }
 
+// 끝낸 레슨의 개념과 처음 끝낸 때. 변경 리뷰는 레슨을 끝낸 구조만 섞는다(schedule.ts).
+export async function getFinishedConcepts(db: Db, userId: string, language: LanguageId, content: ContentBundle): Promise<Map<string, Date>> {
+  const done = await db
+    .select({ unitId: roundProgress.unitId, roundId: roundProgress.roundId, at: roundProgress.completedAt })
+    .from(roundProgress)
+    .where(and(eq(roundProgress.userId, userId), eq(roundProgress.language, language), isNotNull(roundProgress.completedAt)))
+  const finished = new Map<string, Date>()
+  for (const d of done) {
+    const r = content.curriculum.units.find((u) => u.id === d.unitId)?.rounds.find((r) => r.id === d.roundId)
+    for (const c of r?.concepts ?? []) if (!finished.has(c) || d.at! < finished.get(c)!) finished.set(c, d.at!)
+  }
+  return finished
+}
+
 export async function getLastAttempts(db: Db, userId: string, language: LanguageId): Promise<Map<string, Date>> {
   const rows = await db
     .select({ problemId: attempt.problemId, at: max(attempt.createdAt) })
@@ -249,12 +263,13 @@ export const getReviewAttempts = (db: Db, userId: string, language: LanguageId) 
 export type ReviewStatus = { due: number; nextAt: Date | null }
 
 async function reviewInput(db: Db, userId: string, language: LanguageId, content: ContentBundle, now: Date) {
-  const [skills, lastAttempt, learned] = await Promise.all([
+  const [skills, lastAttempt, learned, finished] = await Promise.all([
     getSkills(db, userId, language),
     getLastAttempts(db, userId, language),
     getLearnedConcepts(db, userId, language, content, null),
+    getFinishedConcepts(db, userId, language, content),
   ])
-  return { content, skills, lastAttempt, learned, now }
+  return { content, skills, lastAttempt, learned, finished, now }
 }
 
 export async function getReviewStatus(db: Db, userId: string, language: LanguageId, content: ContentBundle, now: Date): Promise<ReviewStatus> {

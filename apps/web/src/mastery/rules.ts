@@ -15,6 +15,9 @@ export const MASTERY = {
   maxReview: 5, // 복습만 풀 때 한 번에 내는 문제 수
   cleanGapDays: 7, // 고칠 것 없는 문제 사이의 간격
   cleanRepeatDays: 30, // 푼 것을 다시 내기까지
+  changeGapDays: 7, // 변경 리뷰 사이의 간격
+  changeRepeatDays: 30, // 푼 변경 리뷰를 다시 내기까지
+  changeWith: 2, // 그날 다른 복습이 이보다 많으면 변경 리뷰를 내지 않는다 (파일이 여럿이라 오래 걸린다)
 } as const
 
 export type SkillKind = 'concept' | 'pitfall'

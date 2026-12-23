@@ -28,7 +28,7 @@ export const IssueSchema = z.strictObject({
   pitfall: id,
   file: z.string().min(1),
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
-  alsoLines: z.array(z.strictObject({ line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다
+  alsoLines: z.array(z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. file이 없으면 issue의 파일이다. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다
   explanation: TextSchema,
   gradingNote: TextSchema.optional(), // 고친 것으로 치지 않을 반쪽 고침. 채점기에만 해설 뒤에 이어 보낸다(graderExplanation). 화면에 싣지 않는다
   instruction: TextSchema,
@@ -72,6 +72,7 @@ export const ProblemSchema = z.discriminatedUnion('type', [
     type: z.literal('review'),
     review: z
       .strictObject({
+        change: z.literal(true).optional(), // 파일 여럿을 건드린 변경. before/에 바뀌기 전의 파일이 있다
         request: TextSchema,
         summary: z.strictObject({
           choices: z.array(TextSchema).min(3).max(4),

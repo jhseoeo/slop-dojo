@@ -4,6 +4,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { SourceFile } from '@prolang/runner'
 import type { z } from 'zod'
+import { isChange } from './change.ts'
 import {
   ConceptSchema,
   CurriculumSchema,
@@ -16,7 +17,7 @@ import {
   type ProblemType,
 } from './schema.ts'
 
-export type CodeDir = 'example' | 'code' | 'starter' | 'tests'
+export type CodeDir = 'example' | 'before' | 'code' | 'starter' | 'tests'
 export type BundledProblem = Problem & { files: Partial<Record<CodeDir, SourceFile[]>> }
 export type ContentBundle = {
   concepts: Concept[]
@@ -48,6 +49,7 @@ export async function buildContentBundle(dir: string, opts: { includeCandidates:
     const files: BundledProblem['files'] = {}
     // brief는 코드 없이 spec만 쓴다 (SCHEMA.md). 없는 디렉터리는 빈 목록이다.
     for (const d of SHIPPED_DIRS[problem.type]) files[d] = await readSourceFiles(join(pdir, d), problem.type === 'brief')
+    if (isChange(problem)) files.before = await readSourceFiles(join(pdir, 'before'))
     problems[problem.id] = { ...problem, files }
   }
 

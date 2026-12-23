@@ -1,6 +1,7 @@
 // 실제 콘텐츠로 레슨을 끝내고 날마다 복습하는 사람을 흉내 낸다. 여러 밑구조를 한꺼번에 가진 문제도 순서와 도감 횟수가 맞는지 본다.
 import { beforeAll, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
+import { isChange } from '@/content/change'
 import { isClean } from '@/content/clean'
 import { applyOutcome, MASTERY, outcomesFor, type SkillState } from '@/mastery/rules'
 import { nextReviewAt, pickReview } from '@/mastery/schedule'
@@ -33,6 +34,7 @@ function learner(answer: Answer, bundle = content) {
   }
   const rounds = content.curriculum.units.flatMap((u) => u.rounds)
   const learned = new Set(rounds.flatMap((r) => r.concepts))
+  const finished = new Map(rounds.flatMap((r, i) => r.concepts.map((c) => [c, new Date(T0.getTime() + i * 10 * 60_000)] as const)))
   // 레슨은 차례로 푼다. 같은 때로 두면 복습 순서가 태그 이름순이 되어 실제와 다르다.
   rounds.forEach((r, i) => [...r.practice, ...r.assessment].forEach((id) => solve(id, new Date(T0.getTime() + i * 10 * 60_000))))
   const log: { day: number; ids: string[] }[] = []
@@ -48,7 +50,7 @@ function learner(answer: Answer, bundle = content) {
         const d = today
         // 하루보다 조금 늦게 온다. 간격이 딱 맞지 않아도 같아야 한다.
         const now = new Date(day(d).getTime() + 3_600_000 + d * 60_000)
-        const input = { content, skills: [...skills.values()], lastAttempt: last, learned, now }
+        const input = { content, skills: [...skills.values()], lastAttempt: last, learned, finished, now }
         const ids = pickReview(input)
         if (ids.length === 0) {
           const next = nextReviewAt(input)
@@ -178,5 +180,22 @@ test('a day without reviews always names a time at which one opens', () => {
       expect(l.log.length).toBeGreaterThan(5)
       expect(l.empty.filter((x) => !x.opens)).toEqual([])
     }
+  }
+})
+
+// 구조를 다 푼 사람은 한 달 가까이 받을 것이 거의 없다. 변경 리뷰는 그 빈 날에 나온다.
+test('change reviews come up after the lessons, apart from each other, and are counted per structure', async () => {
+  const ts = await buildContentBundle('../../content/typescript', { includeCandidates: true })
+  const changes = Object.values(ts.problems).filter(isChange).map((p) => p.id)
+  expect(changes.length).toBeGreaterThan(1)
+  for (const answer of [(() => 'correct') as Answer, ((_p, _id, first) => (first ? 'wrong' : 'correct')) as Answer]) {
+    const l = learner(answer, ts)
+    l.review(45)
+    const days = l.log.flatMap(({ day, ids }) => ids.filter((id) => changes.includes(id)).map((id) => ({ day, id })))
+    expect(new Set(days.map((d) => d.id))).toEqual(new Set(changes))
+    expect(days.slice(1).every((d, i) => d.day - days[i]!.day >= MASTERY.changeGapDays)).toBe(true)
+    // 그날의 맨 뒤에 하나만, 다른 복습이 둘 이하인 날에 나온다.
+    expect(l.log.filter(({ ids }) => ids.some((id) => changes.includes(id)) && (ids.length > MASTERY.changeWith + 1 || ids.slice(0, -1).some((id) => changes.includes(id))))).toEqual([])
+    expect(l.empty.filter((x) => !x.opens)).toEqual([])
   }
 })

@@ -139,12 +139,12 @@ test('review on its own picks from every lesson, more than a lesson adds', () =>
     sk('pitfall', 'zero-value', daysAgo(3)),
     sk('pitfall', 'goroutine-leak', daysAgo(2)),
   ]
-  const args = { content, skills, lastAttempt: new Map<string, Date>(), learned: new Set(['maps', 'slices', 'goroutines']), now: NOW }
+  const args = { content, skills, lastAttempt: new Map<string, Date>(), learned: new Set(['maps', 'slices', 'goroutines']), finished: new Map<string, Date>(), now: NOW }
   expect(pickReview(args)).toEqual(['quiz.maps.001', 'brief.window.001', 'review.nil-map-write.001', 'review.goroutine-leak.001'])
 })
 
 test('nextReviewAt is the earliest later due that has a problem', () => {
-  const at = (skills: SkillState[], learned = ['maps', 'slices']) => nextReviewAt({ content, skills, lastAttempt: new Map(), learned: new Set(learned), now: NOW })
+  const at = (skills: SkillState[], learned = ['maps', 'slices']) => nextReviewAt({ content, skills, lastAttempt: new Map(), learned: new Set(learned), finished: new Map(), now: NOW })
   expect(at([])).toBeNull()
   expect(at([sk('concept', 'maps', daysAgo(-3)), sk('pitfall', 'zero-value', daysAgo(-1)), sk('concept', 'slices', daysAgo(2))])).toEqual(daysAgo(-1))
   // 낼 문제가 없는 개념(structs)의 날짜는 알리지 않는다.
@@ -155,7 +155,7 @@ test('nextReviewAt is the earliest later due that has a problem', () => {
 test('a problem rests for days after an attempt; another of the same pitfall goes out meanwhile', () => {
   const [first, second] = ['review.nil-map-write.001', 'review.nil-map-write.002']
   const input = (last: [string, Date][], now = NOW) =>
-    ({ content, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt: new Map(last), learned: new Set(['maps']), now })
+    ({ content, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt: new Map(last), learned: new Set(['maps']), finished: new Map<string, Date>(), now })
   expect(pickReview(input([[first!, daysAgo(1)]]))).toEqual([second])
   // 이미 센 문제라도 어제 틀린 문제보다 먼저다.
   const counted = { ...input([[first!, daysAgo(1)], [second!, daysAgo(9)]]), skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: [second!] }] }
@@ -173,7 +173,7 @@ test('a problem rests for days after an attempt; another of the same pitfall goe
 // 복습할 때가 쉬는 날보다 먼저 와도, 문제가 나오는 날을 알려야 한다.
 test('nextReviewAt does not promise a day on which every problem still rests', () => {
   const at = (due: number, last: number) =>
-    nextReviewAt({ content, skills: [sk('pitfall', 'goroutine-leak', daysAgo(-due))], lastAttempt: new Map([['review.goroutine-leak.001', daysAgo(last)]]), learned: new Set(['goroutines']), now: NOW })
+    nextReviewAt({ content, skills: [sk('pitfall', 'goroutine-leak', daysAgo(-due))], lastAttempt: new Map([['review.goroutine-leak.001', daysAgo(last)]]), learned: new Set(['goroutines']), finished: new Map(), now: NOW })
   expect(at(1, 0)).toEqual(daysAgo(-3))
   expect(at(7, 0)).toEqual(daysAgo(-7))
 })
@@ -194,7 +194,7 @@ test('a problem with one pitfall comes before one that mixes several', () => {
   const plain = prob('review.b-plain.001', [], ['maps'], ['zero-value'])
   const c = { ...content, problems: Object.fromEntries([mixed, plain].map((p) => [p.id, p])) } as unknown as ContentBundle
   const run = (lastAttempt: Map<string, Date>) =>
-    pickReview({ content: c, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt, learned: new Set(['maps']), now: NOW })
+    pickReview({ content: c, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt, learned: new Set(['maps']), finished: new Map(), now: NOW })
   expect(run(new Map())).toEqual(['review.b-plain.001'])
   expect(run(new Map([['review.b-plain.001', daysAgo(4)]]))).toEqual(['review.a-mixed.001'])
 })
@@ -205,7 +205,7 @@ test('a brief waits until two problems of its pitfall are counted, then goes fir
   const mixed = prob('review.zero-value.003', [], ['maps'], ['zero-value', 'slice-alias'])
   const c = { ...content, problems: Object.fromEntries([...ids.map((id) => prob(id, [], ['maps'], ['zero-value'])), mixed].map((p) => [p.id, p])) } as unknown as ContentBundle
   const next = (counted: string[], tried: string[] = counted) =>
-    pickReview({ content: c, skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: counted }], lastAttempt: new Map(tried.map((id) => [id, daysAgo(4)])), learned: new Set(['maps']), now: NOW })
+    pickReview({ content: c, skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: counted }], lastAttempt: new Map(tried.map((id) => [id, daysAgo(4)])), learned: new Set(['maps']), finished: new Map(), now: NOW })
   expect(next(['review.zero-value.009'])).toEqual(['review.zero-value.001'])
   expect(next(['review.zero-value.009', 'review.zero-value.001'])).toEqual(['brief.zero-value.001'])
   expect(next([], ['review.zero-value.001', 'review.zero-value.002'])).toEqual(['brief.zero-value.001']) // 섞은 문제보다는 먼저
@@ -217,7 +217,7 @@ test('clean reviews: one at a time, not on the first day, spaced out', () => {
   const c = { ...content, problems: { ...content.problems, ...Object.fromEntries([1, 2].map((n) => [clean(n).id, clean(n)])) } } as unknown as ContentBundle
   const due = [sk('concept', 'maps', daysAgo(1))]
   const cleans = (last: [string, Date][], skills = due, learned = ['maps']) =>
-    pickReview({ content: c, skills, lastAttempt: new Map(last), learned: new Set(learned), now: NOW }).filter((id) => id.includes('clean'))
+    pickReview({ content: c, skills, lastAttempt: new Map(last), learned: new Set(learned), finished: new Map(), now: NOW }).filter((id) => id.includes('clean'))
   const kept: [string, Date] = ['review.nil-map-write.002', daysAgo(1)]
   expect(cleans([])).toEqual([])
   expect(cleans([['review.nil-map-write.001', daysAgo(1)]])).toEqual([]) // 레슨에서 푼 리뷰
@@ -231,4 +231,38 @@ test('clean reviews: one at a time, not on the first day, spaced out', () => {
   expect(cleans([kept, ['review.x-clean.001', daysAgo(31)], ['review.x-clean.002', daysAgo(10)]])).toEqual(['review.x-clean.001'])
   // 레슨에 덧붙이는 복습에는 내지 않고, 낼 복습이 이것뿐인 날을 알리지도 않는다.
   expect(pickExtras({ content: c, round: mapsRound, skills: due, lastAttempt: new Map([kept]), learned: new Set(['maps']), now: NOW }).join()).not.toContain('clean')
+})
+
+// 변경 리뷰는 레슨 여럿의 구조를 섞고 무엇을 볼지 알려 주지 않는다. 필요한 레슨을 다 끝내고 하루 가까이 지나야 나온다.
+test('change reviews: after every lesson they draw on, a week apart, on days without much else', () => {
+  const change = (n: number, prereqs: string[]) => ({ ...prob(`review.change.00${n}`, ['maps'], prereqs, ['zero-value']), review: { issues: [], change: true } })
+  const c = { ...content, problems: { ...content.problems, ...Object.fromEntries([change(1, ['maps']), change(2, ['maps', 'slices'])].map((p) => [p.id, p])) } } as unknown as ContentBundle
+  const input = (finished: [string, number][], last: [string, number][] = [], skills: SkillState[] = []) => ({
+    content: c,
+    skills,
+    lastAttempt: new Map(last.map(([id, d]) => [id, daysAgo(d)])),
+    learned: new Set(['maps', 'slices', 'structs', 'goroutines']),
+    finished: new Map(finished.map(([id, d]) => [id, daysAgo(d)])),
+    now: NOW,
+  })
+  const [one, two] = ['review.change.001', 'review.change.002']
+  const both: [string, number][] = [['maps', 9], ['slices', 9]]
+  expect(pickReview(input([]))).toEqual([]) // 레슨 밖에서 맞혀 본 개념(learned)만으로는 안 된다
+  expect(pickReview(input([['maps', 0.5]]))).toEqual([])
+  expect(nextReviewAt(input([['maps', 0.5]]))).toEqual(new Date(daysAgo(0.5).getTime() + 20 * 3600_000))
+  expect(pickReview(input([['maps', 1]]))).toEqual([one]) // 다른 복습이 없는 날에도 나온다
+  expect(pickReview(input(both))).toEqual([one])
+  // 하나를 풀면 이레 쉬고 안 푼 것을 낸다. 둘 다 풀었으면 서른 날 뒤에 먼저 푼 것부터 낸다.
+  expect(pickReview(input(both, [[one!, 6]]))).toEqual([])
+  expect(nextReviewAt(input(both, [[one!, 6]]))).toEqual(daysAgo(-1))
+  expect(pickReview(input(both, [[one!, 7]]))).toEqual([two])
+  expect(pickReview(input([['maps', 9]], [[one!, 7]]))).toEqual([])
+  expect(pickReview(input(both, [[one!, 29], [two!, 20]]))).toEqual([])
+  expect(pickReview(input(both, [[one!, 30], [two!, 20]]))).toEqual([one])
+  // 다른 복습 뒤에 붙는다. 그날 복습이 셋이면 내지 않는다.
+  const due = [sk('concept', 'maps', daysAgo(5)), sk('pitfall', 'slice-window', daysAgo(3)), sk('pitfall', 'goroutine-leak', daysAgo(2))]
+  expect(pickReview(input(both, [], due.slice(0, 2)))).toEqual(['quiz.maps.001', 'brief.window.001', one])
+  expect(pickReview(input(both, [], due))).toEqual(['quiz.maps.001', 'brief.window.001', 'review.goroutine-leak.001'])
+  // 놓친 구조는 한 파일짜리 문제로 복습한다. 태그로는 변경 리뷰를 고르지 않는다.
+  expect(pickReview({ ...input([], [], [sk('pitfall', 'zero-value', daysAgo(1))]) })).toEqual(['review.nil-map-write.001'])
 })

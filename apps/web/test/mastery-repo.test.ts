@@ -4,6 +4,7 @@ import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import {
+  getFinishedConcepts,
   getLastAttempts,
   getLearnedConcepts,
   getReviewStatus,
@@ -106,6 +107,20 @@ test('learned concepts include completed rounds, the current round and counted c
   await recordAndLearn(db, uid, 'go', goQuiz, { result: 'wrong' }, T0) // 틀리기만 한 개념(count 0)은 아님
   const learned = await getLearnedConcepts(db, uid, 'go', c, round('c', ['errors']))
   expect([...learned].sort()).toEqual(['errors', 'maps', 'slices'])
+})
+
+// 변경 리뷰는 레슨을 끝낸 구조만 섞는다. 열기만 했거나 다른 언어에서 끝낸 것은 세지 않는다.
+test('finished concepts come from completed rounds with the time each was completed', async () => {
+  const round = (id: string, concepts: string[]) => ({ id, concepts, card: 'card.maps.001', practice: [], assessment: [] })
+  const c = { ...content, curriculum: { units: [{ id: 'u', title: { ko: '' }, rounds: [round('a', ['slices']), round('b', ['structs']), round('c', ['errors'])] }] } } as ContentBundle
+  const before = Date.now()
+  await completeRound(db, uid, 'go', 'u', 'a')
+  await completeRound(db, uid, 'go', 'u', 'gone') // 콘텐츠에서 빠진 레슨
+  await saveStep(db, uid, 'go', 'u', 'b', 1)
+  await completeRound(db, uid, 'typescript', 'u', 'c')
+  const finished = await getFinishedConcepts(db, uid, 'go', c)
+  expect([...finished.keys()]).toEqual(['slices'])
+  expect(finished.get('slices')!.getTime()).toBeGreaterThanOrEqual(before - 1000)
 })
 
 test('last attempts keep the latest time per problem', async () => {

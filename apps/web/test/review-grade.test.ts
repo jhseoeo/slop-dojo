@@ -70,6 +70,16 @@ test('a line listed in alsoLines is graded like a line of the issue', () => {
   expect(gradeByLines(issues, [{ ...m(20), file: 'other.go' }])).toEqual([{ verdict: 'wrong' }])
 })
 
+test('an alsoLines entry can be in another file', () => {
+  const issues = [
+    { pitfall: 'p', file: 'a.ts', lines: [3, 4] as [number, number], alsoLines: [{ file: 'b.ts', line: 7, why: 'x' }, { line: 9, why: 'x' }], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
+  ]
+  const at = (file: string, line: number) => gradeByLines(issues, [{ file, line, reason: 'x' }])[0]!.verdict
+  expect([at('a.ts', 3), at('b.ts', 7), at('a.ts', 9)]).toEqual(['correct', 'correct', 'correct'])
+  // 줄 번호만 같은 다른 파일은 틀림이다.
+  expect([at('b.ts', 3), at('a.ts', 7), at('b.ts', 9), at('c.ts', 7)]).toEqual(['wrong', 'wrong', 'wrong', 'wrong'])
+})
+
 test('marks match issues by file too', () => {
   const issues = [
     { pitfall: 'p', file: 'a.go', lines: [3, 3] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
