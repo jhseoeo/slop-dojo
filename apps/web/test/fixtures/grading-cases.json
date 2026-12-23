@@ -1634,6 +1634,17 @@
       ]
     },
     {
+      "name": "옆줄 맞음: 헬스장",
+      "problem": "review.value-copy.004",
+      "marks": [
+        {
+          "line": 19,
+          "reason": "passes를 map[string]*Pass로 받아서 꺼낸 회원권을 고치면 map에도 남게 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
       "name": "옆줄 맞음: 선물 포장",
       "problem": "review.value-copy.005",
       "marks": [
