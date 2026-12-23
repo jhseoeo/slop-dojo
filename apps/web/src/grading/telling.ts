@@ -58,14 +58,29 @@ const EVERYDAY =
 
 const plain = (v: string) => v.replace(/[`<>"']/g, '').toLowerCase()
 
+type Answer = { learner: string; key: string[]; language: LanguageId; request?: string | undefined }
+
+const TOGETHER = /함께|같이|한꺼번에|동시에|동안/
+// 정답이 일을 언제 시작하는가인 문제에서 그 순서를 말하는지 본다 (language.ts order). 결과를 말하는 자리여도 봐주지 않는다.
+// 함께 시작해야 하는 문제에서 학습자가 먼저 "같이 돌려"라고 적었으면 함께 돈다는 말은 알려 준 것이 아니다. 요청에 있는 시간도 그렇다.
+function tellsOrder(text: string, a: Answer): boolean {
+  const { order } = gradingWords(a.language)
+  if (!order || !a.key.some((k) => order.key.test(k))) return false
+  const said = a.learner.toLowerCase()
+  const together = TOGETHER.test(said) && a.key.some((k) => TOGETHER.test(k))
+  const known = (w: string) => said.includes(w.toLowerCase()) || (together && TOGETHER.test(w)) || (/^\d/.test(w) && a.request?.includes(w))
+  return (text.match(order.words) ?? []).some((w) => !known(w))
+}
+
 // request: 학습자가 본 요청. 없으면 봐주지 않는다: 조건 쓰기에서는 어떤 때 무엇이 나와야 하는지가 곧 답이라 결과를 말해도 알려 준 것이다.
-export function tellsAnswer(text: string, a: { learner: string; key: string[]; language: LanguageId; request?: string | undefined }): boolean {
+export function tellsAnswer(text: string, a: Answer): boolean {
   const said = a.learner.toLowerCase()
   const known = (w: string) => said.includes(w.trim().toLowerCase())
   const words = (t: string) => (t.match(inside(a.language)) ?? []).filter((w) => !known(w))
   // 정답 키의 백틱 안의 코드도 답으로 본다.
   const code = a.key.flatMap((k) => [...k.matchAll(/`([^`]+)`/g)].map((m) => m[1]!)).filter((c) => c.length > 1 && !known(c))
   const codes = (t: string) => code.filter((c) => t.includes(c))
+  if (tellsOrder(text, a)) return true
   if (words(text).length + codes(text).length === 0) return false
   if (a.request === undefined || REASON.test(text.replace(STOCK, ' ')) || !RESULT.test(text)) return true
 
