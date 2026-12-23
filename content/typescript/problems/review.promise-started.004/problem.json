@@ -13,7 +13,7 @@
     "promise-started"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Promise.race`는 Promise 가운데 가장 먼저 끝난 것의 결과를 준다.\n- `fiveMinutes()`는 5분이 지나면 `late`를 준다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- 업체마다 `call()`은 견인차를 요청하고 `cancel()`은 그 요청을 취소한다.\n- `Promise.race`는 Promise 가운데 가장 먼저 끝난 것의 결과를 준다.\n- `fiveMinutes()`는 5분이 지나면 `late`를 준다."
   },
   "review": {
     "request": {
