@@ -127,6 +127,17 @@
       ]
     },
     {
+      "name": "지원자 옆줄 맞음",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "name, role, portfolio만 골라서 JSON으로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
       "name": "지원자 막연",
       "problem": "review.erased-types.002",
       "marks": [
@@ -444,6 +455,570 @@
       "lines": [
         "요금은 원 단위 숫자로 돌려줘",
         "1kg은 1000g이야"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "돌봄 맞음",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "helper가 null로 오면 비워 줘. 안 왔을 때만 원래 사람을 써",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 맞음, 원인만",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "??는 null도 빈 값으로 쳐서 비우라고 해도 원래 사람이 남아",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 맞음, in",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "\"helper\" in change일 때는 change.helper를 그대로 써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 옆줄 맞음",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "{ ...visit, ...change }로 온 항목만 덮어써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 막연",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "담당이 안 비워져. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 틀림, ||",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "??를 ||로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 틀림, null 무시",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "change.helper가 null이 아닐 때만 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 틀림, 순서",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "visit.helper ?? change.helper로 순서를 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 틀림, ?? null",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "change.helper ?? null로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 이름만",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "??",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "돌봄 엉뚱한 줄",
+      "problem": "review.empty-values.001",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "time도 undefined일 때만 원래 값을 쓰게 해 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 3,
+          "reason": "helper에는 null이 못 들어가게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "포스터 맞음",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "칸마다 비었는지 보고 비었으면 기본값을 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "포스터 맞음, 원인만",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "고르지 않은 칸도 undefined로 덮어써서 기본값이 지워져",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "포스터 맞음, 빼고 덮어쓰기",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "choice에서 undefined인 칸을 뺀 다음에 덮어써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "포스터 막연",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "종이가 빈 주문서가 인쇄소로 가",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "포스터 틀림, 순서",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "STANDARD랑 choice 순서를 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "포스터 틀림, ?? {}",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "...(choice ?? {})로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "포스터 틀림, 매개변수 기본값",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "choice가 안 오면 STANDARD를 쓰게 기본값을 정해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "포스터 이름만",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "undefined",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "포스터 엉뚱한 줄",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "기본 종이를 유광으로 바꿔 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 10,
+          "reason": "copies는 1보다 작으면 에러를 내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 맞음",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "drinksPerWeek가 null인 사람만 골라 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "문진표 맞음, 원인만",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "짧은 문진표를 쓴 사람은 undefined인데 숫자가 아니라서 같이 뽑혀",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "문진표 맞음, 있는지 보기",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "drinksPerWeek라는 필드가 있는 문진표인지도 같이 확인해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "문진표 옆줄 맞음",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "읽고 나서 drinksPerWeek가 없는 문진표는 먼저 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "문진표 막연",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "전화하면 안 되는 사람도 들어 있어",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "문진표 틀림, == null",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "typeof 말고 == null로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 틀림, ?? null",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "(checkup.drinksPerWeek ?? null) === null로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 틀림, undefined",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "drinksPerWeek가 undefined인 사람만 골라 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 틀림, !",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "!checkup.drinksPerWeek로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 이름만",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "null",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "문진표 엉뚱한 줄",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "같은 이름은 한 번만 나오게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 맞음",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "할인이 없으면 null을 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "라벨 맞음, ?? null",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "product.salePrice ?? null로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "라벨 맞음, 원인만",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "salePrice가 undefined면 JSON에서 빠져서 라벨이 옛 할인 가격을 안 지워",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "라벨 옆줄 맞음",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "undefined인 필드는 null로 바꿔서 JSON으로 만들어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "라벨 막연",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "할인이 끝났는데 옛 가격이 라벨에 남아",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "라벨 틀림, 0",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "할인이 없으면 0을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 틀림, 빼기",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "할인이 없으면 salePrice를 아예 넣지 마",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 틀림, ?? undefined",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "product.salePrice ?? undefined로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 틀림, 원래 가격",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "할인이 없으면 salePrice에 price를 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 틀림, 타입만",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "salePrice 타입에 null을 더해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 이름만",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "JSON.stringify",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "라벨 엉뚱한 줄",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "가격 뒤에 원을 붙여 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "꽃 맞음",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "card가 null이면 카드를 빼고, 아예 없을 때만 원래 문구를 써 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "꽃 맞음, 결과로",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "카드를 빼 달라고 null이 오면 원래 문구가 남아 있으면 안 돼"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "꽃 맞음, 덮어쓰기",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "JSON에 있는 항목은 null이어도 그대로 덮어써 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "꽃 막연",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "null이랑 undefined를 조심해서 다뤄 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "꽃 틀림, 비면 원래 값",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "값이 비어 있으면 원래 값을 써 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "꽃 틀림, null 무시",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "null로 온 항목은 무시하고 원래 주문을 그대로 둬"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "꽃 틀림, ??",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "change.card ?? order.card로 합쳐 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "꽃 엉뚱한 조건",
+      "problem": "brief.empty-values.001",
+      "lines": [
+        "시각은 15:00처럼 문자열이야",
+        "고친 주문 전체를 돌려줘"
       ],
       "expect": [
         "missed"
