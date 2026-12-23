@@ -48,6 +48,8 @@ const NOT_RUN = [
   '상관없는 줄에 맞는 말: 배포 명령', '상관없는 줄에 맞는 말: 체험용 요금제', '상관없는 줄에 맞는 말: 포인트 결제',
   // before만 복사하면 append가 복사본을 덮어쓴다. 원인만 적은 답과 복사하고 원래 명단에서 빼라는 답은 맞다.
   '복사만: 근무 옮기기', '복사하고 원래 명단에서 빼기: 근무 옮기기',
+  // 40번에 온 에러는 주문이 없을 때와 똑같아서 여기만 고쳐서는 가를 수 없다. 받아 주는 줄이 아니다.
+  '거기서는 못 고치는 줄: 주문 조회',
 ]
 
 test('recorded Haiku answers still parse, and the current prompt agrees with the expected verdicts', async () => {

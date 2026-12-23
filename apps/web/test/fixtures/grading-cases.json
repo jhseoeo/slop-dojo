@@ -1776,11 +1776,6 @@
           "line": 30,
           "reason": "배송지가 없으면 ErrNotFound 말고 다른 에러를 돌려줘",
           "expect": "correct"
-        },
-        {
-          "line": 40,
-          "reason": "배송지를 못 찾은 에러는 404로 치지 말고 500으로 보내 줘",
-          "expect": "correct"
         }
       ]
     },
@@ -1863,6 +1858,17 @@
           "line": 36,
           "reason": "before를 복사해 두고 이름은 before 말고 r.Days[from]에서 빼 줘",
           "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "거기서는 못 고치는 줄: 주문 조회",
+      "problem": "review.error-wrap.003",
+      "marks": [
+        {
+          "line": 40,
+          "reason": "배송지를 못 찾은 에러는 404로 치지 말고 500으로 보내 줘",
+          "expect": "wrong"
         }
       ]
     },
