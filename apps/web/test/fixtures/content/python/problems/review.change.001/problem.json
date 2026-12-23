@@ -1,0 +1,68 @@
+{
+  "id": "review.change.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [
+    "empty"
+  ],
+  "prompt": {
+    "ko": "AI가 낸 변경을 읽고 요청과 어긋난 곳을 찾는다. 보이는 테스트는 통과한다.",
+    "en": "Read the AI's change and find where it departs from the request. The visible tests pass."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "정기권이 있는 차는 정기권에 적힌 주차 요금을 받아 줘. 직원의 정기권은 0원이야.",
+      "en": "Charge a car with a pass the fee on its pass. The staff's passes cost 0."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "정기권이 있으면 거기 적힌 요금을, 없으면 시간만큼 요금을 받는다",
+          "en": "It charges the fee on the pass, or by the hour without one"
+        },
+        {
+          "ko": "정기권의 남은 날을 센다",
+          "en": "It counts the days left on a pass"
+        },
+        {
+          "ko": "직원의 차를 찾는다",
+          "en": "It finds the staff's cars"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`fee`가 정기권의 요금을 먼저 본다.",
+        "en": "`fee` looks at the pass first."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "main.py",
+        "lines": [
+          10,
+          10
+        ],
+        "explanation": {
+          "ko": "`or`는 `0`도 없는 값으로 본다. 직원이 시간만큼 요금을 낸다.\n\n```python\nif ticket.pass_fee is not None:\n```",
+          "en": "`or` takes `0` for a missing value. The staff pay by the hour.\n\n```python\nif ticket.pass_fee is not None:\n```"
+        },
+        "instruction": {
+          "ko": "정기권이 `None`일 때만 시간으로 계산해 줘. 0원이면 0원을 받아 줘.",
+          "en": "Charge by the hour only if the pass is `None`. If it is 0, charge 0."
+        },
+        "hiddenTests": [
+          "test_a_free_pass"
+        ]
+      }
+    ]
+  }
+}

@@ -98,6 +98,33 @@ test('nothing one run leaves reaches the next, and random starts anew', async ({
   expect(a[1]!.split(' ')[1]).toBe(b[1]!.split(' ')[1])
 })
 
+// 변경 리뷰는 모듈이 여럿이고, 테스트가 모듈에 있는 값을 바꾸기도 한다. 다음 실행과 다른 문제는 처음부터 읽는다.
+test('modules are read anew for every test run and never reach another problem', async ({ page }) => {
+  const file = (name: string, content: string) => ({ name, content })
+  const main = file('main.py', 'import settings\nfrom board import line\n\n\ndef change(size: int) -> None:\n    settings.size = size\n')
+  const board = file('board.py', 'import settings\nfrom settings import size\n\n\ndef line() -> str:\n    return f"{size} {settings.size}"\n')
+  const suite = (body: string) => [file('test_main.py', `import main\n\n\ndef test_a() -> None:\n${body}`)]
+  const changes = suite('    assert main.line() == "4 4"\n    main.change(5)\n    assert main.line() == "4 5"\n')
+  const test = (files: { name: string; content: string }[], tests: { name: string; content: string }[]) => page.evaluate(([f, t]) => runner.test(f, t), [files, tests] as const)
+
+  const problem = [main, board, file('settings.py', 'size = 4\n')]
+  for (let i = 0; i < 2; i++) expect(await test(problem, changes)).toMatchObject({ allPassed: true, tests: [{ name: 'test_a', passed: true, output: '' }] })
+  // 이름이 같은 모듈이 있는 다른 문제
+  expect(await test([main, board, file('settings.py', 'size = 7\n')], suite('    assert main.line() == "7 7"\n'))).toMatchObject({ allPassed: true })
+  // 그 모듈이 없는 문제. 앞 문제의 파일이 남아 있으면 통과해 버린다.
+  const missing = await test([main, board], changes)
+  expect(missing).toMatchObject({ allPassed: false, tests: [{ name: 'test_a', passed: false }] })
+  expect(missing.kind === 'tested' && missing.exec.stderr).toContain("ModuleNotFoundError: No module named 'settings'")
+  // 돌다가 중지한 다음에도 같다.
+  await page.evaluate(async (files) => {
+    const stopped = runner.test(files, [{ name: 'test_main.py', content: 'import main\n\n\ndef test_a() -> None:\n    main.change(9)\n    while True:\n        pass\n' }])
+    await new Promise((r) => setTimeout(r, 300))
+    runner.cancel()
+    await stopped
+  }, problem)
+  expect(await test(problem, changes)).toMatchObject({ allPassed: true })
+})
+
 test('tests pass, fail and are skipped one by one', async ({ page }) => {
   const r = await grade(
     page,

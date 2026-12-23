@@ -10,6 +10,7 @@ test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.
 
 const ROUND = '/learn/python/empty/falsy-values'
 const REVIEW = 'review.falsy-values.002' // 레슨에서는 풀지 않고 넘겨서 다음 날 복습에 나온다
+const CHANGE = 'review.change.001' // 모듈이 여럿이다
 const WRITE = 'write.falsy-values.001'
 const ARTIFACTS = '/artifacts/py314.0.8'
 const file = (path: string) => readFileSync(`test/fixtures/content/python/problems/${WRITE}/${path}`, 'utf8')
@@ -19,6 +20,13 @@ const step = (page: Page, id: string) => page.locator(`[data-step="${id}"]`)
 const line = (page: Page, id: string, n: number) => step(page, id).locator(`[data-code-column] [data-line="${n}"]`)
 const press = (page: Page, id: string, name: string) => step(page, id).getByRole('button', { name, exact: true }).click()
 const next = (page: Page) => page.getByRole('button', { name: '다음', exact: true }).click()
+
+async function passes(page: Page, id: string) {
+  await press(page, id, '보이는 테스트 실행')
+  // 도는 동안에는 앞 결과가 남아 있고 버튼이 잠긴다.
+  await expect(step(page, id).getByRole('button', { name: '보이는 테스트 실행', exact: true })).toBeEnabled({ timeout: 30_000 })
+  await expect(step(page, id).getByText('테스트를 모두 통과했어요')).toBeVisible()
+}
 
 async function setCode(page: Page, code: string) {
   await step(page, WRITE).locator('.cm-content').click()
@@ -86,16 +94,29 @@ test('a new learner picks Python, finishes the lesson and the next day’s revie
   expect(moved.ok()).toBe(true)
   await page.goto('/learn/typescript')
   await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
-  await expect(others(page)).toHaveText(['Go', 'Python · 복습 1개'])
+  await expect(others(page)).toHaveText(['Go', 'Python · 복습 2개'])
   await others(page).last().click()
-  await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 1개 풀기' }).click()
+  await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 2개 풀기' }).click()
   await expect(page).toHaveURL(/\/learn\/python\/today(\?|$)/)
   await expect(page.locator('[data-step^="review."]:visible')).toHaveAttribute('data-step', REVIEW)
+  await passes(page, REVIEW)
   await press(page, REVIEW, '온도가 있는 센서만 모아 평균을 낸다')
   await line(page, REVIEW, 11).click()
   await step(page, REVIEW).getByLabel('11번 줄 지시').fill('None만 빼고 0도는 넣어 줘')
   await press(page, REVIEW, '제출')
   await expect(line(page, REVIEW, 11)).toHaveAttribute('data-state', 'correct')
+  await next(page)
+
+  // 맨 뒤는 변경 리뷰다. 보이는 테스트가 모듈의 값을 바꿔도, 이어서 돌리면 처음 값에서 시작한다.
+  await expect(step(page, CHANGE).getByRole('tab')).toHaveText(['main.py+1 −1', 'settings.py그대로', 'ticket.py+1'])
+  await passes(page, CHANGE)
+  await passes(page, CHANGE)
+  await press(page, CHANGE, '정기권이 있으면 거기 적힌 요금을, 없으면 시간만큼 요금을 받는다')
+  await step(page, CHANGE).getByRole('tab', { name: /^main\.py/ }).click()
+  await line(page, CHANGE, 10).click()
+  await step(page, CHANGE).getByLabel('10번 줄 지시').fill('[ok] None일 때만 시간으로 계산해 줘')
+  await press(page, CHANGE, '제출')
+  await expect(line(page, CHANGE, 10)).toHaveAttribute('data-state', 'correct')
   await next(page)
   await expect(page.getByText('복습 끝', { exact: true })).toBeVisible()
   await expect(async () => {
