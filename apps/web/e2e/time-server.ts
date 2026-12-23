@@ -22,7 +22,10 @@ async function passDays(email: string, days: number) {
     if (!user) throw new Error(`no user ${email}`)
     const { rows } = await tx.query<{ table_name: string; column_name: string }>(COLUMNS)
     for (const { table_name: t, column_name: c } of rows) {
-      await tx.query(`update "${t}" set "${c}" = "${c}" - make_interval(days => $2::int) where user_id = $1`, [user.id, days])
+      // 멀리 보냈다가 제자리로 옮긴다. 바로 옮기면 하루 단위 키(grading_usage)가 전날 행과 잠깐 겹쳐 실패한다.
+      for (const by of [days + 10_000, -10_000]) {
+        await tx.query(`update "${t}" set "${c}" = "${c}" - make_interval(days => $2::int) where user_id = $1`, [user.id, by])
+      }
     }
   })
 }
