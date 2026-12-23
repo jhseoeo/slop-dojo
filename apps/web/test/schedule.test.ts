@@ -118,7 +118,8 @@ test('never returns cards, writes or round problems; caps at 2', () => {
 })
 
 test('one problem covers several due tags', () => {
-  const skills = [sk('concept', 'slices', daysAgo(2)), sk('pitfall', 'slice-alias', daysAgo(1))]
+  // 두 문제를 센 개념이라 조건 쓰기 차례다.
+  const skills = [{ ...sk('concept', 'slices', daysAgo(2)), problems: ['quiz.slices.001', 'quiz.slices.002'] }, sk('pitfall', 'slice-alias', daysAgo(1))]
   // slices로 고른 문제에 slice-alias가 없으면 따로 고르고, 있으면 다시 고르지 않는다.
   expect(pick(skills, ['slices'])).toEqual(['brief.window.001', 'review.slice-alias.001'])
   expect(pick([sk('pitfall', 'slice-alias', daysAgo(2)), sk('concept', 'slices', daysAgo(1))], ['slices'])).toEqual(['review.slice-alias.001'])
@@ -133,7 +134,7 @@ test('one problem covers several due tags', () => {
 test('review on its own picks from every lesson, more than a lesson adds', () => {
   const skills = [
     sk('concept', 'maps', daysAgo(5)),
-    sk('concept', 'slices', daysAgo(4)),
+    { ...sk('concept', 'slices', daysAgo(4)), problems: ['quiz.slices.001', 'quiz.slices.002'] },
     sk('pitfall', 'zero-value', daysAgo(3)),
     sk('pitfall', 'goroutine-leak', daysAgo(2)),
   ]
@@ -168,6 +169,18 @@ test('a problem with one pitfall comes before one that mixes several', () => {
     pickReview({ content: c, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt, learned: new Set(['maps']), now: NOW })
   expect(run(new Map())).toEqual(['review.b-plain.001'])
   expect(run(new Map([['review.b-plain.001', daysAgo(1)]]))).toEqual(['review.a-mixed.001'])
+})
+
+// 조건 쓰기는 같은 밑구조를 두 문제에서 맞힌 다음 차례다. id 순에 맡기면 brief가 review보다 늘 먼저 나온다.
+test('a brief waits until two problems of its pitfall are counted, then goes first', () => {
+  const ids = ['review.zero-value.001', 'review.zero-value.002', 'brief.zero-value.001']
+  const mixed = prob('review.zero-value.003', [], ['maps'], ['zero-value', 'slice-alias'])
+  const c = { ...content, problems: Object.fromEntries([...ids.map((id) => prob(id, [], ['maps'], ['zero-value'])), mixed].map((p) => [p.id, p])) } as unknown as ContentBundle
+  const next = (counted: string[], tried: string[] = counted) =>
+    pickReview({ content: c, skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: counted }], lastAttempt: new Map(tried.map((id) => [id, daysAgo(2)])), learned: new Set(['maps']), now: NOW })
+  expect(next(['review.zero-value.009'])).toEqual(['review.zero-value.001'])
+  expect(next(['review.zero-value.009', 'review.zero-value.001'])).toEqual(['brief.zero-value.001'])
+  expect(next([], ['review.zero-value.001', 'review.zero-value.002'])).toEqual(['brief.zero-value.001']) // 섞은 문제보다는 먼저
 })
 
 // 고칠 것 없는 문제는 태그로 고르지 않는다. 레슨 밖의 복습을 하루 전에 풀어 봤고, 다른 고칠 것 없는 문제와 떨어져 있을 때 하나만 끼운다.

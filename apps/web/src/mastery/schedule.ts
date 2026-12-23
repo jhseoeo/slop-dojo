@@ -56,11 +56,14 @@ function pickDue({ content, skills, lastAttempt, learned, now }: PickInput, take
   const usable = usableProblems(content, learned)
   // 이 태그로 아직 세지 않은 문제 먼저(이미 센 문제는 맞혀도 숙달에 보태지 않는다), 그 안에서 안 푼 문제,
   // 마지막 시도가 오래된 순, 그 태그를 주로 다루는 문제(id의 주제가 태그와 같다), 밑구조를 적게 섞은 순(하나짜리를
-  // 먼저 풀고 섞은 문제로 간다), 같으면 id 순. 나중 레슨의 섞은 문제가 앞 레슨의 문제를 미루지 않는다.
+  // 먼저 풀고 섞은 문제로 간다), 조건 쓰기는 두 문제를 센 다음 차례, 같으면 id 순. 나중 레슨의 섞은 문제가 앞 레슨의
+  // 문제를 미루지 않는다.
   const age = (p: BundledProblem) => lastAttempt.get(p.id)?.getTime() ?? -1
   const other = (p: BundledProblem, tag: string) => Number(p.id.split('.')[1] !== tag)
+  // 조건 쓰기는 코드 없이 떠올려야 해서, 레슨과 복습에서 한 번씩 맞힌 뒤에 낸다. 그때부터는 남은 리뷰보다 먼저 낸다.
+  const briefTurn = (p: BundledProblem, counted: string[]) => (p.type !== 'brief' ? 0 : counted.length < 2 ? 1 : -1)
   const best = (pool: BundledProblem[], { tagId, problems: counted }: SkillState) =>
-    pool.filter((p) => !taken.has(p.id)).sort((a, b) => Number(counted.includes(a.id)) - Number(counted.includes(b.id)) || age(a) - age(b) || other(a, tagId) - other(b, tagId) || a.pitfalls.length - b.pitfalls.length || a.id.localeCompare(b.id))[0]
+    pool.filter((p) => !taken.has(p.id)).sort((a, b) => Number(counted.includes(a.id)) - Number(counted.includes(b.id)) || age(a) - age(b) || other(a, tagId) - other(b, tagId) || a.pitfalls.length - b.pitfalls.length || briefTurn(a, counted) - briefTurn(b, counted) || a.id.localeCompare(b.id))[0]
 
   // 복습할 때가 된 태그, 오래 기다린 것부터.
   const due = skills
