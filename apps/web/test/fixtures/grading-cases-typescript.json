@@ -1643,6 +1643,667 @@
       "expect": [
         "missed"
       ]
+    },
+    {
+      "name": "테니스 맞음",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "court랑 hour가 둘 다 같은 예약이 있는지로 확인해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "테니스 맞음, some",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "booked.some(b => b.court === slot.court && b.hour === slot.hour)로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "테니스 맞음, 원인만",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "includes는 같은 object인지만 봐서 새로 만든 slot은 늘 없다고 나와",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "테니스 맞음, stringify",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "JSON.stringify로 바꾼 문자열끼리 비교해서 있는지 봐 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "테니스 막연",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "같은 자리가 두 번 예약돼. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, indexOf",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "includes 말고 booked.indexOf(slot) !== -1로 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, ==",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "some으로 돌면서 b == slot인지 봐 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, Object.is",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "Object.is(b, slot)으로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, 복사",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "slot을 structuredClone으로 복사해서 includes에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, Set",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "booked를 Set으로 바꿔서 has(slot)으로 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, as",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "slot as Slot으로 타입을 맞춰 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 틀림, 코트만",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "court가 같은 예약이 있으면 false를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "테니스 이름만",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "includes",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "테니스 엉뚱한 줄",
+      "problem": "review.reference-equality.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "예약이 너무 많으면 에러를 내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 맞음",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "from이랑 to를 이어 붙인 문자열을 키로 써서 넣고 찾아 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "교통 맞음, find",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "table에서 from과 to가 둘 다 같은 요금을 find로 찾아 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "교통 맞음, 원인만",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "ride는 요금표에 넣은 route랑 다른 object라서 get이 늘 undefined야",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "교통 옆줄 맞음, 타입",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "키를 object 말고 `출발/도착` 문자열로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "교통 옆줄 맞음, 넣기",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "`${fare.route.from}/${fare.route.to}`를 키로 넣고 찾을 때도 똑같이 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "교통 막연",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "요금이 0원으로 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "교통 틀림, stringify",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "JSON.stringify(route)를 키로 넣고 JSON.stringify(ride)로 찾아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 틀림, 복사",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "fares.get({ ...ride })로 찾아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 틀림, ||",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "?? 말고 || 0으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 틀림, has",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "fares.has(ride)로 먼저 있는지 확인하고 get 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 틀림, 출발지만",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "from만 키로 써 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "교통 이름만",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 18,
+          "reason": "Map",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "교통 엉뚱한 줄",
+      "problem": "review.reference-equality.002",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "won은 숫자가 아니라 문자열로 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 맞음",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "밝기랑 대비 값을 각각 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "사진 맞음, stringify",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "JSON.stringify(now) !== JSON.stringify(opened)로 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "사진 맞음, 원인만",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "값이 똑같아도 brighten이 새 object를 만들어서 늘 다르다고 나와",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "사진 막연",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "안 바꿨는데도 저장할지 물어봐",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "사진 틀림, !=",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "now != opened로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 틀림, Object.is",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "!Object.is(now, opened)로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 틀림, 복사해서 비교",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "둘 다 structuredClone으로 복사한 다음에 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 틀림, 바로 고치기",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "새 object를 만들지 말고 now.brightness를 바로 바꿔서 now를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 틀림, 둘 다 달라야",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "brightness도 다르고 contrast도 다를 때만 true를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 이름만",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "!==",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "사진 엉뚱한 줄",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 6,
+          "reason": "by가 음수면 에러를 내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 맞음",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "dong이랑 ho가 둘 다 같은 집을 findIndex로 찾아 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "정수기 맞음, stringify",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "findIndex로 JSON.stringify한 값이 같은 집을 찾아 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "정수기 맞음, 원인만",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "home은 route에 든 object랑 다른 object라서 indexOf가 늘 -1이야",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "정수기 막연",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "오늘 오는데 안 온다고 나와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "정수기 다른 줄에 증상만",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "오늘 오는데 안 온다고 나와",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 틀림, findIndex ===",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "route.findIndex((s) => s === home)으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 틀림, lastIndexOf",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "lastIndexOf로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 틀림, includes",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "!route.includes(home)인지 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 틀림, 복사",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "home을 { ...home }으로 복사해서 indexOf에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 틀림, 동만",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "dong이 같은 집을 findIndex로 찾아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "정수기 이름만",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "indexOf",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "정수기 엉뚱한 줄",
+      "problem": "review.reference-equality.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "영어 말고 한국어로 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "달력 맞음",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "날짜는 getTime()으로 비교해 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "달력 맞음, 결과로",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "따로 만든 Date여도 같은 날이면 그 일정이 나와야 해"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "달력 맞음, 글자로",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "날짜끼리 바로 비교하지 말고 toDateString()으로 바꿔서 비교해 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "달력 원인만",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "Date는 object라서 ===로 비교하면 같은 날도 다르다고 나와"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "달력 막연",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "날짜 비교를 정확하게 해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "달력 틀림, ===",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "plan.day === day인 일정만 골라 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "달력 틀림, ==",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "=== 말고 ==로 날짜를 비교해 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "달력 틀림, 새 Date",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "누른 날을 new Date(day)로 바꾼 다음 ===로 비교해 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "달력 옮겨 적기",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "누른 날의 일정 제목을 목록에 있는 순서대로 돌려줘",
+        "날짜는 모두 한국 시각으로 그날 0시에 맞춘 Date야"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "달력 옮겨 적기, 만드는 곳",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "일정의 날짜는 서버에서 받아 만들고 누른 날은 달력 화면이 만들어"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "달력 엉뚱한 조건",
+      "problem": "brief.reference-equality.001",
+      "lines": [
+        "일정이 하나도 없으면 에러를 내 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
     }
   ]
 }
