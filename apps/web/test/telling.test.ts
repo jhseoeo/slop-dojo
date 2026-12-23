@@ -25,6 +25,9 @@ const KIOSK = '`buy`에서 돈을 적기 전에 `movie.on_sale`을 확인하고,
 const KIOSK_REQ = '발권기는 손님이 표를 뽑을 때마다 다음 표를 꺼내 갈 거야. 판매가 끝난 영화면 돈을 받지 말고 에러를 내 줘.'
 const CABLE = '`group`에 이름을 넣은 다음에 자리가 찼는지 보고 멈춰 줘. 지금은 다음 사람을 꺼내 놓고 멈춰서 그 사람이 다음 차에도 못 타.'
 const CABLE_REQ = '`waiting`에서 하나씩 꺼내면 오늘 탈 손님의 이름이 줄 선 순서대로 나오고, 마지막 손님이 나오면 끝나.'
+const QUAKE = '`Quake`끼리 견줄 때 `felt`는 빼 줘. 지금은 단추를 누른 사람이 늘 때마다 `heard`에 없는 지진으로 봐서 같은 지진이 또 울려.'
+const QUAKE_LIST = '`quake_lines`를 부를 때마다 `settings.alarm_from`을 읽게 `from settings import alarm_from`을 `import settings`로 바꿔 줘. 지금은 설정에서 규모를 바꿔도 목록이 처음 값을 써.'
+const QUAKE_REQ = '그 수를 지진마다 옆에 적어 줘. 알림을 받는 규모(`magnitude`)보다 작은 지진은 빼 줘. 누른 사람 수는 서버가 이미 `felt`로 보내고 있어.'
 const LOCKER = '`unlock()`을 `for` 안으로 옮겨서 돌 때마다 신호를 새로 보내 줘. 지금은 한 번만 보내고 같은 결과를 세 번 기다려.'
 const ROOM = '`find_blood()`와 `clean_room()`을 `asyncio.gather`에 맡겨서 함께 시작해 줘. 지금은 피를 다 찾은 뒤에야 수술실을 치우기 시작해.'
 const ROOM_REQ = '둘 다 10분쯤 걸리고 끝나면 `blood ready`처럼 한 줄을 줘. 병원까지는 12분이 걸려.'
@@ -49,6 +52,7 @@ test.each<Case>([
   ['python', FEED, FEED_REQ, '지금 시각을 돌려주는 now() 함수를 만들어서 at: float = now()로 바꿔 줘', 'now()를 기본값으로 넣어도 at을 안 넘기면 여전히 앱을 켠 시각이 적혀요.'],
   ['python', TRAIN, TRAIN_REQ, 'car.cargo == broken.cargo인 칸을 빼 줘', '짐을 비교해서 빼도 여전히 멀쩡한 칸이 함께 사라져요.'],
   ['python', STOVE, STOVE_REQ, 'heat() 앞에 await를 붙여서 난로를 켜 줘', 'await를 붙이면 난로는 켜지지만, 손님이 역에서 떨며 기다리는 결과는 그대로예요.'],
+  ['python', QUAKE, QUAKE_REQ, 'in 말고 is로 바로 그 지진인지 비교해 줘', '`is`로 바꾸면 같은 지진이 1분마다 또 울리는 결과는 그대로예요.'],
 ])('a result is kept: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe(feedback)
   // 요청을 모르면 봐주지 않는다. 조건 쓰기가 그렇다.
@@ -86,6 +90,12 @@ test.each<Case>([
   ['python', WASH, WASH_REQ, 'gather로 셋을 같이 돌려 줘', 'gather로 셋을 함께 돌리면 물과 뜨거운 바람이 비눗물과 같이 나와서, 비눗물이 묻은 채 말라요.'],
   ['python', STOVE, STOVE_REQ, '온도가 20도보다 낮으면 난로를 더 세게 틀어 줘', '난로를 세게 튼다고 해도 손님이 도착한 뒤에야 방이 데워지기 시작하는 건 그대로예요.'],
   ['python', DAM, DAM_REQ, '사이렌이 울린 탑의 이름을 로그에 남겨 줘', '로그에 탑 이름이 남아도 사이렌은 여전히 한 탑씩 차례로 울려요.'],
+  // 모듈 사이의 원인. Haiku가 쓴 적은 없고, 낱말표를 채우며 지어 본 글이다
+  ['python', QUAKE, QUAKE_REQ, '확인해 줘', '내용이 모두 같아야 같은 지진이라서 또 울려요.'],
+  ['python', QUAKE, QUAKE_REQ, '확인해 줘', '누른 사람 수를 빼고 봐야 해요.'],
+  ['python', QUAKE_LIST, QUAKE_REQ, '확인해 줘', '처음 가져온 값을 계속 써요.'],
+  ['python', QUAKE_LIST, QUAKE_REQ, '확인해 줘', '설정을 바꿔도 screen.py에는 전해지지 않아요.'],
+  ['python', QUAKE_LIST, QUAKE_REQ, '확인해 줘', 'alarm.py처럼 읽으면 돼요.'],
 ])('a text that tells is dropped even in the words of the request: %s, %s', (language, key, request, learner, feedback) => {
   expect(withoutAnswer(feedback, learner, [key], language, request)).toBe('')
   expect(withoutAnswerSentences(feedback, learner, [key], language, request)).toBe('')
