@@ -70,13 +70,14 @@
 - [x] 검증기가 Python 문제를 본다 (`prolang validate --lang python`, `packages/py-runner`)
 - [x] 브라우저 실행기와 화면 연결 (설계 8장). 흐름은 `apps/web/e2e/python.spec.ts`가 본다
 - [x] 첫 레슨 `falsy-values`
-- [x] 채점 확인. 사례 347개를 Haiku로 다섯 번씩 돌렸다 (`apps/web/test/fixtures/grading-cases-python.json`)
+- [x] 채점 확인. 사례 421개를 Haiku로 다섯 번씩 돌렸다 (`apps/web/test/fixtures/grading-cases-python.json`)
 - [x] Python 열기 (`apps/web/src/languages.ts`)
 - [x] 두 번째 레슨 `names-not-copies`
 - [x] 세 번째 레슨 `one-pass-iterators`
 - [x] 네 번째 레슨 `def-runs-once`
 - [x] 다섯 번째 레슨 `equal-not-same`
-- [ ] 여섯 번째 레슨 `coroutine-waits` (설계 10장)
+- [x] 여섯 번째 레슨 `coroutine-waits`. 고른 구조 여섯은 다 썼다
+- [ ] 관례 셋 (설계 10장 7번)
 
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)
@@ -93,7 +94,7 @@
 - [ ] 채점 모델 전환 검토: 결정 모델(Jev, `gemini-decision-2`)은 1,000회당 약 $0.02, 0.2초 안팎이지만 학습자 답에 맞춘 피드백 문장이 없다. 비용·속도가 문제 되면 `grading-cases.json`으로 Haiku와 나란히 비교한 뒤 바꾼다. 임베딩 유사도는 반대 의미("푼다"/"안 푼다")를 못 가려 제외 (2026-12-17 결정: 출시는 Haiku + 콘솔 월 한도)
 - [ ] 채점 입력에 리뷰의 요청 글도 넣기: 2026-12-23에 세 글을 견줬고 바꾸지 않았다. 해설에 없는 반쪽 고침 46곳을 다섯 번씩 물으면 지금 글은 230번 가운데 151번 맞음을 준다. 요청만 넣으면 135번이다. 요청을 넣고 "The one exception: a change that also makes the code break something else the <request> asks for, which the code did right before, is wrong."까지 더하면 2번이다. 그런데 맞는 답이 깎인 횟수가 1번에서 7번으로 늘어 미리 정한 기준에 걸렸다. 다시 해 보려면 맞는 답을 더 많이 모아 이것부터 본다. 바꾸기 전까지는 문제마다 `gradingNote`에 적어 막는다
 - [x] AI 채점을 실제 Haiku로 확인 (2026-12-22, 호출 79번). 다시 돌리는 법은 `apps/web/test/grading.live.test.ts`, 저장한 응답은 `test/fixtures/grading-recorded.json`
-- [ ] 웹 앱 2 남은 작은 문제: 프록시가 `next-action` 헤더를 모두 통과시킴(POST 한정 등으로 좁히기), 매처 경계(`/loginx`가 검사를 건너뜀), 페이지마다 세션 두 번 조회, 시도 기록 저장 실패 시 채점 결과도 버려짐, GitHub 재시도 때 `next` 잃음, 빠른 "다음"에 단계 저장 순서 뒤바뀜, 채점 최악 대기 ~40초, 키 없을 때 채점마다 오류 로그, README에 3000 외 포트면 `BETTER_AUTH_URL` 필요 안내
+- [ ] 웹 앱 2 남은 작은 문제: 프록시가 `next-action` 헤더를 모두 통과시킴(POST 한정 등으로 좁히기), 매처 경계(`/loginx`가 검사를 건너뜀), 페이지마다 세션 두 번 조회, 시도 기록 저장 실패 시 채점 결과도 버려짐, GitHub 재시도 때 `next` 잃음, 빠른 "다음"에 단계 저장 순서 뒤바뀜, 채점 최악 대기 ~40초(조건 쓰기에서 판정이 갈려 한 번 더 물으면 ~80초), 키 없을 때 채점마다 오류 로그, README에 3000 외 포트면 `BETTER_AUTH_URL` 필요 안내
 - [ ] 파이프라인: stdout+stderr 합계 64 KiB 검사 (브라우저는 합계로 자름)
 - [ ] 파이프라인: concepts/pitfalls/prereqs가 null이면 거부
 - [ ] 파이프라인: staticcheck 임시 폴더 정리, 첫 빌드 중 Ctrl-C가 늦게 먹는 문제

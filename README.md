@@ -1,7 +1,7 @@
 # Slop Dojo
 
 AI 시대의 언어 공부는 쓰기보다 읽기다. Slop Dojo에서는 AI가 짠 코드에서 요청과 어긋난 줄을 찾고 고칠 지시를 AI에게 한 줄로 쓰는 연습을 한다.
-지금은 Go, Python, TypeScript를 공부할 수 있다. TypeScript 레슨은 여섯, Python 레슨은 다섯이고 Rust는 준비 중이다.
+지금은 Go, Python, TypeScript를 공부할 수 있다. TypeScript 레슨은 여섯, Python 레슨도 여섯이고 Rust는 준비 중이다.
 
 > 데모: 배포 준비 중
 
