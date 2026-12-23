@@ -59,7 +59,8 @@
 - [x] 언어 사이의 링크와 복습 개수(설계 6장), TypeScript 열기
 - [x] 두 번째 레슨 `empty-values`
 - [x] 세 번째 레슨 `shallow-copy`
-- [ ] 네 번째 레슨 `reference-equality`
+- [x] 네 번째 레슨 `reference-equality`
+- [ ] 다섯 번째 레슨 `promise-started`
 
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)
