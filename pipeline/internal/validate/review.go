@@ -25,7 +25,8 @@ import (
 //     _test.go files, with no file name shared between them.
 //  2. Issues point at real lines and known pitfalls, their alsoLines belong to
 //     no other line list, and every hiddenTests name is a
-//     `func Name(t *testing.T)` in hidden/.
+//     `func Name(t *testing.T)` in hidden/. The code an issue tells the learner
+//     to write is the code in fixed/.
 //  3. code/ builds and code/ + tests/ pass (E_VISIBLE_FAILS otherwise).
 //  4. code/ + hidden/ fail: every mismatch issue is exposed by at least one of
 //     its hidden tests (E_NOT_DETECTED) and no failing test is unlisted
@@ -85,6 +86,7 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	fs = append(fs, checkIssues(env, p, code)...)
 	fs = append(fs, checkAlsoLines(p, code)...)
 	fs = append(fs, checkHiddenNames(p, hidden)...)
+	fs = append(fs, checkShownFix(p, code, fixed)...)
 	if rejected(fs) {
 		return fs
 	}
@@ -319,6 +321,48 @@ func checkAlsoLines(p *content.Problem, code map[string][]byte) []Finding {
 			}
 			if strings.TrimSpace(a.Why) == "" {
 				fs = append(fs, schema(p, "%s: why is empty", where)...)
+			}
+		}
+	}
+	return fs
+}
+
+// checkShownFix requires the fix an issue shows to be the one in fixed/, the
+// only one that is run: code quoted in the instruction must be in code/ or
+// fixed/, and every line of a code block in the explanation must be in fixed/.
+// It cannot tell whether an instruction in plain words works.
+func checkShownFix(p *content.Problem, code, fixed map[string][]byte) []Finding {
+	squeeze := func(s string) string { return strings.Join(strings.Fields(s), "") }
+	in := func(files map[string][]byte, s string) bool {
+		for _, src := range files {
+			if strings.Contains(squeeze(string(src)), squeeze(s)) {
+				return true
+			}
+		}
+		return false
+	}
+	// Values an instruction may name as a result: "it comes out as `null`".
+	values := map[string]bool{"true": true, "false": true, "nil": true, "null": true}
+	var fs []Finding
+	for i, is := range p.Review.Issues {
+		for _, text := range []string{is.Instruction.Ko, is.Instruction.En} {
+			for _, m := range inlineSpan.FindAllStringSubmatch(text, -1) {
+				for _, part := range strings.Split(m[1], "...") {
+					if !values[part] && !in(code, part) && !in(fixed, part) {
+						fs = append(fs, schema(p, "issues[%d].instruction: `%s` is in neither code/ nor fixed/; ask for the fix that fixed/ makes", i, m[1])...)
+						break
+					}
+				}
+			}
+		}
+		for _, text := range []string{is.Explanation.Ko, is.Explanation.En} {
+			for _, m := range fencedBlock.FindAllStringSubmatch(text, -1) {
+				_, body, _ := strings.Cut(m[1], "\n") // after the language name
+				for _, line := range strings.Split(body, "\n") {
+					if !strings.HasPrefix(strings.TrimSpace(line), "//") && !in(fixed, line) {
+						fs = append(fs, schema(p, "issues[%d].explanation: code block line %q is not in fixed/", i, strings.TrimSpace(line))...)
+					}
+				}
 			}
 		}
 	}

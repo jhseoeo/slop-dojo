@@ -275,3 +275,41 @@ func TestReviewAlsoLineInsideTheIssue(t *testing.T) {
 		t.Errorf("codes = %v, want [E_SCHEMA]", got)
 	}
 }
+
+// Only fixed/ is run, so an instruction or explanation that shows another fix
+// has not been tried.
+func TestShownFix(t *testing.T) {
+	code := map[string][]byte{"main.go": []byte("before := days\ndays = append(before[:i], before[i+1:]...)\n")}
+	fixed := map[string][]byte{"main.go": []byte("before := days\ndays = slices.Concat(before[:i], before[i+1:])\nif ok {\n\treturn []int{}\n}\n")}
+	for _, tc := range []struct {
+		name, instruction, explanation string
+		bad                            int
+	}{
+		{"plain words", "새 목록에 담아 줘", "같은 배열이다.", 0},
+		{"names from both", "`append` 말고 `slices.Concat`으로 `days`에 넣어 줘", "`slices.Clone`도 된다.", 0},
+		{"parts left out", "`slices.Concat(before[:i], ...)`로 바꿔 줘", "", 0},
+		{"a value", "지금은 `null`이나 `false`가 나와", "", 0},
+		{"another fix", "`before`를 `slices.Clone(days)`으로 복사해 줘", "", 1},
+		{"spacing does not matter", "`return []int{ }`", "```go\nif ok {\n    return []int{}\n}\n```", 0},
+		{"block left as it was", "", "```go\ndays = append(before[:i], before[i+1:]...)\n```", 1},
+		{"comment and blank line in a block", "", "```go\nbefore := days\n\n// ...\n```", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &content.Problem{ID: "review.x.001", Review: &content.ReviewSpec{Issues: []content.Issue{
+				{Instruction: content.Text{Ko: tc.instruction}, Explanation: content.Text{Ko: tc.explanation}},
+			}}}
+			if fs := checkShownFix(p, code, fixed); len(fs) != tc.bad {
+				t.Errorf("findings = %+v, want %d", fs, tc.bad)
+			}
+		})
+	}
+}
+
+// The check runs as part of validating a review.
+func TestReviewShowsAnotherFix(t *testing.T) {
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
+	p.Review.Issues[0].Instruction.Ko = "`maps.Clone(counts)`로 바꿔 줘"
+	if got := codes(ValidateProblem(context.Background(), reviewEnv, p)); !reflect.DeepEqual(got, []string{"E_SCHEMA"}) {
+		t.Errorf("codes = %v, want [E_SCHEMA]", got)
+	}
+}

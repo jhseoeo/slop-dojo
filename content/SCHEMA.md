@@ -121,8 +121,13 @@ content/go/
     `why`는 문제를 쓰는 사람이 보는 메모라 학습자에게 보이지 않고 번역하지 않는다.
     - 적는 줄: 고친 코드가 들어갈 줄, 어긋난 값이 쓰여 결과가 갈리는 줄, 같은 원인이 일어나는 줄, 없앨 코드를 부르는 줄.
     - 적지 않는 줄: 결과만 보이고 거기서는 고칠 수 없는 줄, 잘못 읽은 사람이 의심할 맞는 줄, 문제와 상관없이 가까이 있는 줄.
+    - 넣기 전에 그 줄에 적을 지시를 써 보고, 지시에 적힌 것만 고친 `code/`가 그 issue의 `hiddenTests`를 통과하는지 돌려 본다.
+      지시에 없는 변경을 덧붙여야 통과하면 적지 않는다.
     - 두 issue의 지시를 다 적을 만한 줄이면 그 줄에 더 자연스러운 쪽 하나에만 적고, 고르기 어려우면 적지 않는다.
-  - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준).
+  - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준). 채점하는 모델과 학습자가 정답으로 읽는다.
+    - 적힌 것만 그대로 고친 `code/`가 `tests/`와 그 issue의 `hiddenTests`를 통과해야 한다. 돌려 보고 적는다.
+    - `fixed/`는 이 지시대로 고친 코드다. 다른 방법으로 고쳤으면 둘 중 하나를 바꾼다.
+    - `explanation`에서 "이렇게 해도 된다"고 말하는 다른 방법도 돌려 본 것만 적는다. 그럴듯하지만 고쳐지지 않는 방법이 있으면 왜 안 되는지 적는다.
   - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
 - `clean`: 고칠 것이 없는 문제에만 있다(1개 이상, `issues`와 함께 쓰지 않는다). 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄마다
   `file`, `lines`, `explanation`(왜 그대로 둬도 되는지, `Text`)을 적는다. `pitfalls`는 `[]`이고 `fixed/`는 두지 않는다.
@@ -182,6 +187,9 @@ content/go/
 2. issue마다 `file`이 `code/`에 있고 `lines`와 `alsoLines`가 파일 안이어야 한다(`E_LINES_RANGE`). `alsoLines`의 줄이
    어느 issue의 `lines`나 다른 `alsoLines`와 겹치거나 `why`가 비면 `E_SCHEMA`다. `hiddenTests`의 이름마다
    `hidden/`에 `func <이름>(t *testing.T)`가 있어야 한다(`E_SCHEMA`).
+   `instruction`의 백틱 안 코드는 `code/`나 `fixed/`에, `explanation`의 코드 블록은 줄마다 `fixed/`에 있어야 한다(`E_SCHEMA`).
+   빈칸은 보지 않고, `...`은 줄인 자리로 보고, 블록의 주석 줄과 `true`·`false`·`nil`·`null`은 넘어간다.
+   말로만 적은 지시가 통하는지는 알 수 없으니 사람이 돌려 본다.
 3. `code/`는 import 허용 목록 안이고 컴파일돼야 한다(`E_SCHEMA`). `tests/`는 write의 `tests/`와 같은 브라우저 테스트 계약을
    지켜야 하고(`E_TEST_CONTRACT`), `code/` + `tests/`(보이는 테스트)는 `go test`를 통과해야 한다(`E_VISIBLE_FAILS`).
 4. `code/` + `hidden/`을 `go test -json`으로 돌려 실패한 테스트 집합 F를 얻는다 (패닉으로 이름 없이 끝나면
