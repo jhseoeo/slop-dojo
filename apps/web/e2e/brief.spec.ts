@@ -97,7 +97,7 @@ test('show the answer: missed conditions are marked missed', async ({ page }) =>
   const conditions = step(page).locator('[data-condition]')
   await expect(conditions.nth(1)).toHaveAttribute('data-verdict', 'missed')
   await expect(conditions.nth(1)).toContainText('놓침')
-  await expect(conditions.nth(1).locator('[data-feedback]')).toHaveText('적은 말만 보고는 AI가 이 조건을 지킬지 알 수 없어요.')
+  await expect(conditions.nth(1).locator('[data-feedback]')).toHaveText('fake missed') // 답을 열기 전에는 숨긴 글이다
   await expect(step(page).locator('[data-rewrite]')).toHaveCount(0)
 })
 

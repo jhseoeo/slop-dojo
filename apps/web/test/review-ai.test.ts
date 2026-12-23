@@ -70,7 +70,7 @@ test('neutral on a key line becomes wrong; no other verdict changes', () => {
 test('a dropped "almost" is concrete only when the model read a change or a cause', () => {
   const one = (reason: string, raw: Partial<RawMarkVerdict>) =>
     validateAiVerdicts({ ...req, marks: [{ ...req.marks[0]!, reason }] }, [{ id: 0, verdict: 'partial', feedback: '배열을 복사해야 해요.', gives: 'change', ...raw }])[0]!
-  expect(one('새 목록에 담아 줘', {})).toEqual({ id: 0, verdict: 'partial', feedback: '', concrete: true })
+  expect(one('새 목록에 담아 줘', {})).toEqual({ id: 0, verdict: 'partial', feedback: '', concrete: true, withheld: '배열을 복사해야 해요.' })
   expect(one('같은 목록을 보고 있어', { gives: 'cause' }).concrete).toBe(true)
   for (const gives of ['result', 'vague', undefined] as const) expect(one('고쳐 줘', { gives }).concrete, gives).toBeUndefined()
   // 모델이 이름만 적은 답을 바꾸라는 지시로 읽는 일이 있다.

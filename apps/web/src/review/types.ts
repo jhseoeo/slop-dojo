@@ -29,6 +29,9 @@ export type CleanNote = { file: string; lines: [number, number]; explanation: st
 // 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
 export type ReviewKey = { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string; card?: LessonCard }[]
 
+// 답을 열었을 때 받는 것. withheld: 정답을 알려 줘서 그때까지 숨긴 피드백. 어느 답에 쓴 것인지는 줄과 지시로 찾는다(rewrite.ts withOpened).
+export type OpenedReview = { key: ReviewKey; withheld: (ReviewMark & { feedback: string })[] }
+
 export type ReviewSummary = 'correct' | 'partial' | 'wrong'
 
 // 모든 issue를 correct로 잡고 wrong이 없으면 correct, 하나도 못 잡았으면(partial 포함) wrong, 그 밖은 partial.

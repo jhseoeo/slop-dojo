@@ -15,7 +15,8 @@ export type BriefGradeRequest = {
   locale: Locale
 }
 // condition: 키의 조건 index. line: 그 조건을 다룬 줄(1부터), missed면 null.
-export type BriefConditionVerdict = { condition: number; verdict: BriefVerdict; line: number | null; feedback: string }
+// withheld: 정답을 알려 줘서 feedback에서 뺀 글. 시도 기록에만 남기고 답을 연 뒤에 준다 (service.ts).
+export type BriefConditionVerdict = { condition: number; verdict: BriefVerdict; line: number | null; feedback: string; withheld?: string }
 // 실패하면 throw한다(BilledGraderError는 grading/common.ts). 부르는 쪽은 채점하지 않은 것으로 답한다.
 export type BriefGrader = (req: BriefGradeRequest) => Promise<BriefConditionVerdict[]>
 
@@ -79,10 +80,9 @@ export function validateBriefVerdicts(req: BriefGradeRequest, out: BriefConditio
   if (seen.size !== req.conditions.length) throw badOutput()
   return [...out]
     .sort((a, b) => a.condition - b.condition)
-    .map((v) => ({
-      condition: v.condition,
-      verdict: v.verdict,
-      line: v.verdict === 'missed' ? null : v.line,
-      feedback: v.verdict === 'covered' ? capFeedback(v.feedback) : withoutAnswer(capFeedback(v.feedback), req.lines.join('\n'), [req.conditions[v.condition]!.text], req.language),
-    }))
+    .map((v) => {
+      const said = capFeedback(v.feedback)
+      const feedback = v.verdict === 'covered' ? said : withoutAnswer(said, req.lines.join('\n'), [req.conditions[v.condition]!.text], req.language)
+      return { condition: v.condition, verdict: v.verdict, line: v.verdict === 'missed' ? null : v.line, feedback, ...(feedback !== said && { withheld: said }) }
+    })
 }

@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { gradeBrief, revealBrief } from '@/brief/actions'
-import { applyConditions, boxVerdict, type BriefWork } from '@/brief/rewrite'
-import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type BriefSummary, type BriefVerdict } from '@/brief/types'
+import { applyConditions, boxVerdict, withOpened, type BriefWork } from '@/brief/rewrite'
+import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type BriefSummary, type BriefVerdict, type OpenedBrief } from '@/brief/types'
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
@@ -60,6 +60,13 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
     ? filled
     : Array.from({ length: Math.min(view.maxLines, Math.max(1, (filled.at(-1) ?? -1) + 2)) }, (_, i) => i)
 
+  // 답을 열었다. 정답을 알려 줘서 숨겼던 피드백도 이때부터 보인다.
+  function openAnswer({ key, withheld }: OpenedBrief) {
+    setKey(key)
+    setWork((w) => w && withOpened(w, withheld))
+    setFirst((f) => f && { ...f, work: f.work && withOpened(f.work, withheld) })
+  }
+
   async function submit() {
     if (filled.length === 0) {
       setShowEmpty(true)
@@ -74,17 +81,17 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
         const next = r.conditions && applyConditions(work, r.conditions, filled, lines)
         // 다 적었으면 바로 답을 연다. 못 받아도 채점은 남기고 "답 보기"로 다시 받는다.
         const k = next?.every((w) => w.verdict === 'covered') ? await revealBrief(language, view.id).catch(() => null) : null
-        return { r, next, key: k && !('error' in k) ? k : null }
+        return { r, next, opened: k && !('error' in k) ? k : null }
       },
-      ({ r, next, key }) => {
+      ({ r, next, opened }) => {
         setResult(r)
-        setKey(key)
-        update({ open: !key, ...(key && { names: key.map((c) => c.name) }) })
+        update({ open: !opened, ...(opened && { names: opened.key.map((c) => c.name) }) })
         const sent = { lines, work: next ?? null }
         setFirst((f) => (!r.retry || !f ? sent : f))
         // 대체 채점(한도·실패)은 채점하지 않았으므로 판정도 콤보도 그대로 둔다.
         if (!r.conditions || !next) return
         setWork(next)
+        if (opened) openAnswer(opened)
         setJudged(Object.fromEntries(filled.map((i) => [i, lines[i]!.trim()])))
         // 콤보와 단계 결과는 첫 답만. 새로고침한 뒤의 답(retry)은 콤보에 넣지 않는다.
         if (!r.retry || !firstResult.current) {
@@ -99,8 +106,8 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
     grade(
       () => revealBrief(language, view.id),
       (k) => {
-        setKey(k)
-        update({ open: false, names: k.map((c) => c.name) })
+        openAnswer(k)
+        update({ open: false, names: k.key.map((c) => c.name) })
       },
       'reveal',
     )
@@ -113,7 +120,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
     ...(count('missed') > 0 ? [t('rewrite.missing', { n: count('missed') })] : []),
   ]
 
-  // 놓친 조건의 피드백은 무엇을 놓쳤는지 말해 버리므로 서버가 늘 비운다 (brief/types.ts). 다른 피드백도 정답을 말하면 걸러진다. 그 자리에는 정해 둔 안내를 보여 준다.
+  // 놓친 조건의 피드백은 무엇을 놓쳤는지 말해 버리므로 답을 열 때까지 서버가 보내지 않는다 (brief/ai.ts). 다른 피드백도 정답을 말하면 그렇다. 그 자리에는 정해 둔 안내를 보여 준다.
   const say = (w: BriefWork) => w.feedback || (w.verdict === 'covered' ? '' : t(w.verdict === 'partial' ? 'feedback.partial' : 'feedback.missed'))
 
   // 칸 밑의 판정. 고친 글은 아직 채점 전이라 "조건이 아니에요"는 글이 그대로일 때만 보인다.

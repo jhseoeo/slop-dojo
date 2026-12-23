@@ -30,11 +30,11 @@ test('feedback dropped for telling the answer is replaced by fixed guidance', as
   await step(page).getByLabel('18번 줄 지시').fill('[wrong] [quiet] 락을 걸어 줘')
   await resubmit(page)
   await expect(step(page).locator('[data-feedback]')).toContainText('이대로 시키면 어긋난 곳이 그대로 남아요.')
-  // 답을 열면 내가 쓴 지시가 남아 있고 예시 지시가 보인다. 안내는 사라진다.
+  // 답을 열면 내가 쓴 지시가 남아 있고 예시 지시가 보인다. 안내 자리에는 숨겼던 피드백이 나온다.
   await reveal(page)
   await expect(step(page).locator('[data-model-instruction]')).toBeVisible()
   await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue('[wrong] [quiet] 락을 걸어 줘')
-  await expect(step(page).locator('[data-feedback]')).toHaveCount(0)
+  await expect(step(page).locator('[data-feedback]')).toHaveText('hidden wrong 18')
 })
 
 // 채점이 틀린 지시를 맞다고 할 때가 있어서, 맞음을 받은 뒤에도 내 지시와 예시 지시를 견줄 수 있어야 한다.

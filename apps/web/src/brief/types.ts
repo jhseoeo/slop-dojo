@@ -25,6 +25,9 @@ export type BriefGradeResult = {
 // 정답 키: 꼭 적어야 할 조건. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
 export type BriefKey = { name: string; text: string; explanation: string; card?: LessonCard }[]
 
+// 답을 열었을 때 받는 것. withheld: 정답을 알려 줘서 그때까지 숨긴 피드백. 어느 답에 쓴 것인지는 낸 줄로 찾는다(rewrite.ts withOpened).
+export type OpenedBrief = { key: BriefKey; withheld: { condition: number; lines: string[]; feedback: string }[] }
+
 export type BriefSummary = 'correct' | 'partial' | 'wrong'
 
 // covered가 하나 이상이고 missed가 없으면 correct, missed가 있으면 wrong, 그 밖은 partial.

@@ -9,9 +9,9 @@ import { withGradingBudget } from '../grading/budget.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { pitfallCard } from '../learn/lessonCard.ts'
 import { learnedFrom } from '../mastery/learned.ts'
-import { firstAnswerGiven, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
+import { firstAnswerGiven, getWithheld, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { BriefGrader } from './ai.ts'
-import { MAX_LINES, MAX_REASON, summarizeBrief, VERDICT_RESULT, type BriefGradeResult, type BriefKey, type BriefVerdict } from './types.ts'
+import { MAX_LINES, MAX_REASON, summarizeBrief, VERDICT_RESULT, type BriefGradeResult, type BriefKey, type BriefVerdict, type OpenedBrief } from './types.ts'
 
 export type BriefDeps = { language: LanguageId; content: ContentBundle; db: Db; grader: BriefGrader; limit: number; now: () => Date }
 
@@ -65,11 +65,18 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
   )
   const fallback = 'fallback' in outcome ? outcome.fallback : null
   // 키의 조건 순서대로. 채점하지 않았으면 null.
-  const graded = 'graded' in outcome ? conditions.map((_, k) => outcome.graded.find((v) => v.condition === k)) : null
+  // 놓친 조건의 피드백은 무엇을 놓쳤는지 알려 주므로 모두 숨긴다. withheld는 시도 기록에만 남긴다.
+  const graded =
+    'graded' in outcome
+      ? conditions.map((_, k) => {
+          const v = outcome.graded.find((v) => v.condition === k)
+          return v?.verdict === 'missed' ? { ...v, feedback: '', withheld: v.withheld ?? v.feedback } : v
+        })
+      : null
   const verdicts = graded?.map((v): BriefVerdict => v?.verdict ?? 'missed') ?? null
 
   const detail = verdicts
-    ? { lines, conditions: verdicts.map((verdict, k) => ({ verdict, line: graded![k]?.line ?? null, feedback: verdict === 'missed' ? '' : graded![k]?.feedback })) }
+    ? { lines, conditions: verdicts.map((verdict, k) => ({ verdict, line: graded![k]?.line ?? null, feedback: graded![k]?.feedback, withheld: graded![k]?.withheld })) }
     : { lines, ungraded: true, fallback }
   const retry = await firstAnswerGiven(db, userId, language, problem.id, now())
   // 채점했으면 조건별 결과로 숙련도를 갱신한다. 대체 채점은 partial이라 세지 않는다(설계 3.7).
@@ -89,7 +96,7 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
       verdicts?.map((verdict, k) => ({
         verdict,
         line: graded![k]?.line ?? null,
-        feedback: verdict === 'missed' ? '' : (graded![k]?.feedback ?? ''),
+        feedback: graded![k]?.feedback ?? '',
       })) ?? null,
     fallback,
     retry,
@@ -98,16 +105,19 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
   }
 }
 
-// 정답 키. 한 번이라도 답을 낸 문제만 준다.
+// 정답 키와 그때까지 숨긴 피드백. 한 번이라도 답을 낸 문제만 준다.
 export async function revealBriefForUser(
   { language, content, db }: Pick<BriefDeps, 'language' | 'content' | 'db'>,
   userId: string,
   problemId: unknown,
   locale: Locale,
-): Promise<BriefKey> {
+): Promise<OpenedBrief> {
   const problem = findBrief(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new BriefInputError()
-  return openBriefKey(content, problem, locale)
+  const withheld = (await getWithheld(db, userId, language, problem.id)).flatMap((d) =>
+    (d.conditions ?? []).flatMap((c, condition) => (c.withheld ? [{ condition, lines: d.lines ?? [], feedback: c.withheld }] : [])),
+  )
+  return { key: await openBriefKey(content, problem, locale), withheld }
 }
 
 // 답을 연 사람에게 주는 키: 조건과 밑구조를 가르친 설명 카드. 답을 열었는지는 부르는 쪽이 확인한다.

@@ -7,8 +7,8 @@ import type { CodeFileView } from '@/code/highlight'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { gradeReview, revealReview } from '@/review/actions'
-import { applyGrades, canRewrite, marksToSend, solvedIssues, type WorkMark } from '@/review/rewrite'
-import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type ReviewGradeResult, type ReviewKey, type ReviewMark, type Verdict } from '@/review/types'
+import { applyGrades, canRewrite, marksToSend, solvedIssues, withOpened, type WorkMark } from '@/review/rewrite'
+import { MAX_MARKS, MAX_REASON, foundIssues, summarizeMarks, type OpenedReview, type ReviewGradeResult, type ReviewKey, type ReviewMark, type Verdict } from '@/review/types'
 import { useCombo, type ComboResult } from './combo'
 import { useRecall } from './recall'
 import type { SavedReview } from './savedAnswer'
@@ -135,6 +135,13 @@ export function ReviewStep({
     }
   }
 
+  // 답을 열었다. 정답을 알려 줘서 숨겼던 피드백도 이때부터 보인다.
+  function openAnswer({ key, withheld }: OpenedReview) {
+    setKey(key)
+    setMarks((ms) => withOpened(ms, withheld))
+    setFirst((f) => f && withOpened(f, withheld))
+  }
+
   const inputId = (m: ReviewMark) => `${view.id}-${m.file}-${m.line}`
 
   // 표시 없이 내면 "고칠 것 없음"이다. 표시가 없을 때만 누를 수 있다.
@@ -158,20 +165,20 @@ export function ReviewStep({
         const next = applyGrades(marks, sent, r)
         // 다 잡았으면 바로 답을 연다. 못 받아도 채점은 남기고 "답 보기"로 다시 받는다.
         const k = !r.clean && solvedIssues(next).size === issueCount ? await revealReview(language, view.id).catch(() => null) : null
-        return { r, next, key: k && !('error' in k) ? k : null }
+        return { r, next, opened: k && !('error' in k) ? k : null }
       },
-      ({ r, next, key }) => {
+      ({ r, next, opened }) => {
         setMarks(next)
         setFirst((f) => (!r.retry || !f ? next : f))
         setResult(r)
-        setKey(key)
+        if (opened) openAnswer(opened)
         setShowMissing(false)
         // 콤보와 단계 결과는 첫 답만. 새로고침한 뒤의 답(retry)은 콤보에 넣지 않는다.
         if (!r.retry || !firstResult.current) {
           firstResult.current = summarizeMarks(r.marks, issueCount)
           report(firstResult.current, r.retry ? 'step' : undefined)
         } else if (!r.clean && firstResult.current !== 'correct' && solvedIssues(next).size === issueCount) update({ fixed: true })
-        update({ open: !key && !r.clean, ...(r.clean && { clean: true }), ...(key && { names: key.map((is) => is.pitfallName) }) })
+        update({ open: !opened && !r.clean, ...(r.clean && { clean: true }), ...(opened && { names: opened.key.map((is) => is.pitfallName) }) })
       },
     )
   }
@@ -180,8 +187,8 @@ export function ReviewStep({
     grade(
       () => revealReview(language, view.id),
       (k) => {
-        setKey(k)
-        update({ open: false, names: k.map((is) => is.pitfallName) })
+        openAnswer(k)
+        update({ open: false, names: k.key.map((is) => is.pitfallName) })
       },
       'reveal',
     )

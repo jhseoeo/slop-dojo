@@ -8,14 +8,15 @@ import type { Locale } from '../i18n/locale.ts'
 import { withGradingBudget } from '../grading/budget.ts'
 import { pitfallCard } from '../learn/lessonCard.ts'
 import { learnedFrom } from '../mastery/learned.ts'
-import { firstAnswerGiven, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
+import { firstAnswerGiven, getWithheld, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
 import { cleanNotes, fallbackMarks, findReview, prepareReview, reviewKey, type PreparedReview } from './grade.ts'
-import { issueResults, summarizeMarks, type ReviewGradeResult, type ReviewKey } from './types.ts'
+import { issueResults, summarizeMarks, type OpenedReview, type ReviewGradeResult, type ReviewKey } from './types.ts'
 
 export type ReviewDeps = { language: LanguageId; content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
 
-type Graded = Pick<ReviewGradeResult, 'mode' | 'fallback' | 'marks'>
+// withheld는 시도 기록에만 남긴다. 답을 열기 전의 응답에 실으면 정답이 보인다.
+type Graded = Pick<ReviewGradeResult, 'mode' | 'fallback'> & { marks: (ReviewGradeResult['marks'][number] & { withheld?: string })[] }
 
 export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input: unknown, locale: Locale): Promise<ReviewGradeResult> {
   const { language, content, db, now } = deps
@@ -31,7 +32,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
   const detail = {
     mode: graded.mode,
     fallback: graded.fallback ?? null,
-    marks: marks.map((m, i) => ({ ...m, verdict: graded.marks[i]!.verdict, issue: graded.marks[i]!.issue ?? null, feedback: graded.marks[i]!.feedback })),
+    marks: marks.map((m, i) => ({ ...m, verdict: graded.marks[i]!.verdict, issue: graded.marks[i]!.issue ?? null, feedback: graded.marks[i]!.feedback, withheld: graded.marks[i]!.withheld })),
   }
   const retry = await firstAnswerGiven(db, userId, language, problem.id, now())
   // 줄 위치로 돌아간 채점도 판정은 판정이라 숙련도에 반영한다.
@@ -48,7 +49,8 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     },
     now(),
   )
-  return { ...graded, retry, settled: retry || isFirstAnswer(detail), learned: learnedFrom(events, content, locale), ...(clean && { clean }) }
+  const shown = graded.marks.map(({ withheld: _, ...m }) => m)
+  return { ...graded, marks: shown, retry, settled: retry || isFirstAnswer(detail), learned: learnedFrom(events, content, locale), ...(clean && { clean }) }
 }
 
 async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMarks }: PreparedReview, locale: Locale): Promise<Graded> {
@@ -62,6 +64,7 @@ async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMar
   const outcome = await withGradingBudget({ db, userId, now: now(), limit }, 'review', () =>
     grader({
       language,
+      request: pickText(problem.review.request, locale),
       files: problem.files.code ?? [],
       issues: problem.review.issues.map((is, k) => ({
         file: is.file,
@@ -80,16 +83,19 @@ async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMar
     : { mode: 'lines', fallback: outcome.fallback, marks: fallbackMarks(lineMarks) }
 }
 
-// 정답 키. 한 번이라도 답을 낸 문제만 준다.
+// 정답 키와 그때까지 숨긴 피드백. 한 번이라도 답을 낸 문제만 준다.
 export async function revealReviewForUser(
   { language, content, db }: Pick<ReviewDeps, 'language' | 'content' | 'db'>,
   userId: string,
   problemId: unknown,
   locale: Locale,
-): Promise<ReviewKey> {
+): Promise<OpenedReview> {
   const problem = findReview(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new Error('E_BAD_INPUT')
-  return openReviewKey(content, problem, locale)
+  const withheld = (await getWithheld(db, userId, language, problem.id)).flatMap((d) =>
+    (d.marks ?? []).flatMap((m) => (m.withheld ? [{ file: m.file ?? '', line: m.line ?? 0, reason: m.reason ?? '', feedback: m.withheld }] : [])),
+  )
+  return { key: await openReviewKey(content, problem, locale), withheld }
 }
 
 // 답을 연 사람에게 주는 키: 정답과 밑구조를 가르친 설명 카드. 답을 열었는지는 부르는 쪽이 확인한다.
@@ -106,7 +112,7 @@ const RANK = { correct: 2, partial: 1, wrong: 0, neutral: -1 } as const
 
 // issue마다 가장 좋은 판정(correct > partial, 같으면 먼저 표시한 것)이 그 issue를 잡는다.
 // 같은 issue의 다른 표시는 맞았으면 neutral(이미 잡음). 지시가 틀렸으면 wrong이고 겨냥한 issue는 남긴다(줄은 맞았다). 키 밖 표시는 AI 판정(neutral | wrong) 그대로.
-function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): ReviewGradeResult['marks'] {
+function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): Graded['marks'] {
   const byId = new Map(verdicts.map((v) => [v.id, v]))
   const owner = new Map<number, number>() // issue → 표시 id
   for (const m of judged) {
@@ -117,9 +123,10 @@ function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): ReviewGrade
   }
   return judged.map((m) => {
     const v = byId.get(m.id)!
-    if (m.target === null) return { verdict: v.verdict, feedback: v.feedback }
-    if (v.verdict === 'wrong') return { verdict: 'wrong', issue: m.target, feedback: v.feedback }
-    if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, feedback: v.feedback, ...(v.concrete && { concrete: v.concrete }) }
-    return { verdict: 'neutral', issue: m.target, feedback: v.feedback }
+    const said = { feedback: v.feedback, ...(v.withheld && { withheld: v.withheld }) }
+    if (m.target === null) return { verdict: v.verdict, ...said }
+    if (v.verdict === 'wrong') return { verdict: 'wrong', issue: m.target, ...said }
+    if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, ...said, ...(v.concrete && { concrete: v.concrete }) }
+    return { verdict: 'neutral', issue: m.target, ...said }
   })
 }

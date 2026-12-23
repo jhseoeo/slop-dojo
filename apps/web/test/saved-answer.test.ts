@@ -60,6 +60,29 @@ test('a brief comes back with the lines and verdicts of the first answer', async
   expect(openedNames(await saved(BRIEF))).toHaveLength(2)
 })
 
+// 정답을 알려 줘서 숨긴 피드백은 기록에는 남지만, 답을 열기 전에는 채점 응답에도 새로고침한 화면에도 없다.
+test('withheld feedback reaches the browser only once the answer is open', async () => {
+  const graded = [await review('[wrong][quiet] a'), await review('[partial][quiet] b')]
+  const brief = (...lines: string[]) => gradeBriefForUser({ ...deps(), grader: fakeBriefGrader }, 'u1', { problemId: BRIEF, lines }, 'ko')
+  const before = JSON.stringify([graded, await brief('[partial][quiet] c'), await saved(REVIEW), await saved(BRIEF)])
+  expect(before).toContain('[partial][quiet] c')
+  expect(before).not.toMatch(/withheld|hidden|fake missed/)
+
+  const opened = await revealReviewForUser(deps(), 'u1', REVIEW, 'ko')
+  expect(opened.withheld.map((w) => [w.reason, w.feedback])).toEqual([['[wrong][quiet] a', 'hidden wrong 18'], ['[partial][quiet] b', 'hidden partial 18']])
+  expect(await saved(REVIEW)).toMatchObject({ first: [{ graded: { feedback: 'hidden wrong 18' } }] })
+  expect(JSON.stringify(await saved(BRIEF))).not.toMatch(/withheld|hidden|fake missed/) // 다른 문제의 답을 열었을 뿐이다
+  await revealBriefForUser(deps(), 'u1', BRIEF, 'ko')
+  expect(await saved(BRIEF)).toMatchObject({ first: { work: [{ feedback: 'hidden partial 1' }, { feedback: 'fake missed' }] } })
+})
+
+test('records from before feedback was kept still read as they did', async () => {
+  const problem = content.problems[REVIEW]!
+  const old = (m: object) => row('review', 'wrong', { mode: 'ai', revealed: true, marks: [{ verdict: 'wrong', issue: 0, file: 'main.go', line: 18, reason: 'x', ...m }] })
+  expect(await savedAnswer(content, problem, [old({ feedback: '' })], 'ko')).toMatchObject({ first: [{ graded: { feedback: '' } }] })
+  expect(await savedAnswer(content, problem, [old({})], 'ko')).toMatchObject({ first: [{ reason: 'x', graded: { verdict: 'wrong' } }], key: [{}] })
+})
+
 test('a quiz keeps the picked choice; older rows only know it when it was right', async () => {
   const quiz = content.problems['quiz.maps.001']!
   if (quiz.type !== 'quiz') throw new Error('fixture changed')

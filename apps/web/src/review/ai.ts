@@ -18,10 +18,12 @@ export type AiIssue = {
   explanation: string
   instruction: string
 }
-export type AiGradeRequest = { language: LanguageId; files: { name: string; content: string }[]; issues: AiIssue[]; marks: AiMark[]; locale: Locale }
+// request: 학습자가 본 요청. 피드백이 정답을 알려 주는지 볼 때만 쓰고 채점기에는 보내지 않는다.
+export type AiGradeRequest = { language: LanguageId; request?: string; files: { name: string; content: string }[]; issues: AiIssue[]; marks: AiMark[]; locale: Locale }
 export type AiVerdict = 'correct' | 'partial' | 'wrong' | 'neutral'
 // concrete: "거의"인데 피드백이 걸러졌고, 모델은 답에 바꿀 것이나 원인이 적혀 있다고 읽었다. 화면이 "무엇을 바꿀지 알 수 없다"고 말하지 않게 한다.
-export type AiMarkVerdict = { id: number; verdict: AiVerdict; feedback: string; concrete?: true }
+// withheld: 정답을 알려 줘서 feedback에서 빠진 글이 있을 때 모델이 쓴 글 전체. 시도 기록에만 남기고 답을 연 뒤에 준다 (service.ts).
+export type AiMarkVerdict = { id: number; verdict: AiVerdict; feedback: string; concrete?: true; withheld?: string }
 // 모델이 낸 그대로의 판정. gives는 저장한 옛 응답에는 없다.
 export type RawMarkVerdict = AiMarkVerdict & { gives?: 'change' | 'cause' | 'result' | 'vague' }
 // 실패하면 throw한다(BilledGraderError는 grading/common.ts). 부르는 쪽이 줄 위치 채점으로 돌아간다.
@@ -130,8 +132,8 @@ export function validateAiVerdicts(req: AiGradeRequest, out: RawMarkVerdict[]): 
       const feedback = verdict === 'partial' && v.verdict === 'correct' ? '' : capFeedback(v.feedback)
       if (verdict === 'correct' || verdict === 'neutral') return { id: v.id, verdict, feedback }
       const key = m.target === null ? req.issues : [req.issues[m.target]!]
-      const shown = (verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction), req.language)
+      const shown = (verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction), req.language, req.request)
       const concrete = verdict === 'partial' && shown === '' && (v.gives === 'change' || v.gives === 'cause') && !bareName(m)
-      return { id: v.id, verdict, feedback: shown, ...(concrete && { concrete }) }
+      return { id: v.id, verdict, feedback: shown, ...(concrete && { concrete }), ...(shown !== feedback && { withheld: feedback }) }
     })
 }

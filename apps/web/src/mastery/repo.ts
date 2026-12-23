@@ -57,6 +57,16 @@ export async function revealAnswer(db: Db, userId: string, language: LanguageId,
   return true
 }
 
+// 이 문제에 낸 답의 기록 (오래된 것부터). 숨긴 피드백이 들어 있으니 답을 연 뒤에만 부른다.
+export async function getWithheld(db: Db, userId: string, language: LanguageId, problemId: string): Promise<AnswerDetail[]> {
+  const rows = await db
+    .select({ detail: attempt.detail })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), eq(attempt.language, language), eq(attempt.problemId, problemId)))
+    .orderBy(asc(attempt.id))
+  return rows.flatMap((r) => (r.detail ? [r.detail as AnswerDetail] : []))
+}
+
 export async function recordAndLearn(
   db: Db,
   userId: string,

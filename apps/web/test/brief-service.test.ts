@@ -91,8 +91,10 @@ describe('grading', () => {
   test('the key is given only after an attempt', async () => {
     await expect(revealBriefForUser(deps(), uid, PID, 'ko')).rejects.toBeInstanceOf(BriefInputError)
     await gradeBriefForUser(deps(), uid, input('a'), 'ko')
-    const key = await revealBriefForUser(deps(), uid, PID, 'ko')
+    const { key, withheld } = await revealBriefForUser(deps(), uid, PID, 'ko')
     expect(key.map(({ card: _, ...c }) => c)).toEqual(KEY)
+    // 놓친 조건의 글은 답을 연 뒤에야 온다.
+    expect(withheld).toEqual([0, 1].map((condition) => ({ condition, lines: ['a'], feedback: 'fake missed' })))
     expect(key.map((c) => c.card?.id)).toEqual(['card.maps.001', undefined]) // slice를 가르치는 레슨은 fixture에 없다
     await expect(revealBriefForUser(deps(), uid, 'review.nil-map-write.001', 'ko')).rejects.toBeInstanceOf(BriefInputError)
   })

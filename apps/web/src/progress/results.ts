@@ -2,16 +2,17 @@
 // 화면(RoundSession)도 쓰는 순수 함수라 DB를 부르지 않는다.
 import type { AttemptResult } from './repo.ts'
 
-// 시도의 detail 중 다시 읽는 것 (review/service.ts, brief/service.ts, progress/actions.ts가 쓴다). feedback과 picked는 예전 기록에 없다.
+// 시도의 detail 중 다시 읽는 것 (review/service.ts, brief/service.ts, progress/actions.ts가 쓴다). feedback, withheld, picked는 예전 기록에 없다.
+// withheld: 정답을 알려 줘서 숨긴 피드백. 답을 연 사람에게만 보낸다.
 export type AnswerDetail = {
   retry?: boolean
   revealed?: boolean
   fallback?: string | null
   ungraded?: boolean
   mode?: 'ai' | 'lines' | 'code'
-  marks?: { verdict: string; issue?: number | null; file?: string; line?: number; reason?: string; feedback?: string }[]
+  marks?: { verdict: string; issue?: number | null; file?: string; line?: number; reason?: string; feedback?: string; withheld?: string }[]
   lines?: string[]
-  conditions?: { verdict: string; line?: number | null; feedback?: string }[]
+  conditions?: { verdict: string; line?: number | null; feedback?: string; withheld?: string }[]
   picked?: number
 }
 
