@@ -1,0 +1,76 @@
+{
+  "id": "review.equal-not-same.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "equal-not-same"
+  ],
+  "pitfalls": [
+    "equal-not-same"
+  ],
+  "prereqs": [
+    "equal-not-same"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `A if 조건 else B`는 조건이 맞으면 `A`, 아니면 `B`다. `len(route)`는 list에 든 값의 개수다."
+  },
+  "review": {
+    "request": {
+      "ko": "내비게이션에 다음 안내를 띄워 줘. `route`는 목적지까지 가면서 꺾는 곳을 순서대로 적은 목록이야. 꺾는 곳마다 어느 쪽으로 꺾는지(`way`)와 앞에서 꺾은 곳부터 몇 미터를 가는지(`meters`)가 있어. 길이 바둑판처럼 난 동네에서는 100미터를 가서 왼쪽으로 꺾는 일이 여러 번 나와. 차가 한 곳을 꺾고 나면 앱이 `route`에 있는 그곳을 `passed`로 넘겨. 그러면 그다음에 꺾을 곳을 돌려줘. 마지막 곳을 꺾었으면 `None`을 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "방금 꺾은 곳 다음에 꺾을 곳을 돌려준다."
+        },
+        {
+          "ko": "목적지까지 몇 미터가 남았는지 더한다."
+        },
+        {
+          "ko": "왼쪽으로 꺾는 곳만 골라 순서대로 돌려준다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`passed`가 몇 번째인지 찾아 하나를 더하고, 그 자리에 있는 것을 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "equal-not-same",
+        "file": "main.py",
+        "lines": [
+          11,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 4,
+            "why": "`Turn`을 만드는 줄이다. `@dataclass(eq=False)`로 바꾸라고 적으면 고쳐진다."
+          },
+          {
+            "line": 10,
+            "why": "함수의 첫 줄이다. `passed`를 `is`로 찾으라고 적으면 고쳐진다."
+          },
+          {
+            "line": 12,
+            "why": "찾은 자리를 쓰는 줄이다. 바로 그곳의 다음을 돌려주게 `is`로 찾으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`index`는 `==`로 견주어서 `passed`와 내용이 같은 첫 번째 자리를 준다. 100미터 가서 왼쪽으로 꺾는 곳이 둘이면, 둘째를 꺾고 나서도 첫째의 자리가 나온다. 화면에는 첫째 다음에 꺾을 곳이 떠서 운전자가 엉뚱한 쪽으로 꺾는다. 보이는 테스트의 길에는 똑같은 안내가 두 번 나오지 않는다.\n\n`is`로 바로 그곳을 찾는다.\n\n```python\nfor i, turn in enumerate(route):\n    if turn is passed and i + 1 < len(route):\n        return route[i + 1]\nreturn None\n```"
+        },
+        "gradingNote": {
+          "ko": "방향과 거리가 같은 곳이 두 번 나와도 방금 꺾은 바로 그곳의 다음이 나와야 고친 것이다. 뒤에서부터 찾으라는 지시는 앞의 것을 꺾었을 때 틀린다. `index` 대신 `for`를 돌며 `==`로 찾으라는 지시, `way`와 `meters`를 따로 견주라는 지시, `frozen`이나 `order`를 붙이라는 지시도 여전히 내용으로 찾으므로 틀린다. 목록에 없을 때나 마지막일 때를 말한 지시도 틀린다. `is`로 찾기, `@dataclass(eq=False)`로 바꾸기, 꺾는 곳마다 순서 번호를 두고 번호로 찾기, 내용이 같은 앞의 것을 찾는다고 까닭을 짚은 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`index`로 찾지 말고 `route`를 돌면서 `is`로 `passed`와 같은 하나를 찾아 그다음 것을 돌려줘. 똑같은 안내가 두 번 나오면 지금은 앞의 것을 찾아."
+        },
+        "hiddenTests": [
+          "test_the_same_turn_comes_twice"
+        ]
+      }
+    ]
+  }
+}

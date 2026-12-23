@@ -1,0 +1,25 @@
+{
+  "id": "quiz.equal-not-same.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "equal-not-same"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "달걀 상자에서 달걀을 하나 빼는 코드다. `remove`는 list에서 그 값을 하나 뺀다."
+  },
+  "quiz": {
+    "choices": [
+      "L\nTrue\nFalse",
+      "S\nFalse\nFalse",
+      "L\nTrue\nTrue",
+      "S\nTrue\nFalse"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "`remove`는 `third`와 내용이 같은 것을 앞에서부터 찾는다. 첫째 달걀이 빠지고 `third`는 상자에 남는다. 그래서 맨 앞은 `L`이고 그다음이 `third`다.\n\n`Egg(\"L\")`은 새로 만든 달걀이다. 내용은 `box[0]`과 같지만 같은 하나는 아니라서 `is`는 `False`다."
+    }
+  }
+}

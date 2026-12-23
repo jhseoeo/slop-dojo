@@ -22,5 +22,11 @@
     "name": {
       "ko": "기본값이 정해지는 때"
     }
+  },
+  {
+    "id": "equal-not-same",
+    "name": {
+      "ko": "dataclass의 비교"
+    }
   }
 ]

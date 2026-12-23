@@ -1,0 +1,73 @@
+{
+  "id": "review.equal-not-same.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "equal-not-same"
+  ],
+  "pitfalls": [
+    "equal-not-same"
+  ],
+  "prereqs": [
+    "equal-not-same"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `remove`는 list에서 그 값을 하나 뺀다."
+  },
+  "review": {
+    "request": {
+      "ko": "화물 열차에서 고장 난 칸을 빼는 함수를 만들어 줘. `train`에는 맨 앞 칸부터 순서대로 실은 짐(`cargo`)과 무게(`tons`)가 적혀 있어. 정비사가 화면에서 고장 난 칸을 누르면 앱이 `train`에 있는 그 칸을 `broken`으로 넘겨. `train`에서 그 칸을 빼면 기관사가 목록을 보고 그대로 칸을 이어. 열차는 역마다 그때 맨 앞에 있는 칸을 떼어 주고 가니까, 칸의 순서가 곧 짐을 받을 역의 순서야. 석탄은 여러 역에서 쓰니까 20톤씩 나눠 앞쪽과 뒤쪽에 실어."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "고장 난 칸을 열차 목록에서 뺀다."
+        },
+        {
+          "ko": "무거운 칸이 앞에 오게 열차를 다시 잇는다."
+        },
+        {
+          "ko": "고장 난 칸에 실은 짐을 다른 칸으로 옮긴다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`broken`으로 받은 칸을 `train`에서 뺀다. 나머지 칸의 순서는 그대로다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "equal-not-same",
+        "file": "main.py",
+        "lines": [
+          11,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 4,
+            "why": "`Car`를 만드는 줄이다. `@dataclass(eq=False)`로 바꾸라고 적으면 고쳐진다."
+          },
+          {
+            "line": 10,
+            "why": "함수의 첫 줄이다. 고장 난 칸을 `is`로 찾아 빼라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`remove`는 앞에서부터 `==`로 견주어 처음으로 같은 것을 뺀다. 석탄, 목재, 석탄 순서로 이은 열차에서 맨 뒤의 석탄 칸이 고장 났다고 하자. 무게도 같으면 멀쩡한 맨 앞 칸이 빠지고 고장 난 칸이 남는다. 석탄을 기다리던 첫 역에는 목재가 내린다. 보이는 테스트에는 짐이 같은 칸이 없다.\n\n고장 난 바로 그 칸만 빼고 다시 담는다.\n\n```python\ntrain[:] = [\n    car for car in train if car is not broken\n]\n```\n\n`train[:] =`는 새 list를 만들지 않고 받은 `train`의 내용을 바꾼다."
+        },
+        "gradingNote": {
+          "ko": "짐과 무게가 같은 칸이 여럿이어도 고장 난 바로 그 칸만 빠지고 나머지 순서가 그대로여야 고친 것이다. `index`로 자리를 찾아 `pop`이나 `del`로 빼라는 지시는 `index`도 앞의 같은 칸을 찾으므로 틀린다. 뒤에서부터 찾아 빼라는 지시는 앞의 칸이 고장 났을 때 틀린다. `!=`로 걸러 남기라는 지시는 같은 칸이 모두 빠져서 틀린다. 뺀 다음에 정렬하라는 지시도 틀린다. `is`로 찾아 빼기, `is not`으로 남기기, `@dataclass(eq=False)`로 바꾸기, 칸마다 번호를 두고 번호로 빼기는 맞다. 남기라고만 하고 `train`에 다시 담는 방법을 적지 않았어도 깎지 않는다."
+        },
+        "instruction": {
+          "ko": "`remove`를 쓰지 말고 `car is not broken`인 칸만 `train`에 남겨 줘. 지금은 짐과 무게가 같은 앞의 칸이 빠져."
+        },
+        "hiddenTests": [
+          "test_the_last_coal_car_is_broken",
+          "test_the_first_coal_car_is_broken"
+        ]
+      }
+    ]
+  }
+}

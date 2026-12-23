@@ -105,6 +105,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "equality",
+      "title": {
+        "ko": "같은지 보기"
+      },
+      "rounds": [
+        {
+          "id": "equal-not-same",
+          "concepts": [
+            "equal-not-same"
+          ],
+          "card": "card.equal-not-same.001",
+          "moreCards": [
+            "card.equal-not-same.002",
+            "card.equal-not-same.003"
+          ],
+          "practice": [
+            "quiz.equal-not-same.001",
+            "review.equal-not-same.001"
+          ],
+          "assessment": [
+            "review.equal-not-same.002",
+            "brief.equal-not-same.001"
+          ]
+        }
+      ]
     }
   ]
 }

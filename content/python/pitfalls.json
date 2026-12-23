@@ -54,5 +54,19 @@
     ],
     "difficulty": 2,
     "kind": "structure"
+  },
+  {
+    "id": "equal-not-same",
+    "name": {
+      "ko": "==는 같은 하나인지가 아니라 내용이 같은지 본다"
+    },
+    "summary": {
+      "ko": "dataclass로 만든 값끼리 ==로 견주면 필드가 모두 같을 때 True다. in, index, remove도 이렇게 찾는다. 그래서 내용이 같은 것이 둘 있으면 앞의 것을 찾거나, 둘을 하나로 본다. 반대로 같은 것이 다시 와도 필드 하나가 바뀌었으면 다른 것으로 본다. 바로 그 하나를 찾을 때는 is로 견주거나 @dataclass(eq=False)로 만든다. 번호로 가를 수 있으면 번호끼리 견준다. 내용만 같으면 되는 요청이면 ==가 맞다."
+    },
+    "concepts": [
+      "equal-not-same"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
   }
 ]

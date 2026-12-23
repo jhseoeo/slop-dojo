@@ -1,0 +1,76 @@
+{
+  "id": "review.equal-not-same.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "equal-not-same"
+  ],
+  "pitfalls": [
+    "equal-not-same"
+  ],
+  "prereqs": [
+    "equal-not-same"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- 뒤에 붙은 `if`는 조건에 맞는 것만 남긴다. `kid not in out`은 `out`에 `kid`가 없으면 `True`다."
+  },
+  "review": {
+    "request": {
+      "ko": "어린이집에 불이 났을 때 쓸 함수를 만들어 줘. `kids`는 오늘 온 아이들이고, 아이마다 이름(`name`)과 나이(`age`)가 있어. 올해 온 여섯 살 Mina는 둘이야. 선생님이 마당에 나온 아이의 사진을 누르면 앱이 `kids`에 있는 그 아이를 `out`에도 넣어. 사진은 `Kid`에 없고 앱이 따로 갖고 있어. 아직 건물 안에 있는 아이를 모두 돌려줘. 소방관은 여기 남은 아이의 사진을 보고 찾으러 들어가고, 목록이 비면 들어가지 않아."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "아직 마당에 나오지 않은 아이를 모은다."
+        },
+        {
+          "ko": "마당에 나온 아이를 이름순으로 늘어놓는다."
+        },
+        {
+          "ko": "오늘 어린이집에 오지 않은 아이를 찾는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`kids`에서 하나씩 꺼내 `out`에 없는 아이만 남긴다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "equal-not-same",
+        "file": "main.py",
+        "lines": [
+          4,
+          4
+        ],
+        "alsoLines": [
+          {
+            "line": 5,
+            "why": "`Kid`의 첫 줄이다. 아이마다 다른 번호를 두라고 적으면 고쳐진다."
+          },
+          {
+            "line": 10,
+            "why": "함수의 첫 줄이다. 나온 아이를 `is`로 찾으라고 적으면 고쳐진다."
+          },
+          {
+            "line": 11,
+            "why": "나온 아이를 찾는 줄이다. `out`의 아이와 `is`로 견주라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`@dataclass`로 만든 `Kid`끼리 `==`로 견주면 이름과 나이가 같을 때 `True`다. 11번 줄의 `in`이 이 `==`로 찾는다. 그래서 여섯 살 Mina가 한 명만 나와도 다른 Mina까지 나온 것으로 본다. 나머지 아이가 다 나왔으면 목록이 비고, 소방관은 안으로 들어가지 않는다. 보이는 테스트에는 이름이 같은 아이가 없다.\n\n아이는 내용이 같아도 다른 사람이니 `Kid`가 `==`로 내용을 보지 않게 만든다.\n\n```python\n@dataclass(eq=False)\nclass Kid:\n```\n\n이제 `in`은 바로 그 아이가 `out`에 있는지 본다. `out`의 아이와 하나씩 `is`로 견주어도 된다."
+        },
+        "gradingNote": {
+          "ko": "이름과 나이가 같은 아이가 둘이고 하나만 나왔을 때, 남은 아이가 목록에 있어야 고친 것이다. `out`을 set으로 바꾸거나 `frozen`을 붙이라는 지시, `for`를 돌며 `==`로 찾으라는 지시, 이름만 견주라는 지시는 여전히 둘을 하나로 보므로 틀린다. 나온 아이를 `kids`에서 `remove`로 빼라는 지시는 늘 앞의 Mina가 빠져서, 뒤의 Mina가 나왔으면 나온 아이가 남고 안에 있는 아이가 빠지므로 틀린다. 인원수만 견주라는 지시도 누가 남았는지 몰라서 틀린다. `eq=False`로 바꾸기, `is`로 찾기, 아이마다 번호를 두고 번호로 견주기는 맞다."
+        },
+        "instruction": {
+          "ko": "`Kid`를 `@dataclass(eq=False)`로 만들어서 이름과 나이가 같아도 다른 아이로 봐 줘. 지금은 Mina 한 명이 나오면 둘 다 나온 것으로 봐."
+        },
+        "hiddenTests": [
+          "test_one_of_the_two_minas_is_out"
+        ]
+      }
+    ]
+  }
+}
