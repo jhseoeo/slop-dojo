@@ -63,6 +63,17 @@
         "instruction": {
           "ko": "`weights`를 `list(map(int, lines))`로 담아 두고 써 줘. 지금은 `sum`이 다 꺼내 가서 한도를 넘어도 빈 list가 나와."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "비행기에는 50kg까지 실을 수 있는데 짐이 12kg, 30kg, 18kg이다. 직원이 받은 목록을 본다."
+              },
+              "out": "[]"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_the_bags_are_too_heavy"
         ]

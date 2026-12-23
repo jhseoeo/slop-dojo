@@ -51,6 +51,23 @@
         "instruction": {
           "ko": "`map`으로 재료마다 새 object를 만들고 거기에 `item.grams * servings`를 넣어 줘. 지금은 인분을 바꿀 때마다 1인분 재료의 양이 바뀌어."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "1인분에 쌀이 100g 들어가는 요리를 연다. 2인분을 고른다."
+              },
+              "out": "rice 200 g"
+            },
+            {
+              "does": {
+                "ko": "1인분으로 바꾼다."
+              },
+              "out": "rice 200 g"
+            }
+          ]
+        },
         "hiddenTests": [
           "choosing two servings and then three shows three"
         ]

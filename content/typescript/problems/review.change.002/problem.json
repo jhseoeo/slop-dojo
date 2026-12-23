@@ -83,6 +83,17 @@
         "instruction": {
           "ko": "`watched`에 충전기 object 말고 `charger.id`를 담고, 빼고 찾을 때도 `id`로 해 줘. 지금은 목록을 새로 받으면 켜 둔 종을 못 찾아."
         },
+        "example": {
+          "file": "bell.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "2층 충전기를 누가 쓰고 있어서 종을 켠다. 1분 뒤에 받은 목록에서는 그 충전기가 비었다. 휴대폰에 온 알림을 본다."
+              },
+              "out": "no messages"
+            }
+          ]
+        },
         "hiddenTests": [
           "a charger with the bell on sends one message when it is free",
           "the bell can be turned off after the list is read again"
@@ -120,6 +131,23 @@
         },
         "instruction": {
           "ko": "`readChargers`에서 `doneAt`이 있으면 `new Date`로 바꿔서 돌려줘. 타입은 `Date`인데 실제로는 문자열이 와서, 끝나는 시각이 지나도 카드에 안 나와."
+        },
+        "example": {
+          "file": "card.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "2층 충전기를 쓰는 차는 9시 30분에 충전이 끝난다. 9시 20분에 카드를 본다."
+              },
+              "out": "Floor 2: charging"
+            },
+            {
+              "does": {
+                "ko": "차가 그대로 있는데 9시 40분이 됐다. 카드를 다시 본다."
+              },
+              "out": "Floor 2: charging"
+            }
+          ]
         },
         "hiddenTests": [
           "a finished car from the server is shown as done"

@@ -55,6 +55,23 @@
         "instruction": {
           "ko": "`defer func() { notify(...) }()`로 감싸서 함수가 끝날 때 `added`를 읽게 해 줘. 지금은 글이 먼저 만들어져서 몇 장을 넣어도 0장으로 알림이 가."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "비어 있는 앨범 jeju에 사진 세 장을 넣는다. 앨범을 열어 본다."
+              },
+              "out": "cat.jpg, sea.jpg, sky.jpg"
+            },
+            {
+              "does": {
+                "ko": "앨범 주인이 받은 알림을 본다."
+              },
+              "out": "0 photos added to jeju"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestAddPhotosNoticeCount"
         ]

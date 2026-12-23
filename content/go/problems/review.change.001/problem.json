@@ -82,6 +82,29 @@
         "instruction": {
           "ko": "`newFlight`에서 `riders`를 `slices.Clone`으로 복사한 다음 `pilot`을 `append`해 줘. 지금은 줄과 배열을 같이 써서, 줄에 남은 첫 손님 자리에 조종사가 들어가."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "mina, joon, sora, hana, theo, yuna, dani가 차례로 줄을 선다. 전광판을 본다."
+              },
+              "out": "next: mina, joon, sora"
+            },
+            {
+              "does": {
+                "ko": "열기구 red에 앞의 세 사람과 조종사 captain Han이 탄다. 탑승 명단을 본다."
+              },
+              "out": "red: mina, joon, sora, captain Han"
+            },
+            {
+              "does": {
+                "ko": "전광판을 다시 본다."
+              },
+              "out": "next: captain Han, theo, yuna"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestNobodyInLineIsLost"
         ]
