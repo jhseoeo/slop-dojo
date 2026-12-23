@@ -1,0 +1,16 @@
+{
+  "id": "card.await-gap.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이번에는 먼저 기다리고 나서 읽고 쓴다. 7번 줄에서 읽고 8번 줄에서 쓰는 동안에는 `await`가 없어서 다른 `add`가 끼어들지 못한다. `tea`는 `latte`가 적은 4000을 읽었고 합계는 7000이 맞다. 고칠 때는 읽는 줄과 쓰는 줄을 붙일 수 있는지부터 본다.\n\n한 줄로 써도 그 안에 `await`가 있으면 끼어들 수 있다. 21번 줄의 `total += await ...`는 `total`을 먼저 읽어 두고, 기다린 다음에 더한다. 둘 다 `0`을 읽어서 앞 카드처럼 3000이 됐다.\n\n`if`로 확인하는 것도 값을 읽는 일이다. 확인한 다음 `await`로 기다리면 그사이 답이 달라질 수 있다."
+  },
+  "card": {
+    "expectedOutput": "latte 0 4000\ntea 4000 7000\ntotal 7000\none line 3000\n"
+  }
+}

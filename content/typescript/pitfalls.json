@@ -68,5 +68,19 @@
     ],
     "difficulty": 1,
     "kind": "structure"
+  },
+  {
+    "id": "await-gap",
+    "name": {
+      "ko": "await하는 동안 다른 코드가 돈다"
+    },
+    "summary": {
+      "ko": "줄과 줄 사이에는 다른 코드가 끼어들지 못하고 await로 기다릴 때만 끼어든다. 값을 읽거나 확인한 다음 await를 지나면 그 값은 옛것일 수 있다. 읽는 줄과 쓰는 줄을 await 없이 붙이거나, 기다린 다음에 다시 확인한다. 둘을 붙일 수 없으면 진행 중인 Promise를 담아 두고 같이 기다린다."
+    },
+    "concepts": [
+      "await-gap"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
   }
 ]

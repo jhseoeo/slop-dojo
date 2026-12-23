@@ -123,6 +123,25 @@
             "review.promise-started.002",
             "brief.promise-started.001"
           ]
+        },
+        {
+          "id": "await-gap",
+          "concepts": [
+            "await-gap"
+          ],
+          "card": "card.await-gap.001",
+          "moreCards": [
+            "card.await-gap.002",
+            "card.await-gap.003"
+          ],
+          "practice": [
+            "quiz.await-gap.001",
+            "review.await-gap.001"
+          ],
+          "assessment": [
+            "review.await-gap.002",
+            "brief.await-gap.001"
+          ]
         }
       ]
     }

@@ -1,0 +1,25 @@
+{
+  "id": "quiz.await-gap.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "게임에서 동전을 모으는 코드다. `openChest`는 5개를, `winBattle`은 3개를 더한다. 둘을 두 번 함께 부르는데, 둘째 번에는 걸리는 시간을 맞바꿨다."
+  },
+  "quiz": {
+    "choices": [
+      "18\n26",
+      "18\n23",
+      "15\n23",
+      "13\n21"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "처음에는 상자가 20밀리초에 끝나 15를 적는다. `winBattle`은 40밀리초를 기다린 다음에 `coins`를 읽으니 15에 3을 더해 18이 된다.\n\n둘째 번에는 상자가 기다리기 전에 18을 읽어 둔다. 20밀리초에 `winBattle`이 21을 적지만, 40밀리초에 상자가 읽어 둔 18에 5를 더해 23을 적는다. 싸움에서 얻은 3개가 사라졌다."
+    }
+  }
+}

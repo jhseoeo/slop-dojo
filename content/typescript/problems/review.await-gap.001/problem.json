@@ -1,0 +1,61 @@
+{
+  "id": "review.await-gap.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [
+    "await-gap"
+  ],
+  "prereqs": [
+    "types",
+    "promise-started",
+    "await-gap"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type Print = (next: number) => Promise<string>`은 숫자를 받아 Promise를 돌려주는 함수라는 뜻이다. 일이 끝나면 문자열이 나온다."
+  },
+  "review": {
+    "request": {
+      "ko": "소아과의 번호표 기계에 넣을 함수를 만들어 줘. 기계는 입구와 2층에 한 대씩 있고, 둘 다 접수대 컴퓨터에서 도는 이 프로그램 하나를 불러. 마지막으로 나간 번호는 메모리에 든 `desk.last`에만 있어. 버튼을 누르면 하나 큰 번호를 `print`로 종이에 찍어 줘. 찍는 데는 몇 초 걸리고, 다 찍으면 `print`가 종이에 찍힌 글을 줘. 기계 화면에 띄우게 그 글을 돌려줘. 종이가 걸리면 에러를 내고, 그 번호는 건너뛰어도 돼. 간호사가 번호를 부르면 그 번호표를 든 아이가 진료실로 들어가."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "다음 번호를 종이에 찍고, 그 번호를 마지막 번호로 적은 다음 찍힌 글을 돌려준다."
+        },
+        {
+          "ko": "종이가 걸리면 같은 번호를 다시 찍는다."
+        },
+        {
+          "ko": "두 기계가 번호를 홀수와 짝수로 나눠서 찍는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`desk.last`보다 하나 큰 번호를 `print`로 찍는다. 다 찍으면 `desk.last`를 그 번호로 바꾸고 `print`가 준 글을 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "await-gap",
+        "file": "main.ts",
+        "lines": [
+          8,
+          10
+        ],
+        "explanation": {
+          "ko": "8번 줄에서 `desk.last`를 읽고 10번 줄에서 쓴다. 그 사이에 `await`가 있다. 입구에서 12번을 찍는 몇 초 동안 `desk.last`는 아직 11이다. 그때 2층에서 버튼을 누르면 11을 읽고 또 12번을 찍는다. 12번을 부르면 아이 둘이 들어온다. 보이는 테스트는 번호표를 한 장씩 뽑는다.\n\n찍기를 기다리기 전에 적는다.\n\n```ts\nconst next = desk.last + 1;\ndesk.last = next;\nconst paper = await print(next);\n```\n\n읽는 줄과 쓰는 줄 사이에 `await`가 없으니 다른 기계가 끼어들지 못한다. 원래 코드에서 `await`만 빼고 받은 Promise를 그대로 돌려줘도 된다. 기다리지 않고 바로 `desk.last`를 적고, 종이가 걸리면 부른 쪽이 에러를 받는다.\n\n언제든 같은 번호가 두 장 나오면 고친 것이 아니다. 찍은 다음에 `desk.last`를 1 늘리는 것은 늦다. 12번이 이미 두 장 나왔다. 미리 적어 두고 종이가 걸렸을 때 1을 줄이면 이번에는 13번이 두 장 나온다. 12번이 걸리는 사이에 13번이 나갔는데, 13이 12로 줄어서 다음 종이에도 13을 찍는다."
+        },
+        "instruction": {
+          "ko": "`desk.last = next`를 `print`를 기다리기 전으로 옮겨 줘. 지금은 찍는 동안 다른 기계가 같은 번호를 읽어 가."
+        },
+        "hiddenTests": [
+          "two machines at the same time print different numbers"
+        ]
+      }
+    ]
+  }
+}

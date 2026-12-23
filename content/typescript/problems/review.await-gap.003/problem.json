@@ -1,0 +1,68 @@
+{
+  "id": "review.await-gap.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [
+    "await-gap"
+  ],
+  "prereqs": [
+    "types",
+    "promise-started",
+    "await-gap"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type FetchDose = (pill: string) => Promise<string>`은 약 이름을 받아 Promise를 돌려주는 함수라는 뜻이다. 일이 끝나면 문자열이 나온다."
+  },
+  "review": {
+    "request": {
+      "ko": "어르신이 쓰는 약 알림 앱을 만들고 있어. 약 이름을 누를 때마다 앱이 `openPill`을 불러. 화면은 휴대폰 메모리에 든 `screen` 하나야. 위에는 누른 약의 이름(`pill`)이, 아래에는 먹는 법(`dose`)이 나와. 먹는 법은 `fetchDose(pill)`로 받아 오고 그동안은 `loading`을 보여 줘. 인터넷이 느리면 몇 초씩 걸려서 기다리다가 다른 약을 누르기도 해. 어르신은 화면에 적힌 대로 약을 드셔."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "먹는 법을 받아 온 다음에 약 이름과 먹는 법을 함께 바꾼다."
+        },
+        {
+          "ko": "전에 받아 둔 먹는 법이 있으면 보여 주고, 없을 때만 받아 온다."
+        },
+        {
+          "ko": "약 이름과 `loading`을 먼저 보여 주고, 먹는 법이 오면 `loading` 자리에 적는다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "누른 약의 이름을 바로 적고 `dose`는 `loading`으로 둔다. 먹는 법을 받아 오면 `dose`를 바꾼다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "await-gap",
+        "file": "main.ts",
+        "lines": [
+          15,
+          16
+        ],
+        "alsoLines": [
+          {
+            "line": 13,
+            "why": "누른 약을 적는 줄이다. 누를 때마다 번호를 매기고, 답이 왔을 때 번호가 그대로인지 보라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "15번 줄에서 기다리는 동안 다른 약을 누르면 화면의 이름이 바뀐다. 그런데 16번 줄은 지금 어느 약이 떠 있는지 보지 않는다. `blue`를 누르고 `red`를 눌렀는데 `blue`의 답이 늦게 오면, `red`라는 이름 밑에 `blue`를 먹는 법이 나온다. 보이는 테스트는 약을 하나씩 누른다.\n\n답이 온 다음에 화면이 아직 그 약인지 확인한다.\n\n```ts\nconst dose = await fetchDose(pill);\nif (screen.pill === pill) {\n  screen.dose = dose;\n}\n```\n\n누를 때마다 번호를 매기고, 답이 왔을 때 마지막 번호인지 봐도 된다.\n\n마지막에 누른 약의 이름과 먹는 법이 나와야 고친 것이다. 답을 적으면서 `screen.pill`도 `pill`로 바꾸거나 기다리는 동안 새로 누른 약을 무시하면, `red`를 눌렀는데 `blue`가 나온다. 이름과 먹는 법이 서로 맞아도 틀린다. `dose`가 `loading`일 때만 적으면 `red`를 기다리는 동안에도 `loading`이라 `blue`의 답이 들어간다."
+        },
+        "instruction": {
+          "ko": "먹는 법을 받아 온 다음 `screen.pill`이 아직 `pill`일 때만 `dose`를 적어 줘. 지금은 늦게 온 답이 다른 약 밑에 나와."
+        },
+        "hiddenTests": [
+          "a late answer does not go under another pill",
+          "the first answer comes last"
+        ]
+      }
+    ]
+  }
+}

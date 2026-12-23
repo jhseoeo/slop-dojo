@@ -1,0 +1,16 @@
+{
+  "id": "card.await-gap.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "TypeScript 코드는 한 번에 한 곳만 돈다. 줄과 줄 사이에는 다른 코드가 끼어들지 못하고, `await`로 기다릴 때만 끼어들 수 있다. thread 여러 개가 같은 변수를 고치는 언어를 써 봤다면 mutex부터 떠오르겠지만, 여기서는 mutex 없이 `await`의 앞뒤만 살피면 된다.\n\n한 테이블이 시킨 음료 값을 `total`에 더하는 코드다. 13번 줄은 `add`를 두 번 부른다. 첫째 `add`가 8번 줄의 `await`에 닿아 기다리는 동안 둘째 `add`가 돈다. 그래서 둘 다 `0`을 읽었다.\n\n기다리기가 끝나면 9번 줄로 이어진다. `before`에는 기다리기 전에 읽은 `0`이 그대로 들어 있다. 그사이 `latte`가 `total`에 4000을 적었지만 `tea`는 모르고 3000을 덮어쓴다. 합계는 7000이어야 하는데 3000이 됐다.\n\n값을 읽고, 기다리고, 그 값으로 쓰면 기다리는 동안 바뀐 것이 사라진다."
+  },
+  "card": {
+    "expectedOutput": "latte reads 0\ntea reads 0\nlatte writes 4000\ntea writes 3000\ntotal 3000\n"
+  }
+}

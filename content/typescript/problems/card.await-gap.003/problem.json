@@ -1,0 +1,16 @@
+{
+  "id": "card.await-gap.003",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "메뉴를 한 번만 내려받아 같이 쓰려고 한다. `menu`에 글을 담는 코드였다면 다 내려받은 다음에야 담을 수 있다. 그사이 `getMenu`를 또 부르면 담긴 것이 없으니 또 내려받는다. 그래서 글 대신 Promise를 담았다.\n\n`menu`의 타입은 Promise이거나 `undefined`라는 뜻이고, 처음에는 넣은 것이 없어서 `undefined`다. 13번 줄은 `download`를 부르자마자 받은 Promise를 `menu`에 넣는다. 확인하는 12번 줄과 넣는 13번 줄 사이에 `await`가 없다. 19번 줄에서 또 부르면 아직 내려받는 중이어도 `menu`에 든 Promise를 받는다.\n\n`download`는 한 번만 찍혔고 `mina`와 `joon`은 같은 Promise다. 둘이 따로 기다려도 같은 글을 받는다.\n\n내려받다가 실패하면 실패한 Promise가 남아서 다음에 불러도 같은 에러가 난다. 다시 내려받아야 한다면 AI에게 실패했을 때 `menu`를 비우라고 시킨다."
+  },
+  "card": {
+    "expectedOutput": "download\ntrue\nlatte 4000\nlatte 4000\n"
+  }
+}

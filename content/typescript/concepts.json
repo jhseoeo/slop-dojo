@@ -28,5 +28,11 @@
     "name": {
       "ko": "async와 Promise"
     }
+  },
+  {
+    "id": "await-gap",
+    "name": {
+      "ko": "await와 같이 쓰는 값"
+    }
   }
 ]
