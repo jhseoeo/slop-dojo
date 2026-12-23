@@ -171,8 +171,8 @@
     "sessionExpired": "로그인이 풀렸어요. 새 탭에서 로그인하고 여기서 다시 제출해 주세요.",
     "login": "로그인",
     "learned": {
-      "first": "{name} 카드가 도감에 들어갔어요",
-      "mastered": "{name} 카드를 익혔어요",
+      "first": "\"{name}\" 카드가 도감에 들어갔어요",
+      "mastered": "\"{name}\" 카드를 익혔어요",
       "open": "도감 보기"
     },
     "note": {

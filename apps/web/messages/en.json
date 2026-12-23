@@ -171,8 +171,8 @@
     "sessionExpired": "Your session has ended. Log in in a new tab, then submit again here.",
     "login": "Log in",
     "learned": {
-      "first": "{name} is in your field guide now",
-      "mastered": "You've mastered {name}",
+      "first": "\"{name}\" is in your field guide now",
+      "mastered": "You've mastered \"{name}\"",
       "open": "Open field guide"
     },
     "note": {

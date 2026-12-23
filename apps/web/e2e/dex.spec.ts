@@ -25,7 +25,7 @@ test('catching a pitfall unlocks its card', async ({ page }) => {
   await mark(page, 18, '안쪽 map이 nil이라 쓰면 panic')
   await submit(page)
   const learned = step(page).locator('[data-learned]')
-  await expect(learned).toContainText('nil map에 쓰기 카드가 도감에 들어갔어요')
+  await expect(learned).toContainText('"nil map에 쓰기" 카드가 도감에 들어갔어요')
   await learned.getByRole('link', { name: '도감 보기' }).click()
   await expect(card(page, 'zero-value')).toHaveAttribute('data-state', 'caught')
   await expect(card(page, 'zero-value')).toContainText('3번 중 1번 잡음')
