@@ -18,6 +18,8 @@ const KNOWN_MISSES = [
   '7 새 답: 달리기 #0: want wrong, got correct',
   '7 관례 틀린 답: 영상 올리기, 다른 값 #0: want wrong, got correct',
   '7 이름만 맞는 답: 조 나누기 #0: want wrong, got correct',
+  // 해설과 모범 지시가 복사만 하면 된다고 잘못 적혀 있던 때의 응답이다. 그대로 고치면 append가 복사본을 덮어써서 여전히 틀린다.
+  '6 복습 전용: 근무 옮기기 #1: want wrong, got correct',
   // 맞는 답인데 거의: 대부분 표준 함수로 바꾸라는 답이다.
   '6 달리기 다 맞음 #2: want correct, got partial', // round 7에서는 correct. 함수 이름을 보고 올리면 틀린 답도 올라간다 (review-wrong-answers.test.ts)
   '6 새 답: 달리기 #4: want correct, got partial',
@@ -44,6 +46,8 @@ const NOT_RUN = [
   '옆줄 맞음: 포인트 결제', '옆줄 맞음: 주문 조회', '옆줄 맞음: 결혼식 명단', '옆줄 틀림: 가격 알림',
   '옆줄 틀림: 달리기', '옆줄 틀림: 재고 세기', '옆줄 틀림: 근무 옮기기', '상관없는 줄에 맞는 말: 가격 알림',
   '상관없는 줄에 맞는 말: 배포 명령', '상관없는 줄에 맞는 말: 체험용 요금제', '상관없는 줄에 맞는 말: 포인트 결제',
+  // before만 복사하면 append가 복사본을 덮어쓴다. 원인만 적은 답과 복사하고 원래 명단에서 빼라는 답은 맞다.
+  '복사만: 근무 옮기기', '복사하고 원래 명단에서 빼기: 근무 옮기기',
 ]
 
 test('recorded Haiku answers still parse, and the current prompt agrees with the expected verdicts', async () => {

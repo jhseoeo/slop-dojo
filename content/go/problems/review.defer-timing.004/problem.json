@@ -52,14 +52,14 @@
         "alsoLines": [
           {
             "line": 52,
-            "why": "덮어써진 명단이 나가는 줄이다. 돌려줄 값을 미리 복사해 둔 명단으로 고치면 된다."
+            "why": "덮어써진 명단이 나가는 줄이다. 이름을 빼기 전에 명단을 따로 복사해 두고 여기서 그것을 돌려주면 고쳐진다."
           }
         ],
         "explanation": {
-          "ko": "`before`는 `r.Days[from]`과 같은 배열을 본다. `append(before[:i], ...)`는 뒤의 이름들을 그 배열에서 한 칸씩 앞으로 당겨 쓴다. 월요일의 `mina`, `joon`, `sora`에서 `mina`를 빼면 `before`는 `joon`, `sora`, `sora`가 된다. 옮긴 사람은 알림을 못 받고 `sora`는 두 번 받는다. 보이는 테스트는 맨 뒤 사람만 옮겨서 당겨 쓸 이름이 없다.\n\n새 배열에 담으면 `before`가 그대로 남는다.\n\n```go\nr.Days[from] = slices.Concat(before[:i], before[i+1:])\n```\n\n`before`를 `slices.Clone(r.Days[from])`으로 복사해 둬도 된다."
+          "ko": "`before`는 `r.Days[from]`과 같은 배열을 본다. `append(before[:i], ...)`는 새 배열을 만들지 않고 뒤의 이름들을 그 배열에서 한 칸씩 앞으로 당겨 쓴다. 월요일의 `mina`, `joon`, `sora`에서 `mina`를 빼면 `before`는 `joon`, `sora`, `sora`가 된다. 옮긴 사람은 알림을 못 받고 `sora`는 두 번 받는다. 보이는 테스트는 맨 뒤 사람만 옮겨서 당겨 쓸 이름이 없다.\n\n이름을 뺀 명단을 새 배열에 담으면 `before`가 그대로 남는다.\n\n```go\nr.Days[from] = slices.Concat(before[:i], before[i+1:])\n```\n\n`before`를 `slices.Clone(r.Days[from])`으로 바꾸기만 하면 고쳐지지 않는다. `append`가 `before[:i]`에 이어 붙이기 때문에 이번에는 그 복사본이 덮어써진다. 복사해 두려면 이름을 `before`가 아니라 `r.Days[from]`에서 빼야 한다."
         },
         "instruction": {
-          "ko": "`before`를 `slices.Clone(r.Days[from])`으로 복사해 줘. 지금은 이름을 뺄 때 같은 배열을 덮어써서 돌려주는 명단이 바뀌어."
+          "ko": "이름을 뺀 명단은 `append` 말고 `slices.Concat`으로 새 slice를 만들어서 `r.Days[from]`에 넣어 줘. 지금은 `append`가 `before`와 같이 쓰는 배열을 덮어써서 돌려주는 명단이 바뀌어."
         },
         "hiddenTests": [
           "TestMoveShiftReturnsOldList"

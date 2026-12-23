@@ -952,7 +952,7 @@
         {
           "line": 36,
           "reason": "before를 복사해 둬. 안 그러면 이름을 뺄 때 같이 바뀌어",
-          "expect": "correct"
+          "expect": "wrong"
         },
         {
           "line": 49,
@@ -1836,6 +1836,33 @@
           "line": 52,
           "reason": "돌려주기 직전에 before를 slices.Clone으로 복사해 줘",
           "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "복사만: 근무 옮기기",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 36,
+          "reason": "before를 복사해 둬",
+          "expect": "wrong"
+        },
+        {
+          "line": 41,
+          "reason": "before랑 r.Days[from]이 같은 배열이라 이름을 빼면 before도 바뀌어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "복사하고 원래 명단에서 빼기: 근무 옮기기",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 36,
+          "reason": "before를 복사해 두고 이름은 before 말고 r.Days[from]에서 빼 줘",
+          "expect": "correct"
         }
       ]
     },

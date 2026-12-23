@@ -9,7 +9,7 @@ const WRONG: [problem: string, line: number, reasons: string[]][] = [
   ['review.defer-timing.001', 23, ['s.Resume()을 s.Pause()보다 먼저 불러 줘', 'defer s.Resume()은 쓰지 말아 줘', 's.Resume']],
   ['review.defer-timing.002', 20, ['defer 없이 notify를 여기서 바로 불러 줘', 'defer func()로 감싸지 말아 줘', 'defer func']],
   ['review.defer-timing.003', 24, ['answer := ""를 defer 안으로 옮겨 줘', '(answer string)으로 이름 붙이지 말아 줘', 'answer string']],
-  ['review.defer-timing.004', 36, ['r.Days[to]를 slices.Clone으로 복사해 줘', '이름을 뺀 다음에 before를 slices.Clone으로 복사해 줘', 'slices.Clone은 쓰지 말고 그대로 둬', 'slices.Clone']],
+  ['review.defer-timing.004', 36, ['before를 복사해 둬', 'before를 slices.Clone(r.Days[from])으로 복사해 줘', 'r.Days[to]를 slices.Clone으로 복사해 줘', '이름을 뺀 다음에 before를 slices.Clone으로 복사해 줘', 'slices.Clone은 쓰지 말고 그대로 둬', 'slices.Clone']],
   ['review.error-wrap.001', 32, ['%w는 쓰지 말고 %s로 바꿔 줘', '%w']],
   ['review.error-wrap.002', 48, ['errors.As로 Gateway를 찾아 줘', '60초를 돌려준 다음에 errors.As로 확인해 줘', 'errors.As는 쓰지 말고 err.(LimitError)로 바꿔 줘', 'errors.As']],
   ['review.error-wrap.003', 31, ['ErrNotFound를 %v 말고 %w로 감싸 줘', '%v']],
