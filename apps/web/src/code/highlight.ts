@@ -19,11 +19,12 @@ function getHighlighter(): Promise<HighlighterCore> {
   return highlighter
 }
 
+// tokenizeTimeLimit: 우리가 쓴 짧은 파일만 칠하므로 시간 제한을 끈다. 켜 두면 바쁜 서버가 색을 빼고 돌려준다.
 // 줄 수는 소스 줄 수와 같다: 끝 줄바꿈 뒤에 빈 줄을 만들지 않는다 (리뷰 정답의 줄 번호와 맞아야 한다).
 export async function highlightCode(fileName: string, code: string): Promise<HighlightedLine[]> {
   const h = await getHighlighter()
   const src = code.endsWith('\n') ? code.slice(0, -1) : code
-  const { tokens } = h.codeToTokens(src, { lang: GRAMMARS[fileName.slice(fileName.lastIndexOf('.') + 1)] ?? 'go', themes: { light: 'github-light', dark: 'github-dark' } })
+  const { tokens } = h.codeToTokens(src, { lang: GRAMMARS[fileName.slice(fileName.lastIndexOf('.') + 1)] ?? 'go', themes: { light: 'github-light', dark: 'github-dark' }, tokenizeTimeLimit: 0 })
   return tokens.map((line) => ({
     tokens: line.map((t) => ({ content: t.content, ...(t.htmlStyle ? { style: darkFix(t.htmlStyle as Record<string, string>) } : {}) })),
   }))

@@ -1,4 +1,4 @@
-import { beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test, vi } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { toProblemView } from '@/content/views'
 import { highlightCode } from '@/code/highlight'
@@ -22,6 +22,17 @@ test('the grammar follows the file name', async () => {
   expect(await styled('main.ts')).not.toEqual(await styled('main.go'))
   const python = await highlightCode('main.py', 'def f() -> None: ...')
   expect(python[0]!.tokens[0]!.content).toBe('def') // Go 문법으로 읽으면 def가 따로 나뉘지 않는다
+})
+
+// shiki는 한 줄에 500ms를 넘기면 나머지를 칠하지 않고 돌려준다. 바쁜 서버에서도 색은 같아야 한다.
+test('a slow machine gets the same colors', async () => {
+  const code = 'const n: number = 1'
+  const usual = await highlightCode('main.ts', code)
+  let now = 0
+  const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000))
+  const slow = await highlightCode('main.ts', code)
+  clock.mockRestore()
+  expect(slow).toEqual(usual)
 })
 
 test('highlightCode keeps blank lines and a missing final newline', async () => {
