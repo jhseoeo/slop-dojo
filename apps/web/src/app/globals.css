@@ -283,6 +283,7 @@
   }
   /* 줄 끝 글자: 잡았다 도장, 놓친 곳 */
   .line-note {
+    align-self: center;
     margin-left: auto;
     padding: 0 0.75rem;
     font-size: 13px;
