@@ -14,7 +14,7 @@ Slop Dojo(저장소 이름 proLangEdu, 패키지 `@prolang/*`). 사용자에게 
   - 복습처럼 하루 뒤에 열리는 화면은 `e2e/today-review.spec.ts`의 `passDays`로 연다. 서버에 붙인 `e2e/time-server.ts`가 그 사용자의 기록을 며칠 앞으로 옮긴다. 앱 코드와 배포에는 없다.
 - TypeScript 실행기: `pnpm --filter @prolang/ts-runner test`
 - 파이프라인: `cd pipeline && GOTOOLCHAIN=go1.27.4 go test ./...`
-  - TypeScript 문제 검증은 `packages/ts-runner`를 Node 24로 부른다. 확인용 문제는 `apps/web/test/fixtures/content/typescript`에만 있다.
+  - TypeScript 문제 검증은 `packages/ts-runner`를 Node 24로 부른다. 사이트에 나가는 문제는 `content/typescript`, 확인용 문제는 `apps/web/test/fixtures/content/typescript`에 있다.
 
 ## dev 서버
 
@@ -27,8 +27,7 @@ pnpm --filter @prolang/web exec next dev                           # http://loca
 
 이렇게 띄우면 쓰기 문제의 Go 실행만 안 된다. DB는 `apps/web/.data/pglite`이고 설정 없이 돈다.
 
-TypeScript는 사이트에서 준비 중이다. 화면을 보려면 위 두 명령 앞에 `PROLANG_E2E=1 PROLANG_PREVIEW_LANGUAGES=typescript PROLANG_CONTENT_DIR=test/fixtures/content`를 붙이고,
-실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로 만든다. 채점 지시문은 `src/grading/language.ts`에 언어별 낱말이 있고, Go를 넣은 글은 `test/grading-language.test.ts`가 해시로 지킨다.
+TypeScript 실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로 만든다. 채점 지시문은 `src/grading/language.ts`에 언어별 낱말이 있고, Go를 넣은 글은 `test/grading-language.test.ts`가 해시로 지킨다.
 
 ## 로그인 뒤 화면 보기
 
@@ -56,7 +55,7 @@ Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.js
 - 한국어 문구(화면, 랜딩, README)는 필요하면 `/korean-polish:slop-check`로 AI 티를 확인한다. 오너가 가장 자주 되풀이한 요구가 "슬롭 티 내지 말라"다.
 - 학습자에게 보이는 문구는 `apps/web/messages/ko.json`·`en.json`에만 둔다.
 - 영어 화면은 영어 콘텐츠가 생길 때까지 닫혀 있다. 되돌리려면 `apps/web/src/i18n/locale.ts`의 `OPEN_LOCALES`에 `'en'`을 더하고, 닫힌 상태를 지키는 `test/locale.test.ts`와 `e2e/layout.spec.ts`의 기대를 바꾼다. 닫혀 있어도 문구는 `ko.json`과 `en.json`에 함께 넣는다.
-- Go 용어는 원어로 쓴다(map, slice, nil, zero value, struct, capacity). 음차는 굳은 말만(포인터, 메서드, 인터페이스, 고루틴, 채널). 맵·슬라이스·영값·구조체·용량 같은 한글 표기는 쓰지 않는다. 표는 `DESIGN.md` "용어 표기", 검사는 `apps/web/test/terms.test.ts`. TypeScript 용어도 같다(undefined, Promise, spread, union).
+- Go 용어는 원어로 쓴다(map, slice, nil, zero value, struct, capacity). 음차는 굳은 말만(포인터, 메서드, 인터페이스, 고루틴, 채널). 맵·슬라이스·영값·구조체·용량 같은 한글 표기는 쓰지 않는다. 표는 `DESIGN.md` "용어 표기", 검사는 `apps/web/test/terms.test.ts`. TypeScript 용어도 같다(undefined, object, Promise, spread, union).
 
 ## 헷갈리기 쉬운 것
 

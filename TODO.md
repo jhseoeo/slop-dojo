@@ -53,10 +53,11 @@
 설계 문서: `docs/superpowers/specs/2026-12-23-typescript-track-design.md`
 - [x] 구조 여섯과 관례 셋, 순서, Go와 다른 점. 돌려 본 결과는 설계 3장
 - [x] 검증기가 TypeScript 문제를 본다 (`prolang validate --lang typescript`, `packages/ts-runner`)
-- [x] 브라우저 실행기와 화면 연결 (설계 8장). 사이트에서는 준비 중이고 e2e 서버에서만 열린다 (`apps/web/e2e/typescript.spec.ts`)
-- [ ] 첫 레슨 `erased-types`
-- [ ] 채점 지시문을 실제 모델로 확인
-- [ ] 언어 사이의 링크와 복습 개수(설계 6장), TypeScript 열기
+- [x] 브라우저 실행기와 화면 연결 (설계 8장). (`apps/web/e2e/typescript.spec.ts`)
+- [x] 첫 레슨 `erased-types` (`content/typescript`)
+- [x] 채점 확인. API 대신 Haiku 서브에이전트에 앱이 보내는 글을 그대로 주고 봤다. 사례는 `apps/web/test/fixtures/grading-cases-typescript.json`이고 API로는 아직 돌리지 않았다
+- [x] 언어 사이의 링크와 복습 개수(설계 6장), TypeScript 열기
+- [ ] 두 번째 레슨 `empty-values`
 
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)
