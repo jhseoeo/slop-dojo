@@ -22,5 +22,11 @@
     "name": {
       "ko": "object의 비교"
     }
+  },
+  {
+    "id": "promise-started",
+    "name": {
+      "ko": "async와 Promise"
+    }
   }
 ]

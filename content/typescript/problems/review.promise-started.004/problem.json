@@ -1,0 +1,60 @@
+{
+  "id": "review.promise-started.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "promise-started"
+  ],
+  "pitfalls": [
+    "promise-started"
+  ],
+  "prereqs": [
+    "types",
+    "promise-started"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Promise.race`는 Promise 가운데 가장 먼저 끝난 것의 결과를 준다.\n- `fiveMinutes()`는 5분이 지나면 `late`를 준다."
+  },
+  "review": {
+    "request": {
+      "ko": "도로에서 고장 난 차를 끌고 갈 견인차를 부르는 함수를 만들어 줘. 업체는 둘이야. `call()`은 견인차를 요청하고, 업체가 기사를 구하면 그 기사의 이름을 줘. 가까운 업체(`near`)에 먼저 요청하고 5분 안에 기사를 구하지 못하면 먼 업체(`far`)에 요청해. 기사는 정해지는 대로 출발해. 출발한 견인차에는 한 대마다 출동비를 내야 하고 고장 난 차는 한 대야. 오기로 한 기사의 이름을 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "두 업체에 함께 요청해서 먼저 구한 기사의 이름을 돌려준다."
+        },
+        {
+          "ko": "가까운 업체가 5분 안에 답하면 그 기사를, 아니면 먼 업체의 기사를 돌려준다."
+        },
+        {
+          "ko": "가까운 업체에 5분마다 다시 요청해서 기사를 구할 때까지 기다린다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`near`에 요청하고 답과 5분 가운데 먼저 오는 것을 본다. 5분이 먼저 지나면 `far`에 요청해서 그 기사의 이름을 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "promise-started",
+        "file": "main.ts",
+        "lines": [
+          11,
+          13
+        ],
+        "explanation": {
+          "ko": "`Promise.race`는 5분이 지나면 기다리기를 그만둘 뿐이다. `near.call()`로 시작한 요청은 그대로 살아 있다. 가까운 업체는 6분째에도 기사를 찾아 보낸다. 견인차 두 대가 오고 출동비도 두 번 낸다. 보이는 테스트는 돌려준 이름만 본다.\n\n먼 업체를 부르기 전에 가까운 업체의 요청을 거둔다.\n\n```ts\nif (answer === \"late\") {\n  await near.cancel();\n  return await far.call();\n}\n```\n\n먼 업체의 기사가 정해진 다음에 거두면 늦다. 그 사이에 가까운 업체의 기사가 출발할 수 있다. 늦게 온 기사의 이름을 무시하거나 더 오래 기다리는 것으로는 막을 수 없다. 기다리는 쪽이 무엇을 하든 요청은 살아 있다."
+        },
+        "instruction": {
+          "ko": "5분이 지나면 `near.cancel()`로 요청을 거둔 다음에 `far.call()`을 불러 줘. 지금은 가까운 업체도 계속 기사를 찾아서 두 대가 올 수 있어."
+        },
+        "hiddenTests": [
+          "only one tow truck leaves"
+        ]
+      }
+    ]
+  }
+}

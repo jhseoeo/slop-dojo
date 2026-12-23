@@ -1,0 +1,25 @@
+{
+  "id": "quiz.promise-started.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "promise-started"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "빨래방에서 세탁기와 건조기를 한 대씩 돌리는 코드다. 세탁기는 40밀리초, 건조기는 10밀리초가 걸린다."
+  },
+  "quiz": {
+    "choices": [
+      "read a book\nwasher on\nwasher off\ndryer on\ndryer off",
+      "washer on\nwasher off\ndryer on\ndryer off\nread a book",
+      "washer on\ndryer on\nread a book\ndryer off\nwasher off",
+      "washer on\ndryer on\nread a book\nwasher off\ndryer off"
+    ],
+    "answer": 2,
+    "explanation": {
+      "ko": "`run`을 부르는 순간 기계가 켜진다. 부른 쪽은 기계가 끝나기를 기다리지 않고 다음 줄로 넘어가니 두 기계가 모두 켜진 다음에 `read a book`이 찍힌다.\n\n`await washer`가 먼저 적혀 있어도 건조기는 그동안 계속 돈다. 10밀리초가 걸리는 건조기가 먼저 꺼진다."
+    }
+  }
+}

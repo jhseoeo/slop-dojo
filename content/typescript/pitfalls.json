@@ -54,5 +54,19 @@
     ],
     "difficulty": 1,
     "kind": "structure"
+  },
+  {
+    "id": "promise-started",
+    "name": {
+      "ko": "Promise는 이미 시작된 일이다"
+    },
+    "summary": {
+      "ko": "async 함수를 부르는 순간 일이 시작된다. await와 Promise.all은 시작한 일이 끝나기를 기다릴 뿐이다. 기다리기를 그만둬도 일은 끝까지 돌고, 같은 Promise를 다시 기다려도 일을 다시 하지 않는다. 앞의 일이 끝나야 하거나 결과를 보고 정할 일이면 그다음에 부른다."
+    },
+    "concepts": [
+      "promise-started"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
   }
 ]

@@ -98,6 +98,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "async",
+      "title": {
+        "ko": "비동기"
+      },
+      "rounds": [
+        {
+          "id": "promise-started",
+          "concepts": [
+            "promise-started"
+          ],
+          "card": "card.promise-started.001",
+          "moreCards": [
+            "card.promise-started.002",
+            "card.promise-started.003"
+          ],
+          "practice": [
+            "quiz.promise-started.001",
+            "review.promise-started.001"
+          ],
+          "assessment": [
+            "review.promise-started.002",
+            "brief.promise-started.001"
+          ]
+        }
+      ]
     }
   ]
 }

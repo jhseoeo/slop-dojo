@@ -1,0 +1,74 @@
+{
+  "id": "review.promise-started.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "promise-started"
+  ],
+  "pitfalls": [
+    "promise-started"
+  ],
+  "prereqs": [
+    "types",
+    "promise-started"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `takeOff(): Promise<string>`은 `drone.takeOff()`라고 부르면 Promise를 돌려주는 함수라는 뜻이다."
+  },
+  "review": {
+    "request": {
+      "ko": "섬에 사는 환자에게 드론으로 약을 보내는 함수를 만들어 줘. `measureWind()`는 바닷바람이 초속 몇 미터인지 재서 알려 주는데 몇 초가 걸려. `takeOff()`는 드론을 띄워 섬에 약을 내려놓고 `delivered`를 줘. 바람이 초속 10미터를 넘으면 드론이 바다에 떨어져. 그런 날은 `too windy`를 돌려줘. 배로 보낼 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "바람을 재서 초속 10미터를 넘으면 `too windy`를, 아니면 드론이 준 결과를 돌려준다."
+        },
+        {
+          "ko": "바람이 초속 10미터 아래로 내려갈 때까지 되풀이해서 잰다."
+        },
+        {
+          "ko": "드론이 약을 내려놓은 다음에 바람을 재서 기록한다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "바람을 재고, 10을 넘으면 `too windy`를 돌려준다. 넘지 않으면 `flight`가 끝나기를 기다려 그 결과를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "promise-started",
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "alsoLines": [
+          {
+            "line": 8,
+            "why": "바람을 재는 줄이다. 재고 확인한 다음에 `takeOff()`를 부르라고 적으면 고쳐진다."
+          },
+          {
+            "line": 9,
+            "why": "바람을 확인하는 줄이다. 넘지 않을 때만 `takeOff()`를 부르라고 적으면 고쳐진다."
+          },
+          {
+            "line": 12,
+            "why": "결과를 돌려주는 줄이다. `takeOff()`를 여기서 부르라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`takeOff()`를 부르는 순간 드론이 뜬다. 바람은 그다음에 잰다. 초속 14미터인 날에 `too windy`를 돌려주지만 드론은 이미 바다 위에 있다. `await flight`에 가지 않아도 드론은 멈추지 않는다. 보이는 테스트는 돌려준 글만 본다.\n\n바람을 확인한 다음에 `takeOff()`를 부른다.\n\n```ts\nconst wind = await drone.measureWind();\nif (wind > 10) {\n  return \"too windy\";\n}\nreturn await drone.takeOff();\n```\n\n7번 줄과 8번 줄의 순서만 바꾸면 모자란다. 바람을 먼저 재기는 하지만, 10을 넘는지 보기 전에 드론이 뜬다. `takeOff()` 앞에 `await`를 붙이면 약을 다 나른 다음에 바람을 잰다."
+        },
+        "instruction": {
+          "ko": "`takeOff()`를 맨 앞에서 부르지 말고, 바람이 10을 넘지 않는 것을 확인한 다음에 불러 줘. 지금은 바람이 세도 드론이 먼저 떠."
+        },
+        "hiddenTests": [
+          "the drone stays on the ground in a strong wind"
+        ]
+      }
+    ]
+  }
+}

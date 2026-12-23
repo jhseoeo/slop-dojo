@@ -1,0 +1,70 @@
+{
+  "id": "review.promise-started.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "promise-started"
+  ],
+  "pitfalls": [
+    "promise-started"
+  ],
+  "prereqs": [
+    "types",
+    "promise-started"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type Unlock = () => Promise<string>`은 받는 값 없이 부르면 Promise를 돌려주는 함수라는 뜻이다.\n- `for (let tries = 1; tries <= 3; tries++)`는 `tries`가 1, 2, 3일 때 한 번씩 돈다."
+  },
+  "review": {
+    "request": {
+      "ko": "공동 현관에 있는 택배함을 휴대폰으로 여는 함수를 만들어 줘. `unlock()`은 문을 열라는 블루투스 신호를 한 번 보내. 문이 열리면 `open`을 주고, 신호가 닿지 않으면 에러를 내. 택배함 앞에 서 있어도 신호가 한두 번 끊기는 일이 많으니 세 번까지 해 줘. 그래도 안 열리면 `call the office`를 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "문이 열리면 `open`을, 끝까지 에러가 나면 `call the office`를 돌려준다."
+        },
+        {
+          "ko": "신호를 보낼 때마다 실패한 횟수를 관리실에 알린다."
+        },
+        {
+          "ko": "문을 연 다음 3초 뒤에 다시 잠근다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`opening`을 기다려 결과를 돌려준다. 에러가 나면 `failed`를 찍고 다시 돈다. 세 번 모두 에러가 나면 `call the office`를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "promise-started",
+        "file": "main.ts",
+        "lines": [
+          4,
+          4
+        ],
+        "alsoLines": [
+          {
+            "line": 7,
+            "why": "결과를 기다리는 줄이다. 돌 때마다 `unlock()`을 새로 부르라고 적으면 고쳐진다."
+          },
+          {
+            "line": 9,
+            "why": "실패를 찍는 줄이다. 아직 세 번이 안 됐으면 `unlock()`을 새로 불러 `opening`에 넣으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "신호는 4번 줄에서 `unlock()`을 부를 때 한 번 나간다. `opening`은 그 신호의 결과다. 첫 신호가 끊겼으면 7번 줄에서 몇 번을 기다려도 같은 에러가 나온다. `failed`가 세 번 찍히지만 신호는 한 번만 보냈다. 두 번째 신호면 열렸을 문 앞에서 관리실에 전화하게 된다. 보이는 테스트는 바로 열리는 문과 끝까지 안 열리는 문만 본다.\n\n돌 때마다 `unlock()`을 새로 부른다.\n\n```ts\nreturn await unlock();\n```\n\n`catch`에서 `return await unlock()`으로 한 번 더 해 보는 것은 모자란다. 신호를 두 번만 보내게 된다. 미리 세 번 불러 두는 것도 안 된다. 문이 첫 신호에 열려도 신호 셋이 모두 나간다. 도는 횟수를 늘리거나 잠깐 쉬었다가 `opening`을 다시 기다리는 것은 소용없다."
+        },
+        "instruction": {
+          "ko": "`unlock()`을 `for` 안으로 옮겨서 돌 때마다 신호를 새로 보내 줘. 지금은 한 번만 보내고 같은 결과를 세 번 기다려."
+        },
+        "hiddenTests": [
+          "the third signal gets through"
+        ]
+      }
+    ]
+  }
+}

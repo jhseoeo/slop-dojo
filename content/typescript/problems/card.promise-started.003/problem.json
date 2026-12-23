@@ -1,0 +1,16 @@
+{
+  "id": "card.promise-started.003",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "promise-started"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`throw`는 에러를 낸다. `async` 함수가 에러를 내면 그 Promise는 실패한다. 실패한 Promise를 `await`하면 에러가 나서 `catch`로 넘어간다. 다시 `await`해도 같은 에러가 난다.\n\n`Promise.all`은 하나라도 실패하면 나머지를 기다리지 않고 바로 실패한다. 빵이 타자마자 `served`를 건너뛰고 `refund`가 찍혔다.\n\n그런데 그 뒤에 `done latte`가 찍혔다. 기다리기를 그만둬도 이미 시작한 일은 끝까지 돌고, 프로그램은 그 일이 끝난 다음에 끝난다. Promise에는 일을 멈추는 기능이 없다."
+  },
+  "card": {
+    "expectedOutput": "start latte\nrefund\ndone latte\n"
+  }
+}
