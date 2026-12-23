@@ -4,11 +4,19 @@ import "testing"
 
 func TestUpdateProfileKeepsOmittedFields(t *testing.T) {
 	current := Profile{ID: 7, Name: "mina", Bio: "hello", Newsletter: true}
-	got, err := updateProfile(current, []byte(`{"name": "Mina Kim"}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := (Profile{ID: 7, Name: "Mina Kim", Bio: "hello", Newsletter: true}); got != want {
-		t.Errorf("updateProfile = %+v, want %+v", got, want)
+	for _, tt := range []struct {
+		body string
+		want Profile
+	}{
+		{`{"name": "Mina Kim"}`, Profile{ID: 7, Name: "Mina Kim", Bio: "hello", Newsletter: true}},
+		{`{"bio": ""}`, Profile{ID: 7, Name: "mina", Bio: "", Newsletter: true}},
+	} {
+		got, err := updateProfile(current, []byte(tt.body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != tt.want {
+			t.Errorf("updateProfile with %s = %+v, want %+v", tt.body, got, tt.want)
+		}
 	}
 }

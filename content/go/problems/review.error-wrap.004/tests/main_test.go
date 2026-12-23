@@ -7,11 +7,11 @@ import (
 
 func TestUpload(t *testing.T) {
 	s := Storage{Temp: map[string]bool{}}
-	err := upload(&s, Video{File: "cat.mp4", Tags: []string{"pet", "cat"}})
+	err := upload(&s, Video{File: "cat.mp4", Tags: []string{"pet", "cat", "nap"}})
 	if got := message(err); got != "uploaded" {
 		t.Errorf("message = %q, want %q", got, "uploaded")
 	}
-	if len(s.Videos) != 1 || !slices.Equal(s.Videos[0].Tags, []string{"cat", "pet"}) {
+	if len(s.Videos) != 1 || !slices.Equal(s.Videos[0].Tags, []string{"cat", "nap", "pet"}) {
 		t.Errorf("videos = %v", s.Videos)
 	}
 }

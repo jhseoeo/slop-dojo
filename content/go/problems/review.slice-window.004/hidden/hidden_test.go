@@ -6,9 +6,12 @@ import (
 )
 
 func TestSplitTeamsAreIndependent(t *testing.T) {
-	teams := splitTeams([]string{"mina", "joon", "sora", "hana"}, 2)
-	teams[0] = append(teams[0], "late")
-	if want := []string{"sora", "hana"}; !slices.Equal(teams[1], want) {
-		t.Errorf("team 2 = %v after adding to team 1, want %v", teams[1], want)
+	want := [][]string{{"mina", "joon"}, {"sora", "hana"}, {"theo", "yuna"}}
+	for i := range len(want) - 1 {
+		teams := splitTeams([]string{"mina", "joon", "sora", "hana", "theo", "yuna"}, 2)
+		teams[i] = append(teams[i], "late")
+		if got := teams[i+1]; !slices.Equal(got, want[i+1]) {
+			t.Errorf("team %d = %v after adding to team %d, want %v", i+2, got, i+1, want[i+1])
+		}
 	}
 }

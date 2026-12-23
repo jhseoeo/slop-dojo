@@ -8,3 +8,10 @@ func TestKeepsUserZero(t *testing.T) {
 		t.Errorf("retries = %d, want the 0 the user set", got["retries"])
 	}
 }
+
+func TestKeepsOnlyDefaultNames(t *testing.T) {
+	got := mergeSettings(map[string]int{"retries": 3}, map[string]int{"old": 1})
+	if len(got) != 1 || got["retries"] != 3 {
+		t.Errorf("mergeSettings = %v, want only retries", got)
+	}
+}
