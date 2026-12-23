@@ -33,6 +33,10 @@ Go 1.27.4의 `cmd/compile`과 `cmd/link`를 wasip1/wasm으로 빌드해 브라�
 TypeScript 6.0.3 컴파일러가 Web Worker에서 타입을 검사하고 JavaScript로 바꾼다. 바꾼 코드는 사이트와 출처가 다른 iframe 안에서 돌아 로그인 정보와 화면에 닿지 못한다.
 문제를 검증할 때도 같은 타입 검사와 같은 테스트 실행 코드를 쓴다.
 
+### 브라우저 안의 Python 실행기 (`packages/py-runner`)
+
+CPython 3.14를 wasm으로 만든 Pyodide와 진짜 pytest가 돈다. 격리하는 방식은 TypeScript 실행기와 같고, 문제 검증도 같은 Pyodide로 한다. 레슨이 아직 없어 사이트에는 열지 않았다.
+
 ### 콘텐츠 파이프라인 (`pipeline/`, Go CLI)
 
 Go 문제는 Claude가 만들고 실제 Go 툴체인이 검증한 다음 사람이 보고 승인한다. TypeScript 문제는 손으로 쓰고 strict `tsc`, eslint, 테스트로 검증한다.
@@ -57,7 +61,8 @@ API 키가 없거나 호출이 실패하거나 하루 한도를 넘으면 줄 �
 apps/web/            Next.js 앱: 학습 화면, 로그인, 진도, AI 채점, 도감
 packages/go-runner/  브라우저 Go 실행기 (TypeScript, Web Worker)
 packages/ts-runner/  브라우저 TypeScript 실행기와 문제 검증 도구
-packages/runner/     두 실행기가 같이 쓰는 타입과 내려받기
+packages/py-runner/  브라우저 Python 실행기와 문제 검증 도구
+packages/runner/     실행기들이 같이 쓰는 타입과 내려받기
 toolchain/go/        실행기용 Go 툴체인·표준 라이브러리 빌드 스크립트
 pipeline/            콘텐츠 생성·검증·승인 CLI (Go)
 content/             언어별 학습 콘텐츠(go, typescript): 개념, 밑구조·관례 목록, 커리큘럼, 문제 (형식: content/SCHEMA.md)
@@ -100,3 +105,5 @@ Claude Code와 함께 만들었다. 방향과 설계는 사람이 정했다. 설
 ## 라이선스
 
 [GNU Affero General Public License v3.0](LICENSE)
+
+브라우저의 Python 실행기로 나가는 Pyodide, CPython, pytest는 각자의 라이선스를 따른다. 목록과 원문은 [`packages/py-runner/NOTICE.txt`](packages/py-runner/NOTICE.txt)에 있다.
