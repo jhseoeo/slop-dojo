@@ -21,21 +21,21 @@
     "summary": {
       "choices": [
         {
-          "ko": "회원 객체를 통째로 JSON으로 바꾼다",
+          "ko": "회원 object를 통째로 JSON으로 바꾼다",
           "en": "It turns the whole member object into JSON"
         },
         {
-          "ko": "이름과 가입일만 든 새 객체를 만든다",
+          "ko": "이름과 가입일만 든 새 object를 만든다",
           "en": "It makes a new object with the name and join date"
         },
         {
-          "ko": "비밀번호를 지운 객체를 만든다",
+          "ko": "비밀번호를 지운 object를 만든다",
           "en": "It makes an object without the password"
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "`profile`은 `member`와 같은 객체다.",
+        "ko": "`profile`은 `member`와 같은 object다.",
         "en": "`profile` is the same object as `member`."
       }
     },
@@ -49,11 +49,11 @@
           16
         ],
         "explanation": {
-          "ko": "타입을 `PublicProfile`로 적어도 객체는 그대로라 `email`과 `passwordHash`가 JSON에 들어간다.",
+          "ko": "타입을 `PublicProfile`로 적어도 object는 그대로라 `email`과 `passwordHash`가 JSON에 들어간다.",
           "en": "Writing the type `PublicProfile` leaves the object as it is, so `email` and `passwordHash` end up in the JSON."
         },
         "instruction": {
-          "ko": "`name`과 `joinedOn`만 넣은 새 객체를 만들어 JSON으로 바꾼다.",
+          "ko": "`name`과 `joinedOn`만 넣은 새 object를 만들어 JSON으로 바꾼다.",
           "en": "Make a new object with only `name` and `joinedOn` and turn that into JSON."
         },
         "hiddenTests": [

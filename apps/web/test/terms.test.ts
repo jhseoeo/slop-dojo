@@ -34,6 +34,12 @@ function offenders(files: string[], koOnly: boolean): string[] {
   )
 }
 
+// object는 TypeScript 글에서만 막는다. Go 글에는 "객체"가 다른 언어를 가리키는 일반 말로 나온다.
+test('TypeScript lessons write object in the original', () => {
+  const files = [...jsonFiles(join(ROOT, 'content/typescript')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content/typescript')), join(ROOT, 'apps/web/messages/ko.json')]
+  expect(files.filter((f) => readFileSync(f, 'utf8').includes('객체'))).toEqual([])
+})
+
 test('ko.json writes Go terms in the original', () => {
   expect(offenders([join(ROOT, 'apps/web/messages/ko.json')], false)).toEqual([])
 })

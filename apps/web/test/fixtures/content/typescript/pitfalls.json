@@ -6,7 +6,7 @@
       "en": "Types are gone at run time"
     },
     "summary": {
-      "ko": "타입은 검사할 때만 쓰이고 실행 전에 지워진다. 좁은 타입으로 받아도 객체에는 원래 필드가 다 남아 있고, `as`로 붙인 타입은 밖에서 온 값을 확인하지 않는다.",
+      "ko": "타입은 검사할 때만 쓰이고 실행 전에 지워진다. 좁은 타입으로 받아도 object에는 원래 필드가 다 남아 있고, `as`로 붙인 타입은 밖에서 온 값을 확인하지 않는다.",
       "en": "Types are used for checking and erased before the code runs. An object given a narrower type keeps all its fields, and a type added with `as` checks nothing about a value from outside."
     },
     "concepts": [
@@ -38,7 +38,7 @@
       "en": "A copy is one level deep"
     },
     "summary": {
-      "ko": "spread로 복사하면 바깥 객체만 새로 생긴다. 안에 든 객체와 배열은 원본과 같은 것이라 복사본에서 고치면 원본도 바뀐다.",
+      "ko": "spread로 복사하면 바깥 object만 새로 생긴다. 안에 든 object와 배열은 원본과 같은 것이라 복사본에서 고치면 원본도 바뀐다.",
       "en": "Spread makes a new outer object only. The objects and arrays inside are the same ones as before, so a change through the copy shows in the original."
     },
     "concepts": [
@@ -50,11 +50,11 @@
   {
     "id": "reference-equality",
     "name": {
-      "ko": "객체는 내용이 같아도 다른 값이다",
+      "ko": "object는 내용이 같아도 다른 값이다",
       "en": "Objects with equal contents are not equal"
     },
     "summary": {
-      "ko": "`===`, `Set`, `includes`는 객체의 내용을 보지 않고 같은 객체인지만 본다. 내용이 같은 객체 둘은 서로 다른 값으로 친다.",
+      "ko": "`===`, `Set`, `includes`는 object의 내용을 보지 않고 같은 object인지만 본다. 내용이 같은 object 둘은 서로 다른 값으로 친다.",
       "en": "`===`, `Set` and `includes` ask whether it is the same object, not whether the contents match. Two objects with equal contents count as different values."
     },
     "concepts": [
@@ -102,7 +102,7 @@
       "en": "Use a Map when keys are data"
     },
     "summary": {
-      "ko": "객체는 숫자처럼 생긴 키를 작은 수부터 앞에 세운다. 사용자 id처럼 데이터에서 온 키는 `Map`에 넣어야 넣은 순서가 남는다.",
+      "ko": "object는 숫자처럼 생긴 키를 작은 수부터 앞에 세운다. 사용자 id처럼 데이터에서 온 키는 `Map`에 넣어야 넣은 순서가 남는다.",
       "en": "An object puts keys that look like numbers first, smallest to largest. Keys that come from data, such as user ids, keep their order in a `Map`."
     },
     "concepts": [

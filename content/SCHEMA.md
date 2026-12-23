@@ -4,7 +4,7 @@
 `pipeline/`의 `prolang` CLI가 이를 생성·검증·승인한다. 웹 앱은 `status == "approved"`인 문제만 쓴다.
 
 JSON 형식과 검증 규칙의 뜻은 언어와 상관없이 같다. 이 문서는 Go의 도구 이름으로 규칙을 적고,
-TypeScript에서 그 자리에 무엇이 오는지는 맨 끝의 "TypeScript" 절에 모았다. 사이트에는 아직 `content/go`만 있다.
+TypeScript에서 그 자리에 무엇이 오는지는 맨 끝의 "TypeScript" 절에 모았다.
 
 ## 디렉터리 구조
 
@@ -285,5 +285,5 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 
 - 리뷰의 `code/`도 `tsc`와 eslint가 조용해야 한다(`E_TOOL_CATCHES`). Go에는 없는 규칙이다. 도구가 짚어 주는 실수는 문제로 내지 않는다.
 - `expectedOutput`은 Node의 `console.log`와 같은 모양이다. 다만 Promise는 끝났어도 `Promise { <pending> }`으로 찍히니 바로 찍지 않는다.
-- 카드와 퀴즈는 값을 하나씩 찍는다. 객체와 배열을 찍는 모양을 외우게 하지 않는다.
+- 카드와 퀴즈는 값을 하나씩 찍는다. object와 배열을 찍는 모양을 외우게 하지 않는다.
 - 브라우저 제한은 Go와 같다: 실행 5초, 출력 64 KiB.

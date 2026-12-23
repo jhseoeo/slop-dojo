@@ -124,7 +124,7 @@ PROLANG_LIVE=1 GOTOOLCHAIN=go1.27.4 go test ./internal/llm/ -run Live
 ```
 
 `cmd/prolang`의 `TestRepositoryContentValidates`는 저장소의 실제 `content/go`를 검증하므로 manifest가
-필요하다 (없으면 건너뛴다). `TestRepositoryContentRoundTrips`는 손으로 쓴 JSON이 저장 형식(2칸 들여쓰기,
+필요하다 (없으면 건너뛴다). `content/typescript`는 `TestRepositoryTypeScriptContentValidates`가 본다. `TestRepositoryContentRoundTrips`는 손으로 쓴 JSON이 저장 형식(2칸 들여쓰기,
 끝 줄바꿈, 필드 순서)과 바이트 단위로 같은지 확인한다. 이 테스트가 실패하면 `approve`·`translate`가
 파일을 다시 쓸 때 diff가 생긴다는 뜻이다.
 

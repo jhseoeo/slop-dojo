@@ -1,0 +1,16 @@
+[
+  {
+    "id": "erased-types",
+    "name": {
+      "ko": "타입은 실행할 때 없다"
+    },
+    "summary": {
+      "ko": "타입은 코드를 검사할 때만 쓰이고 실행하기 전에 지워진다. as로 타입을 붙여도 값은 온 그대로다. number라고 적은 필드에 문자열이 들어 있을 수 있고, 타입에 적지 않은 필드도 object에 남아 JSON으로 나간다. 밖에서 온 값은 코드로 확인하고, 내보낼 값은 필요한 필드만 골라 새 object로 만든다."
+    },
+    "concepts": [
+      "types"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  }
+]

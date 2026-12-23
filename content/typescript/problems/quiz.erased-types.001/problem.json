@@ -1,0 +1,25 @@
+{
+  "id": "quiz.erased-types.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "택시 단말기가 보낸 운행 기록을 읽는 코드다. 작은따옴표 안의 문자열이 단말기가 보낸 JSON이다."
+  },
+  "quiz": {
+    "choices": [
+      "15\n{\"km\":12}",
+      "15\n{\"km\":12,\"driver\":\"joon\"}",
+      "123\n{\"km\":\"12\"}",
+      "123\n{\"km\":\"12\",\"driver\":\"joon\"}"
+    ],
+    "answer": 3,
+    "explanation": {
+      "ko": "단말기는 `km`를 문자열 `\"12\"`로 보냈다. `as Trip`은 값을 숫자로 바꾸지 않는다. `\"12\"`에 `3`을 이어 붙여 `123`이 나온다.\n\n`Trip`에는 `km`만 적혀 있지만 `trip`은 `JSON.parse`가 만든 object 그대로다. `driver`도 남아 있어서 JSON으로 바꾸면 함께 나온다."
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "review.erased-types.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [
+    "types"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `let`으로 만든 변수에는 다른 값을 다시 넣을 수 있다.\n- `for (const bid of bids)`는 배열에서 하나씩 꺼내며 돈다."
+  },
+  "review": {
+    "request": {
+      "ko": "중고 악기 경매가 끝나면 낙찰자를 정해 줘. 입찰 목록은 JSON으로 와. 입찰 하나는 `{\"bidder\": \"mina\", \"amount\": \"98000\"}`처럼 생겼고 금액은 원 단위야. 가장 큰 금액을 부른 사람의 이름을 돌려줘. 금액이 같으면 먼저 부른 사람이야. 입찰이 없으면 빈 문자열을 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "입찰을 금액이 큰 순서로 정렬해 첫 사람의 이름을 돌려준다."
+        },
+        {
+          "ko": "모든 입찰 금액을 더하고 마지막에 부른 사람의 이름을 돌려준다."
+        },
+        {
+          "ko": "입찰을 하나씩 보며 가장 큰 금액과 그 사람을 기억했다가 이름을 돌려준다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "지금까지 본 가장 큰 금액이 `highest`, 그 사람이 `winner`다. 더 큰 금액이 나올 때만 둘을 바꾼다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "erased-types",
+        "file": "main.ts",
+        "lines": [
+          10,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 3,
+            "why": "타입이 온 값과 다른 줄이다. `string`으로 받고 `Number`로 바꿔 비교하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 7,
+            "why": "JSON을 읽는 줄이다. 읽은 다음 금액을 모두 숫자로 바꿔 두면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`amount`의 타입은 `number`지만 실제로 온 값은 문자열이다. 문자열끼리 `>`로 비교하면 숫자의 크기가 아니라 앞 글자부터 차례로 견준다. `\"98000\"`은 `9`로 시작해서 `\"120000\"`보다 크다고 나온다. 9만 8천 원을 부른 사람이 12만 원을 부른 사람을 이긴다. 보이는 테스트는 금액이 모두 여섯 자리라서 통과한다.\n\n`amount`의 타입을 `string`으로 적고, 숫자로 바꾼 값을 비교하고 저장한다.\n\n```ts\nconst amount = Number(bid.amount);\nif (amount > highest) {\n  highest = amount;\n```"
+        },
+        "instruction": {
+          "ko": "`amount`는 문자열로 와서 글자 순서로 비교되고 있어. 타입을 `string`으로 바꾸고 `Number(bid.amount)`로 숫자로 바꾼 값을 비교하고 `highest`에 넣어 줘."
+        },
+        "hiddenTests": [
+          "a bid with more digits beats a smaller one"
+        ]
+      }
+    ]
+  }
+}

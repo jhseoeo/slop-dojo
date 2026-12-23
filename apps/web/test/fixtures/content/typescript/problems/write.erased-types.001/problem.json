@@ -10,13 +10,13 @@
   ],
   "prereqs": [],
   "prompt": {
-    "ko": "이름표에는 이름만 남긴다. `badge`가 `name`만 든 객체를 돌려주게 고친다.",
+    "ko": "이름표에는 이름만 남긴다. `badge`가 `name`만 든 object를 돌려주게 고친다.",
     "en": "A badge holds the name and nothing else. Change `badge` so that it returns an object with only `name`."
   },
   "write": {
     "mode": "function",
     "explanation": {
-      "ko": "`member`를 그대로 돌려주거나 spread로 복사하면 `email`도 따라온다. 필요한 필드만 적어 새 객체를 만든다.",
+      "ko": "`member`를 그대로 돌려주거나 spread로 복사하면 `email`도 따라온다. 필요한 필드만 적어 새 object를 만든다.",
       "en": "Returning `member` or copying it with spread brings `email` along. Make a new object with only the fields you need."
     }
   }

@@ -37,11 +37,28 @@ func TestRepositoryContentValidates(t *testing.T) {
 	}
 }
 
+// The TypeScript problems that ship need no manifest: their tools come with
+// packages/ts-runner.
+func TestRepositoryTypeScriptContentValidates(t *testing.T) {
+	src, _ := repoContent(t)
+	code, out, errOut := cli(t, "validate", "--root", filepath.Join(src, "..", "typescript"))
+	if code != 0 {
+		t.Fatalf("validate exit %d\n%s%s", code, out, errOut)
+	}
+}
+
 // TestRepositoryContentRoundTrips guarantees that loading and saving the
 // hand-written content changes no byte, so validate, approve and translate
 // never reformat it.
 func TestRepositoryContentRoundTrips(t *testing.T) {
 	src, _ := repoContent(t)
+	for _, lang := range []string{"go", "typescript"} {
+		t.Run(lang, func(t *testing.T) { roundTrip(t, filepath.Join(src, "..", lang)) })
+	}
+}
+
+func roundTrip(t *testing.T, src string) {
+	t.Helper()
 	dst := copyDir(t, src)
 	cat, err := content.Load(dst)
 	if err != nil {

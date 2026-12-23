@@ -49,7 +49,7 @@
           8
         ],
         "explanation": {
-          "ko": "객체는 숫자처럼 생긴 키를 작은 수부터 앞에 세운다. id가 `20`, `3` 순서로 와도 `3`이 먼저 나온다.",
+          "ko": "object는 숫자처럼 생긴 키를 작은 수부터 앞에 세운다. id가 `20`, `3` 순서로 와도 `3`이 먼저 나온다.",
           "en": "An object puts keys that look like numbers first, smallest to largest. Ids that come as `20`, `3` come out with `3` first."
         },
         "instruction": {

@@ -35,7 +35,7 @@
       ],
       "answer": 0,
       "explanation": {
-        "ko": "`Set`에 칸 객체를 그대로 넣는다.",
+        "ko": "`Set`에 칸 object를 그대로 넣는다.",
         "en": "The cell objects go into the `Set` as they are."
       }
     },
@@ -49,7 +49,7 @@
           7
         ],
         "explanation": {
-          "ko": "`Set`은 객체의 내용을 비교하지 않는다. 좌표가 같아도 따로 만든 객체면 두 번 센다.",
+          "ko": "`Set`은 object의 내용을 비교하지 않는다. 좌표가 같아도 따로 만든 object면 두 번 센다.",
           "en": "A `Set` does not compare contents. Equal coordinates in separate objects are counted twice."
         },
         "instruction": {

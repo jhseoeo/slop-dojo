@@ -1,0 +1,59 @@
+{
+  "id": "review.erased-types.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [
+    "types"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `applicants: Applicant[]`는 지원자 배열을 받는다는 뜻이다.\n- `===`는 두 값이 같은지 본다."
+  },
+  "review": {
+    "request": {
+      "ko": "면접관 화면에 보낼 지원자 목록을 JSON으로 만들어 줘. 지원한 직무가 `role`인 사람만 넣어. 한 사람마다 이름, 직무, 포트폴리오 주소만 보내."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "지원자를 직무별로 묶어서 묶음마다 JSON을 만든다."
+        },
+        {
+          "ko": "직무가 맞는 지원자를 골라 그 배열을 JSON으로 바꾼다."
+        },
+        {
+          "ko": "지원자를 포트폴리오 주소 순서로 세워 JSON으로 바꾼다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`filter`로 직무가 `role`과 같은 지원자만 남기고 `JSON.stringify`로 JSON을 만든다. 순서는 받은 그대로다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "erased-types",
+        "file": "main.ts",
+        "lines": [
+          14,
+          17
+        ],
+        "explanation": {
+          "ko": "`cards`의 타입은 `ApplicantCard[]`지만 `filter`는 받은 지원자를 그대로 골라 담는다. 타입에 `expectedPay`가 없어도 object에는 남아 있다. `JSON.stringify`는 타입을 모르고 있는 필드를 모두 적는다. 면접관이 지원자의 희망 연봉을 보게 된다. 보이는 테스트는 이름과 포트폴리오만 확인해서 통과한다.\n\n보낼 필드만 적어 새 object를 만든다.\n\n```ts\n.map((applicant) => ({\n  name: applicant.name,\n  role: applicant.role,\n  portfolio: applicant.portfolio,\n}));\n```\n\n`as ApplicantCard[]`를 붙이거나 `{ ...applicant }`로 복사하면 희망 연봉도 따라간다."
+        },
+        "instruction": {
+          "ko": "고른 지원자마다 `name`, `role`, `portfolio`만 넣은 새 object를 만들어서 JSON으로 바꿔 줘. 지금은 타입만 좁혀 놔서 `expectedPay`까지 나가."
+        },
+        "hiddenTests": [
+          "each card has only the name, the role and the portfolio"
+        ]
+      }
+    ]
+  }
+}

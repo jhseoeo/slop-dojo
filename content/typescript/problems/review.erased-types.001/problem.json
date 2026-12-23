@@ -1,0 +1,69 @@
+{
+  "id": "review.erased-types.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [
+    "types"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Signup[]`은 `Signup`이 여러 개 든 배열이다.\n- `filter`는 괄호 안의 조건이 참인 것만 남기고, `map`은 하나하나를 다른 값으로 바꾼다. `(signup) => signup.email`은 `signup`을 받아 이메일을 돌려주는 함수다."
+  },
+  "review": {
+    "request": {
+      "ko": "웨비나 신청서 도구가 보낸 신청 목록에서 광고 메일을 받겠다고 한 사람의 이메일만 골라 줘. 도구는 모든 답을 문자열로 보내. 한 사람은 `{\"email\": \"mina@example.com\", \"agreed\": \"false\"}`처럼 생겼고, 받겠다고 했으면 `agreed`가 `\"true\"`야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "신청 목록을 읽어 `agreed`가 참인 사람을 고르고 이메일만 모아 돌려준다."
+        },
+        {
+          "ko": "신청 목록을 읽어 모든 사람의 이메일을 돌려주고 동의 여부는 따로 센다."
+        },
+        {
+          "ko": "신청 목록을 읽어 동의하지 않은 사람을 지우고 남은 신청을 그대로 돌려준다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`filter`가 `agreed`를 조건으로 사람을 고르고 `map`이 이메일만 꺼낸다. 돌려주는 값은 이메일 배열이다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "erased-types",
+        "file": "main.ts",
+        "lines": [
+          9,
+          9
+        ],
+        "alsoLines": [
+          {
+            "line": 3,
+            "why": "타입이 온 값과 다른 줄이다. `string`으로 받고 `\"true\"`와 비교하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 7,
+            "why": "JSON을 읽는 줄이다. 읽은 다음 `agreed`를 `\"true\"`와 비교한 진짜 boolean으로 바꿔 두면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`agreed`의 타입을 `boolean`으로 적었지만 실제로 온 값은 문자열이다. 조건 자리에서는 빈 문자열이 아니면 모두 참이라 `\"false\"`도 참이 된다. 받지 않겠다고 한 사람에게도 광고 메일이 간다. 보이는 테스트에는 동의한 사람만 있어서 통과한다.\n\n타입을 온 값에 맞게 적고 `\"true\"`와 비교한다.\n\n```ts\n.filter((signup) => signup.agreed === \"true\")\n```\n\n`Boolean(signup.agreed)`로 바꾸는 것은 소용없다. `Boolean(\"false\")`도 `true`다."
+        },
+        "instruction": {
+          "ko": "`agreed`는 문자열로 와. 타입을 `string`으로 바꾸고 `\"true\"`와 같은 사람만 골라 줘. 지금은 받지 않겠다고 한 사람도 뽑혀."
+        },
+        "hiddenTests": [
+          "people who did not agree get no mail"
+        ]
+      }
+    ]
+  }
+}

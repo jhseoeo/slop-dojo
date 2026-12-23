@@ -10,7 +10,7 @@
   ],
   "prereqs": [],
   "prompt": {
-    "ko": "`User`에는 `name`만 있지만 받은 객체에는 `admin`도 그대로 있다. 타입은 실행하기 전에 지워지므로 `as User`가 하는 일은 없다.",
+    "ko": "`User`에는 `name`만 있지만 받은 object에는 `admin`도 그대로 있다. 타입은 실행하기 전에 지워지므로 `as User`가 하는 일은 없다.",
     "en": "`User` only has `name`, yet the object still holds `admin`. Types are erased before the code runs, so `as User` does nothing."
   },
   "card": {
