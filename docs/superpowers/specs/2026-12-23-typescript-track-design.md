@@ -57,7 +57,7 @@
 | `promise-started` | 고루틴(아직 레슨 없음) | Go는 `go`를 붙여야 따로 돈다. TypeScript는 함수를 부르는 것만으로 시작된다 |
 | `await-gap` | 고루틴(아직 레슨 없음) | Go는 두 고루틴이 어느 줄에서든 겹친다. TypeScript는 `await`에서만 끼어들 수 있어서 볼 곳이 정해져 있다 |
 
-레슨 글에는 Go를 말하지 않는다. TypeScript만 하는 사람도 읽는다. 이 표는 쓰는 사람이 Go 레슨을 옮겨 적지 않으려고 보는 것이다.
+레슨 글에는 Go를 말하지 않는다. TypeScript만 하는 사람도 읽는다. 이 표는 쓰는 사람이 Go 레슨을 옮겨 적지 않으려고 보는 것이다. `promise-started`의 첫 카드만 예외다. 다른 언어의 비동기를 아는 사람은 함수를 부르는 것만으로 시작된다는 데서 틀리기 때문에 Python, Go, C#과 한 문장씩 견준다.
 
 ## 3. 돌려 본 결과
 
@@ -209,4 +209,4 @@ Go와 같은 규칙을 같은 뜻으로 돌린다. 도구는 `packages/ts-runner
 3. 언어 사이의 링크를 만들고 TypeScript를 연다.
 4. 나머지 구조를 순서대로 쓴다.
 
-1~3은 2026-12-23에 끝냈다. 레슨은 fixture를 옮기지 않고 새 상황으로 썼다(`content/typescript`). 4는 `reference-equality`까지 썼고 다음은 `promise-started`다.
+1~3은 2026-12-23에 끝냈다. 레슨은 fixture를 옮기지 않고 새 상황으로 썼다(`content/typescript`). 4는 `promise-started`까지 썼고 다음은 `await-gap`이다.
