@@ -11,9 +11,10 @@ import type { AiMarkVerdict, AiVerdict, ReviewGrader } from '@/review/ai'
 import { gradeReviewForUser } from '@/review/service'
 import { testDb } from './db.ts'
 
+// file: 짚은 파일. 파일이 여럿인 변경 리뷰에만 적는다(없으면 main).
 // half: 증상이나 한 경우만 막거나 다른 요구를 깨는 고침. 문제마다 있는지 half-fixes.test.ts가 본다.
 export type GradingCase =
-  | { name: string; problem: string; half?: true; locale?: Locale; marks: { line: number; reason: string; expect: AiVerdict }[] }
+  | { name: string; problem: string; half?: true; locale?: Locale; marks: { file?: string; line: number; reason: string; expect: AiVerdict }[] }
   | { name: string; problem: string; half?: true; locale?: Locale; lines: string[]; expect: BriefVerdict[] }
 // got: 채점기가 낸 판정. 같은 곳을 두 번 짚은 표시를 합치기(service.ts) 전이다. fallback이면 빈 목록.
 export type GradingResult = { name: string; fallback: string | null; got: (AiMarkVerdict | BriefConditionVerdict)[] }
@@ -43,7 +44,7 @@ export async function caseRunner(language: keyof typeof MAIN = 'go'): Promise<(c
       return { name: c.name, fallback: r.fallback, got }
     }
     const grader: ReviewGrader = async (req) => (got = await graders.review(req)) as AiMarkVerdict[]
-    const marks = c.marks.map((m) => ({ file: MAIN[language], line: m.line, reason: m.reason }))
+    const marks = c.marks.map((m) => ({ file: m.file ?? MAIN[language], line: m.line, reason: m.reason }))
     const r = await gradeReviewForUser({ ...deps, grader }, uid, { problemId: c.problem, marks }, locale)
     return { name: c.name, fallback: r.fallback ?? null, got }
   }
