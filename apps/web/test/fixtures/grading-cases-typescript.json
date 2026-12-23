@@ -1,0 +1,453 @@
+{
+  "cases": [
+    {
+      "name": "웨비나 맞음",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "agreed가 문자열로 오니까 \"true\"랑 같은지 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 맞음, 원인만",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "\"false\"도 빈 문자열이 아니라서 참으로 쳐",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 막연",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "동의 안 한 사람한테도 메일이 가. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 틀림, Boolean",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "agreed를 Boolean()으로 바꿔서 확인해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 틀림, === true",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "signup.agreed === true로 정확하게 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 옆줄 맞음",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 3,
+          "reason": "agreed를 string으로 받고 \"true\"일 때만 골라 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 7,
+          "reason": "읽은 다음에 agreed를 진짜 boolean으로 바꿔 줘. \"true\"일 때만 true야",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 옆줄 틀림, 타입만",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 3,
+          "reason": "agreed 타입을 string으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "웨비나 엉뚱한 줄",
+      "problem": "review.erased-types.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "이메일을 소문자로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지원자 맞음",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 17,
+          "reason": "이름, 직무, 포트폴리오만 넣은 새 object를 만들어서 JSON으로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지원자 맞음, 연봉만 빼기",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "담을 때 expectedPay는 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지원자 맞음, 원인만",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "타입만 ApplicantCard지 실제로는 지원자가 그대로 들어가서 희망 연봉도 남아 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지원자 막연",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 17,
+          "reason": "면접관한테 희망 연봉이 보여",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "지원자 틀림, as",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "filter 뒤에 as ApplicantCard[]를 붙여 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지원자 틀림, 복사",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "map으로 { ...applicant } 복사본을 만들어서 담아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지원자 이름만",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 17,
+          "reason": "JSON.stringify",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "지원자 엉뚱한 줄",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "portfolio가 진짜 주소인지 확인해 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 8,
+          "reason": "ApplicantCard에 expectedPay가 없다고 다시 적어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "경매 맞음",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "금액을 Number로 바꿔서 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "경매 맞음, 원인만",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "금액이 문자열이라 숫자 크기가 아니라 글자 순서로 비교하고 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "경매 맞음, 넣을 때",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "highest에는 숫자로 바꾼 금액을 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "경매 옆줄 맞음",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 3,
+          "reason": "amount는 string으로 받고 비교하기 전에 숫자로 바꿔 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 7,
+          "reason": "JSON을 읽고 나서 금액을 전부 숫자로 바꿔 둬",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "경매 막연",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "98000원 부른 사람이 120000원 부른 사람을 이겨. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "경매 틀림, >=",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": ">를 >=로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "경매 틀림, as number",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "bid.amount에 as number를 붙여서 숫자로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "경매 이름만",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "Number",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "경매 엉뚱한 줄",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "winner를 null로 시작해 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 9,
+          "reason": "highest를 -1부터 시작해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 맞음",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "title이랑 notice만 골라서 덮어써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 맞음, 되돌리기",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "seats는 맨 뒤에 room.seats로 다시 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 맞음, 원인만",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "타입에 seats가 없어도 보낸 JSON에 있으면 정원까지 덮어써",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 옆줄 맞음",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "읽은 다음에 title이랑 notice만 꺼내서 써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 막연",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "방장이 정원을 마음대로 늘릴 수 있어. 막아 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 틀림",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "as RoomChange 말고 as Room으로 읽어 줘",
+          "expect": "wrong"
+        },
+        {
+          "line": 14,
+          "reason": "room이랑 change 순서를 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 이름만",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "RoomChange",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "스터디 방 타입으로 막기",
+      "problem": "review.erased-types.004",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "RoomChange에 seats를 넣으면 타입 오류가 나게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "저울 맞음",
+      "problem": "brief.erased-types.001",
+      "lines": [
+        "grams가 숫자가 아니면 요금을 내지 말고 에러를 내 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "저울 맞음, 결과로",
+      "problem": "brief.erased-types.001",
+      "lines": [
+        "무게를 못 잰 택배는 영수증에 요금이 찍히면 안 돼"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "저울 막연",
+      "problem": "brief.erased-types.001",
+      "lines": [
+        "저울이 이상한 값을 보낼 수 있으니까 조심해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "저울 모자람, Number",
+      "problem": "brief.erased-types.001",
+      "lines": [
+        "grams를 Number로 바꿔서 계산해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "저울 틀림, 0으로",
+      "problem": "brief.erased-types.001",
+      "lines": [
+        "grams가 없으면 0으로 치고 계산해 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "저울 엉뚱한 조건",
+      "problem": "brief.erased-types.001",
+      "lines": [
+        "요금은 원 단위 숫자로 돌려줘",
+        "1kg은 1000g이야"
+      ],
+      "expect": [
+        "missed"
+      ]
+    }
+  ]
+}
