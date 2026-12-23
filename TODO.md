@@ -58,7 +58,8 @@
 - [x] 채점 확인. API 대신 Haiku 서브에이전트에 앱이 보내는 글을 그대로 주고 봤다. 사례는 `apps/web/test/fixtures/grading-cases-typescript.json`이고 API로는 아직 돌리지 않았다
 - [x] 언어 사이의 링크와 복습 개수(설계 6장), TypeScript 열기
 - [x] 두 번째 레슨 `empty-values`
-- [ ] 세 번째 레슨 `shallow-copy`
+- [x] 세 번째 레슨 `shallow-copy`
+- [ ] 네 번째 레슨 `reference-equality`
 
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)

@@ -209,4 +209,4 @@ Go와 같은 규칙을 같은 뜻으로 돌린다. 도구는 `packages/ts-runner
 3. 언어 사이의 링크를 만들고 TypeScript를 연다.
 4. 나머지 구조를 순서대로 쓴다.
 
-1~3은 2026-12-23에 끝냈다. 레슨은 fixture를 옮기지 않고 새 상황으로 썼다(`content/typescript`). 4는 `empty-values`까지 썼고 다음은 `shallow-copy`다.
+1~3은 2026-12-23에 끝냈다. 레슨은 fixture를 옮기지 않고 새 상황으로 썼다(`content/typescript`). 4는 `shallow-copy`까지 썼고 다음은 `reference-equality`다.
