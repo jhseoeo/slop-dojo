@@ -3,7 +3,7 @@
 // 지시문을 바꾸면 이 응답은 옛것이 되니 grading.live.test.ts로 다시 받는다.
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { validateBriefVerdicts, type BriefConditionVerdict } from '@/brief/ai'
+import { askBriefGrader, type BriefConditionVerdict } from '@/brief/ai'
 import { withoutAnswer, withoutAnswerSentences } from '@/grading/common'
 import { validateAiVerdicts, type AiMarkVerdict, type RawMarkVerdict } from '@/review/ai'
 import { caseRunner, gradingCases, wanted } from './helpers/grading-cases.ts'
@@ -65,7 +65,7 @@ test('recorded Haiku answers still parse, and the current prompt agrees with the
     const c = gradingCases.find((x) => x.name === r.name)!
     const out = await run(c, {
       review: async (req) => validateAiVerdicts(req, r.output as RawMarkVerdict[]),
-      brief: async (req) => validateBriefVerdicts(req, r.output as BriefConditionVerdict[]),
+      brief: (req) => askBriefGrader(req, async () => r.output as BriefConditionVerdict[]),
     })
     expect(out.fallback, r.name).toBeNull()
     if (CURRENT.includes(r.round))

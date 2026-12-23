@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  askBriefGrader,
   briefGraderSystem,
   renderBriefInput,
   validateBriefVerdicts,
@@ -219,18 +220,52 @@ describe('grader prompt', () => {
       { condition: 0, verdict: 'covered', line: 1, feedback: 'yes' },
       { condition: 1, verdict: 'missed', line: null, feedback: 'no' },
     ])
-    expect(validateBriefVerdicts(req, [{ ...ok[0]!, line: 2 }, ok[1]!])[1]!.line).toBeNull()
+    expect(validateBriefVerdicts(req, [{ ...ok[0]!, line: 2 }, ok[1]!])![1]!.line).toBeNull()
   })
 
   test.each([
     ['missing condition', [ok[1]]],
     ['unknown condition', [...ok, { condition: 2, verdict: 'missed', line: null, feedback: '' }]],
-    ['duplicate condition', [...ok, { condition: 0, verdict: 'missed', line: null, feedback: '' }]],
+    ['duplicate condition with another one missing', [ok[1], { condition: 0, verdict: 'missed', line: null, feedback: '' }]],
     ['line out of range', [ok[0], { condition: 0, verdict: 'covered', line: 3, feedback: '' }]],
     ['covered without a line', [ok[0], { condition: 0, verdict: 'covered', line: null, feedback: '' }]],
     ['unknown verdict', [ok[0], { condition: 0, verdict: 'great', line: 1, feedback: '' }]],
   ])('validate rejects %s', (_, out) => {
     expect(() => validateBriefVerdicts(req, out as BriefConditionVerdict[])).toThrow(BilledGraderError)
+  })
+
+  test('two entries for one condition with the same verdict become the first one', () => {
+    expect(validateBriefVerdicts(req, [...ok, { condition: 0, verdict: 'covered', line: 2, feedback: 'also' }])).toEqual(validateBriefVerdicts(req, ok))
+    expect(validateBriefVerdicts(req, [...ok, { condition: 1, verdict: 'missed', line: null, feedback: 'also' }])).toEqual(validateBriefVerdicts(req, ok))
+  })
+
+  const missed: BriefConditionVerdict = { condition: 0, verdict: 'missed', line: null, feedback: '' }
+  const ask = (...answers: (BriefConditionVerdict[] | Error)[]) =>
+    vi.fn(async () => {
+      const a = answers.shift()!
+      if (a instanceof Error) throw a
+      return a
+    })
+
+  test('asks once more only when the verdicts for one condition disagree', async () => {
+    const one = ask(ok)
+    await askBriefGrader(req, one)
+    expect(one).toHaveBeenCalledTimes(1)
+    // 두 번째 답을 그대로 쓴다. 첫 번째 답에 맞음이 있었다는 것은 남지 않는다.
+    const two = ask([...ok, missed], [ok[0]!, missed])
+    expect((await askBriefGrader(req, two)).map((v) => v.verdict)).toEqual(['missed', 'missed'])
+    expect(two).toHaveBeenCalledTimes(2)
+    const wrong = ask([ok[1]!], ok)
+    await expect(askBriefGrader(req, wrong)).rejects.toThrow(BilledGraderError)
+    expect(wrong).toHaveBeenCalledTimes(1)
+  })
+
+  test('a second disagreement or failure counts as a paid, ungraded answer', async () => {
+    const again = ask([...ok, missed], [missed, ...ok], ok)
+    await expect(askBriefGrader(req, again)).rejects.toThrow(BilledGraderError)
+    expect(again).toHaveBeenCalledTimes(2)
+    await expect(askBriefGrader(req, ask([...ok, missed], new Error('offline')))).rejects.toThrow(BilledGraderError)
+    await expect(askBriefGrader(req, ask(new Error('offline')))).rejects.not.toThrow(BilledGraderError)
   })
 
   test('fake grader reads markers line by line', async () => {

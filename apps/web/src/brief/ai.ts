@@ -1,6 +1,6 @@
 // 조건 쓰기 AI 채점의 입력·출력 (설계 구조·지시 4.2, 5). 모델 호출은 anthropic.ts, 가짜는 fake.ts.
 import { z } from 'zod'
-import { badOutput, capFeedback, escAttr, escText, feedbackLanguage, feedbackRules, withoutAnswer } from '../grading/common.ts'
+import { badOutput, BilledGraderError, capFeedback, escAttr, escText, feedbackLanguage, feedbackRules, withoutAnswer } from '../grading/common.ts'
 import { gradingWords } from '../grading/language.ts'
 import type { Locale } from '../i18n/locale.ts'
 import type { LanguageId } from '../languages.ts'
@@ -66,23 +66,48 @@ export function renderBriefInput(req: BriefGradeRequest): string {
   return `<request>${escText(req.request)}</request>\n<answer_key>\n${key}\n</answer_key>\n<lines>\n${lines}\n</lines>\n${feedbackLanguage(req.locale)}\n`
 }
 
+// 같은 조건의 답이 여럿이고 판정이 모두 같으면 앞의 것만 남긴다. 줄이 둘 이상일 때 모델이 줄마다 답하는 일이 있다.
+// 판정이 갈리면 그대로 둔다. 나은 쪽을 고르면 한 줄이 다른 줄을 뒤집는 답이 맞음이 된다.
+function mergeSame(out: BriefConditionVerdict[]): BriefConditionVerdict[] {
+  return out.filter((v, i) => {
+    const first = out.findIndex((o) => o.condition === v.condition)
+    return first === i || out[first]!.verdict !== v.verdict
+  })
+}
+
 // 모델 출력이 요청과 맞는지 본다. 하나라도 어긋나면 전체를 버리고 채점하지 않은 것으로 답한다.
-// covered·partial은 실제 줄을 가리켜야 한다. missed의 줄은 버린다.
-export function validateBriefVerdicts(req: BriefGradeRequest, out: BriefConditionVerdict[]): BriefConditionVerdict[] {
-  const seen = new Set<number>()
+// covered·partial은 실제 줄을 가리켜야 한다. missed의 줄은 버린다. 한 조건의 판정이 갈렸으면 null.
+export function validateBriefVerdicts(req: BriefGradeRequest, out: BriefConditionVerdict[]): BriefConditionVerdict[] | null {
   for (const v of out) {
-    if (!Number.isInteger(v.condition) || v.condition < 0 || v.condition >= req.conditions.length || seen.has(v.condition)) throw badOutput()
-    seen.add(v.condition)
+    if (!Number.isInteger(v.condition) || v.condition < 0 || v.condition >= req.conditions.length) throw badOutput()
     if (!['covered', 'partial', 'missed'].includes(v.verdict)) throw badOutput()
     const pointsAtLine = v.line !== null && Number.isInteger(v.line) && v.line >= 1 && v.line <= req.lines.length
     if (v.verdict !== 'missed' && !pointsAtLine) throw badOutput()
   }
-  if (seen.size !== req.conditions.length) throw badOutput()
-  return [...out]
+  if (new Set(out.map((v) => v.condition)).size !== req.conditions.length) throw badOutput()
+  const merged = mergeSame(out)
+  if (merged.length !== req.conditions.length) return null
+  return merged
     .sort((a, b) => a.condition - b.condition)
     .map((v) => {
       const said = capFeedback(v.feedback)
       const feedback = v.verdict === 'covered' ? said : withoutAnswer(said, req.lines.join('\n'), [req.conditions[v.condition]!.text], req.language)
       return { condition: v.condition, verdict: v.verdict, line: v.verdict === 'missed' ? null : v.line, feedback, ...(feedback !== said && { withheld: said }) }
     })
+}
+
+// ask: 모델을 한 번 부른다. 한 조건의 판정이 갈렸을 때만 한 번 더 묻고, 또 갈리면 채점하지 않은 것으로 답한다.
+export async function askBriefGrader(req: BriefGradeRequest, ask: () => Promise<BriefConditionVerdict[]>): Promise<BriefConditionVerdict[]> {
+  const first = validateBriefVerdicts(req, await ask())
+  if (first) return first
+  let again
+  try {
+    again = await ask()
+  } catch (e) {
+    // 첫 번째 답에 이미 비용이 났다. 두 번째가 연결 오류여도 하루 몫을 돌려주지 않는다.
+    throw new BilledGraderError('grader failed when asked again', { cause: e })
+  }
+  const second = validateBriefVerdicts(req, again)
+  if (!second) throw badOutput()
+  return second
 }
