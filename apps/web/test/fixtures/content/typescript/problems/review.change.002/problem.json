@@ -1,0 +1,58 @@
+{
+  "id": "review.change.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "types"
+  ],
+  "prompt": {
+    "ko": "AI가 낸 변경을 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's change and find where it departs from the request."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "주문 요약에 합계도 넣어 줘. 계산대는 금액을 `{\"id\":\"a\",\"total\":3000}`처럼 보내.",
+      "en": "Add the sum to the order summary. The till sends amounts like `{\"id\":\"a\",\"total\":3000}`."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "주문 수와 합계를 한 줄로 돌려준다",
+          "en": "It returns the count and the sum in one line"
+        },
+        {
+          "ko": "가장 큰 주문을 찾는다",
+          "en": "It finds the largest order"
+        },
+        {
+          "ko": "금액이 없는 주문을 뺀다",
+          "en": "It leaves out orders without an amount"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`sum.ts`가 합계를 구하고 `main.ts`가 붙인다.",
+        "en": "`sum.ts` adds the totals and `main.ts` puts them in the line."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "load.ts",
+        "lines": [
+          4,
+          4
+        ],
+        "explanation": {
+          "ko": "계산대가 금액을 숫자로 보내서 `order.ts`에 적은 타입과 같다.",
+          "en": "The till sends numbers, which is what `order.ts` says."
+        }
+      }
+    ]
+  }
+}

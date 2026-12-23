@@ -1,5 +1,6 @@
 // 여러 파일에 걸친 변경 리뷰. 레슨을 끝낸 다음 날 오늘 복습에 나온다.
 // 문제는 test/fixtures/content/typescript의 review.change.001: 고칠 곳은 바뀌지 않은 load.ts 4번 줄이고 sum.ts 4번 줄도 받아 준다.
+// review.change.002는 코드가 같고 계산대가 금액을 숫자로 보내서 고칠 것이 없다. 001을 풀고 이레 뒤에 나온다.
 import { expect, test, type Page } from './fixtures'
 import { TIME_PORT } from './time-port'
 
@@ -135,4 +136,37 @@ test('the other file where the fix also works is accepted and named', async ({ p
   await expect(line(page, 'sum.ts', 4)).toHaveAttribute('data-state', 'correct')
   await expect(step(page).locator('[data-also-line]')).toHaveText('sum.ts:4에 적은 지시도 이곳을 고치라는 말로 보고 채점했어요.')
   await expect(tab(page, 'load.ts')).not.toContainText('놓침')
+})
+
+test('a week later, a change with nothing to fix: a mark on a sound line ends it without a retry', async ({ page, user }) => {
+  await answerSummary(page)
+  await tab(page, 'load.ts').click()
+  await line(page, 'load.ts', 4).click()
+  await step(page).getByLabel('4번 줄 지시').fill('[ok] 숫자로 바꿔 줘')
+  await press(page, '제출')
+  await expect(line(page, 'load.ts', 4)).toHaveAttribute('data-state', 'correct')
+
+  expect((await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=8`)).ok()).toBe(true)
+  await page.goto('/learn/typescript')
+  await page.locator('[data-todo]').getByRole('link', { name: /복습/ }).click()
+  const clean = page.locator('[data-step="review.change.002"]')
+  await expect(page.locator('[data-step]:visible')).toHaveCount(1)
+  for (let i = 0; i < 3 && !(await clean.isVisible()); i++) await page.getByRole('button', { name: '다음', exact: true }).click()
+  await expect(clean).toBeVisible()
+  // 내기 전에는 고칠 것이 없다는 말이 화면에도 페이지 데이터에도 없다.
+  expect(await page.content()).not.toContain('order.ts에 적은 타입과 같다')
+  await clean.getByRole('button', { name: '주문 수와 합계를 한 줄로 돌려준다', exact: true }).click()
+  // 001에서 맞았던 자리와 지시를 그대로 낸다.
+  await clean.getByRole('tab', { name: /^load\.ts/ }).click()
+  await clean.getByRole('tabpanel', { name: /^load\.ts/ }).locator('[data-line="4"]').click()
+  await clean.getByLabel('4번 줄 지시').fill('[ok] 숫자로 바꿔 줘')
+  await clean.getByRole('button', { name: '제출', exact: true }).click()
+  await expect(clean.locator('[data-clean]')).toContainText('이 코드는 요청대로 돌아가요.')
+  await expect(clean).toContainText('이 줄을 그대로 둬도 되는 이유가 해설에 있어요.')
+  await expect(clean).toContainText('계산대가 금액을 숫자로 보내서')
+  await expect(clean.getByRole('button', { name: '다시 제출' })).toHaveCount(0)
+  // 해설의 파일과 줄을 누르면 그 파일로 간다.
+  await clean.getByRole('tab', { name: /^main\.ts/ }).click()
+  await clean.getByRole('button', { name: 'load.ts:4', exact: true }).click()
+  await expect(clean.getByRole('tabpanel', { name: /^load\.ts/ }).locator('[data-line="4"]')).toBeInViewport()
 })

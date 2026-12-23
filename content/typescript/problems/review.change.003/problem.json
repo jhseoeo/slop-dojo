@@ -1,0 +1,88 @@
+{
+  "id": "review.change.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy",
+    "reference-equality",
+    "promise-started"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "types",
+    "empty-values",
+    "shallow-copy",
+    "reference-equality",
+    "promise-started",
+    "await-gap"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 화면에서 수조를 누르고 온도를 적으면 `tanks`에 든 그 수조를 `writeTemp`에 넘긴다. 별을 누르면 `tapStar`에 넘긴다.\n- `leave`는 사육사가 교대하고 나갈 때 부른다. `notes`는 그때 남긴 기록을 보여 준다.\n- `put(text)`은 태블릿에 저장한다. 실패해도 `put` 안에서 될 때까지 다시 해서 에러를 내지 않는다.\n- `Set`의 `delete`는 값을 빼고, 뺀 것이 있으면 `true`를 돌려준다."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "아쿠아리움 사육사들이 태블릿으로 쓰는 수조 앱에 물 온도를 넣어 줘. 수조를 돌면서 재는 대로 연달아 적을 거야. 하루에 몇 번씩 다시 재니까 화면에는 마지막에 적은 온도가 나오고, 저장도 그 온도로 남아야 해. 교대할 때 남기는 기록에도 온도를 넣어 줘. 이어받은 사육사가 교대할 때 몇 도였는지 보고, 그 뒤로 얼마나 달라졌는지 살피거든. 걱정되는 수조에는 별을 달 수 있게 하고, 별을 단 수조는 화면 맨 위로 올려 줘. 해파리 수조는 셋인데 이름이 다 같아. 별은 앱을 껐다 켜면 없어져도 돼."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "적은 온도를 저장하고, 화면과 교대 기록에 온도를 넣고, 별을 단 수조를 맨 위에 보여 준다."
+        },
+        {
+          "ko": "온도가 갑자기 달라진 수조에 별을 달고, 다음 사육사에게 알린다."
+        },
+        {
+          "ko": "교대할 때마다 온도를 지우고, 별을 단 수조부터 다시 재게 한다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`writeTemp`가 온도를 적고 저장한다. `tankLine`이 화면과 교대 기록에 온도를 넣고, `screenLines`가 별을 단 수조를 앞에 놓는다. 별은 사육사가 직접 단다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.ts",
+        "lines": [
+          16,
+          16
+        ],
+        "explanation": {
+          "ko": "수조를 그 자리에서 고치지만 이미 남긴 교대 기록은 바뀌지 않는다. `handover.ts`가 `{ ...tank }`로 수조마다 새 object를 만들어 담기 때문이다.\n\n온도를 바꾼 새 object를 만들어 `tanks`에 넣으면 오히려 틀린다. 별은 원래 object에 달려 있어서, 온도를 적는 순간 별이 떨어진다."
+        }
+      },
+      {
+        "file": "main.ts",
+        "lines": [
+          17,
+          17
+        ],
+        "explanation": {
+          "ko": "앞의 저장이 끝나기 전에 다음 온도를 적을 수 있다. `save.ts`가 앞의 저장이 끝난 다음에 `put`을 부르니 적은 순서대로 저장되고, 마지막에 적은 온도가 남는다."
+        }
+      },
+      {
+        "file": "main.ts",
+        "lines": [
+          20,
+          22
+        ],
+        "explanation": {
+          "ko": "`Set`에 수조 object를 담고, `screen.ts`가 이름이 아니라 object로 찾는다. 앱은 처음 받은 `tanks`의 object를 끝까지 쓰니 온도를 적은 뒤에도 별이 남는다. 해파리 수조는 이름이 모두 같아서, `name`으로 담으면 하나에만 별을 달아도 셋 다 올라간다."
+        }
+      },
+      {
+        "file": "handover.ts",
+        "lines": [
+          13,
+          13
+        ],
+        "explanation": {
+          "ko": "`{ ...tank }`는 바깥 object만 새로 만든다. `tank.ts`를 보면 필드가 문자열과 숫자뿐이라 이것으로 충분하다."
+        }
+      }
+    ]
+  }
+}

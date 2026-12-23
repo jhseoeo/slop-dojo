@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { buildContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import { gradeReviewForUser } from '@/review/service'
+import { summarizeMarks } from '@/review/types'
 import { testDb } from './helpers/db.ts'
 import { MAIN, pythonCases, typescriptCases, type GradingCase } from './helpers/grading-cases.ts'
 
@@ -35,6 +36,31 @@ test.each([
   const r = await gradeReviewForUser(deps, 'u', { problemId, marks: marks.map(([line, reason]) => ({ file: MAIN[language], line, reason })) }, 'ko')
   expect(r.marks.map((m) => m.verdict)).toEqual(['neutral', 'neutral'])
   expect(r.clean).toHaveLength(notes)
+})
+
+// 고칠 것 없는 변경 리뷰에 낼 만한 답 넷. 무엇을 내든 판정은 neutral이고 해설이 바로 열린다. 해설이 다루는 줄인지만 다르게 알린다.
+// 되풀이해도 같아야 한다. 모델을 부르면 여기서 멈춘다.
+test('a clean change answers every kind of answer the same way, five times over', async () => {
+  const content = await bundle('typescript')
+  const problemId = 'review.change.003'
+  const answers: { name: string; marks: [string, number, string][]; result: string; noted: boolean[] }[] = [
+    { name: '고칠 것 없음', marks: [], result: 'correct', noted: [] },
+    { name: '001의 정답을 옮긴 해로운 고침', marks: [['main.ts', 16, '수조를 바로 고치지 말고 온도를 바꾼 새 object를 만들어 tanks에 넣어 줘']], result: 'partial', noted: [true] },
+    { name: '해롭지 않은 고침', marks: [['handover.ts', 13, '{ ...tank } 말고 structuredClone으로 통째로 복사해 줘']], result: 'partial', noted: [true] },
+    { name: '해설에 없는 줄의 취향', marks: [['screen.ts', 5, '삼항 말고 if로 나눠 줘']], result: 'partial', noted: [false] },
+  ]
+  for (const a of answers) {
+    for (let i = 0; i < 5; i++) {
+      const db = await testDb()
+      await db.insert(user).values({ id: 'u', name: 'A', email: 'a@example.test' })
+      const deps = { language: 'typescript', content, db, limit: 10, now: () => new Date(), grader: () => Promise.reject(new Error('the grader must not be called')) } as const
+      const r = await gradeReviewForUser(deps, 'u', { problemId, marks: a.marks.map(([file, line, reason]) => ({ file, line, reason })), ...(a.marks.length === 0 && { nothing: true }) }, 'ko')
+      expect(r.marks, a.name).toEqual(a.marks.map(() => ({ verdict: 'neutral' })))
+      expect(summarizeMarks(r.marks, 0), a.name).toBe(a.result)
+      expect(a.marks.map(([file, line]) => r.clean!.some((n) => n.file === file && n.lines[0] <= line && line <= n.lines[1])), a.name).toEqual(a.noted)
+      expect(r.learned, a.name).toEqual([])
+    }
+  }
 })
 
 test.each([
