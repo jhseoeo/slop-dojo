@@ -1,0 +1,65 @@
+{
+  "id": "review.shallow-copy.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "objects"
+  ],
+  "pitfalls": [
+    "shallow-copy"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "기본 설정을 복사해서 사용자마다 설정을 만들어 줘. 조용한 사용자는 push 알림을 끄면 돼.",
+      "en": "Copy the default settings to make each user's settings. Turn push alerts off for quiet users."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "기본 설정에 언어를 덮어쓰고, 조용한 사용자는 push를 끈다",
+          "en": "It puts the language over the defaults and turns push off for quiet users"
+        },
+        {
+          "ko": "조용한 사용자의 알림을 모두 끈다",
+          "en": "It turns every alert off for quiet users"
+        },
+        {
+          "ko": "기본 설정이 없으면 새로 만든다",
+          "en": "It creates defaults when there are none"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "바꾸는 값은 `language`와 `alerts.push` 둘이다.",
+        "en": "It changes two values, `language` and `alerts.push`."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "shallow-copy",
+        "file": "main.ts",
+        "lines": [
+          12,
+          14
+        ],
+        "explanation": {
+          "ko": "spread는 바깥 객체만 복사한다. `settings.alerts`는 `defaults.alerts`와 같은 객체라 한 사람이 끄면 기본값이 바뀐다.",
+          "en": "Spread copies the outer object only. `settings.alerts` is the same object as `defaults.alerts`, so one quiet user changes the defaults."
+        },
+        "instruction": {
+          "ko": "`alerts`도 `{ ...defaults.alerts }`로 복사한다.",
+          "en": "Copy `alerts` too, with `{ ...defaults.alerts }`."
+        },
+        "hiddenTests": [
+          "a quiet user does not change the next user"
+        ]
+      }
+    ]
+  }
+}

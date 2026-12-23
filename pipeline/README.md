@@ -27,9 +27,19 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
 `<repo>/toolchain/go/dist/go1.27.4/manifest.json`이다. `<repo>`는 현재 디렉터리에서 위로 올라가며
 처음 만나는 `.git`이 있는 디렉터리다. 플래그는 문제 id보다 앞에 써야 한다.
 
+TypeScript 문제는 `--lang typescript`로 검증한다(`--root`의 이름이 `typescript`면 안 적어도 된다). 기본 root는
+`<repo>/content/typescript`이고 manifest는 보지 않는다. 도구는 `packages/ts-runner`에 있으니 저장소 루트에서 `pnpm install`을
+먼저 하고, Node 24가 PATH에 있어야 한다. Go 명령처럼 빈 `HOME`과 허용한 환경변수만 받고, 문제의 코드를 돌릴 때는
+Node의 `--permission`으로 임시 디렉터리 밖의 파일과 다른 프로세스를 막는다. `generate`와 `translate`는 프롬프트가 Go용이라
+TypeScript를 받지 않는다. 규칙은 [`content/SCHEMA.md`](../content/SCHEMA.md)의 "TypeScript"에 있다.
+
+```sh
+GOTOOLCHAIN=go1.27.4 go run ./cmd/prolang validate --root ../apps/web/test/fixtures/content/typescript   # 확인용 문제
+```
+
 ## 명령
 
-### `validate [--root DIR] [--manifest FILE] [--json] [id...]`
+### `validate [--lang LANG] [--root DIR] [--manifest FILE] [--json] [id...]`
 
 교차 참조(`E_REF`/`E_SCHEMA`)와 문제별 검증을 돌린다. id를 주면 그 문제만 본다.
 `candidate`는 한국어만 있으면 되고, `approved`는 모든 텍스트에 영어가 있어야 한다.
@@ -40,7 +50,7 @@ GOTOOLCHAIN=go1.27.4 go build -o bin/prolang ./cmd/prolang
 - 종료 코드: 모두 통과 0, 하나라도 실패 1, 잘못된 플래그 2.
 - Ctrl-C로 멈추면 실행 중인 `go` 명령을 죽이고 결과 없이 종료 코드 1로 끝난다.
 
-### `approve [--root DIR] [--manifest FILE] id...`
+### `approve [--lang LANG] [--root DIR] [--manifest FILE] id...`
 
 `validate` 전체 검사를 영어 필수로 다시 돌리고, 통과한 문제만 `status`를 `approved`로 바꿔 저장한다.
 거부된 문제는 아무것도 쓰지 않는다. `HUMAN` 문제도 승인할 수 있다 — `approve`를 실행하는 것이 사람 검토다.

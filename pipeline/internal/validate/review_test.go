@@ -163,7 +163,7 @@ func TestCheckHiddenNamesNeedsTestPrefix(t *testing.T) {
 	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
 	p.Review.Issues[0].HiddenTests = []string{"helper"}
 	src := []byte("package main\n\nimport \"testing\"\n\nfunc helper(t *testing.T) {}\n")
-	fs := checkHiddenNames(p, map[string][]byte{"h_test.go": src})
+	fs := checkHiddenNames(context.Background(), reviewEnv, p, map[string][]byte{"h_test.go": src})
 	if got := len(fs); got != 1 || fs[0].Code != "E_SCHEMA" {
 		t.Fatalf("findings: %+v", fs)
 	}

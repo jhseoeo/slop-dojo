@@ -1,0 +1,31 @@
+{
+  "units": [
+    {
+      "id": "types",
+      "title": {
+        "ko": "타입과 값",
+        "en": "Types and values"
+      },
+      "rounds": [
+        {
+          "id": "erased-types",
+          "concepts": [
+            "types"
+          ],
+          "card": "card.erased-types.001",
+          "practice": [
+            "quiz.erased-types.001",
+            "review.erased-types.002"
+          ],
+          "assessment": [
+            "review.erased-types.001",
+            "brief.erased-types.001"
+          ],
+          "optional": [
+            "write.erased-types.001"
+          ]
+        }
+      ]
+    }
+  ]
+}

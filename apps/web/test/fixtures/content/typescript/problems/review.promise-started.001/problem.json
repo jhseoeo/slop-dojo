@@ -1,0 +1,65 @@
+{
+  "id": "review.promise-started.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "promises"
+  ],
+  "pitfalls": [
+    "promise-started"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "문자를 한 통씩 차례로 보내 줘. 앞사람 것이 끝난 다음에 보내야 해.",
+      "en": "Send the messages one at a time. Each must wait until the one before is done."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "보낸 결과를 번호 순서대로 모은다",
+          "en": "It collects the results in the order of the numbers"
+        },
+        {
+          "ko": "먼저 끝난 결과부터 모은다",
+          "en": "It collects results in the order they finish"
+        },
+        {
+          "ko": "실패한 번호로 다시 보낸다",
+          "en": "It sends again to numbers that failed"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`receipts`에는 번호 순서대로 들어간다. 언제 보내는지는 다른 이야기다.",
+        "en": "`receipts` fills in the order of the numbers. When each is sent is another matter."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "promise-started",
+        "file": "main.ts",
+        "lines": [
+          7,
+          10
+        ],
+        "explanation": {
+          "ko": "`send(phone)`을 부르는 순간 문자가 나간다. `map`이 전부 불러 버린 뒤라 `await`는 결과만 차례로 받는다.",
+          "en": "A message goes out the moment `send(phone)` is called. `map` has called them all, so `await` only receives the results in turn."
+        },
+        "instruction": {
+          "ko": "반복문 안에서 `await send(phone)`으로 하나씩 보낸다.",
+          "en": "Send one at a time inside the loop with `await send(phone)`."
+        },
+        "hiddenTests": [
+          "the next one starts after the last one is done"
+        ]
+      }
+    ]
+  }
+}

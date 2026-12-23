@@ -12,7 +12,7 @@ import (
 // and distinct; Answer is in range; and code/ prints Choices[Answer] once the
 // output's final newline(s) are trimmed (inner newlines must match exactly).
 func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
-	files, fs := checkDir(env, p, dirCheck{name: "code", imports: true, learner: true})
+	files, fs := checkDir(ctx, env, p, dirCheck{name: "code", imports: true, learner: true})
 	if files == nil {
 		return fs
 	}

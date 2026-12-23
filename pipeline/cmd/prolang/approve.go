@@ -16,7 +16,7 @@ func runApprove(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("approve", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: prolang approve [--root DIR] [--manifest FILE] id...  (flags before ids)")
+		fmt.Fprintln(stderr, "usage: prolang approve [--lang LANG] [--root DIR] [--manifest FILE] id...  (flags before ids)")
 		fs.PrintDefaults()
 	}
 	var cf commonFlags

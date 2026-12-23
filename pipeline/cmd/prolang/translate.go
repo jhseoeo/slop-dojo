@@ -47,6 +47,10 @@ func runTranslate(args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 	}
+	if filepath.Base(root) == "typescript" { // the prompt is about Go terms
+		fmt.Fprintln(stderr, "error: translate only knows Go content so far")
+		return 1
+	}
 	ctx, stop := interruptContext()
 	defer stop()
 

@@ -55,6 +55,10 @@ func runGenerate(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 1
 	}
+	if s.env.Lang != "go" { // the prompts and the file rules it checks are Go's
+		fmt.Fprintf(stderr, "error: generate only writes Go problems, not %s\n", s.env.Lang)
+		return 1
+	}
 	ctx, stop := interruptContext()
 	defer stop()
 	out, err := generate.Generate(ctx, newModel(), s.cat, s.env, cf.root, opt)

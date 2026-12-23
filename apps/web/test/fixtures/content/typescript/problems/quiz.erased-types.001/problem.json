@@ -1,0 +1,28 @@
+{
+  "id": "quiz.erased-types.001",
+  "type": "quiz",
+  "status": "approved",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이 코드는 무엇을 출력할까?",
+    "en": "What does this code print?"
+  },
+  "quiz": {
+    "choices": [
+      "1500",
+      "1200300",
+      "NaN"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "`price`의 타입은 `number`지만 실제로 온 값은 문자열이다. 문자열에 숫자를 더하면 이어 붙는다.",
+      "en": "The type of `price` is `number`, but the value that came is a string. Adding a number to a string joins them."
+    }
+  }
+}

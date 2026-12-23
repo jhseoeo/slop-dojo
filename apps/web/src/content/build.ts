@@ -47,7 +47,7 @@ export async function buildContentBundle(dir: string, opts: { includeCandidates:
     if (problem.status !== 'approved' && !opts.includeCandidates) continue
     const files: BundledProblem['files'] = {}
     // brief는 코드 없이 spec만 쓴다 (SCHEMA.md). 없는 디렉터리는 빈 목록이다.
-    for (const d of SHIPPED_DIRS[problem.type]) files[d] = await readGoFiles(join(pdir, d), problem.type === 'brief')
+    for (const d of SHIPPED_DIRS[problem.type]) files[d] = await readSourceFiles(join(pdir, d), problem.type === 'brief')
     problems[problem.id] = { ...problem, files }
   }
 
@@ -81,11 +81,11 @@ async function readJson<T extends z.ZodType>(path: string, schema: T): Promise<z
   return r.data
 }
 
-async function readGoFiles(dir: string, optional = false): Promise<SourceFile[]> {
+async function readSourceFiles(dir: string, optional = false): Promise<SourceFile[]> {
   const entries = await readdir(dir).catch((e: NodeJS.ErrnoException) => {
     if (optional && e.code === 'ENOENT') return []
     throw e
   })
-  const names = entries.filter((n) => n.endsWith('.go')).sort()
+  const names = entries.filter((n) => /\.(go|ts)$/.test(n)).sort() // 언어 폴더에는 그 언어의 파일만 있다
   return Promise.all(names.map(async (name) => ({ name, content: await readFile(join(dir, name), 'utf8') })))
 }

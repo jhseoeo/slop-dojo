@@ -1,0 +1,65 @@
+{
+  "id": "review.promise-started.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "promises"
+  ],
+  "pitfalls": [
+    "promise-started"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "파일을 한꺼번에 변환하고, 모두 끝나면 임시 폴더를 지워 줘. 하나라도 실패하면 에러를 내.",
+      "en": "Convert the files together and remove the temp folder when all are done. Throw if any fails."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "파일을 한꺼번에 변환하고 임시 폴더를 지운다",
+          "en": "It converts the files together and removes the temp folder"
+        },
+        {
+          "ko": "파일을 하나씩 변환한다",
+          "en": "It converts the files one by one"
+        },
+        {
+          "ko": "실패한 파일만 다시 변환한다",
+          "en": "It converts failed files again"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`map`으로 변환을 모두 시작하고 `finally`에서 폴더를 지운다.",
+        "en": "`map` starts every conversion and `finally` removes the folder."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "promise-started",
+        "file": "main.ts",
+        "lines": [
+          11,
+          13
+        ],
+        "explanation": {
+          "ko": "`Promise.all`은 하나가 실패하면 바로 끝난다. 나머지 변환은 계속 도는데 `finally`가 폴더를 지운다.",
+          "en": "`Promise.all` ends as soon as one fails. The other conversions keep running while `finally` removes the folder."
+        },
+        "instruction": {
+          "ko": "`Promise.allSettled`로 모두 끝나기를 기다린 뒤 폴더를 지우고, 실패가 있으면 에러를 낸다.",
+          "en": "Wait for all of them with `Promise.allSettled`, then remove the folder, then throw if any failed."
+        },
+        "hiddenTests": [
+          "temp files stay until every conversion is over"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "review.map-for-keys.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "objects"
+  ],
+  "pitfalls": [
+    "map-for-keys"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "주문을 손님별로 묶어 줘. 손님은 처음 주문한 순서대로 나와야 해.",
+      "en": "Group orders by customer. Customers must come out in the order they first ordered."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "손님 id로 묶어 손님마다 상품 목록을 만든다",
+          "en": "It groups by customer id and lists items for each"
+        },
+        {
+          "ko": "상품 이름으로 묶는다",
+          "en": "It groups by item name"
+        },
+        {
+          "ko": "손님 id 순으로 정렬한다",
+          "en": "It sorts by customer id"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`customerId`로 묶은 뒤 상품 이름만 꺼낸다.",
+        "en": "It groups by `customerId` and takes the item names."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "map-for-keys",
+        "file": "main.ts",
+        "lines": [
+          7,
+          8
+        ],
+        "explanation": {
+          "ko": "객체는 숫자처럼 생긴 키를 작은 수부터 앞에 세운다. id가 `20`, `3` 순서로 와도 `3`이 먼저 나온다.",
+          "en": "An object puts keys that look like numbers first, smallest to largest. Ids that come as `20`, `3` come out with `3` first."
+        },
+        "instruction": {
+          "ko": "`Map.groupBy`로 묶어 `Map`의 순서대로 꺼낸다.",
+          "en": "Group with `Map.groupBy` and read them in the `Map`'s order."
+        },
+        "hiddenTests": [
+          "customers with number ids keep that order too"
+        ]
+      }
+    ]
+  }
+}

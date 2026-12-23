@@ -17,12 +17,13 @@ import (
 
 // commonFlags are the flags shared by validate and approve.
 type commonFlags struct {
-	root, manifest string
+	root, manifest, lang string
 }
 
 func (c *commonFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&c.root, "root", "", "content directory (default <repo>/content/go)")
-	fs.StringVar(&c.manifest, "manifest", "", "toolchain manifest (default <repo>/toolchain/go/dist/go1.27.4/manifest.json)")
+	fs.StringVar(&c.lang, "lang", "", "go or typescript (default typescript if the root directory has that name, else go)")
+	fs.StringVar(&c.root, "root", "", "content directory (default <repo>/content/<lang>)")
+	fs.StringVar(&c.manifest, "manifest", "", "Go toolchain manifest (default <repo>/toolchain/go/dist/go1.27.4/manifest.json)")
 }
 
 // findRepoRoot walks up from dir to the first directory holding a .git entry
@@ -41,6 +42,15 @@ func findRepoRoot(dir string) (string, error) {
 // resolve fills in default paths; the repo root is only searched for when a
 // default is needed.
 func (c *commonFlags) resolve() error {
+	if c.lang == "" {
+		c.lang = "go"
+		if filepath.Base(c.root) == "typescript" {
+			c.lang = "typescript"
+		}
+	}
+	if c.lang != "go" && c.lang != "typescript" {
+		return fmt.Errorf("--lang %q: want go or typescript", c.lang)
+	}
 	if c.root != "" && c.manifest != "" {
 		return nil
 	}
@@ -53,7 +63,7 @@ func (c *commonFlags) resolve() error {
 		return err
 	}
 	if c.root == "" {
-		c.root = filepath.Join(repo, "content", "go")
+		c.root = filepath.Join(repo, "content", c.lang)
 	}
 	if c.manifest == "" {
 		c.manifest = filepath.Join(repo, "toolchain", "go", "dist", "go1.27.4", "manifest.json")
@@ -76,16 +86,19 @@ func (c *commonFlags) open() (*session, error) {
 	if err != nil {
 		return nil, err
 	}
-	allowed, err := gotool.LoadAllowedPackages(c.manifest)
-	if errors.Is(err, gotool.ErrNoManifest) {
-		return nil, fmt.Errorf("E_NO_MANIFEST: %s not found; run `pnpm toolchain:build` first", c.manifest)
-	}
-	if err != nil {
-		return nil, err
+	var allowed map[string]bool
+	if c.lang == "go" { // TypeScript has no packages to allow
+		allowed, err = gotool.LoadAllowedPackages(c.manifest)
+		if errors.Is(err, gotool.ErrNoManifest) {
+			return nil, fmt.Errorf("E_NO_MANIFEST: %s not found; run `pnpm toolchain:build` first", c.manifest)
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 	s := &session{
 		cat:  cat,
-		env:  validate.Env{Allowed: allowed, Pitfalls: map[string]content.Pitfall{}},
+		env:  validate.Env{Lang: c.lang, Allowed: allowed, Pitfalls: map[string]content.Pitfall{}},
 		byID: map[string]*content.Problem{},
 	}
 	for _, p := range cat.Pitfalls {
@@ -133,7 +146,7 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: prolang validate [--root DIR] [--manifest FILE] [--json] [id...]  (flags before ids)")
+		fmt.Fprintln(stderr, "usage: prolang validate [--lang LANG] [--root DIR] [--manifest FILE] [--json] [id...]  (flags before ids)")
 		fs.PrintDefaults()
 	}
 	var cf commonFlags

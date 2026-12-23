@@ -1,6 +1,6 @@
 // content/<언어>/ → src/generated/content-<언어>.json (언어마다 하나) + src/generated/content-index.ts. predev·prebuild가 부른다.
 //   PROLANG_CONTENT_DIR         언어 폴더들의 부모 폴더 (기본: 저장소의 content). 그 안의 <언어 id>/ 폴더를 읽는다.
-//                               e2e는 test/fixtures/content (안에 go/만 있다). content/go처럼 언어 폴더를 바로 가리키면 실패한다.
+//                               e2e는 test/fixtures/content (typescript/는 확인용 문제다). content/go처럼 언어 폴더를 바로 가리키면 실패한다.
 //   PROLANG_INCLUDE_CANDIDATES  1이면 candidate 문제도 넣는다 (개발용)
 // src/languages.ts에 있는 언어만 읽는다. 열린(open) 언어의 폴더가 없으면 실패, 준비 중 언어는 폴더가 있을 때만 싣는다.
 import { existsSync } from 'node:fs'

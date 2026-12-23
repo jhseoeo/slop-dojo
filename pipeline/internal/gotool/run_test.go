@@ -151,7 +151,7 @@ func TestReadDir(t *testing.T) {
 	os.WriteFile(filepath.Join(d, "b.txt"), []byte("B"), 0o644)
 	os.Mkdir(filepath.Join(d, "sub"), 0o755)
 	os.WriteFile(filepath.Join(d, "sub", "c.go"), []byte("C"), 0o644)
-	got, err := ReadDir(d)
+	got, err := ReadDir(d, ".go")
 	if err != nil || len(got) != 1 || string(got["a.go"]) != "A" {
 		t.Fatalf("%v %v", got, err)
 	}

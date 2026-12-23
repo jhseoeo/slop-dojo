@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"prolang/internal/content"
-	"prolang/internal/gotool"
 )
 
 // validateWrite checks a write problem: the hidden tests honor the browser
@@ -21,21 +20,22 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 		fs = append(fs, schema(p, "write mode %q, want blank or function", m)...)
 	}
 
-	starter, f := checkDir(env, p, dirCheck{name: "starter", imports: true, learner: true})
+	starter, f := checkDir(ctx, env, p, dirCheck{name: "starter", imports: true, learner: true})
 	fs = append(fs, f...)
-	solution, f := checkDir(env, p, dirCheck{name: "solution", imports: true, learner: true})
+	solution, f := checkDir(ctx, env, p, dirCheck{name: "solution", imports: true, learner: true})
 	fs = append(fs, f...)
-	tests, f := checkDir(env, p, dirCheck{name: "tests", imports: true, learner: true})
+	tests, f := checkDir(ctx, env, p, dirCheck{name: "tests", imports: true, learner: true})
 	fs = append(fs, f...)
 
-	wrongs, f := readWrongs(env, p, true)
+	wrongs, f := readWrongs(ctx, env, p, true)
 	fs = append(fs, f...)
 	wrongNames := sortedMapKeys(wrongs)
 
-	// File naming: tests/ holds only _test.go files, learner code none.
+	// File naming: tests/ holds only test files, learner code none.
+	suffix := env.lang().testSuffix()
 	for _, name := range sortedKeys(tests) {
-		if !strings.HasSuffix(name, "_test.go") {
-			fs = append(fs, schema(p, "tests/%s: test files must end in _test.go", name)...)
+		if !strings.HasSuffix(name, suffix) {
+			fs = append(fs, schema(p, "tests/%s: test files must end in %s", name, suffix)...)
 		}
 	}
 	code := map[string]map[string][]byte{"starter": starter, "solution": solution}
@@ -44,8 +44,8 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	}
 	for _, dir := range sortedMapKeys(code) {
 		for _, name := range sortedKeys(code[dir]) {
-			if strings.HasSuffix(name, "_test.go") {
-				fs = append(fs, schema(p, "%s/%s: learner code must not be a _test.go file", dir, name)...)
+			if strings.HasSuffix(name, suffix) {
+				fs = append(fs, schema(p, "%s/%s: learner code must not be a %s file", dir, name, suffix)...)
 			}
 			if _, clash := tests[name]; clash {
 				fs = append(fs, schema(p, "%s/%s: same file name exists in tests/", dir, name)...)
@@ -57,18 +57,12 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	}
 
 	// Test contract, checked against solution + tests.
-	w, err := gotool.NewWorkspace(merge(solution, tests))
-	if err != nil {
-		return append(fs, schema(p, "solution+tests: %v", err)...)
-	}
-	cerr := gotool.CheckTestContract(ctx, w, tests)
-	w.Close()
-	if cerr != nil {
-		return append(fs, Finding{p.ID, "E_TEST_CONTRACT", cerr.Error()})
+	if err := env.lang().testContract(ctx, solution, tests); err != nil {
+		return append(fs, Finding{p.ID, "E_TEST_CONTRACT", err.Error()})
 	}
 
 	// Starter: must compile with the tests, and the tests must fail on it.
-	res, f2 := goIn(ctx, env, p, "starter", merge(starter, tests), "test", "-count=1", "-run", "^$", ".")
+	res, f2 := toolIn(ctx, env, p, "starter", merge(starter, tests), opCompileTests)
 	switch {
 	case f2 != nil:
 		return append(fs, *f2)
@@ -78,7 +72,7 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 		fs = append(fs, Finding{p.ID, "E_STARTER_BROKEN",
 			"starter/ + tests/ do not compile:\n" + clip(res.Stdout+res.Stderr)})
 	default:
-		res, f2 = goIn(ctx, env, p, "starter", merge(starter, tests), "test", "-count=1", ".")
+		res, f2 = toolIn(ctx, env, p, "starter", merge(starter, tests), opTest)
 		if f2 != nil {
 			return append(fs, *f2)
 		}
@@ -88,13 +82,13 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	}
 
 	// Solution must pass.
-	res, f2 = goIn(ctx, env, p, "solution", merge(solution, tests), "test", "-count=1", ".")
+	res, f2 = toolIn(ctx, env, p, "solution", merge(solution, tests), opTest)
 	if f2 != nil {
 		return append(fs, *f2)
 	}
 	switch {
 	case res.TimedOut:
-		fs = append(fs, Finding{p.ID, "E_TIMEOUT", "solution/: go test exceeded " + env.timeout().String()})
+		fs = append(fs, Finding{p.ID, "E_TIMEOUT", "solution/: " + env.lang().label(opTest) + " exceeded " + env.timeout().String()})
 	case res.ExitCode != 0:
 		fs = append(fs, Finding{p.ID, "E_SOLUTION_FAILS",
 			fmt.Sprintf("solution/ fails the tests (exit %d):\n%s", res.ExitCode, clip(res.Stdout+res.Stderr))})
@@ -103,7 +97,7 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	// Every wrong answer must fail (a timeout counts: the browser would too).
 	for _, n := range wrongNames {
 		files := merge(wrongs[n], tests)
-		res, f2 = goIn(ctx, env, p, "wrong/"+n, files, "test", "-count=1", "-run", "^$", ".")
+		res, f2 = toolIn(ctx, env, p, "wrong/"+n, files, opCompileTests)
 		if f2 != nil {
 			return append(fs, *f2)
 		}
@@ -112,7 +106,7 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 				fmt.Sprintf("wrong/%s/ + tests/ do not compile (a wrong answer must compile and fail behaviorally):\n%s", n, clip(res.Stdout+res.Stderr))})
 			continue
 		}
-		res, f2 = goIn(ctx, env, p, "wrong/"+n, files, "test", "-count=1", ".")
+		res, f2 = toolIn(ctx, env, p, "wrong/"+n, files, opTest)
 		if f2 != nil {
 			return append(fs, *f2)
 		}
@@ -123,20 +117,9 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	return fs
 }
 
-// goIn runs a go command in a fresh workspace holding files. A non-nil finding
-// means the workspace could not be built.
-func goIn(ctx context.Context, env Env, p *content.Problem, dir string, files map[string][]byte, args ...string) (gotool.CmdResult, *Finding) {
-	w, err := gotool.NewWorkspace(files)
-	if err != nil {
-		return gotool.CmdResult{}, &Finding{p.ID, "E_SCHEMA", dir + "/: " + err.Error()}
-	}
-	defer w.Close()
-	return w.Go(ctx, env.timeout(), args...), nil
-}
-
 // readWrongs reads wrong/<n>/: each subdirectory is one wrong answer, and there
 // must be at least one. imports enforces the browser's import allow-list.
-func readWrongs(env Env, p *content.Problem, imports bool) (map[string]map[string][]byte, []Finding) {
+func readWrongs(ctx context.Context, env Env, p *content.Problem, imports bool) (map[string]map[string][]byte, []Finding) {
 	entries, err := os.ReadDir(filepath.Join(p.Dir, "wrong"))
 	if err != nil {
 		return nil, schema(p, "wrong/: cannot read directory: %v", err)
@@ -147,7 +130,7 @@ func readWrongs(env Env, p *content.Problem, imports bool) (map[string]map[strin
 		if !e.IsDir() {
 			continue
 		}
-		files, f := checkDir(env, p, dirCheck{name: "wrong/" + e.Name(), imports: imports})
+		files, f := checkDir(ctx, env, p, dirCheck{name: "wrong/" + e.Name(), imports: imports})
 		fs = append(fs, f...)
 		wrongs[e.Name()] = files
 	}

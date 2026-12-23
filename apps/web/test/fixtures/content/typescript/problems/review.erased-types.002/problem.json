@@ -1,0 +1,71 @@
+{
+  "id": "review.erased-types.002",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "장바구니 JSON을 받아 가격을 모두 더해 줘. 가격이 문자열로 올 때도 있어.",
+      "en": "Take the cart JSON and add up the prices. Sometimes a price comes as a string."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "JSON을 읽어 가격을 차례로 더한다",
+          "en": "It reads the JSON and adds the prices one by one"
+        },
+        {
+          "ko": "가격을 숫자로 바꾼 뒤 더한다",
+          "en": "It turns prices into numbers and adds them"
+        },
+        {
+          "ko": "가격이 문자열인 상품은 건너뛴다",
+          "en": "It skips items whose price is a string"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "가격을 바꾸거나 거르는 줄은 없다.",
+        "en": "No line converts or filters prices."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "erased-types",
+        "file": "main.ts",
+        "lines": [
+          10,
+          10
+        ],
+        "alsoLines": [
+          {
+            "line": 7,
+            "why": "JSON을 읽은 바로 뒤에 가격을 숫자로 바꾸라고 적을 수 있다"
+          }
+        ],
+        "explanation": {
+          "ko": "`as CartItem[]`은 값을 확인하지 않는다. 가격이 문자열로 오면 `total`에 이어 붙는다.",
+          "en": "`as CartItem[]` checks nothing. A price that comes as a string is joined onto `total`."
+        },
+        "instruction": {
+          "ko": "더하기 전에 `Number(item.price)`로 바꾸고, 숫자가 아니면 에러를 낸다.",
+          "en": "Convert with `Number(item.price)` before adding, and throw an error if it is not a number."
+        },
+        "hiddenTests": [
+          "a price sent as text is still a number"
+        ]
+      }
+    ]
+  }
+}

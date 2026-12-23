@@ -65,7 +65,7 @@ func files(t *testing.T, dir string, subs ...string) []map[string]string {
 	t.Helper()
 	var out []map[string]string
 	for _, sub := range subs {
-		fs, err := gotool.ReadDir(filepath.Join(dir, sub))
+		fs, err := gotool.ReadDir(filepath.Join(dir, sub), ".go")
 		if err != nil {
 			t.Fatal(err)
 		}

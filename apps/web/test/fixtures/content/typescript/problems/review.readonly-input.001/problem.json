@@ -1,0 +1,71 @@
+{
+  "id": "review.readonly-input.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "objects"
+  ],
+  "pitfalls": [
+    "readonly-input"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "가장 빠른 세 명의 이름을 알려 줘. 출발 명단은 그대로 둬야 해.",
+      "en": "Give me the names of the three fastest. Leave the start list as it is."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "기록순으로 정렬해 앞의 세 명을 고른다",
+          "en": "It sorts by time and takes the first three"
+        },
+        {
+          "ko": "이름순으로 정렬한다",
+          "en": "It sorts by name"
+        },
+        {
+          "ko": "기록이 없는 선수를 뺀다",
+          "en": "It leaves out runners without a time"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`seconds`가 작은 순서로 정렬한다.",
+        "en": "It sorts by `seconds`, smallest first."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "readonly-input",
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "alsoLines": [
+          {
+            "line": 6,
+            "why": "매개변수를 readonly로 바꾸라고 적을 수 있다"
+          }
+        ],
+        "explanation": {
+          "ko": "`sort`는 받은 배열을 그 자리에서 바꾼다. 부른 쪽의 출발 명단 순서가 바뀐다.",
+          "en": "`sort` changes the array it is called on. The caller's start list is reordered."
+        },
+        "instruction": {
+          "ko": "`toSorted`로 정렬한 새 배열을 쓰고, 매개변수를 `readonly Runner[]`로 바꾼다.",
+          "en": "Use the new array from `toSorted`, and make the parameter `readonly Runner[]`."
+        },
+        "hiddenTests": [
+          "the start list keeps its order"
+        ]
+      }
+    ]
+  }
+}

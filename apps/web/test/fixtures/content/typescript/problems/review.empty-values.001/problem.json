@@ -1,0 +1,71 @@
+{
+  "id": "review.empty-values.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "empty"
+  ],
+  "pitfalls": [
+    "empty-values"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "프로필에서 바뀐 항목만 서버에 보내 줘. 지운 항목은 서버에서도 비워야 해.",
+      "en": "Send only the profile fields that changed. A field the user cleared must be emptied on the server too."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "전과 달라진 항목을 모아 JSON으로 만든다",
+          "en": "It collects the fields that changed and makes JSON"
+        },
+        {
+          "ko": "모든 항목을 JSON으로 만든다",
+          "en": "It makes JSON of every field"
+        },
+        {
+          "ko": "비어 있는 항목만 JSON으로 만든다",
+          "en": "It makes JSON of the empty fields only"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "두 항목 모두 전과 다를 때만 `changes`에 넣는다.",
+        "en": "Both fields go into `changes` only when they differ from before."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "empty-values",
+        "file": "main.ts",
+        "lines": [
+          8,
+          14
+        ],
+        "alsoLines": [
+          {
+            "line": 7,
+            "why": "changes에 null도 담을 수 있게 하라고 적을 수 있다"
+          }
+        ],
+        "explanation": {
+          "ko": "지운 항목은 `undefined`로 들어가고 `JSON.stringify`가 그 키를 뺀다. 서버는 바뀐 것이 없다고 읽는다.",
+          "en": "A cleared field goes in as `undefined` and `JSON.stringify` drops the key. The server reads it as no change."
+        },
+        "instruction": {
+          "ko": "지운 항목은 `null`로 보낸다.",
+          "en": "Send a cleared field as `null`."
+        },
+        "hiddenTests": [
+          "a cleared field is sent as null"
+        ]
+      }
+    ]
+  }
+}

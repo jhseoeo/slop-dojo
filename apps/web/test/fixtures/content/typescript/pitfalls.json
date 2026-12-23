@@ -1,0 +1,130 @@
+[
+  {
+    "id": "erased-types",
+    "name": {
+      "ko": "타입은 실행할 때 없다",
+      "en": "Types are gone at run time"
+    },
+    "summary": {
+      "ko": "타입은 검사할 때만 쓰이고 실행 전에 지워진다. 좁은 타입으로 받아도 객체에는 원래 필드가 다 남아 있고, `as`로 붙인 타입은 밖에서 온 값을 확인하지 않는다.",
+      "en": "Types are used for checking and erased before the code runs. An object given a narrower type keeps all its fields, and a type added with `as` checks nothing about a value from outside."
+    },
+    "concepts": [
+      "types"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  },
+  {
+    "id": "empty-values",
+    "name": {
+      "ko": "undefined, null, 없는 키는 서로 다르다",
+      "en": "undefined, null and a missing key differ"
+    },
+    "summary": {
+      "ko": "`undefined`인 필드는 JSON으로 바꿀 때 사라지고 `null`은 남는다. 그래서 받는 쪽에는 지우라는 뜻과 그대로 두라는 뜻이 다르게 간다.",
+      "en": "A field that is `undefined` disappears when turned into JSON, while `null` stays. So the other side reads one as leave it alone and the other as clear it."
+    },
+    "concepts": [
+      "empty"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
+    "id": "shallow-copy",
+    "name": {
+      "ko": "복사는 한 겹만 된다",
+      "en": "A copy is one level deep"
+    },
+    "summary": {
+      "ko": "spread로 복사하면 바깥 객체만 새로 생긴다. 안에 든 객체와 배열은 원본과 같은 것이라 복사본에서 고치면 원본도 바뀐다.",
+      "en": "Spread makes a new outer object only. The objects and arrays inside are the same ones as before, so a change through the copy shows in the original."
+    },
+    "concepts": [
+      "objects"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  },
+  {
+    "id": "reference-equality",
+    "name": {
+      "ko": "객체는 내용이 같아도 다른 값이다",
+      "en": "Objects with equal contents are not equal"
+    },
+    "summary": {
+      "ko": "`===`, `Set`, `includes`는 객체의 내용을 보지 않고 같은 객체인지만 본다. 내용이 같은 객체 둘은 서로 다른 값으로 친다.",
+      "en": "`===`, `Set` and `includes` ask whether it is the same object, not whether the contents match. Two objects with equal contents count as different values."
+    },
+    "concepts": [
+      "objects"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
+    "id": "promise-started",
+    "name": {
+      "ko": "Promise는 만들 때 이미 시작된 일이다",
+      "en": "A Promise is work that has already started"
+    },
+    "summary": {
+      "ko": "함수를 불러 Promise를 받은 순간 일은 시작됐다. `await`는 끝나기를 기다릴 뿐이고, `Promise.all`이 실패해도 나머지 일은 계속 돈다.",
+      "en": "Work starts the moment a call returns a Promise. `await` only waits for the end, and when `Promise.all` fails the rest keeps running."
+    },
+    "concepts": [
+      "promises"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
+    "id": "await-gap",
+    "name": {
+      "ko": "await하는 동안 다른 코드가 돈다",
+      "en": "Other code runs during an await"
+    },
+    "summary": {
+      "ko": "`await` 앞에서 확인한 것은 `await` 뒤에 달라져 있을 수 있다. 그 사이에 같은 함수가 또 불려서 똑같은 일을 시작하기도 한다.",
+      "en": "What was checked before an `await` may have changed after it. The same function can be called again in between and start the same work."
+    },
+    "concepts": [
+      "promises"
+    ],
+    "difficulty": 3,
+    "kind": "structure"
+  },
+  {
+    "id": "map-for-keys",
+    "name": {
+      "ko": "키가 데이터면 Map을 쓴다",
+      "en": "Use a Map when keys are data"
+    },
+    "summary": {
+      "ko": "객체는 숫자처럼 생긴 키를 작은 수부터 앞에 세운다. 사용자 id처럼 데이터에서 온 키는 `Map`에 넣어야 넣은 순서가 남는다.",
+      "en": "An object puts keys that look like numbers first, smallest to largest. Keys that come from data, such as user ids, keep their order in a `Map`."
+    },
+    "concepts": [
+      "objects"
+    ],
+    "difficulty": 2,
+    "kind": "idiom"
+  },
+  {
+    "id": "readonly-input",
+    "name": {
+      "ko": "바꾸지 않을 입력은 readonly로 받는다",
+      "en": "Take input you do not change as readonly"
+    },
+    "summary": {
+      "ko": "`sort`와 `push`는 받은 배열을 그 자리에서 바꾼다. 매개변수를 `readonly`로 적으면 그런 호출이 타입 오류가 되고, `toSorted`는 새 배열을 준다.",
+      "en": "`sort` and `push` change the array they are called on. With a `readonly` parameter such calls are type errors, and `toSorted` returns a new array."
+    },
+    "concepts": [
+      "objects"
+    ],
+    "difficulty": 1,
+    "kind": "idiom"
+  }
+]

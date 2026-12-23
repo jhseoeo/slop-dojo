@@ -1,7 +1,10 @@
 # 콘텐츠 형식
 
-학습 문제는 코드가 아니라 데이터다. `content/<언어>/` 아래의 JSON과 `.go` 파일이 전부이고,
+학습 문제는 코드가 아니라 데이터다. `content/<언어>/` 아래의 JSON과 소스 파일(`.go`, `.ts`)이 전부이고,
 `pipeline/`의 `prolang` CLI가 이를 생성·검증·승인한다. 웹 앱은 `status == "approved"`인 문제만 쓴다.
+
+JSON 형식과 검증 규칙의 뜻은 언어와 상관없이 같다. 이 문서는 Go의 도구 이름으로 규칙을 적고,
+TypeScript에서 그 자리에 무엇이 오는지는 맨 끝의 "TypeScript" 절에 모았다. 사이트에는 아직 `content/go`만 있다.
 
 ## 디렉터리 구조
 
@@ -225,7 +228,7 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | --- | --- |
 | `E_SCHEMA` | 형식 위반: 디렉터리·파일 이름 규칙, 패키지 이름, 보기 규칙, 컴파일 안 되는 `code/` 등 |
 | `E_REF` | 없는 개념·함정·문제를 가리킴, 또는 커리큘럼 자리에 맞지 않는 유형 |
-| `E_GOFMT` | gofmt 결과와 다름 |
+| `E_GOFMT` / `E_FORMAT` | gofmt / prettier 결과와 다름 |
 | `E_IMPORT` | 허용 목록에 없는 import (호스트 전용 디렉터리는 표준 라이브러리 밖 import) |
 | `E_I18N` | 텍스트 한국어 누락, `approved`인데 영어 누락, 번역문의 코드 조각이 원문과 다름, 코드 주석·리터럴에 한글 |
 | `E_OUTPUT_MISMATCH` | 실행 출력이 기대와 다름, 실행 실패(0이 아닌 종료), 출력이 64 KiB를 넘음 |
@@ -239,6 +242,8 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | `E_NOT_DETECTED` | `mismatch` issue의 숨은 테스트가 `code/`에서 하나도 실패하지 않음 |
 | `E_UNMAPPED_FAILURE` | 어느 issue에도 적히지 않은 숨은 테스트가 `code/`에서 실패함 |
 | `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트(`tests/` + `hidden/`)에서 깨끗하지 않음 |
+| `E_TOOL_CATCHES` | TypeScript 리뷰의 `code/`를 `tsc`나 eslint가 이미 지적함 |
+| `E_TOOL` | 검증 도구가 돌지 않음. 코드에 대한 판정이 아니다 |
 | `E_NO_MANIFEST` | 브라우저 툴체인 manifest가 없음 (`pnpm toolchain:build`) |
 
 ## 브라우저 실행기 계약
@@ -259,3 +264,26 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
   5초 제한을 보장하지 않는다. 출력이 짧고 금방 끝나는 코드로 쓴다.
 - 검증 중 `go` 명령은 각각 60초 제한(프로그램 실행은 10초), 매번 새 임시 디렉터리
   (`go.mod`: `module play` / `go 1.27`), 환경 `GOWORK=off`, `GOFLAGS=-mod=mod`, `CGO_ENABLED=1`.
+
+## TypeScript
+
+`prolang validate --lang typescript`(또는 이름이 `typescript`인 `--root`)로 검증한다. 도구는 `packages/ts-runner/package.json`에
+버전을 고정해 두었고 Node 24로 돈다. 위 규칙의 Go 도구 자리에 다음이 온다.
+
+| 위 규칙의 | TypeScript에서는 |
+| --- | --- |
+| `.go`, `_test.go` | `.ts`, `.test.ts` |
+| gofmt (`E_GOFMT`) | prettier 기본값 (`E_FORMAT`) |
+| `package main` | 테스트가 아닌 디렉터리마다 `main.ts`. 카드, 퀴즈, 쓰기의 실행은 이 파일에서 시작한다 |
+| import 허용 목록, 표준 라이브러리만 | 옆 파일(`./name`, 확장자 없이)만. 테스트 파일은 `vitest`도. 호스트 전용 디렉터리도 같다 |
+| 주석과 문자열의 한글 금지 | 파일 어디에도 한글 금지 |
+| `go build` | `tsc` strict (`packages/ts-runner/src/compile.ts`의 `STRICT`). 전역은 표준 라이브러리(ES2024)와 `src/env/globals.d.ts`에 적은 것뿐이고 DOM, `fetch`, `process`는 없다 |
+| `func TestXxx(t *testing.T)`, `hiddenTests`의 이름 | `test("이름", () => { ... })`. `hiddenTests`에는 이 이름을 그대로 적는다. `describe` 안이면 `"묶음 > 이름"`이다 |
+| 테스트 계약 (`E_TEST_CONTRACT`) | 이름은 문자열로 바로 적고 겹치지 않는다. 반복문이나 템플릿으로 만든 이름은 셀 수 없어 막는다. `vitest`에서 쓸 수 있는 것은 `src/env/vitest.d.ts`에 적은 `test`, `it`, `describe`, `expect`뿐이다 |
+| `go vet`, staticcheck | `tsc`와 eslint (추천, typescript-eslint의 `strictTypeChecked`와 `stylisticTypeChecked`) |
+| `go test -race` | 테스트 실행 그대로. 아무도 받지 않은 reject가 남거나 끝나지 않는 Promise를 기다리면 그 테스트가 실패한다 |
+
+- 리뷰의 `code/`도 `tsc`와 eslint가 조용해야 한다(`E_TOOL_CATCHES`). Go에는 없는 규칙이다. 도구가 짚어 주는 실수는 문제로 내지 않는다.
+- `expectedOutput`은 Node의 `console.log`와 같은 모양이다. 다만 Promise는 끝났어도 `Promise { <pending> }`으로 찍히니 바로 찍지 않는다.
+- 카드와 퀴즈는 값을 하나씩 찍는다. 객체와 배열을 찍는 모양을 외우게 하지 않는다.
+- 브라우저 제한은 Go와 같다: 실행 5초, 출력 64 KiB.

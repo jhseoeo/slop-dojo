@@ -19,9 +19,21 @@ type Workspace struct{ Dir string }
 const goMod = "module play\n\ngo 1.27\n"
 
 // NewWorkspace creates a temp directory with go.mod and the given files.
-// File names must be plain base names; anything else is rejected before
-// anything is written.
 func NewWorkspace(files map[string][]byte) (*Workspace, error) {
+	w, err := NewDir(files)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(filepath.Join(w.Dir, "go.mod"), []byte(goMod), 0o644); err != nil {
+		w.Close()
+		return nil, err
+	}
+	return w, nil
+}
+
+// NewDir creates a temp directory with just the given files. File names must
+// be plain base names; anything else is rejected before anything is written.
+func NewDir(files map[string][]byte) (*Workspace, error) {
 	for name := range files {
 		if err := checkBaseName(name); err != nil {
 			return nil, err
@@ -32,10 +44,6 @@ func NewWorkspace(files map[string][]byte) (*Workspace, error) {
 		return nil, err
 	}
 	w := &Workspace{Dir: dir}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goMod), 0o644); err != nil {
-		w.Close()
-		return nil, err
-	}
 	for name, data := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 			w.Close()
@@ -57,15 +65,16 @@ func checkBaseName(name string) error {
 // Close removes the workspace directory.
 func (w *Workspace) Close() error { return os.RemoveAll(w.Dir) }
 
-// ReadDir returns the .go files directly inside dir (subdirectories excluded).
-func ReadDir(dir string) (map[string][]byte, error) {
+// ReadDir returns the files with the given extension directly inside dir
+// (subdirectories excluded).
+func ReadDir(dir, ext string) (map[string][]byte, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
 	out := map[string][]byte{}
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".go") {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ext) {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(dir, e.Name()))

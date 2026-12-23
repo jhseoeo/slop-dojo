@@ -15,7 +15,7 @@ import (
 )
 
 // MaxOutputBytes caps each of stdout and stderr, matching the browser
-// runner's DEFAULT_MAX_OUTPUT_BYTES (packages/go-runner/src/wasi.ts).
+// runners' DEFAULT_MAX_OUTPUT_BYTES (packages/runner/src/options.ts).
 const MaxOutputBytes = 64 << 10
 
 // CmdResult is the outcome of one command. ExitCode is -1 when the process
@@ -57,7 +57,7 @@ var (
 // resolveGoDirs asks go (with the normal user environment) for the real cache
 // locations once per process, so the sandboxed HOME does not cold-start them.
 func resolveGoDirs() {
-	r := runCmd(context.Background(), 30*time.Second, os.TempDir(),
+	r := RunCmd(context.Background(), 30*time.Second, os.TempDir(),
 		append(os.Environ(), "GOTOOLCHAIN=go1.27.4"), "go", "env", "GOCACHE", "GOMODCACHE", "GOPATH")
 	lines := strings.Split(strings.TrimRight(r.Stdout, "\n"), "\n")
 	if r.ExitCode == 0 && len(lines) == 3 {
@@ -65,13 +65,25 @@ func resolveGoDirs() {
 	}
 }
 
+// BaseEnv is what every language's commands get: a throwaway HOME, and PATH and
+// TMPDIR from the real environment. Nothing else is passed on.
+func BaseEnv(home string) []string {
+	e := []string{"HOME=" + home}
+	for _, k := range []string{"PATH", "TMPDIR"} {
+		if v, ok := os.LookupEnv(k); ok {
+			e = append(e, k+"="+v)
+		}
+	}
+	return e
+}
+
 // env builds the allowlisted environment for commands that run AI-written
 // code. It is a secrets boundary (API keys etc. never reach the program; HOME
 // is the throwaway workspace); the network is NOT sandboxed.
 func (w *Workspace) env() []string {
 	dirsOnce.Do(resolveGoDirs)
-	e := []string{"HOME=" + w.Dir}
-	for _, k := range []string{"PATH", "TMPDIR", "GOPROXY", "GONOSUMDB", "GOPRIVATE", "GONOPROXY",
+	e := BaseEnv(w.Dir)
+	for _, k := range []string{"GOPROXY", "GONOSUMDB", "GOPRIVATE", "GONOPROXY",
 		"GOSUMDB", "GOINSECURE", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"} {
 		if v, ok := os.LookupEnv(k); ok {
 			e = append(e, k+"="+v)
@@ -86,10 +98,12 @@ func (w *Workspace) env() []string {
 // Go runs `go args...` in the workspace. On timeout the whole process group
 // is killed (go run spawns the compiled program as a child) and TimedOut is set.
 func (w *Workspace) Go(ctx context.Context, timeout time.Duration, args ...string) CmdResult {
-	return runCmd(ctx, timeout, w.Dir, w.env(), "go", args...)
+	return RunCmd(ctx, timeout, w.Dir, w.env(), "go", args...)
 }
 
-func runCmd(ctx context.Context, timeout time.Duration, dir string, env []string, name string, args ...string) CmdResult {
+// RunCmd runs one command with a hard timeout, in its own process group: when
+// time is up, or ctx is cancelled, the whole group is killed.
+func RunCmd(ctx context.Context, timeout time.Duration, dir string, env []string, name string, args ...string) CmdResult {
 	tctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
@@ -134,9 +148,9 @@ var (
 	scErr  CmdResult // build failure, if any
 )
 
-// pipelineRoot is the pipeline module directory, derived from this source
+// PipelineRoot is the pipeline module directory, derived from this source
 // file's location (the pipeline always runs from this repo checkout).
-func pipelineRoot() string {
+func PipelineRoot() string {
 	_, file, _, _ := runtime.Caller(0)
 	return filepath.Join(filepath.Dir(file), "..", "..")
 }
@@ -150,7 +164,7 @@ func buildStaticcheck() {
 	bin := filepath.Join(dir, "staticcheck")
 	// No -mod=mod here: building must not rewrite the pipeline's go.mod.
 	e := append(os.Environ(), "GOTOOLCHAIN=go1.27.4", "GOWORK=off")
-	r := runCmd(context.Background(), 5*time.Minute, pipelineRoot(), e,
+	r := RunCmd(context.Background(), 5*time.Minute, PipelineRoot(), e,
 		"go", "build", "-o", bin, "honnef.co/go/tools/cmd/staticcheck")
 	if r.ExitCode != 0 || r.TimedOut {
 		if r.ExitCode == 0 {
@@ -170,5 +184,5 @@ func (w *Workspace) Staticcheck(ctx context.Context, timeout time.Duration) CmdR
 	if scBin == "" {
 		return scErr
 	}
-	return runCmd(ctx, timeout, w.Dir, w.env(), scBin, "./...")
+	return RunCmd(ctx, timeout, w.Dir, w.env(), scBin, "./...")
 }

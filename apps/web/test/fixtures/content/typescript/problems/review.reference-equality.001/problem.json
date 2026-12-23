@@ -1,0 +1,65 @@
+{
+  "id": "review.reference-equality.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "objects"
+  ],
+  "pitfalls": [
+    "reference-equality"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "지나온 칸이 모두 몇 칸인지 세어 줘. 같은 좌표는 한 번만 세.",
+      "en": "Count the cells on the path. Count the same coordinates once."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "지나온 칸을 Set에 담아 크기를 돌려준다",
+          "en": "It puts the cells in a Set and returns its size"
+        },
+        {
+          "ko": "x와 y를 비교해 겹치는 칸을 뺀다",
+          "en": "It compares x and y and removes repeats"
+        },
+        {
+          "ko": "path의 길이를 돌려준다",
+          "en": "It returns the length of path"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`Set`에 칸 객체를 그대로 넣는다.",
+        "en": "The cell objects go into the `Set` as they are."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "reference-equality",
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "explanation": {
+          "ko": "`Set`은 객체의 내용을 비교하지 않는다. 좌표가 같아도 따로 만든 객체면 두 번 센다.",
+          "en": "A `Set` does not compare contents. Equal coordinates in separate objects are counted twice."
+        },
+        "instruction": {
+          "ko": "칸 대신 `x`와 `y`로 만든 문자열을 `Set`에 넣는다.",
+          "en": "Put a string made from `x` and `y` in the `Set` instead of the cell."
+        },
+        "hiddenTests": [
+          "cells are the same when x and y are the same"
+        ]
+      }
+    ]
+  }
+}

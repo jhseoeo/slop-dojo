@@ -5,8 +5,6 @@ package validate
 import (
 	"context"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -25,8 +23,9 @@ const (
 
 // Env carries what validators need besides the problem itself.
 type Env struct {
-	Allowed    map[string]bool // importable packages (manifest packages + unsafe)
-	Timeout    time.Duration   // per go build/test/vet command; zero means 60s
+	Lang       string          // "go" (also when empty) or "typescript"; see lang.go
+	Allowed    map[string]bool // Go: importable packages (manifest packages + unsafe)
+	Timeout    time.Duration   // per build, test or lint command; zero means 60s
 	RunTimeout time.Duration   // per program run; zero means 10s
 	Pitfalls   map[string]content.Pitfall
 }
@@ -106,67 +105,36 @@ func schema(p *content.Problem, format string, args ...any) []Finding {
 // dirCheck describes the common checks for one problem subdirectory.
 type dirCheck struct {
 	name    string // subdirectory of the problem directory, e.g. "example"
-	imports bool   // enforce the import allow-list; host-only dirs get standard library only
+	imports bool   // runs in the browser: enforce its import allow-list
 	learner bool   // shipped to the learner: comments and literals must be English
 }
 
-// checkDir reads <p.Dir>/<name>/*.go and applies the common checks: the dir
-// has .go files, every file is gofmt-clean, imports are on the allow-list
-// (host-only dirs: standard library only), comments and string literals hold
-// no Hangul (learner dirs) and every file is `package main`. It returns the
-// files for further use; the findings name the offending file.
-func checkDir(env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Finding) {
-	files, err := gotool.ReadDir(filepath.Join(p.Dir, c.name))
+// checkDir reads the source files of <p.Dir>/<name>/ and applies the common
+// checks, which each language does its own way (checkFiles in lang_go.go and
+// lang_ts.go): the dir has source files, every file is formatted, imports are
+// allowed and learner code holds no Hangul. It returns the files for further
+// use; the findings name the offending file.
+func checkDir(ctx context.Context, env Env, p *content.Problem, c dirCheck) (map[string][]byte, []Finding) {
+	l := env.lang()
+	files, err := gotool.ReadDir(filepath.Join(p.Dir, c.name), l.ext())
 	if err != nil {
 		return nil, schema(p, "%s/: cannot read directory: %v", c.name, err)
 	}
 	if len(files) == 0 {
-		return nil, schema(p, "%s/: no .go files", c.name)
+		return nil, schema(p, "%s/: no %s files", c.name, l.ext())
 	}
-	var fs []Finding
-	for _, name := range sortedKeys(files) {
-		one := map[string][]byte{name: files[name]}
-		path := c.name + "/" + name
-		if len(gotool.CheckGofmt(one)) > 0 {
-			fs = append(fs, Finding{p.ID, "E_GOFMT", path + ": not gofmt-clean"})
-		}
-		if c.imports {
-			if bad := gotool.CheckImports(one, env.Allowed); len(bad) > 0 {
-				fs = append(fs, Finding{p.ID, "E_IMPORT",
-					path + ": import not allowed: " + strings.Join(bad, ", ")})
-			}
-		} else if bad := gotool.CheckStdImports(one); len(bad) > 0 {
-			fs = append(fs, Finding{p.ID, "E_IMPORT",
-				path + ": import not in the standard library: " + strings.Join(bad, ", ")})
-		}
-		if c.learner {
-			if lines := hangulLines(files[name]); len(lines) > 0 {
-				fs = append(fs, Finding{p.ID, "E_I18N", fmt.Sprintf(
-					"%s:%s: Korean in a comment or string literal; code is shared across languages, write it in English",
-					path, joinInts(lines))})
-			}
-		}
-		f, err := parser.ParseFile(token.NewFileSet(), name, files[name], parser.PackageClauseOnly)
-		if err != nil {
-			fs = append(fs, Finding{p.ID, "E_SCHEMA", path + ": cannot parse package clause: " + err.Error()})
-		} else if f.Name.Name != "main" {
-			fs = append(fs, Finding{p.ID, "E_SCHEMA", fmt.Sprintf("%s: package %s, want package main", path, f.Name.Name)})
-		}
-	}
-	return files, fs
+	return files, l.checkFiles(ctx, env, p, c, files)
 }
 
-// runMain runs `go run .` on files. It returns stdout and, if the run did not
+// runMain runs the program in files. It returns stdout and, if the run did not
 // produce a usable output, a finding: E_TIMEOUT alone on timeout, otherwise
 // E_OUTPUT_MISMATCH for output past gotool.MaxOutputBytes (the browser runner
 // limit) or, carrying stderr, for a non-zero exit.
 func runMain(ctx context.Context, env Env, p *content.Problem, dir string, files map[string][]byte) (string, *Finding) {
-	w, err := gotool.NewWorkspace(files)
-	if err != nil {
-		return "", &Finding{p.ID, "E_SCHEMA", dir + "/: " + err.Error()}
+	res, f := toolIn(ctx, env, p, dir, files, opRun)
+	if f != nil {
+		return "", f
 	}
-	defer w.Close()
-	res := w.Go(ctx, env.runTimeout(), "run", ".")
 	if res.TimedOut {
 		return "", &Finding{p.ID, "E_TIMEOUT", fmt.Sprintf("%s/: run exceeded %s", dir, env.runTimeout())}
 	}
@@ -199,6 +167,6 @@ func sortedKeys(m map[string][]byte) []string {
 }
 
 // rejected reports whether the common checks already found problems; code that
-// failed them (unlisted import, not gofmt, wrong package) must not be built or
+// failed them (unlisted import, not formatted, wrong package) must not be built or
 // run. Later validators reuse this before any execution.
 func rejected(fs []Finding) bool { return len(fs) > 0 }

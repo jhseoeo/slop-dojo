@@ -1,0 +1,71 @@
+{
+  "id": "review.await-gap.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "promises"
+  ],
+  "pitfalls": [
+    "await-gap"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "환율을 한 번 받아 오면 저장해 두고 다시 써 줘. 통화마다 은행에는 한 번만 물어봐야 해.",
+      "en": "Keep a rate once it is fetched and reuse it. Ask the bank only once per currency."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "저장된 환율이 있으면 쓰고 없으면 받아 온다",
+          "en": "It uses a stored rate, or fetches one if there is none"
+        },
+        {
+          "ko": "부를 때마다 환율을 새로 받아 온다",
+          "en": "It fetches the rate on every call"
+        },
+        {
+          "ko": "오래된 환율을 지운다",
+          "en": "It deletes old rates"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`rates`에 있으면 바로 돌려준다.",
+        "en": "If it is in `rates` it is returned right away."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "await-gap",
+        "file": "main.ts",
+        "lines": [
+          16,
+          17
+        ],
+        "alsoLines": [
+          {
+            "line": 4,
+            "why": "값 대신 Promise를 저장하게 바꾸라고 적을 수 있다"
+          }
+        ],
+        "explanation": {
+          "ko": "`await`하는 동안 `rates`는 비어 있다. 그때 온 다른 조회도 은행에 또 묻는다.",
+          "en": "During the `await`, `rates` is still empty. Another read that comes then asks the bank again."
+        },
+        "instruction": {
+          "ko": "기다리기 전에 Promise를 `rates`에 넣어서 함께 쓰게 한다.",
+          "en": "Put the Promise in `rates` before waiting, so that all reads share it."
+        },
+        "hiddenTests": [
+          "reads at the same time share one call"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "types",
+    "name": {
+      "ko": "타입",
+      "en": "Types"
+    }
+  },
+  {
+    "id": "empty",
+    "name": {
+      "ko": "빈 값",
+      "en": "Empty values"
+    }
+  },
+  {
+    "id": "objects",
+    "name": {
+      "ko": "객체와 배열",
+      "en": "Objects and arrays"
+    }
+  },
+  {
+    "id": "promises",
+    "name": {
+      "ko": "Promise",
+      "en": "Promises"
+    }
+  }
+]

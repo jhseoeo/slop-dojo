@@ -97,6 +97,16 @@ func isHangul(r rune) bool {
 	return (r >= 0xAC00 && r <= 0xD7A3) || (r >= 0x1100 && r <= 0x11FF) || (r >= 0x3130 && r <= 0x318F)
 }
 
+// hangulFinding is the finding for Hangul on the given lines of a learner file.
+func hangulFinding(p *content.Problem, path string, lines []int) []Finding {
+	if len(lines) == 0 {
+		return nil
+	}
+	return []Finding{{p.ID, "E_I18N", fmt.Sprintf(
+		"%s:%s: Korean in a comment or string literal; code is shared across languages, write it in English",
+		path, joinInts(lines))}}
+}
+
 // hangulLines returns the sorted lines of src where a comment, string or rune
 // literal contains Hangul. Code is shared across display languages (spec
 // §7.5), so its comments and literals are written in English. Identifiers are

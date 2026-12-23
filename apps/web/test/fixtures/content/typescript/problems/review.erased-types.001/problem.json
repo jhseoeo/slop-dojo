@@ -1,0 +1,65 @@
+{
+  "id": "review.erased-types.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "AI가 짠 코드를 읽고 요청과 어긋난 곳을 찾는다.",
+    "en": "Read the AI's code and find where it departs from the request."
+  },
+  "review": {
+    "request": {
+      "ko": "회원 정보에서 이름과 가입일만 골라 JSON으로 돌려줘.",
+      "en": "Return only the member's name and join date as JSON."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "회원 객체를 통째로 JSON으로 바꾼다",
+          "en": "It turns the whole member object into JSON"
+        },
+        {
+          "ko": "이름과 가입일만 든 새 객체를 만든다",
+          "en": "It makes a new object with the name and join date"
+        },
+        {
+          "ko": "비밀번호를 지운 객체를 만든다",
+          "en": "It makes an object without the password"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`profile`은 `member`와 같은 객체다.",
+        "en": "`profile` is the same object as `member`."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "erased-types",
+        "file": "main.ts",
+        "lines": [
+          15,
+          16
+        ],
+        "explanation": {
+          "ko": "타입을 `PublicProfile`로 적어도 객체는 그대로라 `email`과 `passwordHash`가 JSON에 들어간다.",
+          "en": "Writing the type `PublicProfile` leaves the object as it is, so `email` and `passwordHash` end up in the JSON."
+        },
+        "instruction": {
+          "ko": "`name`과 `joinedOn`만 넣은 새 객체를 만들어 JSON으로 바꾼다.",
+          "en": "Make a new object with only `name` and `joinedOn` and turn that into JSON."
+        },
+        "hiddenTests": [
+          "nothing else is sent"
+        ]
+      }
+    ]
+  }
+}
