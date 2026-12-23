@@ -5,6 +5,8 @@ import { line, mark, openReview, resubmit, reveal, step, submit } from './review
 test.use({ locale: 'ko-KR' })
 
 const REVIEW = 'review.nil-map-write.001'
+// 한 줄 칸에는 다 들어가지 않는 답
+const LONG = `[wrong] ${'여러 곳에서 동시에 불러도 괜찮도록 이 줄 앞에서 락을 걸고 끝나면 풀어 줘. '.repeat(3)}`.trim()
 const row = (page: Page, id: string) => page.locator(`[data-recap-id="${id}"]`)
 const button = (page: Page, id: string) => row(page, id).getByRole('button')
 const next = (page: Page) => page.getByRole('button', { name: '다음', exact: true }).click()
@@ -12,7 +14,7 @@ const back = (page: Page) => page.getByRole('button', { name: '끝 화면으로'
 
 test('a row reopens the first answer, by keyboard, without grading or saving anything', async ({ page }) => {
   await openReview(page)
-  await mark(page, 18, '[wrong] 락을 걸어 줘')
+  await mark(page, 18, LONG)
   await submit(page)
   await step(page).getByLabel('18번 줄 지시').fill('안쪽 map이 없으면 먼저 만들어 줘')
   await resubmit(page)
@@ -30,10 +32,11 @@ test('a row reopens the first answer, by keyboard, without grading or saving any
   await button(page, REVIEW).focus()
   await page.keyboard.press('Enter')
   await expect(step(page)).toBeFocused()
-  await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue('[wrong] 락을 걸어 줘')
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue(LONG)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'wrong')
   await expect(step(page).locator('[data-model-instruction]')).toBeInViewport()
-  await expect(step(page).getByLabel('18번 줄 지시')).toBeInViewport()
+  await expect(step(page).getByLabel('18번 줄 지시')).toBeInViewport({ ratio: 1 })
+  expect(await step(page).getByLabel('18번 줄 지시').evaluate((e) => e.scrollHeight <= e.clientHeight && e.clientHeight > 40)).toBe(true) // 잘리지 않는다
   await expect(step(page).getByRole('button', { name: /제출/ })).toHaveCount(0)
   await expect(page.getByText('처음 낸 답이에요.', { exact: false })).toBeVisible()
   await expect(page.getByRole('button', { name: '다음', exact: true })).toHaveCount(0)
@@ -47,7 +50,7 @@ test('a row reopens the first answer, by keyboard, without grading or saving any
   // 새로고침한 뒤에도 같은 답이 열린다.
   await page.reload()
   await button(page, REVIEW).click()
-  await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue('[wrong] 락을 걸어 줘')
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue(LONG)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'wrong')
   await expect(step(page).locator('[data-feedback]')).not.toBeEmpty()
 })

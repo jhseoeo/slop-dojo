@@ -12,7 +12,7 @@ import { CardRecall } from './CardRecall'
 import { useCombo } from './combo'
 import { useRecall } from './recall'
 import type { BriefAnswer, SavedBrief } from './savedAnswer'
-import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
+import { GradeAlerts, LearnedBanner, LockedAnswer, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { useLanguage } from './LanguageProvider'
 import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
@@ -152,19 +152,23 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
               <label htmlFor={inputId(i)} className="w-12 shrink-0 text-label-md text-graphite">
                 {t('lineLabel', { n: i + 1 })}
               </label>
-              <input
-                id={inputId(i)}
-                name={`condition-${i + 1}`}
-                autoComplete="off"
-                value={lines[i]}
-                maxLength={MAX_REASON}
-                disabled={key !== null || submitting || (work !== null && boxVerdict(work, i) === 'covered')}
-                aria-invalid={showEmpty && i === 0}
-                aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
-                placeholder={i === 0 ? t('placeholder') : undefined}
-                onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
-                className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
-              />
+              {key ? (
+                <LockedAnswer id={inputId(i)} value={lines[i]!} />
+              ) : (
+                <input
+                  id={inputId(i)}
+                  name={`condition-${i + 1}`}
+                  autoComplete="off"
+                  value={lines[i]}
+                  maxLength={MAX_REASON}
+                  disabled={submitting || (work !== null && boxVerdict(work, i) === 'covered')}
+                  aria-invalid={showEmpty && i === 0}
+                  aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
+                  placeholder={i === 0 ? t('placeholder') : undefined}
+                  onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
+                  className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
+                />
+              )}
             </div>
             <div className="space-y-1 pl-15 empty:hidden">{boxNote(i)}</div>
           </li>

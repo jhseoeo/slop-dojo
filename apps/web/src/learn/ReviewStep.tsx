@@ -13,7 +13,7 @@ import { useCombo, type ComboResult } from './combo'
 import { useRecall } from './recall'
 import type { SavedReview } from './savedAnswer'
 import { CardRecall } from './CardRecall'
-import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
+import { GradeAlerts, LearnedBanner, LockedAnswer, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
 import { useLanguage } from './LanguageProvider'
@@ -227,19 +227,23 @@ export function ReviewStep({
             </button>
           )}
         </div>
-        <input
-          id={id}
-          name={`reason-${m.file}-${m.line}`}
-          autoComplete="off"
-          aria-invalid={empty}
-          aria-describedby={empty ? `${id}-missing` : hint ? `${id}-hint` : undefined}
-          value={m.reason}
-          maxLength={MAX_REASON}
-          disabled={over || submitting || (graded !== undefined && !open)}
-          placeholder={t('instructionPlaceholder')}
-          onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
-          className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
-        />
+        {over ? (
+          <LockedAnswer id={id} value={m.reason} />
+        ) : (
+          <input
+            id={id}
+            name={`reason-${m.file}-${m.line}`}
+            autoComplete="off"
+            aria-invalid={empty}
+            aria-describedby={empty ? `${id}-missing` : hint ? `${id}-hint` : undefined}
+            value={m.reason}
+            maxLength={MAX_REASON}
+            disabled={submitting || (graded !== undefined && !open)}
+            placeholder={t('instructionPlaceholder')}
+            onChange={(e) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: e.target.value } : x)))}
+            className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
+          />
+        )}
         {empty && (
           <p id={`${id}-missing`} className="text-sm text-red-pen">
             {t('missingReason')}

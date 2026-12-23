@@ -98,7 +98,7 @@ export function RoundSession({
     // 출력 예측은 해설 바로 위에 내가 고른 보기가 있어서 둘 다 보일 만큼만 내린다.
     step?.querySelector('[data-outcome]')?.scrollIntoView({ block: step.querySelector('[data-choice]') ? 'nearest' : 'start' })
     const code = step?.querySelector('[data-code-column]')
-    ;(code?.querySelector('input') ?? code?.querySelector('[data-state="answer"]'))?.scrollIntoView({ block: 'center' })
+    ;(code?.querySelector('textarea') ?? code?.querySelector('[data-state="answer"]'))?.scrollIntoView({ block: 'center' })
   }, [index, visit])
 
   const returnRef = useRef<HTMLButtonElement>(null)
