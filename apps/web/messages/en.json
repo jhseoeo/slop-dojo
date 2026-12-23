@@ -196,6 +196,12 @@
       "wrongLine": "The problem is not on this line. Look for another one.",
       "ungraded": "Right line. The instruction has not been graded yet."
     },
+    "example": {
+      "open": "{where, select, open {Instruction to fix: see when it goes wrong} notFound {Not found yet: see when it goes wrong} other {See when this code goes wrong}}{n, select, 0 {} other { ({n})}}",
+      "title": "{where, select, open {Instruction to fix: it goes wrong like this} notFound {Not found yet: it goes wrong like this} other {This code goes wrong like this}}{n, select, 0 {} other { ({n})}}",
+      "running": "Running the code you got…",
+      "compare": "{steps, plural, =1 {This is what the code you got printed.} other {This is what the code you got printed, step by step. Some of it is what the request asks for.}} Compare it with the request and find what is different."
+    },
     "feedback": {
       "partial": "The AI can't tell what to change from this alone. Write what to change, or why it happens.",
       "concrete": "The AI grader did not mark this instruction as right, but the grader can be wrong. If you see nothing to fix, press \"{reveal}\" and compare yours with the sample instruction.",

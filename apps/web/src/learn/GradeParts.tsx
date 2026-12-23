@@ -95,6 +95,7 @@ export function RewriteBar({
   canSubmit,
   onSubmit,
   onReveal,
+  examples,
   children,
 }: {
   left: string[]
@@ -104,6 +105,7 @@ export function RewriteBar({
   canSubmit: boolean
   onSubmit: () => void
   onReveal: () => void
+  examples?: ReactNode // 받은 코드가 언제 어긋나는지 (MissExamples)
   children: ReactNode
 }) {
   const t = useTranslations('review')
@@ -116,6 +118,7 @@ export function RewriteBar({
         </p>
       )}
       {settled && <p className="text-sm text-graphite">{t('rewrite.firstOnly')}</p>}
+      {examples}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={!canSubmit || submitting} onClick={onSubmit} className="btn btn-primary">
           {submitting ? t('submitting') : t('rewrite.submit')}

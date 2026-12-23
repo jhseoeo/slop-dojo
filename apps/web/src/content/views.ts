@@ -1,5 +1,5 @@
 // 문제를 화면용 데이터로 바꾼다. 텍스트는 화면 언어로 고르고 코드는 하이라이트한다.
-// 리뷰 정답 키(issues, instruction, hiddenTests)와 브리프 conditions는 넣지 않는다: 제출 전에는 클라이언트로 보내지 않는다.
+// 리뷰 정답 키(issues, instruction, hiddenTests), 어긋나는 때의 예시(examples), 브리프 conditions는 넣지 않는다: 제출 전에는 클라이언트로 보내지 않는다.
 import type { SourceFile } from '@prolang/runner'
 import { diffLines, splitLines } from '../code/diff.ts'
 import { highlightCode, type CodeFileView } from '../code/highlight.ts'

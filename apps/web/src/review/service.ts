@@ -11,7 +11,7 @@ import { learnedFrom } from '../mastery/learned.ts'
 import { firstAnswerGiven, getWithheld, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
 import { cleanNotes, fallbackMarks, findReview, prepareReview, reviewKey, type PreparedReview } from './grade.ts'
-import { issueResults, summarizeMarks, type OpenedReview, type ReviewGradeResult, type ReviewKey } from './types.ts'
+import { issueResults, summarizeMarks, type Example, type OpenedReview, type ReviewGradeResult, type ReviewKey } from './types.ts'
 
 export type ReviewDeps = { language: LanguageId; content: ContentBundle; db: Db; grader: ReviewGrader; limit: number; now: () => Date }
 
@@ -50,7 +50,19 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     now(),
   )
   const shown = graded.marks.map(({ withheld: _, ...m }) => m)
-  return { ...graded, marks: shown, retry, settled: retry || isFirstAnswer(detail), learned: learnedFrom(events, content, locale), ...(clean && { clean }) }
+  const settled = retry || isFirstAnswer(detail)
+  // 첫 답이 정해지기 전에 예시를 주면 예시를 보고 쓴 답이 첫 답으로 남는다.
+  const examples = settled ? missedExamples(problem, shown, locale) : []
+  return { ...graded, marks: shown, retry, settled, ...(examples.length > 0 && { examples }), learned: learnedFrom(events, content, locale), ...(clean && { clean }) }
+}
+
+// 이번 답이 맞히지 못한 곳의 예시. 다시 낸 답은 고친 표시만 보내므로 전에 맞힌 곳은 화면이 뺀다.
+function missedExamples(problem: PreparedReview['problem'], marks: ReviewGradeResult['marks'], locale: Locale): Example[] {
+  return problem.review.issues.flatMap((is, issue) => {
+    const file = is.example && problem.files.examples?.find((f) => f.name === is.example!.file)
+    if (!file || marks.some((m) => m.verdict === 'correct' && m.issue === issue)) return []
+    return [{ issue, steps: is.example!.steps.map((s) => pickText(s.does, locale)), file }]
+  })
 }
 
 async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMarks }: PreparedReview, locale: Locale): Promise<Graded> {

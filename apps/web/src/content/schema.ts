@@ -32,6 +32,8 @@ export const IssueSchema = z.strictObject({
   explanation: TextSchema,
   gradingNote: TextSchema.optional(), // 고친 것으로 치지 않을 반쪽 고침. 채점기에만 해설 뒤에 이어 보낸다(graderExplanation). 화면에 싣지 않는다
   instruction: TextSchema,
+  // 이 어긋난 곳 때문에 code/가 잘못 도는 때 하나. file은 examples/의 파일이고 단계마다 "> 출력"을 한 줄씩 찍는다. out은 검증기만 본다
+  example: z.strictObject({ file: z.string().min(1), steps: z.array(z.strictObject({ does: TextSchema, out: z.string().min(1) })).min(1) }).optional(),
   hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사
 })
 

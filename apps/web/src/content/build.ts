@@ -17,7 +17,8 @@ import {
   type ProblemType,
 } from './schema.ts'
 
-export type CodeDir = 'example' | 'before' | 'code' | 'starter' | 'tests'
+// examples: 리뷰에서 코드가 언제 어긋나는지 보여 주는 파일. 틀린 답을 낸 사람에게만 보낸다 (review/service.ts)
+export type CodeDir = 'example' | 'before' | 'code' | 'starter' | 'tests' | 'examples'
 export type BundledProblem = Problem & { files: Partial<Record<CodeDir, SourceFile[]>> }
 export type ContentBundle = {
   concepts: Concept[]
@@ -50,6 +51,7 @@ export async function buildContentBundle(dir: string, opts: { includeCandidates:
     // brief는 코드 없이 spec만 쓴다 (SCHEMA.md). 없는 디렉터리는 빈 목록이다.
     for (const d of SHIPPED_DIRS[problem.type]) files[d] = await readSourceFiles(join(pdir, d), problem.type === 'brief')
     if (isChange(problem)) files.before = await readSourceFiles(join(pdir, 'before'))
+    if (problem.type === 'review' && problem.review.issues.some((i) => i.example)) files.examples = await readSourceFiles(join(pdir, 'examples'))
     problems[problem.id] = { ...problem, files }
   }
 

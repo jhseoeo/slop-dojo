@@ -7,12 +7,10 @@ import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
 import { ShownPanel, type Shown } from './OutcomePanel'
 
-// 리뷰 문제의 보이는 테스트: AI 코드와 함께 온 테스트를 브라우저에서 돌린다 (설계 구조·지시 4.1).
-// 늘 통과한다. 통과하는데도 요청과 어긋난다는 것이 이 문제의 핵심이다. 채점·시도 기록과는 상관없다.
-export function useVisibleTests(files: SourceFile[], tests: SourceFile[]) {
+// 테스트 파일을 브라우저에서 돌린다. 멈췄으면 null이다.
+export function useTestRun() {
   const { runner, prepare } = useRunner()
   const [busy, setBusy] = useState(false)
-  const [shown, setShown] = useState<Shown>(null)
   const busyRef = useRef(false)
 
   // 다른 화면으로 가면 진행 중인 실행을 멈춘다.
@@ -23,22 +21,30 @@ export function useVisibleTests(files: SourceFile[], tests: SourceFile[]) {
     [runner],
   )
 
-  async function run() {
+  async function run(files: SourceFile[], tests: SourceFile[]): Promise<Shown> {
     busyRef.current = true
     setBusy(true)
     try {
       prepare()
       const r = await runner.test(files, tests)
-      if (r.kind !== 'cancelled') setShown({ outcome: r })
+      return r.kind === 'cancelled' ? null : { outcome: r }
     } catch (e) {
-      setShown({ error: e })
+      return { error: e }
     } finally {
       busyRef.current = false
       setBusy(false)
     }
   }
 
-  return { busy, shown, run }
+  return { busy, run }
+}
+
+// 리뷰 문제의 보이는 테스트: AI 코드와 함께 온 테스트 (설계 구조·지시 4.1).
+// 늘 통과한다. 통과하는데도 요청과 어긋난다는 것이 이 문제의 핵심이다. 채점·시도 기록과는 상관없다.
+export function useVisibleTests(files: SourceFile[], tests: SourceFile[]) {
+  const { busy, run } = useTestRun()
+  const [shown, setShown] = useState<Shown>(null)
+  return { busy, shown, run: async () => setShown((await run(files, tests)) ?? shown) }
 }
 
 export function VisibleTestResults({ busy, shown }: { busy: boolean; shown: Shown }) {

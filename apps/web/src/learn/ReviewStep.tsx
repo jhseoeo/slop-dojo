@@ -16,6 +16,7 @@ import type { SavedReview } from './savedAnswer'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
 import { ChangeFiles, panelId } from './ChangeFiles'
+import { MissExamples } from './MissExamples'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTestCode } from './VisibleTestCode'
@@ -335,9 +336,10 @@ export function ReviewStep({
   const outside = (is: ReviewKey[number], k: number) =>
     marks.filter((m) => m.graded?.issue === k && (m.file !== is.file || m.line < is.lines[0] || m.line > is.lines[1])).sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
 
-  const openIssues = new Set(marks.flatMap((m) => (canRewrite(m, solved) ? [m.graded!.issue] : []))).size
-  const notFound = issueCount - solved.size - openIssues
-  const left = [...(openIssues > 0 ? [t('rewrite.open', { n: openIssues })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
+  const openIssues = new Set(marks.flatMap((m) => (canRewrite(m, solved) ? [m.graded!.issue!] : [])))
+  const notFound = issueCount - solved.size - openIssues.size
+  const examples = result?.examples?.filter((e) => !solved.has(e.issue)) ?? []
+  const left = [...(openIssues.size > 0 ? [t('rewrite.open', { n: openIssues.size })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
 
   const codeFile = (f: CodeFileView) => (
     <ReviewFile
@@ -421,7 +423,7 @@ export function ReviewStep({
           {key && result.retry && solved.size === issueCount && <p className="text-sm text-graphite">{t('rewrite.solved')}</p>}
           {key && (recall || reopened) && first?.length === 0 && <p className="text-sm text-graphite">{t('saidNothing')}</p>}
           {!over && (
-            <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal}>
+            <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal} examples={examples.length > 0 && <MissExamples examples={examples} open={openIssues} files={view.files} />}>
               <GradeAlerts failed={failed} expiredNext={expiredNext} />
             </RewriteBar>
           )}

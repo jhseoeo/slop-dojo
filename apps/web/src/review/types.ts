@@ -1,4 +1,5 @@
 // 리뷰 채점의 한도와 결과 타입. 클라이언트(ReviewStep)도 쓰므로 zod 같은 서버 의존성을 두지 않는다.
+import type { SourceFile } from '@prolang/runner'
 import type { LessonCard } from '../learn/lessonCard.ts'
 import type { LearnedEvent } from '../mastery/learned.ts'
 
@@ -21,7 +22,12 @@ export type ReviewGradeResult = {
   // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)
   learned: LearnedEvent[]
   clean?: CleanNote[] // 고칠 것 없는 코드였다. 고쳐 쓸 것이 없으니 해설을 바로 준다
+  examples?: Example[] // 이번 답이 못 맞힌 곳의 예시. 첫 답이 정해진 뒤에만 준다
 }
+
+// 받은 코드가 이 어긋난 곳 때문에 잘못 도는 때. file을 받은 코드와 함께 브라우저에서 돌리면 steps마다 한 줄이 나온다.
+// 나와야 하는 값은 싣지 않는다: 무엇이 틀렸는지는 요청과 비교해서 찾는다.
+export type Example = { issue: number; steps: string[]; file: SourceFile }
 
 // 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
 export type CleanNote = { file: string; lines: [number, number]; explanation: string }
