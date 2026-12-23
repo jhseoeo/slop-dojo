@@ -43,8 +43,13 @@ export function useVisibleTests(files: SourceFile[], tests: SourceFile[]) {
 
 export function VisibleTestResults({ busy, shown }: { busy: boolean; shown: Shown }) {
   const t = useTranslations('write')
+  const ref = useRef<HTMLDivElement>(null)
+  // 버튼 아래가 화면 밖일 때가 많다. 누르면 받는 상태가 보이게 내리고, 그 자리에 나올 결과나 오류의 몫만큼 아래를 비워 둔다.
+  useEffect(() => {
+    if (busy) ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [busy])
   return (
-    <div aria-live="polite" className="space-y-3">
+    <div ref={ref} aria-live="polite" className="scroll-mb-24 space-y-3">
       {/* 실행기 받는 상태는 학습자가 테스트를 돌릴 때만 보여 준다(회차가 미리 받는 중일 수 있다). */}
       {busy && <PrepareStatus />}
       {busy && <p className="text-sm text-graphite">{t('running')}</p>}

@@ -150,6 +150,29 @@ test('a failed download says which language and can be retried', async ({ page, 
   await expect(step(page, WRITE).getByTestId('stdout')).toHaveText('ok\n', { timeout: 30_000 })
 })
 
+// 버튼이 화면 맨 아래에 걸리는 높이에서도 받는 상태, 받기 실패, 결과가 스크롤 없이 보인다.
+test('a review shows the download, a failure and the result without scrolling', async ({ page, context }) => {
+  const id = 'review.falsy-values.001'
+  const wasm = (u: URL) => u.pathname.endsWith('/pyodide.asm.wasm')
+  let fail = () => {}
+  const held = new Promise<void>((resolve) => (fail = resolve))
+  await context.route(wasm, async (r) => {
+    await held
+    await r.abort()
+  })
+  await page.goto(`${ROUND}?step=4`)
+  const button = step(page, id).getByRole('button', { name: '예제 테스트 실행', exact: true })
+  const { y, height } = (await button.boundingBox())!
+  await page.setViewportSize({ width: 1280, height: Math.ceil(y + height + 80) })
+  await button.click()
+  await expect(step(page, id).getByText(/Python 실행 환경을 받는 중 \d+%/)).toBeInViewport({ ratio: 1 })
+  fail()
+  await expect(step(page, id).getByText('Python 실행 환경을 받지 못했어요')).toBeInViewport({ ratio: 1 })
+  await context.unroute(wasm)
+  await button.click()
+  await expect(step(page, id).getByText('테스트를 모두 통과했어요')).toBeInViewport({ ratio: 1, timeout: 30_000 })
+})
+
 test('only Python pages fetch the Python runner', async ({ page }) => {
   const scripts: string[] = []
   const artifacts: string[] = []
