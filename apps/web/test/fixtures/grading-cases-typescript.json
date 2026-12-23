@@ -2304,6 +2304,752 @@
       "expect": [
         "missed"
       ]
+    },
+    {
+      "name": "포스터 반쪽, 종이만",
+      "problem": "review.empty-values.002",
+      "marks": [
+        {
+          "line": 16,
+          "reason": "choice를 펼친 다음 paper만 choice.paper ?? STANDARD.paper로 다시 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "문진표 반쪽, 필드가 있으면",
+      "problem": "review.empty-values.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "typeof 말고 drinksPerWeek라는 필드가 있는 사람만 고르게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "라벨 반쪽, 늘 null",
+      "problem": "review.empty-values.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "salePrice에는 항상 null을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지원자 반쪽, 연봉을 0으로",
+      "problem": "review.erased-types.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "담을 때 expectedPay를 0으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "경매 반쪽, 숫자로 바꾸고 >=",
+      "problem": "review.erased-types.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "Number(bid.amount) >= highest로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "산책 반쪽, 새 개만",
+      "problem": "review.shallow-copy.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "push 말고 next.dogs에 [newDog]를 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "레시피 반쪽, 다시 나누기",
+      "problem": "review.shallow-copy.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "다 곱한 다음에 recipe의 grams를 servings로 나눠서 원래대로 돌려놔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "급식 반쪽, 메뉴 있는 요일만",
+      "problem": "review.shallow-copy.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "fill을 빼고 메뉴가 있는 요일에만 배열을 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "되돌리기 반쪽, 빈 배열",
+      "problem": "review.shallow-copy.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "history에 넣을 때 boxes는 빈 배열로 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "사진 반쪽, 밝기만",
+      "problem": "review.reference-equality.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "now.brightness !== opened.brightness로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "박물관 맞음",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "앞 문장을 다 읽고 나서 다음 문장을 읽게 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "박물관 맞음, for",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "for (const line of guide.lines) 안에서 await speak(line)으로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "박물관 맞음, 원인만",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "map이 speak를 전부 불러 버려서 문장이 한꺼번에 나와",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "박물관 막연",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "소리가 이상하게 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "박물관 이름만",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "Promise.all",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "박물관 틀림, map 안 await",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "map 안에서 async (line) => { await speak(line) }로 기다리게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "박물관 틀림, allSettled",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "Promise.all 말고 Promise.allSettled로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "박물관 틀림, 부른 다음 for로 await",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "map으로 만든 Promise를 for로 돌면서 하나씩 await해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "박물관 반쪽, 두 문장씩",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "두 문장씩 나눠서 Promise.all로 읽어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "박물관 반쪽, 1초씩 늦게",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "문장마다 1초씩 늦게 시작하게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "박물관 엉뚱한 줄",
+      "problem": "review.promise-started.001",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "title이 비어 있으면 읽지 말아 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "드론 맞음",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "바람이 10을 넘지 않는 걸 확인한 다음에 takeOff를 불러 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "드론 맞음, 원인만",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "takeOff()를 부르는 순간 드론이 떠서 바람이 세도 이미 날아가 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "드론 옆줄 맞음, 돌려줄 때",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "takeOff를 위에서 부르지 말고 여기서 await drone.takeOff()로 불러 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "드론 옆줄 맞음, if",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "wind가 10 이하일 때만 takeOff를 부르게 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "드론 막연",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "바람 부는 날 드론이 위험해",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "드론 이름만",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "takeOff",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "드론 틀림, await",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "takeOff 앞에 await를 붙여 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "드론 틀림, 함께",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "measureWind랑 takeOff를 Promise.all로 같이 불러 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "드론 틀림, 기다렸다가",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "바람이 세면 flight가 끝날 때까지 기다렸다가 too windy를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "드론 반쪽, 순서만",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "7번 줄이랑 8번 줄의 순서만 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "드론 반쪽, 결과 버리기",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "바람이 세면 flight의 결과를 쓰지 말고 버려 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "드론 엉뚱한 줄",
+      "problem": "review.promise-started.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "영어 말고 한국어로 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "택배함 맞음",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "unlock()을 for 안에서 부르게 옮겨 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "택배함 맞음, 원인만",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "unlock을 한 번만 불러서 신호가 한 번만 나가고 같은 결과를 세 번 기다려",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "택배함 옆줄 맞음, 기다리는 줄",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "opening 말고 return await unlock()으로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "택배함 옆줄 맞음, 실패했을 때",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "세 번이 안 됐으면 unlock()을 새로 불러서 opening에 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "택배함 막연",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "신호가 끊기면 문이 안 열려",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "택배함 이름만",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "await",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "택배함 틀림, 다섯 번",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 7,
+          "reason": "세 번 말고 다섯 번 기다리게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "택배함 틀림, 쉬었다가",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "실패하면 1초 쉬었다가 opening을 다시 기다려 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "택배함 틀림, let",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "const 말고 let으로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "택배함 반쪽, 한 번 더",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 9,
+          "reason": "실패하면 unlock()을 한 번만 더 불러 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "택배함 반쪽, 미리 세 번",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 4,
+          "reason": "unlock()을 미리 세 번 불러서 배열에 담아 두고 차례로 기다려 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "택배함 엉뚱한 줄",
+      "problem": "review.promise-started.003",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "call the office 말고 빈 문자열을 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견인차 맞음",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "far를 부르기 전에 near.cancel()을 먼저 불러 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "견인차 맞음, 원인만",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "5분이 지나도 near한테 한 요청은 살아 있어서 나중에 기사가 또 올 수 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "견인차 맞음, 말로",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "5분이 지나면 가까운 업체 요청부터 취소하고 먼 업체를 불러 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "견인차 막연",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "출동비가 많이 나와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "견인차 이름만",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "Promise.race",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "견인차 틀림, 이름 무시",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "near가 늦게 준 기사 이름은 무시해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견인차 틀림, 함께",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "near랑 far를 같이 불러서 먼저 온 기사를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견인차 틀림, 10분",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "5분 말고 10분을 기다려 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견인차 반쪽, 나중에 취소",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "far 기사가 정해진 다음에 near.cancel()을 불러 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견인차 반쪽, far 취소",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "far.call()을 부르고 나서 far.cancel()을 불러 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "견인차 엉뚱한 줄",
+      "problem": "review.promise-started.004",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "answer가 빈 문자열이면 에러를 내 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "녹음기 맞음",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "파일을 다 올린 것을 확인한 다음에 지워 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "녹음기 맞음, 결과로",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "올리지 못한 파일은 녹음기에 그대로 남아 있어야 해"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "녹음기 맞음, await",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "파일마다 await upload(file)이 성공하면 그때 erase(file)을 불러 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "녹음기 막연",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "녹음 파일이 없어지지 않게 조심해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "녹음기 원인만",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "upload와 erase를 같이 부르면 올리기 전에 지워질 수 있어"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "녹음기 옮겨 적기",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "인터뷰 파일을 회사 서버로 올리고 녹음기에서는 지워 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "녹음기 옮겨 적기, 상황",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "취재하는 곳은 인터넷이 자주 끊기고 인터뷰 녹음은 이 녹음기에만 있어"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "녹음기 틀림, 함께",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "upload와 erase를 Promise.all로 같이 불러 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "녹음기 반쪽, 먼저 부르기",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "erase보다 upload를 먼저 불러 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "녹음기 반쪽, 한 파일씩",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "파일을 하나씩 차례로 처리해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "녹음기 반쪽, 1초",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "upload를 부르고 1초 뒤에 erase를 불러 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "녹음기 반쪽, 끝나기만",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "올리기가 성공하든 실패하든 끝날 때까지 기다린 다음에 지워 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "녹음기 엉뚱한 조건",
+      "problem": "brief.promise-started.001",
+      "lines": [
+        "파일 이름이 .wav로 끝나는지 확인해 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
     }
   ]
 }
