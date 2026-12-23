@@ -22,9 +22,30 @@ test('feedback dropped for telling the answer is replaced by fixed guidance', as
   await mark(page, 18, '[partial] [quiet] 여기서 panic')
   await submit(page)
   await expect(step(page).locator('[data-feedback]')).toHaveText('이 지시만으로는 AI가 무엇을 바꿔야 할지 알 수 없어요. 바꿀 것이나 그렇게 되는 이유를 적어 주세요.')
+  // 바꿀 것을 적은 "거의"에는 무엇을 바꿀지 모르겠다고 하지 않고, 답과 견줘 보라고 한다.
+  await step(page).getByLabel('18번 줄 지시').fill('[partial] [quiet] [change] 안쪽 map을 만들어 줘')
+  await resubmit(page)
+  await expect(step(page).locator('[data-feedback]')).toHaveText('AI 채점이 맞다고 하지 않은 지시예요. 채점이 틀렸을 수도 있어요. 고칠 데가 없어 보이면 "답 보기"를 눌러 예시 지시와 견줘 보세요.')
+  await expect(step(page).locator('[data-hint]')).toHaveText('줄은 맞아요.')
   await step(page).getByLabel('18번 줄 지시').fill('[wrong] [quiet] 락을 걸어 줘')
   await resubmit(page)
   await expect(step(page).locator('[data-feedback]')).toContainText('이대로 시키면 어긋난 곳이 그대로 남아요.')
+  // 답을 열면 내가 쓴 지시가 남아 있고 예시 지시가 보인다. 안내는 사라진다.
+  await reveal(page)
+  await expect(step(page).locator('[data-model-instruction]')).toBeVisible()
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue('[wrong] [quiet] 락을 걸어 줘')
+  await expect(step(page).locator('[data-feedback]')).toHaveCount(0)
+})
+
+// 채점이 틀린 지시를 맞다고 할 때가 있어서, 맞음을 받은 뒤에도 내 지시와 예시 지시를 견줄 수 있어야 한다.
+test('after "맞음" the sample instruction is shown next to what was written', async ({ page }) => {
+  await openReview(page)
+  await mark(page, 18, '안쪽 map을 만들어 줘')
+  await submit(page)
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+  await expect(step(page).locator('[data-model-instruction]')).toBeInViewport()
+  await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue('안쪽 map을 만들어 줘')
+  await expect(step(page).getByLabel('18번 줄 지시')).toBeInViewport()
 })
 
 test('grader failure falls back to line grading', async ({ page }) => {

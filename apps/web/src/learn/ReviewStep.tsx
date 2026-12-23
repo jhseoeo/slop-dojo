@@ -189,9 +189,10 @@ export function ReviewStep({ view, hideCounts = false }: { view: Extract<Problem
     const open = !over && canRewrite(m, solved)
     // 채점기의 피드백이 정답을 말해서 걸러졌으면 정해 둔 안내를 보여 준다.
     const noted = clean?.some((n) => n.file === m.file && n.lines[0] <= m.line && m.line <= n.lines[1])
-    const feedback = clean ? t(noted ? 'clean.noted' : 'clean.notNoted') : graded?.feedback || (open && graded!.ai ? t(`feedback.${graded!.verdict === 'partial' ? 'partial' : 'wrong'}`) : '')
-    // 다시 쓰는 동안 무엇을 고칠지: 줄부터 틀렸는지, 줄은 맞고 지시만 고치면 되는지.
-    const hint = open ? (graded!.ai ? 'rightLine' : 'ungraded') : graded && removable(m) ? 'wrongLine' : null
+    const guide = () => (graded!.verdict !== 'partial' ? t('feedback.wrong') : graded!.concrete ? t('feedback.concrete', { reveal: t('rewrite.reveal') }) : t('feedback.partial'))
+    const feedback = clean ? t(noted ? 'clean.noted' : 'clean.notNoted') : graded?.feedback || (open && graded!.ai ? guide() : '')
+    // 다시 쓰는 동안 무엇을 고칠지: 줄부터 틀렸는지, 줄은 맞고 지시만 고치면 되는지. 채점이 틀렸을 수도 있으면(concrete) 고치라고 하지 않는다.
+    const hint = open ? (!graded!.ai ? 'ungraded' : graded!.concrete ? 'lineOnly' : 'rightLine') : graded && removable(m) ? 'wrongLine' : null
     return (
       <>
         <div className="flex items-center justify-between gap-2">

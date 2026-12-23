@@ -18,7 +18,8 @@ export type AiIssue = {
 }
 export type AiGradeRequest = { files: { name: string; content: string }[]; issues: AiIssue[]; marks: AiMark[]; locale: Locale }
 export type AiVerdict = 'correct' | 'partial' | 'wrong' | 'neutral'
-export type AiMarkVerdict = { id: number; verdict: AiVerdict; feedback: string }
+// concrete: "거의"인데 피드백이 걸러졌고, 모델은 답에 바꿀 것이나 원인이 적혀 있다고 읽었다. 화면이 "무엇을 바꿀지 알 수 없다"고 말하지 않게 한다.
+export type AiMarkVerdict = { id: number; verdict: AiVerdict; feedback: string; concrete?: true }
 // 모델이 낸 그대로의 판정. gives는 저장한 옛 응답에는 없다.
 export type RawMarkVerdict = AiMarkVerdict & { gives?: 'change' | 'cause' | 'result' | 'vague' }
 // 실패하면 throw한다(BilledGraderError는 grading/common.ts). 부르는 쪽이 줄 위치 채점으로 돌아간다.
@@ -97,6 +98,9 @@ function settle(m: AiMark, verdict: AiVerdict): AiVerdict {
   return m.target !== null && verdict === 'neutral' ? 'wrong' : verdict
 }
 
+// 함수나 변수 이름 하나뿐인 답. 모델이 가끔 바꾸라는 지시로 읽지만 무엇을 하라는지는 적혀 있지 않다.
+const BARE_NAME = /^`?[a-z_][\w.]*(?:\(\))?`?[.?!]?$/i
+
 // 모델 출력이 요청과 맞는지 본다. 하나라도 어긋나면 전체를 버리고 줄 위치 채점으로 간다.
 export function validateAiVerdicts(req: AiGradeRequest, out: RawMarkVerdict[]): AiMarkVerdict[] {
   const byId = new Map(req.marks.map((m) => [m.id, m]))
@@ -116,6 +120,8 @@ export function validateAiVerdicts(req: AiGradeRequest, out: RawMarkVerdict[]): 
       const feedback = capFeedback(v.feedback)
       if (verdict === 'correct' || verdict === 'neutral') return { id: v.id, verdict, feedback }
       const key = m.target === null ? req.issues : [req.issues[m.target]!]
-      return { id: v.id, verdict, feedback: (verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction)) }
+      const shown = (verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction))
+      const concrete = verdict === 'partial' && shown === '' && (v.gives === 'change' || v.gives === 'cause') && !BARE_NAME.test(m.reason.trim())
+      return { id: v.id, verdict, feedback: shown, ...(concrete && { concrete }) }
     })
 }

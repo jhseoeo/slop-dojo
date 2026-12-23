@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { validateBriefVerdicts, type BriefConditionVerdict } from '@/brief/ai'
 import { withoutAnswer, withoutAnswerSentences } from '@/grading/common'
-import { validateAiVerdicts, type RawMarkVerdict } from '@/review/ai'
+import { validateAiVerdicts, type AiMarkVerdict, type RawMarkVerdict } from '@/review/ai'
 import { caseRunner, gradingCases, wanted } from './helpers/grading-cases.ts'
 
 type Run = { round: number; name: string; output: (RawMarkVerdict | BriefConditionVerdict)[] }
@@ -99,4 +99,27 @@ test.each([
   ['return a new list', 'Returning a new list is right. However, both lists still share one array.'],
 ])('for a wrong answer, a concession is not left alone: %s', (said, feedback) => {
   expect(withoutAnswerSentences(feedback, said, [])).toBe('')
+})
+
+// "거의"의 피드백이 정답을 말해 걸러지면 정해 둔 안내가 나온다. 바꿀 것을 적은 답에는 "무엇을 바꿔야 할지 알 수 없다"고 하지 않는다.
+test('an "almost" whose feedback was dropped gets the note that fits what was written', async () => {
+  const run = await caseRunner()
+  const notes = { concrete: [] as string[], partial: [] as string[] }
+  for (const r of runs.filter((r) => r.round >= 6)) {
+    const c = gradingCases.find((x) => x.name === r.name)!
+    if (!('marks' in c)) continue
+    const out = await run(c, { review: async (req) => validateAiVerdicts(req, r.output as RawMarkVerdict[]), brief: async () => [] })
+    ;(out.got as AiMarkVerdict[]).forEach((g, k) => {
+      if (g.concrete) expect([g.verdict, g.feedback]).toEqual(['partial', ''])
+      if (g.verdict === 'partial' && !g.feedback) notes[g.concrete ? 'concrete' : 'partial'].push(`${r.round} ${c.marks[k]!.reason}`)
+    })
+  }
+  expect(notes.concrete.sort()).toEqual([
+    '6 slices 패키지로 정렬해 줘',
+    '6 키 모으고 정렬하는 부분은 slices.Sorted(maps.Keys(laps)) 한 줄로 줄여 줘',
+    '7 slices.SortFunc로 바꾸고 비교 함수는 그대로 둬', // 틀린 답도 있어서 안내가 "맞다"고 하면 안 된다
+    '8 Laps에 times 말고 laps[name]을 넣어 줘',
+    '9 sort.Strings 말고 slices.Sort(names)로 바꿔 줘',
+  ])
+  expect(notes.partial.sort()).toEqual(['6 이 함수는 없어도 될 것 같아', '9 slices.Clone', '9 slices.Contains'])
 })

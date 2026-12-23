@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { GRADER_SYSTEM, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict } from '@/review/ai'
+import { GRADER_SYSTEM, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict, type RawMarkVerdict } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 
 const req: AiGradeRequest = {
@@ -64,6 +64,21 @@ test('neutral on a key line becomes wrong; no other verdict changes', () => {
   expect(one('neutral', 0)).toEqual({ id: 0, verdict: 'wrong', feedback: 'f' })
   expect(one('neutral', null).verdict).toBe('neutral') // 정답 키 밖의 타당한 지적
   for (const v of ['correct', 'partial', 'wrong'] as const) expect(one(v, 0).verdict).toBe(v)
+})
+
+test('a dropped "almost" is concrete only when the model read a change or a cause', () => {
+  const one = (reason: string, raw: Partial<RawMarkVerdict>) =>
+    validateAiVerdicts({ ...req, marks: [{ ...req.marks[0]!, reason }] }, [{ id: 0, verdict: 'partial', feedback: '배열을 복사해야 해요.', gives: 'change', ...raw }])[0]!
+  expect(one('새 목록에 담아 줘', {})).toEqual({ id: 0, verdict: 'partial', feedback: '', concrete: true })
+  expect(one('같은 목록을 보고 있어', { gives: 'cause' }).concrete).toBe(true)
+  for (const gives of ['result', 'vague', undefined] as const) expect(one('고쳐 줘', { gives }).concrete, gives).toBeUndefined()
+  // 모델이 이름만 적은 답을 바꾸라는 지시로 읽는 일이 있다.
+  for (const name of ['slices.Contains', '`errors.Is`', 'slices.Sort()', 'Memo.', ' maps.Clone ']) expect(one(name, {}).concrete, name).toBeUndefined()
+  // 이름 하나라도 무엇을 하라는지 적었으면 이름만 적은 답이 아니다.
+  for (const said of ['slices.Contains(taken, table)', 'errors.Is로 확인', 'use errors.Is']) expect(one(said, {}).concrete, said).toBe(true)
+  // 피드백이 남았거나 "거의"가 아니면 정해 둔 안내를 고를 일이 없다.
+  expect(one('새 목록에 담아 줘', { feedback: '방향은 맞아요.' }).concrete).toBeUndefined()
+  expect(one('새 목록에 담아 줘', { verdict: 'wrong' }).concrete).toBeUndefined()
 })
 
 test('validateAiVerdicts trims and caps feedback at 300 chars', () => {

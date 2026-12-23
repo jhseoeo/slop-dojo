@@ -14,7 +14,7 @@ export type Verdict = 'correct' | 'partial' | 'wrong' | 'neutral'
 export type ReviewGradeResult = {
   mode: 'ai' | 'lines' | 'code'
   fallback?: 'limit' | 'error'
-  marks: { verdict: Verdict; issue?: number; feedback?: string }[] // marks[i]는 입력 marks[i]의 판정. feedback은 AI 모드만
+  marks: { verdict: Verdict; issue?: number; feedback?: string; concrete?: true }[] // marks[i]는 입력 marks[i]의 판정. feedback과 concrete(ai.ts)는 AI 모드만
   retry: boolean // 첫 답이 이미 있어서 도감과 복습 날짜에 넣지 않은 채점
   settled: boolean // 이 문제의 첫 답이 정해졌다 (이번 답이거나 그 전 답). 채점을 못 했으면 아직 아니다
   // 이번 채점으로 도감이 바뀐 함정 (처음 잡음, 마스터)

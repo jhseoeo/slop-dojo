@@ -107,7 +107,7 @@ function mergeVerdicts(judged: AiMark[], verdicts: AiMarkVerdict[]): ReviewGrade
     const v = byId.get(m.id)!
     if (m.target === null) return { verdict: v.verdict, feedback: v.feedback }
     if (v.verdict === 'wrong') return { verdict: 'wrong', issue: m.target, feedback: v.feedback }
-    if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, feedback: v.feedback }
+    if (owner.get(m.target) === m.id) return { verdict: v.verdict, issue: m.target, feedback: v.feedback, ...(v.concrete && { concrete: v.concrete }) }
     return { verdict: 'neutral', issue: m.target, feedback: v.feedback }
   })
 }

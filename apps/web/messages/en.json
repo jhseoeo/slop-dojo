@@ -177,11 +177,13 @@
       "firstOnly": "Rewriting does not change your field guide count or review date. Only your first answer does.",
       "solved": "You got them all. Your field guide count and review date still follow your first answer.",
       "rightLine": "Right line. Try rewriting the instruction.",
+      "lineOnly": "Right line.",
       "wrongLine": "The problem is not on this line. Look for another one.",
       "ungraded": "Right line. The instruction has not been graded yet."
     },
     "feedback": {
       "partial": "The AI can't tell what to change from this alone. Write what to change, or why it happens.",
+      "concrete": "The AI grader did not mark this instruction as right, but the grader can be wrong. If you see nothing to fix, press \"{reveal}\" and compare yours with the sample instruction.",
       "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with what this line does."
     },
     "nothing": "Nothing to fix",

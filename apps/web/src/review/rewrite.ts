@@ -2,7 +2,7 @@
 import type { ReviewGradeResult, ReviewMark, Verdict } from './types.ts'
 
 // graded: 마지막 채점. reason은 그때 낸 지시, ai는 지시까지 채점했는지(줄 위치만 봤으면 false).
-export type WorkMark = ReviewMark & { graded?: { verdict: Verdict; issue?: number; feedback?: string; reason: string; ai: boolean } }
+export type WorkMark = ReviewMark & { graded?: { verdict: Verdict; issue?: number; feedback?: string; concrete?: true; reason: string; ai: boolean } }
 
 export function solvedIssues(marks: WorkMark[]): Set<number> {
   return new Set(marks.flatMap((m) => (m.graded?.verdict === 'correct' && m.graded.issue !== undefined ? [m.graded.issue] : [])))
