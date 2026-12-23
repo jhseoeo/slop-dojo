@@ -1,0 +1,51 @@
+{
+  "id": "review.shallow-copy.005",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "types",
+    "shallow-copy"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `address: { city: string; street: string }`은 `address`에 도시와 길 주소가 든 object가 들어간다는 뜻이다.\n- `{ ...now.address, street }`의 `street`는 `street: street`를 줄여 쓴 것이다."
+  },
+  "review": {
+    "request": {
+      "ko": "신문 구독자가 이사할 때 쓰는 함수를 만들어 줘. 지금 구독(`now`)과 새 길 주소(`street`)를 받아서 다음 주부터 쓸 구독을 돌려줘. 같은 도시 안에서 이사하는 사람만 쓰는 화면이라 도시는 그대로 두면 돼. 이번 주 신문은 지금 구독에 적힌 주소로 배달해."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "지금 구독의 주소를 지우고 새 주소를 기다리는 구독을 돌려준다."
+        },
+        {
+          "ko": "주소가 지금과 같은지 보고, 다를 때만 구독을 새로 만든다."
+        },
+        {
+          "ko": "지금 구독에서 길 주소만 바꾼 구독을 새로 만들어 돌려준다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "지금 구독의 필드를 옮겨 담고, `address`도 새로 만들어 `street`만 바꾼다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "explanation": {
+          "ko": "바깥 object만이 아니라 안쪽의 `address`도 새로 만든다. 새 길 주소는 새 `address`에만 들어가서 이번 주 신문은 옛 주소로 간다. 도시는 `...now.address`가 옮겨 담는다.\n\n`paper`는 문자열이라 따로 복사할 것이 없다. `structuredClone`을 써도 결과는 같다."
+        }
+      }
+    ]
+  }
+}

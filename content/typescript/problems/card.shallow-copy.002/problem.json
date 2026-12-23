@@ -1,0 +1,16 @@
+{
+  "id": "card.shallow-copy.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "안쪽도 따로 쓰려면 안쪽도 새로 만든다. 3번 줄의 `[...base.toppings, \"ham\"]`은 새 배열에 `base`의 토핑을 옮겨 담고 `ham`을 더한다. `toppings:`를 `...base` 뒤에 적어서, 같이 쓰던 배열 대신 이 새 배열이 들어간다.\n\n배열 안에 object가 들어 있을 때도 한 겹만 복사된다. `[...sides]`는 배열만 새로 만들고, 안에 든 `cola`는 원본과 같은 object다. 9번 줄은 `map`으로 하나마다 새 object를 만든다. 그래서 `more`의 수만 늘고 `sides`는 그대로다. `=>` 뒤에 object를 바로 적을 때는 괄호로 감싼다.\n\n13번 줄의 `structuredClone`은 안쪽까지 한꺼번에 복사한다.\n\n읽기만 하는 배열과 object는 같이 써도 된다. 코드를 볼 때는 `push`나 `item.count = 2`처럼 안의 값을 바꾸는 줄을 찾고, 그것을 누가 같이 쓰는지 본다."
+  },
+  "card": {
+    "expectedOutput": "cheese\ncheese, ham\n1\n2\ncheese\n"
+  }
+}

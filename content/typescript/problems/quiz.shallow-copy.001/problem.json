@@ -1,0 +1,25 @@
+{
+  "id": "quiz.shallow-copy.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "계절마다 등산 코스를 짜는 코드다. `guide`는 안내하는 사람이고 `stops`는 들르는 곳이다.\n\n- `stops.length`는 배열에 든 값의 개수다."
+  },
+  "quiz": {
+    "choices": [
+      "mina\n2\n2",
+      "mina\n3\n2",
+      "mina\n3\n3",
+      "joon\n3\n2"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "`summer`는 새 object라서 `guide`를 `joon`으로 덮어써도 `spring`의 `guide`는 `mina`다. `stops`는 두 object가 같은 배열을 쓴다. `summer`에 넣은 `valley`가 `spring`에도 들어가서 3이 된다.\n\n`autumn`은 `[...spring.stops]`로 만든 배열을 따로 쓴다. `valley`가 들어가지 않아 2다."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "card.shallow-copy.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "object를 다른 변수에 넣어도 새 object는 생기지 않는다. 3번 줄의 `same`은 `base`와 같은 object를 가리킨다. 그래서 `same.size`를 바꾸면 `base.size`도 `M`이 된다. 배열도 똑같고, 함수에 넘길 때도 똑같다. `const`는 변수에 다른 값을 넣지 못하게 할 뿐이라 안의 필드는 바꿀 수 있다.\n\n새 object를 만들 때는 spread를 쓴다. 7번 줄의 `{ ...base }`는 새 object에 `base`의 필드를 옮겨 담는다. `copy.size`를 `S`로 바꿔도 `base.size`는 `M`이다.\n\n옮겨 담는 것은 한 겹뿐이다. `toppings`에 든 배열은 새로 만들지 않아서 두 object가 배열 하나를 같이 쓴다.\n\n```\nbase.toppings --+\n                +--> [\"cheese\", \"olive\"]\ncopy.toppings --+\n```\n\n11번 줄의 `push`는 그 배열의 맨 뒤에 값을 더한다. 그래서 `copy`에 넣은 `olive`가 `base`에도 보인다. 12번 줄의 `join`은 배열을 문자열 하나로 이어 준다."
+  },
+  "card": {
+    "expectedOutput": "M\nM\ncheese, olive\n"
+  }
+}

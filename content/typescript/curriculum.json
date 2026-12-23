@@ -45,6 +45,32 @@
           ]
         }
       ]
+    },
+    {
+      "id": "copies",
+      "title": {
+        "ko": "복사와 공유"
+      },
+      "rounds": [
+        {
+          "id": "shallow-copy",
+          "concepts": [
+            "shallow-copy"
+          ],
+          "card": "card.shallow-copy.001",
+          "moreCards": [
+            "card.shallow-copy.002"
+          ],
+          "practice": [
+            "quiz.shallow-copy.001",
+            "review.shallow-copy.001"
+          ],
+          "assessment": [
+            "review.shallow-copy.002",
+            "brief.shallow-copy.001"
+          ]
+        }
+      ]
     }
   ]
 }

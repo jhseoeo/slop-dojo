@@ -10,5 +10,11 @@
     "name": {
       "ko": "undefined와 null"
     }
+  },
+  {
+    "id": "shallow-copy",
+    "name": {
+      "ko": "object의 대입과 복사"
+    }
   }
 ]

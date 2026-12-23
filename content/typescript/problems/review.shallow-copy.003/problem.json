@@ -1,0 +1,66 @@
+{
+  "id": "review.shallow-copy.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "shallow-copy"
+  ],
+  "pitfalls": [
+    "shallow-copy"
+  ],
+  "prereqs": [
+    "types",
+    "shallow-copy"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `string[][]`은 문자열 배열을 여러 개 담은 배열이다.\n- `new Array<string[]>(5)`는 문자열 배열을 담을 칸이 다섯 개인 배열을 만든다. `fill`은 괄호 안의 값 하나를 모든 칸에 넣는다.\n- `week[dish.day]`는 `dish.day`번 칸이다. 번호는 0부터 센다."
+  },
+  "review": {
+    "request": {
+      "ko": "학교 급식 메뉴를 요일별로 묶어 줘. 급식은 월요일부터 금요일까지고 `day`는 월요일이 0, 금요일이 4야. 메뉴는 받은 순서대로 넣고, 급식이 없는 요일은 빈 배열로 둬."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "메뉴를 요일 번호가 작은 것부터 정렬해 한 배열로 돌려준다."
+        },
+        {
+          "ko": "요일마다 칸을 두고 메뉴를 그 요일의 칸에 넣어 돌려준다."
+        },
+        {
+          "ko": "요일마다 메뉴가 몇 개인지 세어 돌려준다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "칸이 다섯 개인 배열을 만들고, 메뉴마다 `day`번 칸에 이름을 넣는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "shallow-copy",
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "alsoLines": [
+          {
+            "line": 9,
+            "why": "메뉴를 넣는 줄이다. `push` 대신 그 칸에 새 배열을 만들어 넣으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`fill([])`은 빈 배열을 하나 만들어 다섯 칸에 똑같이 넣는다. 다섯 요일이 배열 하나를 같이 쓰니 월요일에 넣은 메뉴가 모든 요일에 들어간다. 월요일이 비빔밥이고 화요일이 카레면 다섯 요일이 모두 비빔밥과 카레다. 보이는 테스트는 한 요일만 본다.\n\n요일마다 배열을 따로 만든다.\n\n```ts\nconst week: string[][] = [[], [], [], [], []];\n```\n\n9번 줄에서 `week[dish.day] = [...week[dish.day], dish.name]`처럼 넣을 때마다 새 배열을 만들어도 된다.\n\n`week`를 통째로 복사하는 것은 소용없다. `[...week]`의 다섯 칸도 배열 하나를 같이 쓴다. `structuredClone(week)`도 안쪽 배열을 하나만 새로 만들고, 다섯 칸이 그 하나를 같이 쓴다."
+        },
+        "instruction": {
+          "ko": "`fill([])`을 쓰지 말고 요일마다 빈 배열을 따로 만들어 줘. 지금은 다섯 요일이 배열 하나를 같이 써서 메뉴가 모든 요일에 들어가."
+        },
+        "hiddenTests": [
+          "a dish is only on its own day"
+        ]
+      }
+    ]
+  }
+}
