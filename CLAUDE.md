@@ -29,7 +29,7 @@ pnpm --filter @prolang/web exec next dev                           # http://loca
 
 TypeScript 실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로 만든다. 채점 지시문은 `src/grading/language.ts`에 언어별 낱말이 있고, Go를 넣은 글은 `test/grading-language.test.ts`가 해시로 지킨다.
 
-새 리뷰나 조건 쓰기를 쓰면 어긋난 곳마다 반쪽 고침을 둘 이상 `test/fixtures/grading-cases*.json`에 `"half": true`로 넣는다(`test/half-fixes.test.ts`가 본다). 기대값은 그대로 고친 코드로 숨은 테스트를 돌려 정하고, Haiku가 맞음을 주면 해설에 왜 모자란지 적는다.
+새 리뷰나 조건 쓰기를 쓰면 어긋난 곳마다 반쪽 고침을 둘 이상 `test/fixtures/grading-cases*.json`에 `"half": true`로 넣는다(`test/half-fixes.test.ts`가 본다). 기대값은 그대로 고친 코드로 숨은 테스트를 돌려 정하고, Haiku가 맞음을 주면 왜 모자란지 `gradingNote`에 적는다. `gradingNote`는 채점기에만 가고 화면에는 나오지 않는다. 해설(`explanation`)은 배우는 사람이 읽는 글이라, 고쳐지지 않는 방법은 배울 것이 있는 하나 정도만 둔다.
 
 ## 로그인 뒤 화면 보기
 
