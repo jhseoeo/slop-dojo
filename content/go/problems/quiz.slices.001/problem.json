@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "병원 대기 시간(분)을 다루는 코드다. `shortest`는 가장 짧은 시간을 돌려주고 `long`에는 30분을 넘긴 시간만 담는다.\n\n- `slices.Sort`는 작은 값부터 정렬한다.\n- `json.Marshal`은 값을 JSON으로 바꾼다. `string(data)`는 그 결과를 글자로 찍으려고 썼다."
+    "ko": "병원 대기 시간(분)을 다루는 코드다. `shortest`는 가장 짧은 시간을 돌려주고 `long`에는 30분을 넘긴 시간만 담는다.\n\n- `slices.Sort`는 작은 값부터 정렬한다.\n- `json.Marshal`은 값을 JSON으로 바꾼다. `nil`은 `null`이 되고 빈 slice는 `[]`가 된다. `string(data)`는 그 결과를 글자로 찍으려고 썼다."
   },
   "quiz": {
     "choices": [

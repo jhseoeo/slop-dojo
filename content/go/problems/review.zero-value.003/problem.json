@@ -10,7 +10,7 @@
     "maps"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다. `json.Unmarshal`은 JSON에 있는 항목을 struct의 필드에 넣고 JSON에 없는 필드는 건드리지 않는다. `json:\"name\"`은 이 필드가 JSON에서 쓸 이름이다."
   },
   "review": {
     "request": {
