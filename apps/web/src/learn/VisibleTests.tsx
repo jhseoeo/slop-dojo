@@ -1,6 +1,6 @@
 'use client'
 
-import type { SourceFile } from '@prolang/go-runner'
+import type { SourceFile } from '@prolang/runner'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { PrepareStatus } from '@/runner/PrepareStatus'

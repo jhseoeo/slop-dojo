@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
+import { languageName } from '@/languages'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { mergeOutcome, type StepOutcome } from '@/progress/results'
@@ -217,7 +218,7 @@ export function RoundSession({
               {optional.map((s, i) => (
                 <div key={s.id} data-optional={s.id} className="space-y-3 border-t border-rule pt-6">
                   <h3 className="text-headline-md">{t('round.optional.title')}</h3>
-                  <p className="text-graphite">{t('round.optional.body')}</p>
+                  <p className="text-graphite">{t('round.optional.body', { language: languageName(language) })}</p>
                   <div className="flex items-center gap-4">
                     <button type="button" onClick={() => go(steps.length + 1 + i)} className="btn">
                       {t('round.optional.open')}

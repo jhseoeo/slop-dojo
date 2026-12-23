@@ -1,7 +1,7 @@
 // 문제를 화면용 데이터로 바꾼다. 텍스트는 화면 언어로 고르고 코드는 하이라이트한다.
 // 리뷰 정답 키(issues, instruction, hiddenTests)와 브리프 conditions는 넣지 않는다: 제출 전에는 클라이언트로 보내지 않는다.
-import type { SourceFile } from '@prolang/go-runner'
-import { highlightGo, type CodeFileView } from '../code/highlight.ts'
+import type { SourceFile } from '@prolang/runner'
+import { highlightCode, type CodeFileView } from '../code/highlight.ts'
 import type { Locale } from '../i18n/locale.ts'
 import type { BundledProblem } from './build.ts'
 import { pickText } from './text.ts'
@@ -32,7 +32,7 @@ export type ProblemView =
   | { id: string; type: 'brief'; prompt: string; request: string; code: CodeFileView[]; conditionCount: number; maxLines: 5 }
 
 async function highlightFiles(files: SourceFile[] = []): Promise<CodeFileView[]> {
-  return Promise.all(files.map(async (f) => ({ name: f.name, lines: await highlightGo(f.content) })))
+  return Promise.all(files.map(async (f) => ({ name: f.name, lines: await highlightCode(f.name, f.content) })))
 }
 
 export async function toProblemView(p: BundledProblem, locale: Locale): Promise<ProblemView> {

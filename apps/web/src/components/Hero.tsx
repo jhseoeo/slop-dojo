@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { highlightGo } from '@/code/highlight'
+import { highlightCode } from '@/code/highlight'
 import { HeroSample } from './HeroSample'
 
 // 첫 화면 (DESIGN.md Layout 홈): 무엇을 하는 곳인지 말하고, 바로 아래에서 실제 리뷰 문제 하나를 풀어 보게 한다. 홈과 로그인이 같이 쓴다.
@@ -25,7 +25,7 @@ const code = (chunks: ReactNode) => <code className="font-mono text-[0.9em] text
 export async function Hero({ actions }: { actions: ReactNode }) {
   const t = await getTranslations('picker')
   const tr = await getTranslations('review')
-  const sample = await highlightGo(SAMPLE)
+  const sample = await highlightCode('orders.go', SAMPLE)
   return (
     <div className="space-y-16">
       <section className="space-y-5">

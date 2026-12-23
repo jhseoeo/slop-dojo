@@ -79,7 +79,7 @@
     "fixed": "then fixed",
     "optional": {
       "title": "Write a function yourself (optional)",
-      "body": "The lesson is done. This one is only for people who want to try writing Go by hand.",
+      "body": "The lesson is done. This one is only for people who want to try writing {language} by hand.",
       "open": "Try it",
       "note": "This one is optional. The lesson is already done.",
       "back": "Back to the end screen"
@@ -142,7 +142,7 @@
     },
     "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI.",
     "howToHidden": "For each line that doesn't match the request or is worth fixing, write the instruction you'd send the AI. You'll see how many are left after you submit. If the code is fine, press \"Nothing to fix\".",
-    "instructionPlaceholder": "e.g. Return an empty list instead of nil when nothing matches",
+    "instructionPlaceholder": "{language, select, typescript {e.g. Return an empty array instead of null when nothing matches} other {e.g. Return an empty list instead of nil when nothing matches}}",
     "runTests": "Run example tests",
     "remove": "Remove",
     "submit": "Submit",

@@ -27,7 +27,7 @@ export default defineConfig({
     ? undefined
     : {
         // --import: 날을 넘기는 조각을 서버 프로세스에 먼저 읽힌다 (e2e/time-server.ts). 그래서 pnpm start 대신 next를 바로 부른다.
-        command: `bash scripts/copy-artifacts.sh && export PROLANG_E2E=1 PROLANG_CONTENT_DIR=test/fixtures/content PROLANG_GRADER=fake PROLANG_DAILY_GRADES=3 PGLITE_DIR=memory:// BETTER_AUTH_URL=http://localhost:${PORT} BETTER_AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-00 && pnpm build && exec node --disable-warning=ExperimentalWarning --import ./e2e/time-server.ts node_modules/next/dist/bin/next start -p ${PORT}`,
+        command: `bash scripts/copy-artifacts.sh && export PROLANG_E2E=1 PROLANG_PREVIEW_LANGUAGES=typescript PROLANG_CONTENT_DIR=test/fixtures/content PROLANG_GRADER=fake PROLANG_DAILY_GRADES=3 PGLITE_DIR=memory:// BETTER_AUTH_URL=http://localhost:${PORT} BETTER_AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-00 && pnpm build && exec node --disable-warning=ExperimentalWarning --import ./e2e/time-server.ts node_modules/next/dist/bin/next start -p ${PORT}`,
         url: `http://localhost:${PORT}/`,
         reuseExistingServer: false,
         timeout: 300_000,

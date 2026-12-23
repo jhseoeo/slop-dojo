@@ -237,7 +237,7 @@ export function ReviewStep({
           value={m.reason}
           maxLength={MAX_REASON}
           disabled={over || submitting || (graded !== undefined && !open)}
-          placeholder={t('instructionPlaceholder')}
+          placeholder={t('instructionPlaceholder', { language })}
           onChange={(v) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: v } : x)))}
         />
         {empty && (

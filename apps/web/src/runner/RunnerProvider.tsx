@@ -1,6 +1,6 @@
 'use client'
 
-import type { LanguageRunner } from '@prolang/go-runner'
+import type { LanguageRunner } from '@prolang/runner'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { LanguageId } from '@/languages'
 import { createRunner } from './factory'

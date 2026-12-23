@@ -27,6 +27,9 @@ pnpm --filter @prolang/web exec next dev                           # http://loca
 
 이렇게 띄우면 쓰기 문제의 Go 실행만 안 된다. DB는 `apps/web/.data/pglite`이고 설정 없이 돈다.
 
+TypeScript는 사이트에서 준비 중이다. 화면을 보려면 위 두 명령 앞에 `PROLANG_E2E=1 PROLANG_PREVIEW_LANGUAGES=typescript PROLANG_CONTENT_DIR=test/fixtures/content`를 붙이고,
+실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로 만든다. 채점 지시문은 `src/grading/language.ts`에 언어별 낱말이 있고, Go를 넣은 글은 `test/grading-language.test.ts`가 해시로 지킨다.
+
 ## 로그인 뒤 화면 보기
 
 앱은 로그인 필수다(`apps/web/src/proxy.ts`). 로그인 없이 열리는 화면은 `/login`뿐이다.

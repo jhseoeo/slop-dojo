@@ -137,7 +137,7 @@
 | 곳 | 전제 | 어떻게 |
 | --- | --- | --- |
 | `code/highlight.ts`, `content/views.ts` | `highlightGo` | 이번. 파일 확장자로 문법을 고른다 |
-| `learn/WriteStep.tsx` | CodeMirror `go()`, 탭 들여쓰기 | 이번. 언어별 문법과 들여쓰기 |
+| `learn/WriteStep.tsx` | CodeMirror `go()` | 이번. 언어별 문법. TypeScript 문법은 그 언어를 여는 사람만 받는다. 들여쓰기는 편집기 기본값(공백 두 칸)이 prettier와 같아 손대지 않는다 |
 | `content/build.ts` | `.go`만 읽는다 | 이번 |
 | `messages`의 `round.optional.body` | "Go 문법을" | 이번. 언어 이름을 넣는다 |
 | `messages`의 `review.instructionPlaceholder` | 예시가 nil | 이번. 언어마다 예시를 따로 둔다 |

@@ -1,9 +1,11 @@
 'use client'
 
-import { DEFAULT_TIMEOUT_MS, type RunOutcome, type TestOutcome } from '@prolang/go-runner'
+import { DEFAULT_TIMEOUT_MS, type RunOutcome, type TestOutcome } from '@prolang/runner'
 import { useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
+import { languageName } from '@/languages'
 import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
+import { useRunner } from '@/runner/RunnerProvider'
 
 export type Outcome = Exclude<RunOutcome | TestOutcome, { kind: 'cancelled' }>
 // 마지막 실행의 결과나 실행기 오류(받기 실패 등). 아직 돌리지 않았으면 null.
@@ -12,11 +14,12 @@ export type Shown = { outcome: Outcome } | { error: unknown } | null
 // 실행 결과 또는 실행기 오류 안내.
 export function ShownPanel({ shown }: { shown: Shown }) {
   const t = useTranslations('runner')
+  const { language } = useRunner()
   if (!shown) return null
   if ('outcome' in shown) return <OutcomePanel outcome={shown.outcome} />
   return (
     <div role="alert" className="rounded-md bg-red-pen-tint px-4 py-2 text-sm">
-      {t(`errors.${runnerErrorKind(shown.error)}`)}{' '}
+      {t(`errors.${runnerErrorKind(shown.error)}`, { language: languageName(language) })}{' '}
       <span className="font-mono text-xs text-graphite">{runnerErrorCode(shown.error)}</span>
     </div>
   )

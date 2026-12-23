@@ -1,23 +1,29 @@
 import { beforeAll, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { toProblemView } from '@/content/views'
-import { highlightGo } from '@/code/highlight'
+import { highlightCode } from '@/code/highlight'
 
 let b: ContentBundle
 beforeAll(async () => {
   b = await buildContentBundle('test/fixtures/content/go', { includeCandidates: false })
 })
 
-test('highlightGo keeps source line numbers', async () => {
+test('highlightCode keeps source line numbers', async () => {
   const src = b.problems['review.nil-map-write.001']!.files.code![0]!.content
-  const lines = await highlightGo(src)
+  const lines = await highlightCode('main.go', src)
   expect(lines).toHaveLength(src.split('\n').length - 1) // 파일이 \n으로 끝난다
   expect(lines[17]!.tokens.map((t) => t.content).join('')).toContain('counts[e.User][e.Action]++') // 18번째 줄
   expect(lines.some((l) => l.tokens.some((t) => t.style?.color))).toBe(true)
 })
 
-test('highlightGo keeps blank lines and a missing final newline', async () => {
-  const lines = await highlightGo('package main\n\nfunc main() {}')
+test('the grammar follows the file name', async () => {
+  const styled = async (name: string) => (await highlightCode(name, 'const n: number = 1'))[0]!.tokens.map((t) => t.content.trim())
+  expect(await styled('main.ts')).toContain('number') // 타입 표기를 따로 칠한다
+  expect(await styled('main.ts')).not.toEqual(await styled('main.go'))
+})
+
+test('highlightCode keeps blank lines and a missing final newline', async () => {
+  const lines = await highlightCode('main.go', 'package main\n\nfunc main() {}')
   expect(lines.map((l) => l.tokens.map((t) => t.content).join(''))).toEqual(['package main', '', 'func main() {}'])
 })
 

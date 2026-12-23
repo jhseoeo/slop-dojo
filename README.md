@@ -50,6 +50,8 @@ API 키가 없거나 호출이 실패하거나 하루 한도를 넘으면 줄 �
 ```
 apps/web/            Next.js 앱: 학습 화면, 로그인, 진도, AI 채점, 도감
 packages/go-runner/  브라우저 Go 실행기 (TypeScript, Web Worker)
+packages/ts-runner/  브라우저 TypeScript 실행기와 문제 검증 도구 (준비 중)
+packages/runner/     두 실행기가 같이 쓰는 타입과 내려받기
 toolchain/go/        실행기용 Go 툴체인·표준 라이브러리 빌드 스크립트
 pipeline/            콘텐츠 생성·검증·승인 CLI (Go)
 content/go/          학습 콘텐츠: 개념, 밑구조·관례 목록, 커리큘럼, 문제 (형식: content/SCHEMA.md)

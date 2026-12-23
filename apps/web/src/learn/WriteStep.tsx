@@ -2,11 +2,12 @@
 
 import { go } from '@codemirror/lang-go'
 import { editorHighlight } from '@/code/editorTheme'
-import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/go-runner'
-import CodeMirror from '@uiw/react-codemirror'
+import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/runner'
+import CodeMirror, { type Extension } from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import type { ProblemView } from '@/content/views'
+import type { LanguageId } from '@/languages'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
@@ -16,9 +17,24 @@ import { useRunner } from '@/runner/RunnerProvider'
 import { useLanguage } from './LanguageProvider'
 import { Workspace } from './Workspace'
 
+const GO = go()
+
+// 편집기의 문법. TypeScript 것은 압축해 30KB쯤이라 그 언어를 여는 사람만 받는다. 오기 전에는 색 없이 쓸 수 있다.
+function useSyntax(language: LanguageId): Extension {
+  const [typescript, setTypescript] = useState<Extension>([])
+  useEffect(() => {
+    if (language !== 'typescript') return
+    import('@codemirror/lang-javascript').then(
+      (m) => setTypescript(m.javascript({ typescript: true })),
+      (e: unknown) => console.warn('editor grammar not loaded', e),
+    )
+  }, [language])
+  return language === 'typescript' ? typescript : GO
+}
 // 쓰기 문제: 브라우저에서 실행하고 숨긴 테스트로 채점한다 (설계 3.4, 4.3).
 export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write' }> }) {
   const language = useLanguage()
+  const syntax = useSyntax(language)
   const t = useTranslations('write')
   const { runner, prepare } = useRunner()
   const [files, setFiles] = useState<SourceFile[]>(view.starter)
@@ -95,7 +111,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
             <CodeMirror
               value={file.content}
               onChange={(content) => setFiles((fs) => fs.map((f, i) => (i === active ? { ...f, content } : f)))}
-              extensions={[go(), editorHighlight]}
+              extensions={[syntax, editorHighlight]}
               theme="none"
               // 괄호 자동 닫기와 자동 완성은 끈다: 학습자가 친 그대로 들어가야 한다.
               basicSetup={{ closeBrackets: false, autocompletion: false, foldGutter: false, syntaxHighlighting: false }}

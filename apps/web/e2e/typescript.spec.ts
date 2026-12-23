@@ -1,0 +1,134 @@
+// 준비 중인 TypeScript를 e2e 서버에서만 열어(PROLANG_PREVIEW_LANGUAGES) 레슨, 실행기, 채점, 오늘 복습, 도감이 이어지는지 본다.
+// 문제는 test/fixtures/content/typescript의 확인용이다. 사이트에는 없다.
+import { readFileSync } from 'node:fs'
+import { expect, test, type Page } from './fixtures'
+import { TIME_PORT } from './time-port'
+
+test.use({ locale: 'ko-KR' })
+test.setTimeout(60_000)
+test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.config.ts starts')
+
+const ROUND = '/learn/typescript/types/erased-types'
+const WRITE = 'write.erased-types.001'
+const file = (path: string) => readFileSync(`test/fixtures/content/typescript/problems/${WRITE}/${path}`, 'utf8')
+
+const step = (page: Page, id: string) => page.locator(`[data-step="${id}"]`)
+const line = (page: Page, id: string, n: number) => step(page, id).locator(`[data-code-column] [data-line="${n}"]`)
+const press = (page: Page, id: string, name: string) => step(page, id).getByRole('button', { name, exact: true }).click()
+const next = (page: Page) => page.getByRole('button', { name: '다음', exact: true }).click()
+
+async function setCode(page: Page, code: string) {
+  await step(page, WRITE).locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.insertText(code)
+}
+
+test('a lesson from the card to the dex, with the AI’s tests run in the browser', async ({ page, user }) => {
+  await page.goto('/learn/typescript')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TypeScript')
+  await page.goto(ROUND)
+  await expect(step(page, 'card.erased-types.001')).toBeVisible()
+  await next(page)
+  await press(page, 'quiz.erased-types.001', '1200300')
+  await expect(step(page, 'quiz.erased-types.001').getByText('실제로 온 값은 문자열이다')).toBeVisible()
+  await next(page)
+
+  // 보이는 테스트는 어긋난 코드에서도 통과한다.
+  const practice = 'review.erased-types.002'
+  await press(page, practice, '예제 테스트 실행')
+  await expect(step(page, practice).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
+  await next(page)
+
+  const review = 'review.erased-types.001'
+  await press(page, review, '회원 객체를 통째로 JSON으로 바꾼다')
+  await line(page, review, 15).click()
+  const box = step(page, review).getByLabel('15번 줄 지시')
+  await expect(box).toHaveAttribute('placeholder', /null 말고 빈 배열/)
+  await box.fill('이름과 가입일만 넣은 새 객체를 만들어 줘')
+  await press(page, review, '제출')
+  await expect(line(page, review, 15)).toHaveAttribute('data-state', 'correct')
+  await next(page)
+
+  const brief = step(page, 'brief.erased-types.001')
+  await brief.getByLabel('조건 1', { exact: true }).fill('[ok] 숫자가 아니면 에러를 내 줘')
+  await press(page, 'brief.erased-types.001', '제출')
+  await expect(brief.locator('[data-condition]').first()).toHaveAttribute('data-verdict', 'covered')
+  await next(page)
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
+  await expect(page.locator(`[data-optional="${WRITE}"]`)).toContainText('TypeScript 문법을 손으로')
+
+  await expect(async () => {
+    await page.goto('/learn/typescript')
+    await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(1, { timeout: 1000 })
+  }).toPass()
+  await page.goto('/dex/typescript')
+  await expect(page.getByRole('heading', { name: 'TypeScript 도감', exact: true })).toBeVisible()
+
+  // 진도와 복습은 언어마다 따로다. 첫 화면은 마지막으로 공부한 언어를 연다.
+  await page.goto('/learn/go')
+  await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(0)
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/learn\/typescript$/)
+  const moved = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=2`)
+  expect(moved.ok()).toBe(true)
+  await page.goto('/learn/typescript')
+  await page.locator('[data-todo]').getByRole('link', { name: /복습/ }).click()
+  await expect(page).toHaveURL(/\/learn\/typescript\/today(\?|$)/)
+  await expect(page.locator('[data-step^="review."]:visible')).toHaveCount(1)
+  await page.goto('/learn/go')
+  await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
+})
+
+test('writing: output, failed and passed tests, type errors, endless loops', async ({ page }) => {
+  const s = step(page, WRITE)
+  await page.goto(`${ROUND}?step=7`)
+  // 편집기 문법은 따로 받는다. 받으면 키워드가 칸으로 나뉜다.
+  await expect(s.locator('.cm-line').first().locator('span', { hasText: 'interface' }).first()).toBeVisible()
+  await press(page, WRITE, '실행')
+  await expect(s.getByTestId('stdout')).toHaveText("{ name: 'Mina', email: 'mina@example.com' }\n", { timeout: 30_000 })
+  await press(page, WRITE, '채점')
+  await expect(s.locator('[data-status="fail"]').first()).toBeVisible()
+
+  await setCode(page, file('solution/main.ts'))
+  await press(page, WRITE, '채점')
+  await expect(s.getByText('테스트를 모두 통과했어요')).toBeVisible()
+  await expect(s.locator('[data-status="fail"]')).toHaveCount(0)
+
+  await setCode(page, 'const n: number = "3";\nconsole.log(n);\n')
+  await press(page, WRITE, '실행')
+  await expect(s.getByTestId('diagnostics')).toContainText("main.ts:1:7: error TS2322: Type 'string' is not assignable to type 'number'")
+
+  await setCode(page, 'console.log("start");\nwhile (true) {}\n')
+  await press(page, WRITE, '실행')
+  await expect(s.getByText('5초 안에 끝나지 않아 멈췄어요')).toBeVisible()
+  await expect(s.getByTestId('stdout')).toHaveText('start\n')
+  await press(page, WRITE, '실행')
+  await press(page, WRITE, '중지')
+  await expect(s.getByRole('button', { name: '실행', exact: true })).toBeEnabled()
+
+  // 멈춘 뒤에도 다시 돌고, 학습 코드는 사이트의 쿠키와 화면에 닿지 못한다.
+  await setCode(page, 'console.log(["document", "localStorage", "cookieStore", "parent"].map((k) => typeof Reflect.get(globalThis, k)));\n')
+  await press(page, WRITE, '실행')
+  await expect(s.getByTestId('stdout')).toHaveText("[ 'undefined', 'undefined', 'undefined', 'undefined' ]\n")
+})
+
+test('a failed download says which language and can be retried', async ({ page, context }) => {
+  const compiler = (u: URL) => u.pathname.endsWith('/typescript.js')
+  await context.route(compiler, (r) => r.abort())
+  await page.goto(`${ROUND}?step=7`)
+  await press(page, WRITE, '실행')
+  await expect(step(page, WRITE).getByText('TypeScript 실행 환경을 받지 못했어요').first()).toBeVisible()
+  await expect(step(page, WRITE).getByText('runner.errors')).toHaveCount(0)
+  await context.unroute(compiler)
+  await step(page, WRITE).getByRole('button', { name: '다시 시도' }).click()
+  await press(page, WRITE, '실행')
+  await expect(step(page, WRITE).getByTestId('stdout')).toBeVisible({ timeout: 30_000 })
+})
+
+test('runner files are cached for good only at their hashed address', async ({ request }) => {
+  const manifest = await request.get('/artifacts/ts6.0.3/manifest.json')
+  expect(manifest.headers()['cache-control']).not.toContain('immutable')
+  const { files } = await manifest.json()
+  const sandbox = await request.get(`/artifacts/ts6.0.3/sandbox.js?sha=${files['sandbox.js'].sha256}`)
+  expect(sandbox.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
+})

@@ -2,7 +2,7 @@
 // Node가 이 파일을 바로 돌리므로 상대 import에 .ts를 붙인다.
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { SourceFile } from '@prolang/go-runner'
+import type { SourceFile } from '@prolang/runner'
 import type { z } from 'zod'
 import {
   ConceptSchema,
