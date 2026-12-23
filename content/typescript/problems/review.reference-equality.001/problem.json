@@ -1,0 +1,60 @@
+{
+  "id": "review.reference-equality.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [
+    "reference-equality"
+  ],
+  "prereqs": [
+    "types",
+    "reference-equality"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `boolean`은 `true` 아니면 `false`인 타입이다."
+  },
+  "review": {
+    "request": {
+      "ko": "테니스장 예약 함수를 만들어 줘. 예약 화면에서 코트 번호와 시각을 고르면 `{ court, hour }`를 만들어서 이 함수에 넘겨. 한 코트는 한 시각에 한 팀만 쓸 수 있어. 예약되면 `booked`에 넣고 `true`를, 이미 찬 자리면 `false`를 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "`booked`에 없는 자리면 넣고 `true`를, 있으면 `false`를 돌려준다."
+        },
+        {
+          "ko": "`booked`에서 받은 자리를 찾아 빼고, 뺐으면 `true`를 돌려준다."
+        },
+        {
+          "ko": "받은 자리가 차 있으면 다음 시각을 찾아 `booked`에 넣는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`booked`에 `slot`이 있으면 `false`를 돌려주고 끝낸다. 없으면 `slot`을 넣고 `true`를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "reference-equality",
+        "file": "main.ts",
+        "lines": [
+          7,
+          7
+        ],
+        "explanation": {
+          "ko": "`includes`는 `slot`과 같은 object가 들어 있는지를 본다. 예약 화면은 고를 때마다 `{ court, hour }`를 새로 만든다. 1번 코트 9시가 이미 차 있어도 새로 만든 object는 목록에 없으니 `true`가 나오고 두 팀이 같은 자리를 받는다. 보이는 테스트는 같은 `slot` 변수를 두 번 넣어서 통과한다.\n\n코트와 시각이 같은 예약이 있는지 본다.\n\n```ts\nconst taken = booked.some(\n  (b) =>\n    b.court === slot.court &&\n    b.hour === slot.hour,\n);\n```\n\n`JSON.stringify`로 바꾼 문자열끼리 비교해도 된다. 이 화면이 만드는 object는 필드 순서가 늘 같다.\n\n코트만 비교하면 안 된다. 1번 코트 9시가 차 있을 때 비어 있는 1번 코트 10시까지 `false`가 나온다.\n\n`==`나 `Object.is`로 바꾸는 것은 소용없다. 둘 다 object의 내용을 보지 않는다. `slot`을 복사해서 찾아도 새 object라서 목록에 없다."
+        },
+        "instruction": {
+          "ko": "`includes` 말고 `some`으로 `court`와 `hour`가 둘 다 같은 예약이 있는지 봐 줘. 지금은 화면이 새로 만든 object라 찬 자리도 또 예약돼."
+        },
+        "hiddenTests": [
+          "two teams asking for the same court and hour"
+        ]
+      }
+    ]
+  }
+}

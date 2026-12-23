@@ -1,0 +1,16 @@
+{
+  "id": "card.reference-equality.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`===`는 두 값이 같은지 본다. object에서는 내용을 읽지 않고, 둘이 같은 object를 가리키는지만 본다. `==`는 숫자와 문자열을 비교할 때 타입을 맞춰 보지만, object끼리는 `===`와 똑같다. `!==`는 `===`의 반대로, 두 값이 다른지 본다.\n\n`mine`과 `yours`는 내용이 같지만 따로 만든 object다. 그래서 5번 줄은 `false`다. `same`에는 `mine`을 넣었으니 object 하나를 둘이 가리킨다. 6번 줄은 `true`다.\n\n```\nmine  --+\n        +--> { page: 12 }\nsame  --+\nyours -----> { page: 12 }\n```\n\n숫자와 문자열은 값으로 비교한다. 7번 줄은 숫자 12와 12라서 `true`다. object의 내용이 같은지 알고 싶으면 이렇게 필드끼리 비교한다.\n\n배열도 object처럼 비교한다. 날짜를 담는 `Date`도 object다. 9번 줄과 10번 줄처럼 `new Date`로 따로 만들면 날짜가 같아도 11번 줄은 `false`다. `getTime()`은 그 시각을 숫자로 돌려주니 12번 줄처럼 숫자끼리 비교하면 된다."
+  },
+  "card": {
+    "expectedOutput": "false\ntrue\ntrue\nfalse\ntrue\n"
+  }
+}

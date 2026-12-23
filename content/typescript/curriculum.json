@@ -71,6 +71,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "equality",
+      "title": {
+        "ko": "같은지 비교"
+      },
+      "rounds": [
+        {
+          "id": "reference-equality",
+          "concepts": [
+            "reference-equality"
+          ],
+          "card": "card.reference-equality.001",
+          "moreCards": [
+            "card.reference-equality.002",
+            "card.reference-equality.003"
+          ],
+          "practice": [
+            "quiz.reference-equality.001",
+            "review.reference-equality.001"
+          ],
+          "assessment": [
+            "review.reference-equality.002",
+            "brief.reference-equality.001"
+          ]
+        }
+      ]
     }
   ]
 }

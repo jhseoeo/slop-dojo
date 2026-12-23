@@ -16,5 +16,11 @@
     "name": {
       "ko": "object의 대입과 복사"
     }
+  },
+  {
+    "id": "reference-equality",
+    "name": {
+      "ko": "object의 비교"
+    }
   }
 ]

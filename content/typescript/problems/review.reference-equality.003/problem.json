@@ -1,0 +1,60 @@
+{
+  "id": "review.reference-equality.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [
+    "reference-equality"
+  ],
+  "prereqs": [
+    "types",
+    "reference-equality"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `{ ...now, brightness: ... }`는 `now`의 필드를 옮겨 담고 `brightness`를 덮어쓴 새 object다."
+  },
+  "review": {
+    "request": {
+      "ko": "사진 보정 앱에서 닫기를 누르면 저장할지 물어보려고 해. 밝기를 `by`만큼 바꾸는 `brighten`과, 물어봐야 하면 `true`를 돌려주는 `asksToSave`를 만들어 줘. `opened`는 사진을 열었을 때의 밝기와 대비고 `now`는 지금 값이야. 저장해도 달라질 것이 없으면 묻지 않고 닫을 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "바꾼 값을 저장하고, 저장했으면 `true`를 돌려준다."
+        },
+        {
+          "ko": "밝기를 바꾼 횟수를 세어 한 번이라도 있으면 `true`를 돌려준다."
+        },
+        {
+          "ko": "`now`와 `opened`가 다르면 `true`를 돌려준다."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "`brighten`은 밝기만 바꾼 새 object를 돌려준다. `asksToSave`는 `now`와 `opened`가 다른지 본 결과를 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "reference-equality",
+        "file": "main.ts",
+        "lines": [
+          11,
+          11
+        ],
+        "explanation": {
+          "ko": "`!==`는 두 object의 내용이 아니라 같은 object인지를 본다. `brighten`은 부를 때마다 새 object를 만든다. 밝기 50을 60으로 올렸다가 다시 50으로 내리면 값은 열었을 때와 같은데 object가 달라서 `true`가 나온다. 바뀐 것이 없는 사진을 닫을 때도 저장할지 묻는다. 보이는 테스트에는 값을 되돌리는 경우가 없다.\n\n밝기와 대비를 하나씩 비교한다.\n\n```ts\nreturn (\n  now.brightness !== opened.brightness ||\n  now.contrast !== opened.contrast\n);\n```\n\n`||`는 둘 가운데 하나라도 맞으면 된다는 뜻이다. `JSON.stringify`로 바꾼 문자열끼리 비교해도 된다. spread로 만든 object는 필드 순서가 그대로다.\n\n`!=`나 `Object.is`로 바꾸거나 둘을 복사해서 비교하는 것은 소용없다. 모두 같은 object인지만 본다."
+        },
+        "instruction": {
+          "ko": "`now !== opened` 말고 `brightness`와 `contrast`를 하나씩 비교해 줘. 지금은 밝기를 올렸다가 되돌려도 저장할지 물어봐."
+        },
+        "hiddenTests": [
+          "up and back down is no change"
+        ]
+      }
+    ]
+  }
+}

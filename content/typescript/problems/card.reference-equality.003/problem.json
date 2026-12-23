@@ -1,0 +1,16 @@
+{
+  "id": "card.reference-equality.003",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`Map`은 키마다 값을 하나씩 넣어 두는 곳이다. `Map<object, number>`는 키가 object이고 값이 숫자라는 뜻이다. `set`으로 넣고 `get`으로 꺼낸다. 없는 키로 꺼내면 `undefined`가 나온다.\n\n키가 object면 넣을 때 쓴 바로 그 object로만 꺼낼 수 있다. `asked`는 이름과 화분 번호가 `basil`과 같아도 7번 줄은 `undefined`다.\n\n내용으로 찾으려면 키를 문자열로 만든다. 10번 줄은 백틱으로 감싼 문자열이고 `${ }` 자리에 값이 들어간다. 넣는 키와 꺼내는 키가 모두 `basil/3`이라 11번 줄은 `200`이다.\n\n`JSON.stringify`로 만든 문자열을 비교할 때는 필드 순서까지 같아야 한다. `basil`은 `name`이 앞이고 `asked`는 `pot`이 앞이라 13번 줄은 `false`다."
+  },
+  "card": {
+    "expectedOutput": "200\nundefined\n200\nfalse\n"
+  }
+}

@@ -40,5 +40,19 @@
     ],
     "difficulty": 1,
     "kind": "structure"
+  },
+  {
+    "id": "reference-equality",
+    "name": {
+      "ko": "object는 내용이 같아도 다른 값이다"
+    },
+    "summary": {
+      "ko": "object, 배열, Date를 ===로 비교하면 내용이 아니라 같은 object인지를 본다. includes, indexOf, Set, Map의 키도 똑같다. 내용이 같은 것을 찾으려면 필드끼리 비교하거나, 필드로 만든 문자열을 키로 쓴다. 배열에서 꺼낸 바로 그 하나를 다시 찾을 때는 object로 비교하는 것이 맞다."
+    },
+    "concepts": [
+      "reference-equality"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
   }
 ]

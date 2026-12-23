@@ -1,0 +1,51 @@
+{
+  "id": "review.reference-equality.005",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "types",
+    "reference-equality"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `[...list, { title, artist }]`는 `list`의 곡을 옮겨 담고 맨 뒤에 새 곡을 더한 배열이다. `{ title, artist }`는 `{ title: title, artist: artist }`를 줄여 쓴 것이다.\n- `filter`는 배열에서 조건에 맞는 것만 남긴 새 배열을 만든다."
+  },
+  "review": {
+    "request": {
+      "ko": "음악 앱의 재생 목록에 곡을 넣는 `addTrack`과 빼는 `removeTrack`을 만들어 줘. 같은 곡을 여러 번 넣을 수 있어. 목록에서 한 줄을 누르고 삭제하면 앱이 `list`에서 그 줄에 있는 곡을 꺼내 `picked`로 넘겨. 누른 줄만 없어져야 해."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "곡을 목록 맨 앞에 넣고, 뺄 때는 마지막 곡을 뺀다."
+        },
+        {
+          "ko": "곡을 목록 끝에 넣고, 뺄 때는 받은 곡만 뺀 새 목록을 돌려준다."
+        },
+        {
+          "ko": "이미 있는 곡이면 넣지 않고, 뺄 때는 제목이 같은 곡을 모두 뺀다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`addTrack`은 새 곡을 끝에 더한 새 목록을 돌려준다. `removeTrack`은 `picked`가 아닌 곡만 남긴 새 목록을 돌려준다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.ts",
+        "lines": [
+          15,
+          15
+        ],
+        "explanation": {
+          "ko": "`picked`는 `list`에서 꺼낸 바로 그 object다. `addTrack`은 곡을 넣을 때마다 새 object를 만드니 같은 곡이 두 번 있어도 서로 다른 object다. `!==`로 비교하면 누른 줄만 빠진다.\n\n제목과 가수로 비교하면 같은 곡이 모두 빠진다. 이 요청에서는 object로 비교하는 쪽이 맞다."
+        }
+      }
+    ]
+  }
+}

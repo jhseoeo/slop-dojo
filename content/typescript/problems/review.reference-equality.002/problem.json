@@ -1,0 +1,70 @@
+{
+  "id": "review.reference-equality.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [
+    "reference-equality"
+  ],
+  "prereqs": [
+    "types",
+    "reference-equality"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `new Map<Route, number>()`는 빈 `Map`을 만든다.\n- `let`으로 만든 변수에는 나중에 다른 값을 넣을 수 있다. `total += 값`은 `total`에 값을 더한다."
+  },
+  "review": {
+    "request": {
+      "ko": "교통카드 앱에서 한 달 요금을 더하는 함수를 만들어 줘. 승차 기록(`rides`)은 카드 회사에서, 요금표(`table`)는 철도 회사에서 JSON으로 받아 와. 받아 오는 모양은 이래.\n\n- 승차 기록: `{\"from\":\"Suwon\",\"to\":\"Seoul\"}`\n- 요금표: `{\"route\":{\"to\":\"Seoul\",\"from\":\"Suwon\"},\"won\":1400}`\n\n요금표에 없는 구간은 무료야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "요금표에서 가장 싼 구간을 찾아 탄 횟수만큼 곱한다."
+        },
+        {
+          "ko": "탄 구간마다 요금표에서 요금을 찾아 모두 더한다."
+        },
+        {
+          "ko": "탄 구간마다 몇 번 탔는지 세어 `Map`에 담아 돌려준다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "요금표를 `Map`에 넣고, 승차 기록을 하나씩 돌며 요금을 찾아 `total`에 더한다. 찾지 못하면 0을 더한다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "reference-equality",
+        "file": "main.ts",
+        "lines": [
+          18,
+          18
+        ],
+        "alsoLines": [
+          {
+            "line": 12,
+            "why": "키의 타입을 정하는 줄이다. 키를 문자열로 바꾸라고 적으면 고쳐진다."
+          },
+          {
+            "line": 14,
+            "why": "키를 넣는 줄이다. 출발지와 도착지를 이은 문자열을 키로 넣으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`fares`의 키는 요금표에서 온 object이고 `ride`는 승차 기록에서 온 object다. 출발지와 도착지가 같아도 다른 object라서 `get`은 `undefined`를 돌려주고 `?? 0`이 0으로 바꾼다. 요금표에 있는 구간을 타도 한 달 요금이 0원이다. 보이는 테스트는 요금표에 넣은 object를 승차 기록에도 그대로 쓴다.\n\n출발지와 도착지로 만든 문자열을 키로 쓴다.\n\n```ts\nconst fares = new Map<string, number>();\nfares.set(\n  `${fare.route.from}/${fare.route.to}`,\n  fare.won,\n);\n\nconst key = `${ride.from}/${ride.to}`;\ntotal += fares.get(key) ?? 0;\n```\n\n18번 줄에서 `table.find`로 `from`과 `to`가 모두 같은 요금을 찾아도 된다. `find`는 조건에 맞는 첫 번째 값을 돌려준다.\n\n`JSON.stringify`로 만든 키는 여기서 맞지 않는다. 승차 기록은 `from`이 앞이고 요금표는 `to`가 앞이라 문자열이 다르다. `ride`를 복사해서 찾는 것도 새 object라 소용없다."
+        },
+        "instruction": {
+          "ko": "`Map`의 키를 object 말고 `from`과 `to`를 이은 문자열로 바꿔 줘. 넣을 때와 찾을 때 똑같이 만들어 줘. 지금은 요금을 찾지 못해서 0원이 돼."
+        },
+        "hiddenTests": [
+          "rides and the table come from different companies"
+        ]
+      }
+    ]
+  }
+}

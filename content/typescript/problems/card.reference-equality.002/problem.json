@@ -1,0 +1,16 @@
+{
+  "id": "card.reference-equality.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "reference-equality"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "배열에서 찾을 때도 똑같다. `includes`는 배열에 그 값이 있는지 본다. `asked`는 배열에 든 화분과 내용이 같지만 따로 만든 object라서 4번 줄은 `false`다. 5번 줄의 `plants[0]`은 배열에 든 바로 그 object라서 `true`다. 값이 몇 번째인지 찾는 `indexOf`도 이렇게 비교한다.\n\n내용으로 찾으려면 무엇이 같아야 하는지를 직접 적는다. 7번 줄의 `some`은 화분을 하나씩 `p`에 넣어 `=>` 뒤의 조건을 보고, 하나라도 맞으면 `true`를 돌려준다. `&&`는 양쪽이 모두 맞아야 한다는 뜻이다. 이름과 화분 번호가 모두 같은 것이 있어서 8번 줄은 `true`다.\n\nobject로 비교하는 것이 늘 틀린 것은 아니다. 배열에서 꺼낸 바로 그 하나를 다시 찾을 때는 이것이 맞다."
+  },
+  "card": {
+    "expectedOutput": "false\ntrue\ntrue\n"
+  }
+}
