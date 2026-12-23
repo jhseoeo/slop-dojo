@@ -52,7 +52,7 @@ const NOT_RUN = [
   '거기서는 못 고치는 줄: 주문 조회',
 ]
 
-// 저장한 응답을 모두 메모리 DB로 돌려 혼자서도 6초쯤 걸린다. 다른 테스트와 겹치면 기본 제한(20초)을 넘길 때가 있다.
+// 저장한 응답을 모두 메모리 DB로 돌려 다른 테스트와 겹치면 50초를 넘긴다.
 test('recorded Haiku answers still parse, and the current prompt agrees with the expected verdicts', async () => {
   const run = await caseRunner()
   const misses: string[] = []
@@ -69,7 +69,7 @@ test('recorded Haiku answers still parse, and the current prompt agrees with the
   const ran = new Set(runs.filter((r) => CURRENT.includes(r.round)).map((r) => r.name))
   expect(gradingCases.map((c) => c.name).filter((n) => !ran.has(n)).sort()).toEqual([...NOT_RUN].sort())
   expect(misses.sort()).toEqual([...KNOWN_MISSES].sort())
-}, 60_000)
+}, 120_000)
 
 // 코드가 모델의 "맞음"을 낮춘 답은 이름만 적은 답뿐이어야 한다. 옛 지시문과 써 본 지시문의 응답까지 모두 본다.
 test('of every recorded "correct", only bare names are lowered', async () => {

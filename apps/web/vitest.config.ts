@@ -3,6 +3,6 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  // PGlite 테스트 파일이 동시에 돌면 마이그레이션만 수 초 걸린다. 기본 5초면 가끔 넘는다.
-  test: { environment: 'node', include: ['test/**/*.test.ts'], exclude: ['test/fixtures/**'], testTimeout: 20_000, hookTimeout: 20_000 },
+  // PGlite를 새로 여는 테스트는 한가할 때도 14초까지 걸리고, 파이프라인 테스트나 다른 웹 테스트와 겹치면 45초까지 간다.
+  test: { environment: 'node', include: ['test/**/*.test.ts'], exclude: ['test/fixtures/**'], testTimeout: 90_000, hookTimeout: 90_000 },
 })
