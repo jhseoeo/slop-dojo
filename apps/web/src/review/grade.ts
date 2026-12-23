@@ -117,7 +117,7 @@ export function fallbackMarks(marks: ReviewGradeResult['marks']): ReviewGradeRes
   return marks.map((m) => (m.verdict === 'correct' ? { ...m, verdict: 'partial' } : m))
 }
 
-// highlightGo와 같은 규칙: 끝 줄바꿈 뒤에는 줄이 없다.
+// highlightCode와 같은 규칙: 끝 줄바꿈 뒤에는 줄이 없다.
 function lineCount(content: string): number {
   return (content.endsWith('\n') ? content.slice(0, -1) : content).split('\n').length
 }

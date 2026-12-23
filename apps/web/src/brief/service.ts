@@ -52,6 +52,7 @@ export async function gradeBriefForUser(deps: BriefDeps, userId: string, input: 
 
   const outcome = await withGradingBudget({ db, userId, now: now(), limit }, 'brief', () =>
     grader({
+      language,
       request: pickText(problem.brief.request, 'en'),
       conditions: conditions.map((c, k) => ({
         name: key[k]!.name,

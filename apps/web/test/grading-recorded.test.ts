@@ -111,24 +111,24 @@ test.each([
   ['화면에 할인 전 가격이 나와. 고쳐 줘', '장바구니에 든 상품을 하나씩 따라가며 item이 어떤 값을 가리키는지 확인해 보세요.'],
   ['코드가 너무 길어. 줄여 줘', '목록에 값이 있는지 확인하는 표준 방법이 있다는 점을 짚어야 해요.'],
 ])('feedback that tells the answer is dropped: %s', (learner, feedback) => {
-  expect(withoutAnswer(feedback, learner, [])).toBe('')
+  expect(withoutAnswer(feedback, learner, [], 'go')).toBe('')
 })
 
 test('feedback in the learner’s own terms is kept', () => {
   const ok = '단계마다 잔액이 같게 나온다는 증상은 잘 짚었어요. 다만 왜 같은 값이 나오는지와 무엇을 바꿔야 하는지가 아직 없어요.'
-  expect(withoutAnswer(ok, '단계마다 잔액이 똑같이 나와. 고쳐 줘', ['`history`에 넣을 때마다 `slices.Clone(balances)`로 복사해서 넣어 줘.'])).toBe(ok)
+  expect(withoutAnswer(ok, '단계마다 잔액이 똑같이 나와. 고쳐 줘', ['`history`에 넣을 때마다 `slices.Clone(balances)`로 복사해서 넣어 줘.'], 'go')).toBe(ok)
   // 학습자가 먼저 꺼낸 말은 답을 알려 준 것이 아니다.
-  expect(withoutAnswer('정렬을 빼도 결과는 같아요.', '정렬을 빼 줘', [])).not.toBe('')
+  expect(withoutAnswer('정렬을 빼도 결과는 같아요.', '정렬을 빼 줘', [], 'go')).not.toBe('')
   // 정답 키의 백틱 안 코드
-  expect(withoutAnswer('You could try errors.As here.', 'the wait is wrong', ['Use `errors.As`.'])).toBe('')
+  expect(withoutAnswer('You could try errors.As here.', 'the wait is wrong', ['Use `errors.As`.'], 'go')).toBe('')
 })
 
 test('for a wrong answer only the sentence that tells is dropped', () => {
   const said = 'guest 선언을 함수 맨 위로 옮겨 줘'
   const tells = 'guest를 함수 맨 위로 옮겨도 map의 모든 이름이 같은 손님을 가리키는 문제는 그대로예요.'
   const result = '명단을 찾으면 여전히 마지막 손님만 나와요.'
-  expect(withoutAnswerSentences(`${tells} ${result}`, said, [])).toBe(result)
-  expect(withoutAnswerSentences(tells, said, [])).toBe('')
+  expect(withoutAnswerSentences(`${tells} ${result}`, said, [], 'go')).toBe(result)
+  expect(withoutAnswerSentences(tells, said, [], 'go')).toBe('')
 })
 
 // 앞 두 개는 실제 Haiku가 옛 지시문에서 쓴 피드백이다. 답을 말한 문장만 빼면 "틀림" 밑에 맞장구만 남는다.
@@ -137,7 +137,7 @@ test.each([
   ['percent를 먼저 100으로 나누고 곱해 줘. 지금은 1원 아래가 안 버려져', '계산 순서를 바꾸면 1원 아래 버림은 달라질 수 있어요. 하지만 할인 후 가격이 원래 장바구니 상품에 남지 않는 문제는 그대로라, 결제 화면에는 여전히 할인 전 가격이 나와요.'],
   ['return a new list', 'Returning a new list is right. However, both lists still share one array.'],
 ])('for a wrong answer, a concession is not left alone: %s', (said, feedback) => {
-  expect(withoutAnswerSentences(feedback, said, [])).toBe('')
+  expect(withoutAnswerSentences(feedback, said, [], 'go')).toBe('')
 })
 
 // "거의"의 피드백이 정답을 말해 걸러지면 정해 둔 안내가 나온다. 바꿀 것을 적은 답에는 "무엇을 바꿔야 할지 알 수 없다"고 하지 않는다.

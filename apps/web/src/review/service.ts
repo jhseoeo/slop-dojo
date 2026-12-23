@@ -52,7 +52,7 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
 }
 
 async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMarks }: PreparedReview, locale: Locale): Promise<Graded> {
-  const { content, db, grader, limit, now } = deps
+  const { language, content, db, grader, limit, now } = deps
   const issues = reviewKey(content, problem, locale)
 
   // 모든 표시를 AI가 본다. 정답 줄이나 받아 줄 줄(alsoLines)의 표시는 줄 위치로 정한 issue를 target으로(같은 issue를 또 표시한 것도),
@@ -61,6 +61,7 @@ async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMar
 
   const outcome = await withGradingBudget({ db, userId, now: now(), limit }, 'review', () =>
     grader({
+      language,
       files: problem.files.code ?? [],
       issues: problem.review.issues.map((is, k) => ({
         file: is.file,

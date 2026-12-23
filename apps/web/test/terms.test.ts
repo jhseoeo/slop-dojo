@@ -64,7 +64,7 @@ const REPO_SKIP = [
   /^CLAUDE\.md$/,
   /^pipeline\/internal\/generate\/prompts\/common\.md$/,
   /^apps\/web\/test\/terms\.test\.ts$/,
-  /^apps\/web\/src\/grading\/common\.ts$/, // 채점 지시문
+  /^apps\/web\/src\/grading\/(common|language)\.ts$/, // 채점 지시문
   /^apps\/web\/test\/fixtures\/grading-recorded\.json$/, // 모델이 실제로 쓴 응답
   /^pnpm-lock\.yaml$/,
 ]

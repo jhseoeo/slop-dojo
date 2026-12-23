@@ -1,0 +1,39 @@
+// 채점 지시문에서 언어마다 다른 말. 나머지 규칙은 언어와 상관없이 같다.
+// Go를 넣은 지시문은 실제 모델로 확인한 글이라 글자까지 그대로 두어야 한다 (test/grading-language.test.ts가 해시로 지킨다).
+import { languageName, type LanguageId } from '../languages.ts'
+
+export type GradingWords = {
+  name: string
+  // 조건 쓰기: 답이 적지 않아도 되는 "쓰는 방법"의 예, 무엇을 원하는지 없는 말의 예
+  methods: string
+  vague: string
+  // 피드백에서 원어로 쓸 말과 쓰지 않을 표기
+  terms: string
+  never: string
+  // 코드 안에서 일어나는 일을 가리키는 말 (common.ts INSIDE에 더한다)
+  inside?: string
+}
+
+const WORDS: Partial<Record<LanguageId, Omit<GradingWords, 'name'>>> = {
+  go: {
+    methods: 'a new slice, a copy',
+    vague: 'be careful with slices',
+    terms: 'map, slice, struct, nil, zero value, capacity',
+    never: '맵, 슬라이스, 구조체, 영값, 제로값, 용량',
+  },
+  typescript: {
+    methods: 'a new array, a copy',
+    vague: 'be careful with objects',
+    terms: 'undefined, null, Map, Promise, await, spread, union',
+    never: '언디파인드, 널, 맵, 프로미스, 어웨이트, 스프레드, 전개 연산자, 유니온',
+    inside:
+      '참조|얕은|깊은|타입|런타임|실행할 때|기다리|기다려|동시에|단언|언디파인드|프로미스|어웨이트|스프레드|전개|\\b(?:undefined|nullish|typeof|types?|typed|runtime|cast\\w*|assert\\w*|references?|shallow\\w*|deep\\w*|clon\\w*|spread\\w*|mutat\\w*|promises?|await\\w*|concurren\\w*|pars(?:e|es|ed|ing)|validat\\w*)(?![a-z])',
+  },
+}
+
+// 없으면 던진다: 부르는 쪽은 모델을 부르지 않고 대체 채점으로 간다. 열린 언어에는 꼭 있어야 한다.
+export function gradingWords(language: LanguageId): GradingWords {
+  const w = WORDS[language]
+  if (!w) throw new Error(`no grading words for ${language}`)
+  return { name: languageName(language), ...w }
+}

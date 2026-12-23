@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest'
-import { GRADER_SYSTEM, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict, type RawMarkVerdict } from '@/review/ai'
+import { graderSystem, renderGradeInput, validateAiVerdicts, type AiGradeRequest, type AiMarkVerdict, type RawMarkVerdict } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
 
 const req: AiGradeRequest = {
+  language: 'go',
   files: [{ name: 'main.go', content: 'package main\n\nfunc main() {}\n' }],
   issues: [{ file: 'main.go', lines: [1, 1], kind: 'mismatch', pitfallName: 'P', explanation: 'E', instruction: 'Tell the AI to make the map' }],
   marks: [
@@ -29,9 +30,9 @@ test('renderGradeInput numbers lines and states feedback language', () => {
 })
 
 test('grader system prompt grades marks as instructions to the AI', () => {
-  expect(GRADER_SYSTEM).toContain('instruction')
-  expect(GRADER_SYSTEM).toContain('exactly as the reason says')
-  expect(GRADER_SYSTEM).toContain('<instruction-key>')
+  expect(graderSystem('go')).toContain('instruction')
+  expect(graderSystem('go')).toContain('exactly as the reason says')
+  expect(graderSystem('go')).toContain('<instruction-key>')
 })
 
 test('renderGradeInput escapes learner text', () => {
