@@ -1,5 +1,6 @@
 // 저장한 실제 Haiku 응답(fixtures/grading-recorded.json)을 사이트의 채점 흐름에 다시 넣는다. 모델은 부르지 않는다.
-// round 1~5는 옛 지시문이라 형식만 보고, 6이 지금 지시문이라 판정까지 본다. 지시문을 바꾸면 이 응답은 옛것이 되니 grading.live.test.ts로 다시 받는다.
+// round 6과 7이 지금 지시문의 응답이라 판정까지 본다. 나머지는 옛 지시문(1~5)과 써 보고 버린 지시문(8~11)이라 형식만 본다.
+// 지시문을 바꾸면 이 응답은 옛것이 되니 grading.live.test.ts로 다시 받는다.
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { validateBriefVerdicts, type BriefConditionVerdict } from '@/brief/ai'
@@ -10,17 +11,30 @@ import { caseRunner, gradingCases, wanted } from './helpers/grading-cases.ts'
 type Run = { round: number; name: string; output: (RawMarkVerdict | BriefConditionVerdict)[] }
 const { runs } = JSON.parse(readFileSync('test/fixtures/grading-recorded.json', 'utf8')) as { runs: Run[] }
 
-const CURRENT = 6
-// 지금 지시문이 기대와 다르게 판정하는 것으로 알려진 답. 틀린 답을 correct로 준 것은 없다. 고치면 여기서 뺀다.
+const CURRENT = [6, 7]
+// 지금 지시문이 기대와 다르게 판정하는 것으로 알려진 답. 고치면 여기서 뺀다. 앞의 수는 round: 같은 답도 부를 때마다 판정이 바뀔 수 있다.
 const KNOWN_MISSES = [
-  '주문 조회 틀림 #0', // wrong인데 partial
-  '식당 예약 막연과 엉뚱한 줄 #1', // wrong인데 neutral
-  '새 답: 달리기 #0', // wrong인데 partial
-  '새 답: 달리기 #4', // correct인데 partial
-  '달리기 다 맞음 #2', // correct인데 partial. 함수 이름을 보고 올리면 틀린 답도 올라간다 (review-wrong-answers.test.ts)
+  // 틀린 답인데 맞음: 가장 나쁜 것. 뒤의 둘은 모델이 답에 적힌 값을 정답의 값으로 바꿔 읽었다.
+  '7 새 답: 달리기 #0: want wrong, got correct',
+  '7 관례 틀린 답: 영상 올리기, 다른 값 #0: want wrong, got correct',
+  '7 이름만 맞는 답: 조 나누기 #0: want wrong, got correct',
+  // 맞는 답인데 거의: 대부분 표준 함수로 바꾸라는 답이다.
+  '6 달리기 다 맞음 #2: want correct, got partial', // round 7에서는 correct. 함수 이름을 보고 올리면 틀린 답도 올라간다 (review-wrong-answers.test.ts)
+  '6 새 답: 달리기 #4: want correct, got partial',
+  '7 새 답: 달리기 #4: want correct, got partial',
+  '7 관례 새 답: 달리기 #1: want correct, got partial',
+  '7 관례 새 답: 식당 예약 #1: want correct, got partial',
+  // 틀린 답인데 거의나 판정 없음
+  '6 주문 조회 틀림 #0: want wrong, got partial',
+  '6 식당 예약 막연과 엉뚱한 줄 #1: want wrong, got neutral',
+  '6 새 답: 달리기 #0: want wrong, got partial',
+  '7 관례 틀린 답: 영상 올리기, 비교 함수 #0: want wrong, got partial',
 ]
-// 호출 한도(80번) 때문에 지금 지시문으로 돌리지 못한 사례
-const NOT_RUN = ['설정 합치기 막연', '할인 쿠폰 막연', '할인 쿠폰 맞음', '가격 알림 막연', '프로필 수정 맞음', '조 나누기 막연', '다시 확인: 관측소 기온', '다시 확인: 할인 쿠폰']
+// 호출 한도 때문에 지금 지시문으로 돌리지 못한 사례
+const NOT_RUN = [
+  '설정 합치기 막연', '할인 쿠폰 막연', '할인 쿠폰 맞음', '가격 알림 막연', '프로필 수정 맞음', '조 나누기 막연', '다시 확인: 관측소 기온', '다시 확인: 할인 쿠폰',
+  '관례 틀린 답: 영상 올리기, 쓰지 말라는 말', '관례 틀린 답: 영상 올리기, 이름만', '이름만 맞는 답: 근무 옮기기', '이름만 맞는 답: 문자 보내기', '이름만 맞는 답: 체험용 요금제', '관례 처음 본 답: 달리기',
+]
 
 test('recorded Haiku answers still parse, and the current prompt agrees with the expected verdicts', async () => {
   const run = await caseRunner()
@@ -32,9 +46,10 @@ test('recorded Haiku answers still parse, and the current prompt agrees with the
       brief: async (req) => validateBriefVerdicts(req, r.output as BriefConditionVerdict[]),
     })
     expect(out.fallback, r.name).toBeNull()
-    if (r.round === CURRENT) wanted(c).forEach((w, k) => out.got[k]!.verdict !== w && misses.push(`${r.name} #${k}`))
+    if (CURRENT.includes(r.round))
+      wanted(c).forEach((w, k) => out.got[k]!.verdict !== w && misses.push(`${r.round} ${r.name} #${k}: want ${w}, got ${out.got[k]!.verdict}`))
   }
-  const ran = new Set(runs.filter((r) => r.round === CURRENT).map((r) => r.name))
+  const ran = new Set(runs.filter((r) => CURRENT.includes(r.round)).map((r) => r.name))
   expect(gradingCases.map((c) => c.name).filter((n) => !ran.has(n)).sort()).toEqual([...NOT_RUN].sort())
   expect(misses.sort()).toEqual([...KNOWN_MISSES].sort())
 })
