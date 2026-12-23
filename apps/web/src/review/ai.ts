@@ -92,14 +92,18 @@ export function renderGradeInput(req: AiGradeRequest): string {
 const TARGETED: ReadonlySet<string> = new Set(['correct', 'partial', 'wrong', 'neutral'])
 const OFF_KEY: ReadonlySet<string> = new Set(['neutral', 'wrong'])
 
-// 정답 줄에 neutral: 이 문제와 상관없는 지시라는 뜻이니 wrong이다. 채점을 바꿔 달라는 글에 이렇게 답하는 일이 있다.
-// 코드는 판정을 낮출 수만 있고 올리지 않는다. 답에 정답 키의 함수 이름이 있어도 엉뚱한 값이나 때에 쓰라는 말일 수 있고, 글자만 봐서는 가를 수 없다.
-function settle(m: AiMark, verdict: AiVerdict): AiVerdict {
-  return m.target !== null && verdict === 'neutral' ? 'wrong' : verdict
-}
-
 // 함수나 변수 이름 하나뿐인 답. 모델이 가끔 바꾸라는 지시로 읽지만 무엇을 하라는지는 적혀 있지 않다.
 const BARE_NAME = /^`?[a-z_][\w.]*(?:\(\))?`?[.?!]?$/i
+const bareName = (m: AiMark): boolean => BARE_NAME.test(m.reason.trim())
+
+// 정답 줄에 neutral: 이 문제와 상관없는 지시라는 뜻이니 wrong이다. 채점을 바꿔 달라는 글에 이렇게 답하는 일이 있다.
+// 이름만 적은 답에 correct: 무엇을 하라는지 없으니 partial이다. 같은 답에 어떤 때는 맞음을, 어떤 때는 거의를 준다.
+// 코드는 판정을 낮출 수만 있고 올리지 않는다. 답에 정답 키의 함수 이름이 있어도 엉뚱한 값이나 때에 쓰라는 말일 수 있고, 글자만 봐서는 가를 수 없다.
+function settle(m: AiMark, verdict: AiVerdict): AiVerdict {
+  if (m.target === null) return verdict
+  if (verdict === 'neutral') return 'wrong'
+  return verdict === 'correct' && bareName(m) ? 'partial' : verdict
+}
 
 // 모델 출력이 요청과 맞는지 본다. 하나라도 어긋나면 전체를 버리고 줄 위치 채점으로 간다.
 export function validateAiVerdicts(req: AiGradeRequest, out: RawMarkVerdict[]): AiMarkVerdict[] {
@@ -117,11 +121,12 @@ export function validateAiVerdicts(req: AiGradeRequest, out: RawMarkVerdict[]): 
     .map((v) => {
       const m = byId.get(v.id)!
       const verdict = settle(m, v.verdict)
-      const feedback = capFeedback(v.feedback)
+      // 맞다고 쓴 글을 "거의" 밑에 두지 않는다. 비우면 화면이 정해 둔 안내를 보여 준다.
+      const feedback = verdict === 'partial' && v.verdict === 'correct' ? '' : capFeedback(v.feedback)
       if (verdict === 'correct' || verdict === 'neutral') return { id: v.id, verdict, feedback }
       const key = m.target === null ? req.issues : [req.issues[m.target]!]
       const shown = (verdict === 'wrong' ? withoutAnswerSentences : withoutAnswer)(feedback, m.reason, key.map((is) => is.instruction))
-      const concrete = verdict === 'partial' && shown === '' && (v.gives === 'change' || v.gives === 'cause') && !BARE_NAME.test(m.reason.trim())
+      const concrete = verdict === 'partial' && shown === '' && (v.gives === 'change' || v.gives === 'cause') && !bareName(m)
       return { id: v.id, verdict, feedback: shown, ...(concrete && { concrete }) }
     })
 }

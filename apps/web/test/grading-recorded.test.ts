@@ -70,6 +70,29 @@ test('recorded Haiku answers still parse, and the current prompt agrees with the
   expect(misses.sort()).toEqual([...KNOWN_MISSES].sort())
 })
 
+// 코드가 모델의 "맞음"을 낮춘 답은 이름만 적은 답뿐이어야 한다. 옛 지시문과 써 본 지시문의 응답까지 모두 본다.
+test('of every recorded "correct", only bare names are lowered', async () => {
+  const run = await caseRunner()
+  const lowered: string[] = []
+  for (const r of runs) {
+    const c = gradingCases.find((x) => x.name === r.name)!
+    if (!('marks' in c)) continue
+    const raw = r.output as RawMarkVerdict[]
+    const { got } = await run(c, { review: async (req) => validateAiVerdicts(req, raw), brief: async () => [] })
+    ;(got as AiMarkVerdict[]).forEach((g) => {
+      if (raw.find((v) => v.id === g.id)!.verdict === 'correct' && g.verdict !== 'correct')
+        lowered.push(`${r.round} ${c.marks[g.id]!.reason} → ${g.verdict}, want ${c.marks[g.id]!.expect}`)
+    })
+  }
+  expect(lowered.sort()).toEqual([
+    '10 errors.Is → partial, want partial',
+    '11 errors.Is → partial, want partial',
+    '11 slices.Contains → partial, want partial',
+    '9 errors.Is → partial, want partial',
+    '9 slices.Sort → partial, want partial',
+  ])
+})
+
 // 돈 드는 실행을 시작하기 전에 걸러야 할 것: 같은 줄을 두 번 표시한 사례처럼 사이트가 받지 않는 입력
 test('every grading case is input the site accepts', async () => {
   const run = await caseRunner()
@@ -137,5 +160,9 @@ test('an "almost" whose feedback was dropped gets the note that fits what was wr
     '8 Laps에 times 말고 laps[name]을 넣어 줘',
     '9 sort.Strings 말고 slices.Sort(names)로 바꿔 줘',
   ])
-  expect(notes.partial.sort()).toEqual(['6 이 함수는 없어도 될 것 같아', '9 slices.Clone', '9 slices.Contains'])
+  expect(notes.partial.sort()).toEqual([
+    '10 errors.Is', '11 errors.Is', '11 slices.Contains', // 모델이 맞다고 했고 코드가 낮춘 답 (9의 errors.Is와 slices.Sort도)
+    '6 이 함수는 없어도 될 것 같아',
+    '9 errors.Is', '9 slices.Clone', '9 slices.Contains', '9 slices.Sort',
+  ])
 })

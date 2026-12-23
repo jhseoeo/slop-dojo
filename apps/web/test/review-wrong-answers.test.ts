@@ -1,4 +1,5 @@
 // 정답 키의 함수나 문법 이름은 맞게 썼지만 그대로 하면 고쳐지지 않는 지시와 이름만 적은 답. 모델이 "맞음"을 주지 않았으면 코드도 맞다고 하지 않아야 한다.
+// 이름만 적은 답은 모델이 "맞음"을 줘도 코드가 "거의"로 낮춘다(review-ai.test.ts).
 // 모델 판정은 흉내 낸 것이다. 실제 모델이 이 글에 그렇게 답한다는 뜻이 아니다.
 import { expect, test } from 'vitest'
 import { buildContentBundle } from '@/content/build'

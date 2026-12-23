@@ -6,7 +6,7 @@ const req: AiGradeRequest = {
   files: [{ name: 'main.go', content: 'package main\n\nfunc main() {}\n' }],
   issues: [{ file: 'main.go', lines: [1, 1], kind: 'mismatch', pitfallName: 'P', explanation: 'E', instruction: 'Tell the AI to make the map' }],
   marks: [
-    { id: 0, file: 'main.go', line: 1, reason: 'a', target: 0 },
+    { id: 0, file: 'main.go', line: 1, reason: 'make the map', target: 0 },
     { id: 1, file: 'main.go', line: 2, reason: 'b', target: null },
   ],
   locale: 'ko',
@@ -22,7 +22,7 @@ test('renderGradeInput numbers lines and states feedback language', () => {
   expect(s).toContain('  3| func main() {}')
   expect(s).not.toContain('  4|')
   expect(s).toContain('<issue index="0" file="main.go" lines="1-1" pitfall="P" kind="mismatch">E<instruction-key>Tell the AI to make the map</instruction-key></issue>')
-  expect(s).toContain('<mark id="0" file="main.go" line="1" target="0">a</mark>')
+  expect(s).toContain('<mark id="0" file="main.go" line="1" target="0">make the map</mark>')
   expect(s).toContain('<mark id="1" file="main.go" line="2" target="none">b</mark>')
   expect(s.trimEnd().endsWith('Write feedback in Korean.')).toBe(true)
   expect(renderGradeInput({ ...req, locale: 'en' }).trimEnd().endsWith('Write feedback in English.')).toBe(true)
@@ -79,6 +79,20 @@ test('a dropped "almost" is concrete only when the model read a change or a caus
   // 피드백이 남았거나 "거의"가 아니면 정해 둔 안내를 고를 일이 없다.
   expect(one('새 목록에 담아 줘', { feedback: '방향은 맞아요.' }).concrete).toBeUndefined()
   expect(one('새 목록에 담아 줘', { verdict: 'wrong' }).concrete).toBeUndefined()
+})
+
+test('a bare name the model calls right is only "almost", and the praise is dropped', () => {
+  const one = (reason: string, verdict: AiMarkVerdict['verdict'], target: number | null = 0) =>
+    validateAiVerdicts({ ...req, marks: [{ ...req.marks[0]!, reason, target }] }, [{ id: 0, gives: 'change', verdict, feedback: '방향이 맞아요.' }])[0]!
+  for (const name of ['slices.Contains', '`errors.Is`', 'slices.Sort()', ' maps.Clone ', 'ok']) {
+    expect(one(name, 'correct'), name).toEqual({ id: 0, verdict: 'partial', feedback: '' })
+    // 낮추기만 한다.
+    expect(one(name, 'partial'), name).toEqual({ id: 0, verdict: 'partial', feedback: '방향이 맞아요.' })
+    expect(one(name, 'wrong').verdict, name).toBe('wrong')
+    expect(one(name, 'neutral', null).verdict, name).toBe('neutral')
+  }
+  for (const said of ['slices.Contains를 써 줘', 'slices.Clone(balances)', 'use errors.Is', '%w로 감싸', 'before := *p'])
+    expect(one(said, 'correct'), said).toEqual({ id: 0, verdict: 'correct', feedback: '방향이 맞아요.' })
 })
 
 test('validateAiVerdicts trims and caps feedback at 300 chars', () => {
