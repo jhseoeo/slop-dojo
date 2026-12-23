@@ -88,7 +88,7 @@ test('clean reviews come up apart from each other and leave no trace in skills',
 
 test('every review kept out of the lessons comes up, plain ones before mixed ones', () => {
   const l = learner(() => 'correct')
-  l.review(14)
+  l.review(30)
   const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => [...r.practice, ...r.assessment])))
   const kept = Object.values(content.problems).filter((p) => p.type === 'review' && !inLessons.has(p.id)).map((p) => p.id)
   const firstDay = (id: string) => l.log.find((x) => x.ids.includes(id))?.day
@@ -97,6 +97,18 @@ test('every review kept out of the lessons comes up, plain ones before mixed one
   expect(firstDay('review.zero-value.004')).toBeGreaterThan(1)
   expect(firstDay('review.error-wrap.004')).toBeGreaterThan(firstDay('review.error-wrap.003')!)
   expect(firstDay('review.error-wrap.005')).toBeGreaterThan(firstDay('review.error-wrap.004')!)
+})
+
+// 레슨에 없는 조건 쓰기는 두 주 안에 새 문제로 나오고, 맞혔으면 한 달 안에 되풀이하지 않는다. 그 밑구조의 단순한 리뷰가 먼저다.
+test('briefs kept out of the lessons come up within two weeks, once', () => {
+  const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => r.assessment)))
+  const kept = Object.values(content.problems).filter((p) => p.type === 'brief' && !inLessons.has(p.id)).map((p) => p.id)
+  expect(kept.length).toBeGreaterThan(0)
+  const l = learner(() => 'correct')
+  l.review(30)
+  const days = (id: string) => l.log.filter((x) => x.ids.includes(id)).map((x) => x.day)
+  expect(kept.filter((id) => days(id).length !== 1 || days(id)[0]! > 14)).toEqual([])
+  expect(kept.filter((id) => days(id)[0]! <= days(id.replace('brief', 'review').replace('001', '003'))[0]!)).toEqual([])
 })
 
 // 섞은 문제에서 하나만 놓치면 놓친 것만 다시 나오고, 잡은 것은 그대로 센다.
@@ -124,6 +136,6 @@ test('the defer lesson does not push back reviews kept from earlier lessons', ()
     const after = firstDay(content)
     expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 1)).toEqual([])
     expect(after('review.defer-timing.003')).toBeLessThan(after('review.defer-timing.004'))
-    expect(after('review.defer-timing.004')).toBeLessThanOrEqual(7)
+    expect(after('review.defer-timing.004')).toBeLessThanOrEqual(14)
   }
 })

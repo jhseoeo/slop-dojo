@@ -162,3 +162,14 @@ test('the slice lesson teaches what its brief and later reviews ask', async () =
   const round = curriculum.units.flatMap((u) => u.rounds).find((r) => r.id === 'slice-window')!
   expect(round.practice[0]).toBe('quiz.slices.001')
 })
+
+// 복습에만 두는 조건 쓰기는 그 레슨의 카드가 이미 알려 준 것만 묻는다.
+test.each([
+  ['brief.value-copy.001', 'card.structs.001', ['`return`으로 돌려줄 때도', '원본을 고치려면 포인터를 넘긴다']],
+  // BRIEFS
+])('the lesson card teaches what %s asks', async (id, cardId, taught) => {
+  const { problems, curriculum } = await buildContentBundle('../../content/go', { includeCandidates: true })
+  for (const s of taught) expect(problems[cardId]!.prompt.ko).toContain(s)
+  expect(problems[id]!.prereqs).toEqual(expect.arrayContaining(problems[cardId]!.concepts))
+  expect(curriculum.units.flatMap((u) => u.rounds.flatMap((r) => r.assessment))).not.toContain(id)
+})

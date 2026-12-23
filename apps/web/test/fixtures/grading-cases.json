@@ -1437,6 +1437,58 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "주차 기록 맞음",
+      "problem": "brief.value-copy.001",
+      "lines": [
+        "찾아 준 기록에 냈다고 표시하면 주차 목록에서도 낸 걸로 보여야 해"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "주차 기록 맞음, 방법",
+      "problem": "brief.value-copy.001",
+      "lines": [
+        "없는 번호면 에러를 돌려줘",
+        "복사본 말고 목록에 든 기록의 포인터를 돌려줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "주차 기록 막연",
+      "problem": "brief.value-copy.001",
+      "lines": [
+        "기록이 복사되는 걸 조심해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "주차 기록 틀림",
+      "problem": "brief.value-copy.001",
+      "lines": [
+        "찾은 기록은 복사해서 돌려줘. 주차 목록은 바뀌면 안 돼"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "주차 기록 엉뚱한 조건",
+      "problem": "brief.value-copy.001",
+      "lines": [
+        "차 번호에 공백이 있어도 찾아 줘",
+        "목록이 길어도 빨리 찾아 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
     }
   ]
 }
