@@ -1,0 +1,68 @@
+{
+  "id": "review.coroutine-waits.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [
+    "coroutine-waits"
+  ],
+  "prereqs": [
+    "coroutine-waits"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type Job = ...`은 타입에 붙인 이름이다. `Job`은 부르면 coroutine이 나오는 함수고, 그 coroutine을 `await`하면 문자열이 나온다."
+  },
+  "review": {
+    "request": {
+      "ko": "응급실에서 크게 다친 사람을 맞을 준비를 하는 함수를 만들어 줘. `find_blood()`는 혈액 창고에서 맞는 피를 찾아 오고, `clean_room()`은 수술실을 치워. 맡은 사람은 서로 달라. 둘 다 10분쯤 걸리고 끝나면 `blood ready`처럼 한 줄을 줘. 구급차가 출발할 때 이 함수를 부르는데, 병원까지는 12분이 걸려. 다친 사람은 도착하자마자 수술실로 들어가야 해. 두 줄을 피, 수술실 순서로 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "피를 찾고 수술실을 치운 뒤 두 줄을 돌려준다."
+        },
+        {
+          "ko": "먼저 끝난 일의 한 줄만 골라서 돌려준다."
+        },
+        {
+          "ko": "피를 찾지 못하면 수술실을 치우지 않고 끝낸다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "두 일이 끝나기를 기다렸다가 받은 글을 피, 수술실 순서로 담는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "coroutine-waits",
+        "file": "main.py",
+        "lines": [
+          7,
+          9
+        ],
+        "alsoLines": [
+          {
+            "line": 6,
+            "why": "함수의 첫 줄이다. 두 일을 함께 시작하라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "7번과 8번 줄은 coroutine을 만들기만 하고 일은 시작하지 않는다. 9번 줄이 `blood`를 기다려서 피를 다 찾은 뒤에야 수술실을 치우기 시작한다. 20분이 걸려서 구급차가 도착해도 수술실은 준비되어 있지 않다. 보이는 테스트의 일은 바로 끝나서 순서가 드러나지 않는다.\n\n둘을 `gather`에 맡기면 함께 시작한다.\n\n```python\nblood, room = await asyncio.gather(find_blood(), clean_room())\nreturn [blood, room]\n```"
+        },
+        "gradingNote": {
+          "ko": "한쪽이 끝나기 전에 두 일이 모두 시작해야 고친 것이다. `gather`, `TaskGroup`, 둘 다 `create_task`로 맡기기, \"동시에\"나 \"한꺼번에\" 하라는 말은 맞다. 부르기만 해서는 시작하지 않는다거나 하나씩 기다려서 차례로 돈다고 까닭을 짚은 지시도 맞다. `await`의 순서를 바꾸거나 줄을 나누라는 지시, 변수에 담지 말고 바로 `await`하라는 지시는 여전히 차례로 돌아서 틀린다. `await`를 빼라는 지시는 일이 시작하지 않아서 틀린다. `find_blood`만 `create_task`로 맡기라는 지시는 9번 줄이 피를 먼저 기다려서 틀린다. `clean_room`만 맡기는 것은 피를 기다리는 동안 수술실이 시작하므로 맞다."
+        },
+        "instruction": {
+          "ko": "`find_blood()`와 `clean_room()`을 `asyncio.gather`에 맡겨서 함께 시작해 줘. 지금은 피를 다 찾은 뒤에야 수술실을 치우기 시작해."
+        },
+        "hiddenTests": [
+          "test_both_are_going_before_either_is_done"
+        ]
+      }
+    ]
+  }
+}

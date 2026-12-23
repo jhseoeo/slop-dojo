@@ -68,5 +68,19 @@
     ],
     "difficulty": 2,
     "kind": "structure"
+  },
+  {
+    "id": "coroutine-waits",
+    "name": {
+      "ko": "coroutine은 부를 때가 아니라 await하거나 맡길 때 시작한다"
+    },
+    "summary": {
+      "ko": "async 함수를 부르면 coroutine만 생기고 일은 시작하지 않는다. 하나씩 await하면 앞의 일이 끝난 뒤에 다음 일이 시작한다. 변수나 list에 미리 담아 두어도 같다. 함께 돌려야 하면 gather나 TaskGroup에 맡기고, 먼저 시작해 두고 다른 일을 하려면 create_task에 맡긴다. 앞의 일이 끝나야 할 수 있는 일은 맡기지 말고 하나씩 await한다."
+    },
+    "concepts": [
+      "coroutine-waits"
+    ],
+    "difficulty": 3,
+    "kind": "structure"
   }
 ]

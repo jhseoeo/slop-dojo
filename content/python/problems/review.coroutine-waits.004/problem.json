@@ -1,0 +1,72 @@
+{
+  "id": "review.coroutine-waits.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [
+    "coroutine-waits"
+  ],
+  "prereqs": [
+    "coroutine-waits"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type Work = ...`은 coroutine 타입에 붙인 이름이다. `sound`는 문자열을 넘겨 부르면 coroutine이 나오는 함수고, `open_gate`는 아무것도 넘기지 않고 부른다."
+  },
+  "review": {
+    "request": {
+      "ko": "댐의 물을 내보내기 전에 강가에 알리는 함수를 만들어 줘. `towers`는 강을 따라 서 있는 경보탑 열두 개의 이름이야. `sound(tower)`는 그 탑의 사이렌을 3분 동안 울리고, `open_gate()`는 댐의 수문을 열어. 강에 있던 사람은 사이렌을 듣고 3분이면 둑 위로 올라와. 물이 불고 있어서 늦어도 5분 뒤에는 수문을 열어야 댐이 넘치지 않아."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "사이렌을 모두 울린 다음 댐의 수문을 연다."
+        },
+        {
+          "ko": "물이 많이 불어난 곳의 사이렌만 골라 울린다."
+        },
+        {
+          "ko": "사이렌이 울리지 않은 탑의 이름을 모아 둔다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "탑마다 사이렌을 울리고, 다 끝나면 수문을 연다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "coroutine-waits",
+        "file": "main.py",
+        "lines": [
+          9,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 6,
+            "why": "함수의 첫 줄이다. 사이렌을 한꺼번에 울리라고 적으면 고쳐진다."
+          },
+          {
+            "line": 12,
+            "why": "수문을 여는 줄이다. 사이렌을 한꺼번에 울린 다음에 열라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "9번 줄은 coroutine 열두 개를 만들기만 한다. `for`가 하나씩 `await`해서 첫 탑이 3분을 다 울린 뒤에야 둘째 탑이 시작한다. 열두 개가 끝나려면 36분이 걸리고, 그 전에 댐이 넘친다. 보이는 테스트의 사이렌은 바로 끝나서 드러나지 않는다.\n\n사이렌만 `gather`에 맡기고, 모두 끝나면 수문을 연다.\n\n```python\nsirens = [sound(tower) for tower in towers]\nawait asyncio.gather(*sirens)\nawait open_gate()\n```\n\n`open_gate()`까지 `gather`에 넣으면 사람이 강에 있을 때 물이 쏟아진다."
+        },
+        "gradingNote": {
+          "ko": "사이렌은 모두 함께 시작하고, 수문은 사이렌이 모두 끝난 다음에 열려야 고친 것이다. 사이렌을 `gather`나 `TaskGroup`에 맡기기, 탑마다 `create_task`로 먼저 다 맡긴 다음 기다리기, 사이렌을 동시에 울리라는 말, 하나씩 `await`해서 차례로 울린다고 까닭을 짚은 지시는 맞다. 수문을 따로 말하지 않은 지시는 수문이 지금처럼 마지막에 열리므로 맞다. `open_gate`까지 함께 `gather`에 넣거나 수문을 먼저 열라는 지시는 사람이 강에 있을 때 물이 나와서 틀린다. `for` 안에서 `create_task`를 만들고 바로 `await`하라는 지시, `async for`로 바꾸라는 지시, list에 담지 말고 `for`에서 바로 `await sound(tower)`를 하라는 지시는 여전히 하나씩 울려서 틀린다. `await`를 빼라는 지시는 사이렌이 울리지 않아서 틀린다."
+        },
+        "instruction": {
+          "ko": "사이렌은 `asyncio.gather(*sirens)`로 한꺼번에 울리고, 모두 끝난 다음에 `open_gate`를 불러 줘."
+        },
+        "hiddenTests": [
+          "test_all_towers_sound_together_before_the_gate_opens"
+        ]
+      }
+    ]
+  }
+}

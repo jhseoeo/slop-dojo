@@ -1,0 +1,16 @@
+{
+  "id": "card.coroutine-waits.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`async def`로 만든 함수는 부르는 자리에서 돌지 않는다. 부르면 coroutine이 나온다. coroutine은 아직 시작하지 않은 일이다. 12번 줄에서 `toast`를 불렀지만 `start`보다 `called`가 먼저 찍혔다.\n\n일은 `await`에서 시작한다. 14번 줄은 `toast`를 시작하고, 끝날 때까지 기다렸다가 `return`한 값을 꺼낸다. JavaScript의 async 함수는 부르는 순간 시작하지만 Python은 그렇지 않다.\n\n`asyncio.sleep(0.1)`은 0.1초를 기다린다. 빵이 구워지는 시간이라고 보면 된다. `await`는 `async def` 안에서만 쓸 수 있어서, 맨 바깥에서는 `asyncio.run`으로 시작한다."
+  },
+  "card": {
+    "expectedOutput": "called\nstart rye\ndone rye\nhot rye\n"
+  }
+}

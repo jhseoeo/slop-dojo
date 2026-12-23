@@ -1,0 +1,36 @@
+{
+  "id": "brief.coroutine-waits.001",
+  "type": "brief",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [
+    "coroutine-waits"
+  ],
+  "prereqs": [
+    "coroutine-waits"
+  ],
+  "prompt": {
+    "ko": "이 함수를 AI에게 맡기려고 한다. 아직 코드는 없다. `shoot`은 앱에 이미 있는 async 함수다."
+  },
+  "brief": {
+    "request": {
+      "ko": "숲길에 둔 카메라로 표범을 찍는 `capture(cameras, shoot)`를 만들어 줘. `cameras`는 길 왼쪽과 오른쪽에 마주 보게 둔 카메라 두 대의 이름이야. 표범이 그 사이를 지나가면 앱이 `capture`를 불러. `shoot(camera)`는 셔터를 누르고 사진을 저장한 다음 파일 이름을 줘. 저장까지 5초쯤 걸려. 표범은 2초면 지나가 버려. 몸의 왼쪽과 오른쪽 무늬가 달라서, 어느 표범인지 알려면 양쪽 사진이 다 있어야 해. 파일 이름은 `cameras`에 있는 순서대로 돌려줘."
+    },
+    "conditions": [
+      {
+        "pitfall": "coroutine-waits",
+        "text": {
+          "ko": "첫 카메라가 저장까지 끝내기를 기다리지 말고 두 카메라를 함께 시작하기. `shoot`을 하나씩 `await`하지 말고 `asyncio.gather`에 맡기기"
+        },
+        "explanation": {
+          "ko": "AI는 `[await shoot(camera) for camera in cameras]`라고 쓰기 쉽다. 첫 카메라가 사진을 저장하는 5초 동안 둘째 카메라는 셔터를 누르지 않는다. 그사이 표범은 지나가고 둘째 사진에는 빈 숲길만 남는다. 에러는 나지 않는다.\n\ncoroutine을 list에 미리 담아 두어도 하나씩 `await`하면 같다. `gather`에 맡겨야 함께 시작한다."
+        },
+        "gradingNote": {
+          "ko": "둘째 카메라가 첫째를 기다리지 않고 찍게 하는 말이면 적은 것이다. `gather`나 `TaskGroup`, `create_task`로 함께 돌리기, 두 카메라를 동시에 찍기, 첫 카메라가 끝나기를 기다리지 말기, 표범이 지나가기 전에 양쪽 셔터를 모두 누르기가 모두 그렇다. 양쪽 사진이 다 있어야 한다는 말과 파일 이름의 순서는 요청에 이미 있으므로 그것만 적은 줄은 `partial`이 아니라 `missed`다. 차례로 찍으라는 줄, 카메라마다 `await`하라고만 적은 줄도 빠진 것이다. 사진을 못 찍었을 때의 처리, 카메라가 없을 때, async 함수로 만들라는 줄, `shoot`처럼 이름만 적은 줄도 `partial`이 아니라 `missed`다. 빨리 찍으라고만 하고 무엇을 기다리지 않을지 없는 줄은 `partial`이다."
+        }
+      }
+    ]
+  }
+}

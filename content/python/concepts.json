@@ -28,5 +28,11 @@
     "name": {
       "ko": "dataclass의 비교"
     }
+  },
+  {
+    "id": "coroutine-waits",
+    "name": {
+      "ko": "coroutine과 await"
+    }
   }
 ]

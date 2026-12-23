@@ -132,6 +132,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "waiting",
+      "title": {
+        "ko": "기다리는 일"
+      },
+      "rounds": [
+        {
+          "id": "coroutine-waits",
+          "concepts": [
+            "coroutine-waits"
+          ],
+          "card": "card.coroutine-waits.001",
+          "moreCards": [
+            "card.coroutine-waits.002",
+            "card.coroutine-waits.003"
+          ],
+          "practice": [
+            "quiz.coroutine-waits.001",
+            "review.coroutine-waits.001"
+          ],
+          "assessment": [
+            "review.coroutine-waits.002",
+            "brief.coroutine-waits.001"
+          ]
+        }
+      ]
     }
   ]
 }

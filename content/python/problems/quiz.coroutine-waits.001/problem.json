@@ -1,0 +1,25 @@
+{
+  "id": "quiz.coroutine-waits.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "놀이터에서 두 아이가 미끄럼틀을 타는 코드다."
+  },
+  "quiz": {
+    "choices": [
+      "ready\nup Joon\ndown Joon\nup Mina\ndown Mina",
+      "up Mina\nup Joon\nready\ndown Mina\ndown Joon",
+      "ready\nup Mina\ndown Mina\nup Joon\ndown Joon",
+      "ready\nup Joon\nup Mina\ndown Joon\ndown Mina"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "`slide`를 부르기만 해서는 아무도 올라가지 않는다. 그래서 `ready`가 먼저 찍힌다.\n\n먼저 `await`한 `joon`이 시작한다. `joon`이 끝나야 다음 줄로 가니 `mina`는 그 뒤에 시작한다. 만든 순서는 상관없다."
+    }
+  }
+}

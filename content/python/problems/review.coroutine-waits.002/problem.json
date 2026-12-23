@@ -1,0 +1,68 @@
+{
+  "id": "review.coroutine-waits.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [
+    "coroutine-waits"
+  ],
+  "prereqs": [
+    "coroutine-waits"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type Job = ...`은 타입에 붙인 이름이다. `Job`은 부르면 coroutine이 나오는 함수다."
+  },
+  "review": {
+    "request": {
+      "ko": "자동 세차기를 돌리는 함수를 만들어 줘. `soap()`은 차에 비눗물을 뿌리고, `rinse()`는 맑은 물로 비눗물을 씻어 내고, `dry()`는 뜨거운 바람으로 물기를 말려. 하나하나 2분쯤 걸려. 비눗물이 묻은 채로 뜨거운 바람을 쐬면 얼룩이 굳어서 지워지지 않아. 함수가 끝나면 앞문이 열리고 차가 나가."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "세 가지 일을 맡기고 모두 끝나기를 기다린다."
+        },
+        {
+          "ko": "얼룩이 남았으면 비눗물부터 다시 뿌리고 씻는다."
+        },
+        {
+          "ko": "세 가지 가운데 손님이 고른 것만 골라서 돌린다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`soap`, `rinse`, `dry`를 한 번씩 부르고, 셋이 다 끝나면 함수도 끝난다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "coroutine-waits",
+        "file": "main.py",
+        "lines": [
+          8,
+          8
+        ],
+        "alsoLines": [
+          {
+            "line": 7,
+            "why": "함수의 첫 줄이다. 셋을 차례로 하라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`gather`는 셋을 적은 순서대로 시작하지만 앞의 일이 끝나기를 기다리지 않는다. 비눗물을 뿌리는 동안 물과 뜨거운 바람도 함께 나온다. 비눗물이 묻은 채로 말라서 얼룩이 굳는다. 보이는 테스트의 일은 시작하자마자 끝나서 차례로 한 것처럼 보인다.\n\n하나가 끝난 다음에 다음 것을 시작한다.\n\n```python\nawait soap()\nawait rinse()\nawait dry()\n```\n\n셋을 `create_task`에 맡겨도 함께 돈다."
+        },
+        "gradingNote": {
+          "ko": "앞의 일이 끝난 다음에 다음 일이 시작해야 고친 것이다. 하나씩 `await`하기, 순서대로나 차례대로 하라는 말, `for`를 돌며 `await`하기, `gather`가 셋을 함께 시작한다고 까닭을 짚은 지시는 맞다. `create_task`나 `TaskGroup`으로 셋을 함께 맡기라는 지시, `gather`에 넣는 순서를 바꾸라는 지시는 여전히 함께 돌아서 틀린다. 비눗물만 먼저 기다리고 나머지 둘을 `gather`로 함께 돌리라는 지시는 물을 뿌리면서 말리게 되어 틀린다. `soap`과 `rinse`를 함께 돌리고 `dry`만 나중에 하라는 지시도 비눗물을 뿌리면서 씻게 되어 틀린다. `await`를 빼라는 지시도 틀린다."
+        },
+        "instruction": {
+          "ko": "`gather`를 쓰지 말고 `soap`, `rinse`, `dry`를 하나씩 `await`해서 앞의 것이 끝난 다음에 시작해 줘."
+        },
+        "hiddenTests": [
+          "test_each_step_waits_for_the_one_before"
+        ]
+      }
+    ]
+  }
+}

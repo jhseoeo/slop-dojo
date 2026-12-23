@@ -1,0 +1,76 @@
+{
+  "id": "review.coroutine-waits.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [
+    "coroutine-waits"
+  ],
+  "prereqs": [
+    "coroutine-waits"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `type Job = ...`은 타입에 붙인 이름이다. `Job`은 부르면 coroutine이 나오는 함수고, 그 coroutine을 `await`하면 문자열이 나온다."
+  },
+  "review": {
+    "request": {
+      "ko": "눈 덮인 산장에서 손님을 맞는 함수를 만들어 줘. 손님이 기차역에 내려서 단추를 누르면 앱이 `welcome`을 불러. `heat()`은 방의 난로를 켜고, 방이 따뜻해지면 온도를 줘. `pick_up()`은 스노모빌로 손님을 태워 와서 손님 이름을 줘. 둘 다 30분쯤 걸려. 손님은 찬바람을 맞으며 오니까 산장에 닿으면 곧바로 따뜻한 방에 들어가야 해. 역에는 몸을 녹일 곳이 없으니 바로 데리러 가. 둘 다 끝나면 방문 화면에 띄울 글을 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "손님 이름과 방의 온도로 환영하는 글을 만든다."
+        },
+        {
+          "ko": "손님이 고른 온도에 맞춰 난로의 세기를 바꾼다."
+        },
+        {
+          "ko": "방이 따뜻한 손님과 추운 손님을 나눠 글을 만든다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "손님 이름과 방의 온도를 받아서 글 한 줄로 만든다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "coroutine-waits",
+        "file": "main.py",
+        "lines": [
+          7,
+          7
+        ],
+        "alsoLines": [
+          {
+            "line": 6,
+            "why": "함수의 첫 줄이다. 난로를 먼저 켜 두라고 적으면 고쳐진다."
+          },
+          {
+            "line": 8,
+            "why": "손님을 데려오는 줄이다. 데려오는 동안 난로도 돌게 하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 9,
+            "why": "난로가 정말 켜지는 줄이다. 여기서야 시작한다고 적거나 미리 맡기라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`heat()`을 부르기만 해서는 난로가 켜지지 않는다. 난로는 9번 줄의 `await`에서 켜진다. 그때는 손님이 이미 산장에 와 있고, 추운 방 앞에서 30분을 더 기다린다. 보이는 테스트의 일은 바로 끝나서 언제 시작했는지 드러나지 않는다.\n\n난로를 `create_task`에 맡기고 손님을 데리러 간다.\n\n```python\nwarm = asyncio.create_task(heat())\nguest = await pick_up()\ndegrees = await warm\n```\n\n7번 줄에서 `await`하면 난로는 켜지지만 손님이 역에서 30분을 떤다."
+        },
+        "gradingNote": {
+          "ko": "손님을 데려오는 동안 난로가 켜져 있고, 난로를 기다리느라 데리러 가는 일이 늦어지지도 않아야 고친 것이다. `create_task`나 `TaskGroup`에 `heat()`을 맡기기, `heat()`과 `pick_up()`을 `gather`로 함께 돌리기, `pick_up()`을 먼저 맡겨 두고 곧바로 `heat()`을 기다리기, 데리러 가는 동안 난로를 켜 두라는 말, 데리러 가기 전에 난로를 켜 두라는 말, 부르기만 해서 난로가 아직 안 켜졌다고 까닭을 짚은 지시는 맞다. 켜 두라는 말은 켜 놓고 바로 데리러 가라는 뜻이고, 다 데워질 때까지 기다리라는 뜻이 아니다. `heat()`에 바로 `await`를 붙이거나 `await warm`을 `pick_up` 앞으로 옮기라는 지시, 방이 따뜻해진 다음에 데리러 가라는 지시는 손님이 역에서 기다려서 틀린다. `heat()`을 먼저 부르라는 말만 있으면 지금 코드와 같아서 틀린다. `await warm`을 빼라는 지시는 난로가 아예 켜지지 않아서 틀린다."
+        },
+        "instruction": {
+          "ko": "`heat()`을 `asyncio.create_task`에 맡겨서 손님을 데리러 가는 동안 방이 데워지게 해 줘."
+        },
+        "hiddenTests": [
+          "test_the_stove_is_on_while_the_guest_rides"
+        ]
+      }
+    ]
+  }
+}

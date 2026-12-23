@@ -1,0 +1,16 @@
+{
+  "id": "card.coroutine-waits.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "coroutine-waits"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "하나씩 `await`하면 차례로 돈다. 12번과 13번 줄에서 coroutine을 둘 다 만들어 두었지만 아직 시작한 일은 없다. `rye`가 끝난 뒤에야 15번 줄이 `oat`를 시작한다.\n\n함께 돌리려면 `asyncio.gather`에 맡긴다. `gather`는 받은 coroutine을 모두 시작하고, 모두 끝나면 값을 list로 준다. 한쪽이 기다리는 동안 다른 쪽이 돌아서 `start`가 잇달아 찍힌다.\n\n`corn`이 더 오래 걸려서 `bun`이 먼저 끝났다. 그래도 값은 맡긴 순서대로 나온다. 맡긴 순서는 끝나는 순서가 아니다."
+  },
+  "card": {
+    "expectedOutput": "start rye\ndone rye\nstart oat\ndone oat\n---\nstart corn\nstart bun\ndone bun\ndone corn\n['corn', 'bun']\n"
+  }
+}
