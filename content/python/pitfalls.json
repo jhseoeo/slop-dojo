@@ -40,5 +40,19 @@
     ],
     "difficulty": 2,
     "kind": "structure"
+  },
+  {
+    "id": "def-runs-once",
+    "name": {
+      "ko": "기본값과 함수 밖의 줄은 한 번만 돈다"
+    },
+    "summary": {
+      "ko": "def 줄의 기본값, class에 적은 필드의 기본값, 파일의 맨 바깥 줄은 프로그램이 그 줄을 읽을 때 한 번만 돈다. 오래 켜 두면 시각도 설정도 처음 값 그대로다. 부를 때마다 달라야 하는 값은 함수 안에서 구한다. 기본값이 필요하면 None으로 두고 안에서 채운다. dataclass의 필드는 default_factory에 함수를 넘긴다. 켤 때 한 번만 정해져야 하는 값은 바깥에 두는 것이 맞다."
+    },
+    "concepts": [
+      "def-runs-once"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
   }
 ]

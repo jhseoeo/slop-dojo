@@ -1,0 +1,72 @@
+{
+  "id": "review.def-runs-once.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "def-runs-once"
+  ],
+  "pitfalls": [
+    "def-runs-once"
+  ],
+  "prereqs": [
+    "def-runs-once"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `count(1)`은 1부터 하나씩 커지는 수를 끝없이 내주는 iterator다. `next`는 다음 값 하나를 꺼낸다."
+  },
+  "review": {
+    "request": {
+      "ko": "세탁소에서 옷을 맡는 함수를 만들어 줘. 손님 이름과 옷의 종류를 받아서 옷마다 꼬리표를 하나씩 만들어. 꼬리표 번호(`tag`)는 1부터 시작해서 옷을 맡을 때마다 하나씩 커져. 옷을 찾으러 온 손님이 번호를 대면 직원이 그 번호가 달린 옷을 내줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "맡은 옷마다 손님 이름, 종류, 번호를 적은 꼬리표를 만든다."
+        },
+        {
+          "ko": "손님마다 번호를 하나씩 주고 옷을 묶는다."
+        },
+        {
+          "ko": "번호를 받아서 그 옷을 맡긴 손님의 이름을 찾는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "옷의 종류마다 `Garment`를 하나씩 만든다. 번호는 기본값에서 온다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "def-runs-once",
+        "file": "main.py",
+        "lines": [
+          11,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 14,
+            "why": "옷을 맡는 함수의 첫 줄이다. 이 안에서 옷마다 `next(tags)`를 꺼내라고 적으면 고쳐진다."
+          },
+          {
+            "line": 15,
+            "why": "옷마다 `Garment`를 만드는 줄이다. 여기서 `next(tags)`를 꺼내 넘기라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "class 안의 줄은 class를 읽을 때 한 번 돈다. `next(tags)`가 그때 `1`을 꺼내고, 그 `1`이 모든 옷의 기본값이 된다. 누구의 옷이든 꼬리표가 1번이라 직원은 어느 옷을 내줄지 알 수 없다. 보이는 테스트는 번호가 있는지만 본다.\n\n옷을 만들 때마다 번호를 꺼내게 `default_factory`에 함수를 넘긴다.\n\n```python\ntag: int = field(\n    default_factory=lambda: next(tags)\n)\n```\n\n`lambda: next(tags)`는 부를 때마다 `next(tags)`를 돌려주는 짧은 함수다. 15번 줄에서 `Garment(owner, kind, next(tags))`로 넘겨도 된다."
+        },
+        "gradingNote": {
+          "ko": "옷을 만들 때마다 번호가 하나씩 커져야 고친 것이다. `next(tags)`를 바깥의 변수에 담아 기본값으로 쓰거나 `field(default=next(tags))`로 바꾸라는 지시는 여전히 한 번만 꺼내므로 틀린다. `count(1)`을 `take_in` 안에서 새로 만들라는 지시, 한 번에 맡은 옷에만 1부터 번호를 매기라는 지시는 다음 손님의 옷이 다시 1번이 되므로 틀린다. 손님마다 번호를 하나씩 주라는 지시도 틀린다. `default_factory` 쓰기, `take_in`에서 옷마다 `next(tags)`를 꺼내 넘기기, `__post_init__`에서 꺼내기는 맞다."
+        },
+        "instruction": {
+          "ko": "`tag`는 `default_factory`를 써서 옷을 만들 때마다 `next(tags)`로 새 번호를 꺼내 줘. 지금은 모든 옷이 1번이야."
+        },
+        "hiddenTests": [
+          "test_every_garment_has_its_own_tag"
+        ]
+      }
+    ]
+  }
+}

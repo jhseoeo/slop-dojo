@@ -1,0 +1,16 @@
+{
+  "id": "card.def-runs-once.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "def-runs-once"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`cost: int = price()`에서 `=` 뒤에 적은 것이 기본값이다. `order()`처럼 값을 넘기지 않고 부르면 `cost`는 기본값이 된다.\n\n앞 레슨에서 `yield`가 있는 함수의 안쪽 줄은 함수를 부른 뒤 값을 꺼낼 때에야 돌았다. 기본값은 함수를 부르기도 전에 돈다. Python은 파일을 위에서부터 읽다가 6번 줄의 `def`에 이르면 `price()`를 불러 값을 정해 둔다. 그래서 아무도 `order`를 부르지 않았는데 `price`가 가장 먼저 찍힌다.\n\n7번 줄과 8번 줄은 `order`를 부를 때마다 돈다. 기본값은 다시 돌지 않는다. `order`를 두 번 불렀지만 `price`는 한 번만 찍혔다. JavaScript는 기본값을 부를 때마다 다시 계산하지만 Python은 처음에 정한 값을 계속 쓴다."
+  },
+  "card": {
+    "expectedOutput": "price\nready\norder\n3\norder\n3\n"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "brief.def-runs-once.001",
+  "type": "brief",
+  "status": "candidate",
+  "concepts": [
+    "def-runs-once"
+  ],
+  "pitfalls": [
+    "def-runs-once"
+  ],
+  "prereqs": [
+    "def-runs-once"
+  ],
+  "prompt": {
+    "ko": "이 함수를 AI에게 맡기려고 한다. 아직 코드는 없다. `phone`은 앱에 이미 있는 값이다."
+  },
+  "brief": {
+    "request": {
+      "ko": "택시 앱에 넣을 `call_taxi(name, pickup)`를 만들어 줘. 기사에게 보낼 글을 `Mina at City Hall`처럼 돌려줘. 타는 곳(`pickup`)을 안 넘기면 휴대폰이 있는 곳으로 불러. 그곳은 `phone.place`에 적혀 있고, 사람이 움직이면 휴대폰이 알아서 고쳐 적어. 앱은 아침에 켜서 주머니에 넣은 채로 하루 종일 켜 둬."
+    },
+    "conditions": [
+      {
+        "pitfall": "def-runs-once",
+        "text": {
+          "ko": "`pickup`의 기본값을 `phone.place`로 적지 말고, `call_taxi`를 부를 때마다 안에서 `phone.place`를 읽기"
+        },
+        "explanation": {
+          "ko": "AI는 `def call_taxi(name, pickup=phone.place)`라고 쓰기 쉽다. 이 기본값은 `def`를 읽을 때 한 번 정해진다. 아침에 집에서 앱을 켰으면 저녁에 역에서 불러도 택시는 집으로 간다. 에러는 나지 않는다.\n\n기본값은 `None`으로 두고 함수 안에서 `phone.place`를 읽게 한다."
+        },
+        "gradingNote": {
+          "ko": "`call_taxi`를 부르는 때의 `phone.place`를 쓰게 하는 말이면 적은 것이다. 함수 안에서 읽기, 부를 때마다 읽기, 기본값을 `None`으로 두고 안에서 채우기, 기본값에 `phone.place`를 적지 말기가 모두 그렇다. 타는 곳을 안 넘기면 휴대폰이 있는 곳을 쓰라는 말은 요청에 이미 있으므로 그것만 적은 줄은 `partial`이 아니라 `missed`다. `phone.place`를 기본값으로 하라거나 앱을 켤 때 변수에 담아 두라는 줄은 처음 위치로 굳으므로 빠진 것이다. 위치가 비어 있을 때를 말한 줄, `phone.place`처럼 이름만 적은 줄도 `partial`이 아니라 `missed`다. `phone.place`를 조심하거나 잘 다루라고만 하고 무엇을 할지 없는 줄은 `partial`이다."
+        }
+      }
+    ]
+  }
+}

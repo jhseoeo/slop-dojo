@@ -16,5 +16,11 @@
     "name": {
       "ko": "generator와 iterator"
     }
+  },
+  {
+    "id": "def-runs-once",
+    "name": {
+      "ko": "기본값이 정해지는 때"
+    }
   }
 ]

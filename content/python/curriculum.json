@@ -78,6 +78,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "moments",
+      "title": {
+        "ko": "코드가 도는 때"
+      },
+      "rounds": [
+        {
+          "id": "def-runs-once",
+          "concepts": [
+            "def-runs-once"
+          ],
+          "card": "card.def-runs-once.001",
+          "moreCards": [
+            "card.def-runs-once.002",
+            "card.def-runs-once.003"
+          ],
+          "practice": [
+            "quiz.def-runs-once.001",
+            "review.def-runs-once.001"
+          ],
+          "assessment": [
+            "review.def-runs-once.002",
+            "brief.def-runs-once.001"
+          ]
+        }
+      ]
     }
   ]
 }

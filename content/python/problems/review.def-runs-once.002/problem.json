@@ -1,0 +1,72 @@
+{
+  "id": "review.def-runs-once.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "def-runs-once"
+  ],
+  "pitfalls": [
+    "def-runs-once"
+  ],
+  "prereqs": [
+    "def-runs-once"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `datetime.now(UTC).date()`는 UTC로 센 오늘 날짜다. `day < TODAY`는 `day`가 더 앞선 날이면 `True`다.\n- `for name, day in due.items()`는 dict에서 키와 값을 한 쌍씩 꺼낸다. 뒤에 붙은 `if`는 조건에 맞는 것만 남긴다."
+  },
+  "review": {
+    "request": {
+      "ko": "우주정거장의 장비 점검표를 봐 줘. `due`에는 장비 이름마다 점검을 마쳐야 하는 날이 있어. 그날이 지난 장비의 이름을 모아 줘. 마치는 날이 오늘이면 아직 늦지 않았어. 정거장에서는 날짜를 UTC로 세. 이 프로그램은 정거장 컴퓨터에 몇 달씩 켜 두고, 승무원이 아침마다 `late_checks`를 불러서 밀린 점검부터 해."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "점검을 마쳐야 하는 날이 지난 장비의 이름을 모은다."
+        },
+        {
+          "ko": "오늘 점검한 장비를 점검표에서 뺀다."
+        },
+        {
+          "ko": "점검을 마쳐야 하는 날이 가까운 순서로 장비를 늘어놓는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "장비마다 마쳐야 하는 날을 오늘과 견주어 지난 것만 남긴다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "def-runs-once",
+        "file": "main.py",
+        "lines": [
+          3,
+          3
+        ],
+        "alsoLines": [
+          {
+            "line": 6,
+            "why": "함수가 시작하는 줄이다. 오늘을 함수 안에서 구하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 7,
+            "why": "오늘과 견주는 줄이다. `TODAY` 대신 지금 구한 날짜와 견주라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "3번 줄은 함수 밖에 있어서 프로그램을 켤 때 한 번 돈다. `TODAY`는 그날의 날짜로 남는다. 몇 달 뒤에 불러도 프로그램을 켠 날과 견주니까, 그 뒤로 밀린 점검은 목록에 나오지 않는다. 보이는 테스트의 날짜는 2001년과 2999년이라 언제 켜도 통과한다.\n\n오늘은 함수 안에서 구한다.\n\n```python\ntoday = datetime.now(UTC).date()\nreturn [\n    name for name, day in due.items() if day < today\n]\n```"
+        },
+        "gradingNote": {
+          "ko": "`late_checks`를 부를 때마다 오늘을 새로 구해야 고친 것이다. 승무원은 `late_checks(due)`라고만 부르고 날짜를 넘기지 않는다. 그래서 `today: date = datetime.now(UTC).date()`처럼 오늘을 인자의 기본값으로 적으라는 지시는, 인자로 받는다고 적었어도 그 기본값이 `def`를 읽을 때 한 번 정해져 틀린다. 부르는 쪽이 날짜를 넘길 것이라고 보고 맞다고 하지 않는다. 오늘을 구하는 함수를 만들고 그 결과를 `TODAY`에 담아 두라는 지시는 여전히 한 번만 정해지므로 틀린다. `<`를 `<=`로 바꾸거나 날짜를 만드는 모양만 바꾸라는 지시도 틀린다. 함수 안에서 구하기, 오늘을 돌려주는 함수를 만들어 `late_checks` 안에서 부르기, 기본값을 `None`으로 둔 인자로 받고 안에서 채우기는 맞다."
+        },
+        "instruction": {
+          "ko": "오늘 날짜는 `late_checks` 안에서 부를 때마다 구해 줘. 지금은 프로그램을 켠 날이 `TODAY`에 남아서 그 뒤로 밀린 점검이 안 나와."
+        },
+        "hiddenTests": [
+          "test_two_days_after_the_program_started"
+        ]
+      }
+    ]
+  }
+}
