@@ -55,7 +55,7 @@ async function judge(deps: ReviewDeps, userId: string, { problem, marks, lineMar
   const { content, db, grader, limit, now } = deps
   const issues = reviewKey(content, problem, locale)
 
-  // 모든 표시를 AI가 본다. 정답 키 안의 표시는 줄 위치로 정한 issue를 target으로(같은 issue를 또 표시한 것도),
+  // 모든 표시를 AI가 본다. 정답 줄이나 받아 줄 줄(alsoLines)의 표시는 줄 위치로 정한 issue를 target으로(같은 issue를 또 표시한 것도),
   // 키 밖 표시는 target 없이 보낸다.
   const toJudge: AiMark[] = marks.map((m, i) => ({ id: i, ...m, target: lineMarks[i]!.issue ?? null }))
 

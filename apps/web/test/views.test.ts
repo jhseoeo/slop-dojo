@@ -32,7 +32,7 @@ test('views never leak the answer key', async () => {
   expect(v.files.map((f) => f.name)).toEqual(['main.go']) // 보이는 테스트를 돌릴 원본 code/
   expect(v.files[0]!.content).toContain('counts[e.User][e.Action]++')
   const json = JSON.stringify(v)
-  for (const s of ['issues', 'instruction', 'hiddenTests', 'hidden_test.go', 'TestCountActions"', 'actions, ok := counts[e.User]'])
+  for (const s of ['issues', 'alsoLines', '받아 주는 줄', 'instruction', 'hiddenTests', 'hidden_test.go', 'TestCountActions"', 'actions, ok := counts[e.User]'])
     expect(json).not.toContain(s)
   expect(json).not.toContain('zero-value') // issue의 함정 id
 

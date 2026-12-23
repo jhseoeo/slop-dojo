@@ -116,6 +116,12 @@ content/go/
   - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
   - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
     `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
+  - `alsoLines`: `lines` 밖이지만 맞는 지시를 적을 만한 줄. `{"line": 줄 번호, "why": "받아 주는 이유 한 줄"}`의 목록이고 없으면 뺀다.
+    여기에 한 표시는 `lines`에 한 표시와 똑같이 채점한다. 줄만 보고 어느 issue인지 정한 다음 지시를 채점하므로 한 줄은 한 issue에만 적는다.
+    `why`는 문제를 쓰는 사람이 보는 메모라 학습자에게 보이지 않고 번역하지 않는다.
+    - 적는 줄: 고친 코드가 들어갈 줄, 어긋난 값이 쓰여 결과가 갈리는 줄, 같은 원인이 일어나는 줄, 없앨 코드를 부르는 줄.
+    - 적지 않는 줄: 결과만 보이고 거기서는 고칠 수 없는 줄, 잘못 읽은 사람이 의심할 맞는 줄, 문제와 상관없이 가까이 있는 줄.
+    - 두 issue의 지시를 다 적을 만한 줄이면 그 줄에 더 자연스러운 쪽 하나에만 적고, 고르기 어려우면 적지 않는다.
   - `instruction`: 좋은 지시가 담아야 할 요점 (`Text`, 채점 기준).
   - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
 - `clean`: 고칠 것이 없는 문제에만 있다(1개 이상, `issues`와 함께 쓰지 않는다). 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄마다
@@ -173,7 +179,8 @@ content/go/
 
 1. 파일 규칙: `code/`·`fixed/`에는 `_test.go`가 없고, `tests/`·`hidden/`에는 `_test.go`만 있다.
    `tests/`와 `hidden/`에 같은 파일 이름이 있으면 안 된다 (`E_SCHEMA`).
-2. issue마다 `file`이 `code/`에 있고 `lines`가 파일 안이어야 한다(`E_LINES_RANGE`). `hiddenTests`의 이름마다
+2. issue마다 `file`이 `code/`에 있고 `lines`와 `alsoLines`가 파일 안이어야 한다(`E_LINES_RANGE`). `alsoLines`의 줄이
+   어느 issue의 `lines`나 다른 `alsoLines`와 겹치거나 `why`가 비면 `E_SCHEMA`다. `hiddenTests`의 이름마다
    `hidden/`에 `func <이름>(t *testing.T)`가 있어야 한다(`E_SCHEMA`).
 3. `code/`는 import 허용 목록 안이고 컴파일돼야 한다(`E_SCHEMA`). `tests/`는 write의 `tests/`와 같은 브라우저 테스트 계약을
    지켜야 하고(`E_TEST_CONTRACT`), `code/` + `tests/`(보이는 테스트)는 `go test`를 통과해야 한다(`E_VISIBLE_FAILS`).
@@ -219,7 +226,7 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | `E_STARTER_BROKEN` / `E_STARTER_PASSES` | `starter/`가 테스트와 컴파일 안 됨 / 손대지 않았는데 통과함 |
 | `E_SOLUTION_FAILS` | `solution/`이 테스트에 실패함 |
 | `E_WRONG_BROKEN` / `E_WRONG_PASSES` | 오답이 컴파일 안 됨(brief는 `go vet`에 걸림) / 테스트를 통과함(brief는 `hidden/`) |
-| `E_LINES_RANGE` | issue의 파일이나 줄 범위가 `code/` 밖 |
+| `E_LINES_RANGE` | issue의 파일이나 줄 범위, `alsoLines`의 줄이 `code/` 밖 |
 | `E_VISIBLE_FAILS` | `code/`가 `tests/`(보이는 테스트)에서 실패함. brief는 `wrong/<n>/`이 `tests/`에서 실패함 |
 | `E_NOT_DETECTED` | `mismatch` issue의 숨은 테스트가 `code/`에서 하나도 실패하지 않음 |
 | `E_UNMAPPED_FAILURE` | 어느 issue에도 적히지 않은 숨은 테스트가 `code/`에서 실패함 |

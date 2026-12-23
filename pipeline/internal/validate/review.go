@@ -23,8 +23,9 @@ import (
 //
 //  1. code/ and fixed/ hold no _test.go file; tests/ and hidden/ hold only
 //     _test.go files, with no file name shared between them.
-//  2. Issues point at real lines and known pitfalls, and every hiddenTests
-//     name is a `func Name(t *testing.T)` in hidden/.
+//  2. Issues point at real lines and known pitfalls, their alsoLines belong to
+//     no other line list, and every hiddenTests name is a
+//     `func Name(t *testing.T)` in hidden/.
 //  3. code/ builds and code/ + tests/ pass (E_VISIBLE_FAILS otherwise).
 //  4. code/ + hidden/ fail: every mismatch issue is exposed by at least one of
 //     its hidden tests (E_NOT_DETECTED) and no failing test is unlisted
@@ -82,6 +83,7 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 
 	// Rule 2: issues and hidden test names.
 	fs = append(fs, checkIssues(env, p, code)...)
+	fs = append(fs, checkAlsoLines(p, code)...)
 	fs = append(fs, checkHiddenNames(p, hidden)...)
 	if rejected(fs) {
 		return fs
@@ -283,6 +285,41 @@ func checkIssues(env Env, p *content.Problem, code map[string][]byte) []Finding 
 		} else if max := lineCount(src); n.Lines[0] < 1 || n.Lines[0] > n.Lines[1] || n.Lines[1] > max {
 			fs = append(fs, Finding{p.ID, "E_LINES_RANGE",
 				fmt.Sprintf("%s: lines %v outside 1..%d of %s", where, n.Lines, max, n.File)})
+		}
+	}
+	return fs
+}
+
+// checkAlsoLines requires every alsoLines entry to be a real line that no
+// issue's lines and no other entry claims: the grader decides which issue a
+// mark is about from its line alone, before reading what it says.
+func checkAlsoLines(p *content.Problem, code map[string][]byte) []Finding {
+	var fs []Finding
+	type place struct {
+		file string
+		line int
+	}
+	taken := map[place]string{}
+	for i, is := range p.Review.Issues {
+		for n := is.Lines[0]; n <= is.Lines[1]; n++ {
+			taken[place{is.File, n}] = fmt.Sprintf("the lines of issues[%d]", i)
+		}
+	}
+	for i, is := range p.Review.Issues {
+		max := lineCount(code[is.File])
+		for k, a := range is.AlsoLines {
+			where := fmt.Sprintf("issues[%d].alsoLines[%d]", i, k)
+			at := place{is.File, a.Line}
+			if a.Line < 1 || a.Line > max {
+				fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("%s: line %d outside 1..%d of %s", where, a.Line, max, is.File)})
+			} else if by, ok := taken[at]; ok {
+				fs = append(fs, schema(p, "%s: line %d is already in %s", where, a.Line, by)...)
+			} else {
+				taken[at] = where
+			}
+			if strings.TrimSpace(a.Why) == "" {
+				fs = append(fs, schema(p, "%s: why is empty", where)...)
+			}
 		}
 	}
 	return fs

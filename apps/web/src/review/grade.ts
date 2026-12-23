@@ -11,12 +11,13 @@ import { MAX_MARKS, MAX_REASON, type CleanNote, type ReviewGradeResult, type Rev
 
 export { MAX_MARKS, MAX_REASON, type ReviewGradeResult, type ReviewMark, type Verdict } from './types.ts'
 
+// 이 issue를 두고 한 표시로 볼 줄: 정답 줄과, 정답 줄 밖이지만 맞는 지시를 적을 만한 줄(alsoLines).
+const covers = (i: Issue, m: ReviewMark) => i.file === m.file && ((i.lines[0] <= m.line && m.line <= i.lines[1]) || (i.alsoLines ?? []).some((a) => a.line === m.line))
+
 // 표시와 issue를 이분 매칭해 맞힌 issue 수가 가장 많게 짝짓는다 (줄 범위가 겹쳐도 표시 순서와 상관없이).
-// 짝지은 표시는 correct, 짝은 없지만 어떤 issue 범위 안이면 neutral(이미 잡은 문제), 어디에도 안 맞으면 wrong.
+// 짝지은 표시는 correct, 짝은 없지만 어떤 issue를 두고 한 표시면 neutral(이미 잡은 문제), 어디에도 안 맞으면 wrong.
 export function gradeByLines(issues: Issue[], marks: ReviewMark[]): ReviewGradeResult['marks'] {
-  const hits = marks.map((m) =>
-    issues.flatMap((i, k) => (i.file === m.file && i.lines[0] <= m.line && m.line <= i.lines[1] ? [k] : [])),
-  )
+  const hits = marks.map((m) => issues.flatMap((i, k) => (covers(i, m) ? [k] : [])))
   const owner = new Map<number, number>() // issue → 표시
   const augment = (mi: number, seen: Set<number>): boolean => {
     for (const k of hits[mi]!) {

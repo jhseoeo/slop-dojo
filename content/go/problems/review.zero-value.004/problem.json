@@ -67,6 +67,12 @@
           21,
           28
         ],
+        "alsoLines": [
+          {
+            "line": 20,
+            "why": "중첩 루프가 시작되는 줄이다. 안쪽 루프를 `slices.Contains`로 바꾸면 이 반복만 남는다."
+          }
+        ],
         "explanation": {
           "ko": "테이블이 찼는지 보려고 안쪽 루프와 `used` 변수를 썼다. 동작은 맞지만 목록에 값이 있는지는 `slices.Contains`로 바로 알 수 있다.\n\n```go\nif !slices.Contains(taken, table) {\n\treturn table, nil\n}\n```"
         },

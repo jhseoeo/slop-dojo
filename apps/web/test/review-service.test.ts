@@ -5,6 +5,7 @@ import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import { BilledGraderError, type ReviewGrader } from '@/review/ai'
 import { fakeGrader } from '@/review/fake'
+import { gradeByLines } from '@/review/grade'
 import { gradeReviewForUser, revealReviewForUser, type ReviewDeps } from '@/review/service'
 import { reserveGrading } from '@/grading/usage'
 import { getSkills } from '@/mastery/repo'
@@ -205,6 +206,65 @@ describe('rewriting an answer', () => {
     await grade('x', { limit: 0 })
     await revealReviewForUser(deps(), uid, 'review.nil-map-write.001', 'ko')
     expect(await grade('copied')).toMatchObject({ retry: true, learned: [] })
+  })
+})
+
+// 실제 콘텐츠에 적힌 받아 줄 줄을 모두 본다.
+describe('lines outside the key where the right instruction also fits', () => {
+  let real: ContentBundle
+  beforeAll(async () => {
+    real = await buildContentBundle('../../content/go', { includeCandidates: true })
+  })
+  const places = () =>
+    Object.values(real.problems).flatMap((p) => (p.type === 'review' ? p.review.issues.flatMap((is, issue) => (is.alsoLines ?? []).map((a) => ({ problemId: p.id, issue, is, line: a.line }))) : []))
+  // 답마다 첫 답이 되도록 사용자를 새로 만든다.
+  let n = 0
+  const grade = async (problemId: string, marks: ReturnType<typeof mk>[], grader: ReviewGrader = fakeGrader) => {
+    const id = `also-${n++}`
+    await db.insert(user).values({ id, name: 'A', email: `${id}@example.test` })
+    return { r: await gradeReviewForUser(deps({ content: real, grader }), id, { problemId, marks }, 'ko'), skills: await getSkills(db, id, 'go') }
+  }
+
+  test('get the same verdict, record and review date as the key line', async () => {
+    expect(places().length).toBeGreaterThan(0)
+    for (const { problemId, issue, is, line } of places()) {
+      for (const say of ['고쳐 줘', '[partial] 고쳐 줘', '[wrong] 고쳐 줘', '[fail] 고쳐 줘']) {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const there = await grade(problemId, [mk(line, say)])
+        const key = await grade(problemId, [mk(is.lines[0], say)])
+        error.mockRestore()
+        expect(there, `${problemId}:${line} ${say}`).toEqual(key)
+        expect(there.r.marks[0]!.issue, `${problemId}:${line}`).toBe(issue)
+      }
+    }
+  })
+
+  test('the model gets the line that was clicked, aimed at the issue', async () => {
+    const seen = vi.fn(fakeGrader)
+    for (const { problemId, issue, line } of places()) {
+      await grade(problemId, [mk(line, 'x')], seen)
+      expect(seen.mock.lastCall![0].marks).toEqual([{ id: 0, file: 'main.go', line, reason: 'x', target: issue }])
+    }
+  })
+
+  test('with the key line in the same answer, one is right and the other already caught', async () => {
+    for (const { problemId, issue, is, line } of places()) {
+      const { r } = await grade(problemId, [mk(line, 'x'), mk(is.lines[0], 'x')])
+      expect(r.marks, `${problemId}:${line}`).toMatchObject([{ verdict: 'correct', issue }, { verdict: 'neutral', issue }])
+      const late = await grade(problemId, [mk(line, '[wrong] x'), mk(is.lines[0], 'x')])
+      expect(late.r.marks, `${problemId}:${line}`).toMatchObject([{ verdict: 'wrong', issue }, { verdict: 'correct', issue }])
+    }
+  })
+
+  test('every other line is still off the key', async () => {
+    for (const p of Object.values(real.problems)) {
+      if (p.type !== 'review' || p.review.clean) continue
+      const lines = p.files.code![0]!.content.trimEnd().split('\n').length
+      const taken = p.review.issues.flatMap((is) => [...Array.from({ length: is.lines[1] - is.lines[0] + 1 }, (_, k) => is.lines[0] + k), ...(is.alsoLines ?? []).map((a) => a.line)])
+      expect(new Set(taken).size, p.id).toBe(taken.length) // 한 줄은 한 정답에만 걸린다
+      const off = Array.from({ length: lines }, (_, k) => k + 1).filter((l) => !taken.includes(l))
+      expect(gradeByLines(p.review.issues, off.map((l) => mk(l, 'x'))), p.id).toEqual(off.map(() => ({ verdict: 'wrong' })))
+    }
   })
 })
 

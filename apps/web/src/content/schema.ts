@@ -27,6 +27,7 @@ export const IssueSchema = z.strictObject({
   pitfall: id,
   file: z.string().min(1),
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+  alsoLines: z.array(z.strictObject({ line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다
   explanation: TextSchema,
   instruction: TextSchema,
   hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사

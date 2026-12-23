@@ -1589,6 +1589,299 @@
       "expect": [
         "missed"
       ]
+    },
+    {
+      "name": "옆줄 맞음: 할인 쿠폰",
+      "problem": "review.value-copy.001",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "합계에 더한 다음 할인한 item을 items에 다시 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 가격 알림",
+      "problem": "review.value-copy.002",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "바꾸기 전에 원래 가격을 저장해 두고 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 체험용 요금제",
+      "problem": "review.value-copy.003",
+      "marks": [
+        {
+          "line": 11,
+          "reason": "요금제를 받아도 Limits는 원래 것과 같은 map이야. 받자마자 Limits를 복사해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 선물 포장",
+      "problem": "review.value-copy.005",
+      "marks": [
+        {
+          "line": 21,
+          "reason": "여기서 append하면 배열이 새로 생겨서 item이 옛 배열을 가리켜",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 설정 합치기",
+      "problem": "review.zero-value.001",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "user에 그 이름이 아예 없을 때만 기본값을 넣어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 식당 예약",
+      "problem": "review.zero-value.004",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "안쪽 for 대신 slices.Contains(taken, table)로 확인해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 이체 잔액",
+      "problem": "review.slice-window.002",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "처음 한 번만 복사하지 말고 history에 넣을 때마다 복사해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 18,
+          "reason": "잔액을 고치기 전에 balances를 새로 복사하고 그걸 고쳐 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 19,
+          "reason": "같은 배열을 계속 고쳐서 앞에서 넣은 단계의 잔액도 바뀌어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 배포 명령",
+      "problem": "review.slice-window.003",
+      "marks": [
+        {
+          "line": 25,
+          "reason": "slices.Contains를 써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 달리기",
+      "problem": "review.slice-window.005",
+      "marks": [
+        {
+          "line": 31,
+          "reason": "넣을 선수가 없으면 nil 말고 빈 목록을 돌려줘",
+          "expect": "correct"
+        },
+        {
+          "line": 22,
+          "reason": "slices.Sorted(maps.Keys(laps))를 바로 돌아 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 재고 세기",
+      "problem": "review.defer-timing.001",
+      "marks": [
+        {
+          "line": 21,
+          "reason": "반복 한 번을 함수로 빼서 지점마다 defer가 바로 돌게 해 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 25,
+          "reason": "count가 끝나면 바로 s.Resume()을 불러 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 29,
+          "reason": "세고 나면 바로 Resume을 불러 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 근무 옮기기",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 52,
+          "reason": "이름을 빼기 전에 명단을 따로 복사해 두고 그걸 돌려줘",
+          "expect": "correct"
+        },
+        {
+          "line": 35,
+          "reason": "돌려주는 에러를 err로 이름 붙여서 defer가 그 에러를 보게 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 근무 옮기기, 되돌리기",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 50,
+          "reason": "돌려주기 전에 from 날 명단을 원래대로 되돌려 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 포인트 결제",
+      "problem": "review.error-wrap.001",
+      "marks": [
+        {
+          "line": 31,
+          "reason": "에러가 나면 원래 에러를 %w로 감싸서 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 주문 조회",
+      "problem": "review.error-wrap.003",
+      "marks": [
+        {
+          "line": 8,
+          "reason": "주문이 없는 에러와 배송지가 없는 에러를 따로 만들어 줘",
+          "expect": "correct"
+        },
+        {
+          "line": 30,
+          "reason": "배송지가 없으면 ErrNotFound 말고 다른 에러를 돌려줘",
+          "expect": "correct"
+        },
+        {
+          "line": 40,
+          "reason": "배송지를 못 찾은 에러는 404로 치지 말고 500으로 보내 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 맞음: 결혼식 명단",
+      "problem": "review.error-wrap.005",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "ErrNoMeal을 감싸지 말고 그대로 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 틀림: 가격 알림",
+      "problem": "review.value-copy.002",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "<를 <=로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 틀림: 달리기",
+      "problem": "review.slice-window.005",
+      "marks": [
+        {
+          "line": 31,
+          "reason": "out을 이름순으로 정렬해서 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 틀림: 재고 세기",
+      "problem": "review.defer-timing.001",
+      "marks": [
+        {
+          "line": 29,
+          "reason": "n이 0보다 클 때만 Stock에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "옆줄 틀림: 근무 옮기기",
+      "problem": "review.defer-timing.004",
+      "marks": [
+        {
+          "line": 52,
+          "reason": "돌려주기 직전에 before를 slices.Clone으로 복사해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "상관없는 줄에 맞는 말: 가격 알림",
+      "problem": "review.value-copy.002",
+      "marks": [
+        {
+          "line": 14,
+          "reason": "before := *p로 값을 복사해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "상관없는 줄에 맞는 말: 배포 명령",
+      "problem": "review.slice-window.003",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "slices.Contains를 써 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "상관없는 줄에 맞는 말: 체험용 요금제",
+      "problem": "review.value-copy.003",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "Limits를 maps.Clone으로 복사한 다음 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "상관없는 줄에 맞는 말: 포인트 결제",
+      "problem": "review.error-wrap.001",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "%v 말고 %w로 감싸 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }

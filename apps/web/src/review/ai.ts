@@ -5,7 +5,7 @@ import type { Locale } from '../i18n/locale.ts'
 
 export { BilledGraderError } from '../grading/common.ts'
 
-// target: 줄 위치로 겨냥한 issue index. 정답 키 범위 밖이면 null.
+// target: 줄 위치로 겨냥한 issue index. 정답 줄도 받아 줄 줄(alsoLines)도 아니면 null. 받아 줄 줄이면 line이 issue의 lines 밖이다.
 export type AiMark = { id: number; file: string; line: number; reason: string; target: number | null }
 // instruction: 좋은 지시가 담아야 할 핵심 (정답 키). kind: mismatch(요구와 안 맞는 코드) | practice(실무 관례).
 export type AiIssue = {

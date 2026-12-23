@@ -114,13 +114,21 @@ type SummarySpec struct {
 // HiddenTests that expose it); "practice" is code that works but is not
 // idiomatic Go (no HiddenTests).
 type Issue struct {
-	Kind        string   `json:"kind"` // "mismatch" | "practice"
-	Pitfall     string   `json:"pitfall"`
-	File        string   `json:"file"`  // file name inside code/
-	Lines       [2]int   `json:"lines"` // [start, end], 1-based, inclusive
-	Explanation Text     `json:"explanation"`
-	Instruction Text     `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
-	HiddenTests []string `json:"hiddenTests,omitempty"`
+	Kind        string     `json:"kind"` // "mismatch" | "practice"
+	Pitfall     string     `json:"pitfall"`
+	File        string     `json:"file"`                // file name inside code/
+	Lines       [2]int     `json:"lines"`               // [start, end], 1-based, inclusive
+	AlsoLines   []AlsoLine `json:"alsoLines,omitempty"` // lines of File outside Lines where the right instruction also fits
+	Explanation Text       `json:"explanation"`
+	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
+	HiddenTests []string   `json:"hiddenTests,omitempty"`
+}
+
+// AlsoLine: a mark on Line is graded like a mark on the issue's own Lines. Why
+// is a note for authors on what one would write there; learners never see it.
+type AlsoLine struct {
+	Line int    `json:"line"`
+	Why  string `json:"why"`
 }
 
 // BriefSpec: the learner writes a request to the AI; Conditions are what a

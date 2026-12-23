@@ -259,6 +259,9 @@ export function ReviewStep({
     )
   }
 
+  const outside = (is: ReviewKey[number], k: number) =>
+    marks.filter((m) => m.graded?.issue === k && (m.line < is.lines[0] || m.line > is.lines[1])).map((m) => m.line).sort((a, b) => a - b)
+
   const openIssues = new Set(marks.flatMap((m) => (canRewrite(m, solved) ? [m.graded!.issue] : []))).size
   const notFound = issueCount - solved.size - openIssues
   const left = [...(openIssues > 0 ? [t('rewrite.open', { n: openIssues })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
@@ -341,9 +344,17 @@ export function ReviewStep({
           ))}
           {key?.map((is, k) => (
             <div key={k} className="space-y-3 border-t border-rule pt-4">
-              <p className="font-semibold">
-                {is.pitfallName} <Lines {...is} />
-              </p>
+              <div className="space-y-1">
+                <p className="font-semibold">
+                  {is.pitfallName} <Lines {...is} />
+                </p>
+                {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
+                {outside(is, k).length > 0 && (
+                  <p data-also-line className="text-sm text-graphite">
+                    {t('alsoLine', { lines: outside(is, k).join(', ') })}
+                  </p>
+                )}
+              </div>
               {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 견줄 예를 둔다. */}
               <div data-model-instruction className="space-y-2">
                 <p className="text-sm text-graphite">{t('modelInstruction')}</p>

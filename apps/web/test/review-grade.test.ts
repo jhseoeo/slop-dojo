@@ -56,6 +56,20 @@ test('overlapping ranges credit each issue once, whatever the mark order', () =>
   ])
 })
 
+test('a line listed in alsoLines is graded like a line of the issue', () => {
+  const issues = [
+    { pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], alsoLines: [{ line: 20, why: 'x' }], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
+    { pitfall: 'q', file: 'main.go', lines: [15, 15] as [number, number], kind: 'practice' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },
+  ]
+  expect(gradeByLines(issues, [m(20), m(15)])).toEqual([{ verdict: 'correct', issue: 0 }, { verdict: 'correct', issue: 1 }])
+  // 같은 정답을 두 줄에 적으면 먼저 적은 쪽이 잡고 다른 쪽은 이미 잡은 곳이다.
+  expect(gradeByLines(issues, [m(20), m(11)])).toEqual([{ verdict: 'correct', issue: 0 }, { verdict: 'neutral', issue: 0 }])
+  expect(gradeByLines(issues, [m(11), m(20)])).toEqual([{ verdict: 'correct', issue: 0 }, { verdict: 'neutral', issue: 0 }])
+  // 바로 옆줄이라도 적혀 있지 않으면 틀림이다.
+  expect(gradeByLines(issues, [m(19), m(21), m(13)])).toEqual([{ verdict: 'wrong' }, { verdict: 'wrong' }, { verdict: 'wrong' }])
+  expect(gradeByLines(issues, [{ ...m(20), file: 'other.go' }])).toEqual([{ verdict: 'wrong' }])
+})
+
 test('marks match issues by file too', () => {
   const issues = [
     { pitfall: 'p', file: 'a.go', lines: [3, 3] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] },

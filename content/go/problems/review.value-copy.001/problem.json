@@ -44,6 +44,12 @@
           13,
           14
         ],
+        "alsoLines": [
+          {
+            "line": 15,
+            "why": "할인한 `item`을 마지막으로 쓰는 줄이다. 바로 뒤에서 `items[i] = item`으로 다시 넣으면 고쳐진다."
+          }
+        ],
         "explanation": {
           "ko": "`range`가 주는 `item`은 장바구니에 든 상품의 복사본이다. `item.Price`를 내려도 `items`에 든 상품의 가격은 그대로다. 합계는 복사본의 가격으로 더해서 맞게 나오지만 결제 화면에는 할인 전 가격이 뜬다. 보이는 테스트는 합계만 봐서 통과한다. 순번으로 원래 자리를 짚어서 고쳐야 한다.\n\n```go\nfor i := range items {\n\titems[i].Price -= items[i].Price * percent / 100\n\ttotal += items[i].Price * items[i].Qty\n}\n```"
         },

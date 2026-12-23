@@ -195,6 +195,7 @@
       "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with what this line does."
     },
     "nothing": "Nothing to fix",
+    "alsoLine": "The instruction on line {lines} was graded as a fix for this place.",
     "saidNothing": "Your first answer was \"Nothing to fix\".",
     "clean": {
       "right": "Right. There is nothing to fix here.",

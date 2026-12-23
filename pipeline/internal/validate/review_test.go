@@ -219,3 +219,59 @@ func TestReviewClean(t *testing.T) {
 		})
 	}
 }
+
+// A mark's line decides its issue before anyone reads it, so an accepted line
+// must exist and belong to one issue only.
+func TestAlsoLines(t *testing.T) {
+	code := map[string][]byte{"main.go": []byte("1\n2\n3\n4\n5\n6\n7\n8\n"), "b.go": []byte("1\n2\n")}
+	also := func(lines ...int) (out []content.AlsoLine) {
+		for _, n := range lines {
+			out = append(out, content.AlsoLine{Line: n, Why: "이유"})
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		name          string
+		first, second []content.AlsoLine
+		file          string // of the second issue
+		want          []string
+	}{
+		{"none", nil, nil, "main.go", nil},
+		{"ok", also(1, 8), also(4), "main.go", nil},
+		{"own line", also(3), nil, "main.go", []string{"E_SCHEMA"}},
+		{"line of a later issue", also(6), nil, "main.go", []string{"E_SCHEMA"}},
+		{"line of an earlier issue", nil, also(2), "main.go", []string{"E_SCHEMA"}},
+		{"same line number in another file", also(6), nil, "b.go", nil},
+		{"listed twice", also(4, 4), nil, "main.go", []string{"E_SCHEMA"}},
+		{"accepted for two issues", also(4), also(4), "main.go", []string{"E_SCHEMA"}},
+		{"before the file", also(0), nil, "main.go", []string{"E_LINES_RANGE"}},
+		{"after the file", also(9), nil, "main.go", []string{"E_LINES_RANGE"}},
+		{"no reason", []content.AlsoLine{{Line: 4, Why: " "}}, nil, "main.go", []string{"E_SCHEMA"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			second := content.Issue{File: tc.file, Lines: [2]int{6, 7}, AlsoLines: tc.second}
+			if tc.file == "b.go" {
+				second.Lines = [2]int{1, 1}
+			}
+			p := &content.Problem{ID: "review.x.001", Review: &content.ReviewSpec{Issues: []content.Issue{
+				{File: "main.go", Lines: [2]int{2, 3}, AlsoLines: tc.first}, second,
+			}}}
+			var got []string
+			for _, f := range checkAlsoLines(p, code) {
+				got = append(got, f.Code)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("codes = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// The check runs as part of validating a review.
+func TestReviewAlsoLineInsideTheIssue(t *testing.T) {
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
+	p.Review.Issues[0].AlsoLines = []content.AlsoLine{{Line: p.Review.Issues[0].Lines[0], Why: "이유"}}
+	if got := codes(ValidateProblem(context.Background(), reviewEnv, p)); !reflect.DeepEqual(got, []string{"E_SCHEMA"}) {
+		t.Errorf("codes = %v, want [E_SCHEMA]", got)
+	}
+}

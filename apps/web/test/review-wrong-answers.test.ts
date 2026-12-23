@@ -22,6 +22,8 @@ const WRONG: [problem: string, line: number, reasons: string[]][] = [
   ['review.slice-window.005', 17, ['slices.Sorted(maps.Values(laps))로 바꿔 줘', '정렬하지 말고 maps.Keys(laps)를 그대로 돌아 줘', 'slices.Sorted는 쓰지 말고 그대로 둬', 'slices.Sorted']],
   ['review.value-copy.001', 14, ['items[i].Price를 바꾸지 말고 total만 고쳐 줘', 'items[i].Price']],
   ['review.value-copy.002', 12, ['가격을 바꾼 다음에 before := *p로 복사해 줘', '*p는 쓰지 말아 줘', '*p']],
+  ['review.value-copy.002', 15, ['비교한 다음에 before := *p로 복사해 줘', '*p는 쓰지 말고 그대로 둬', '*p']],
+  ['review.slice-window.003', 25, ['slices.Contains(hosts, h)로 바꿔 줘', 'slices.Contains는 쓰지 말고 그대로 둬', 'slices.Contains']],
   ['review.value-copy.003', 14, ['돌려주기 직전에 maps.Clone으로 Limits를 복사해 줘', 'plan을 maps.Clone으로 복사해 줘', 'maps.Clone은 쓰지 말고 그대로 둬', 'maps.Clone']],
   ['review.value-copy.004', 27, ['횟수를 줄이기 전에 pass를 passes[id]에 다시 넣어 줘', 'passes[id]에 다시 넣지는 말아 줘', 'passes[id]']],
   ['review.value-copy.005', 29, ['addItem을 부른 다음에 item.Gift = true를 해 줘', 'item.Gift']],

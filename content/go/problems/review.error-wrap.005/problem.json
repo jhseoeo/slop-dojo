@@ -49,6 +49,12 @@
           32,
           34
         ],
+        "alsoLines": [
+          {
+            "line": 23,
+            "why": "`ErrNoMeal`을 감싸는 줄이다. 감싸지 말고 그대로 돌려주면 32번 줄의 `==`도 맞는다."
+          }
+        ],
         "explanation": {
           "ko": "`parseGuest`는 `ErrNoMeal`을 `%w`로 감싸서 돌려준다. 감싼 에러는 `ErrNoMeal`과 다른 값이라 `==`는 늘 false다. 그래서 건너뛰지 않고 바로 아래에서 에러를 돌려준다. 식사를 안 고른 신청이 하나만 있어도 명단 전체가 안 나온다. 보이는 테스트는 이 에러를 `parseGuest`에서만 확인한다.\n\n```go\nif errors.Is(err, ErrNoMeal) {\n\tcontinue\n}\n```"
         },
