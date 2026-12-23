@@ -1,0 +1,34 @@
+{
+  "id": "brief.error-wrap.001",
+  "type": "brief",
+  "status": "candidate",
+  "concepts": [
+    "errors"
+  ],
+  "pitfalls": [
+    "error-wrap"
+  ],
+  "prereqs": [
+    "errors",
+    "structs"
+  ],
+  "prompt": {
+    "ko": "이 함수를 AI에게 맡기려고 한다. 아직 코드는 없다."
+  },
+  "brief": {
+    "request": {
+      "ko": "식당 예약을 저장하는 함수를 만들어 줘. 저장은 이미 있는 `insert`를 부르면 돼. 저장하지 못하면 원인을 로그에 남기고 에러를 돌려줘. 예약 화면은 돌려받은 에러의 글을 손님에게 그대로 보여 줘. `insert`가 돌려주는 에러는 `insert bookings: dial 10.0.3.7:5432: connection refused`처럼 생겼어."
+    },
+    "conditions": [
+      {
+        "pitfall": "error-wrap",
+        "text": {
+          "ko": "손님이 볼 에러 글에 저장하다 난 에러의 글을 넣지 않기"
+        },
+        "explanation": {
+          "ko": "에러를 감싸면 안에 든 에러의 글까지 이어서 출력된다. Go에서는 받은 에러를 `fmt.Errorf(\"save booking: %w\", err)`처럼 감싸서 돌려주는 일이 많아 AI도 그렇게 짜기 쉽다. 그러면 손님 화면에 서버 주소와 `connection refused`가 그대로 뜬다. `%v`로 바꿔도 글자는 똑같이 들어간다.\n\n원인은 로그에 남겼으니 돌려줄 에러는 손님이 읽을 글로 새로 만들면 된다. \"손님에게는 예약을 저장하지 못했다고만 보여 줘\" 한 줄이면 된다."
+        }
+      }
+    ]
+  }
+}

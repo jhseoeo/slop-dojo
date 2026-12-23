@@ -166,6 +166,7 @@ test('the slice lesson teaches what its brief and later reviews ask', async () =
 // 복습에만 두는 조건 쓰기는 그 레슨의 카드가 이미 알려 준 것만 묻는다.
 test.each([
   ['brief.value-copy.001', 'card.structs.001', ['`return`으로 돌려줄 때도', '원본을 고치려면 포인터를 넘긴다']],
+  ['brief.error-wrap.001', 'card.errors.001', ['`%v`로 넣으면 글자만 들어간다. 출력하면 `%w`를 쓴 것과 똑같이 보이지만']],
   // BRIEFS
 ])('the lesson card teaches what %s asks', async (id, cardId, taught) => {
   const { problems, curriculum } = await buildContentBundle('../../content/go', { includeCandidates: true })

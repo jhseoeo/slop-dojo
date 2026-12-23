@@ -1489,6 +1489,56 @@
       "expect": [
         "missed"
       ]
+    },
+    {
+      "name": "예약 저장 맞음",
+      "problem": "brief.error-wrap.001",
+      "lines": [
+        "손님 화면에 서버 주소 같은 게 나오면 안 돼"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "예약 저장 맞음, 방법",
+      "problem": "brief.error-wrap.001",
+      "lines": [
+        "돌려주는 에러는 insert 에러를 감싸지 말고 예약을 저장하지 못했다는 글로 새로 만들어 줘"
+      ],
+      "expect": [
+        "covered"
+      ]
+    },
+    {
+      "name": "예약 저장 막연",
+      "problem": "brief.error-wrap.001",
+      "lines": [
+        "에러 글을 신경 써서 만들어 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "예약 저장 틀림",
+      "problem": "brief.error-wrap.001",
+      "lines": [
+        "insert가 준 에러는 %w 말고 %v로 넣어서 돌려줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "예약 저장 엉뚱한 조건",
+      "problem": "brief.error-wrap.001",
+      "lines": [
+        "저장에 실패하면 세 번까지 다시 해 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
     }
   ]
 }
