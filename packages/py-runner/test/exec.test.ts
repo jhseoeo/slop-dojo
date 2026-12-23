@@ -14,9 +14,10 @@ describe('run', () => {
 
   test.concurrent('asyncio runs tasks at the same time and in order of their timers', async () => {
     const r = await run(
-      'import asyncio\nimport time\n\n\nasync def f(wait: float) -> float:\n    await asyncio.sleep(wait)\n    print(wait)\n    return wait\n\n\nasync def main() -> None:\n    start = time.monotonic()\n    print(await asyncio.gather(f(0.3), f(0.1)))\n    print(time.monotonic() - start < 0.39)\n\n\nasyncio.run(main())\n',
+      'import asyncio\n\n\nasync def f(wait: float) -> float:\n    print("start", wait)\n    await asyncio.sleep(wait)\n    print("end", wait)\n    return wait\n\n\nasync def main() -> None:\n    print(await asyncio.gather(f(0.3), f(0.01)))\n\n\nasyncio.run(main())\n',
     )
-    expect(r).toMatchObject({ exitCode: 0, stdout: '0.1\n0.3\n[0.3, 0.1]\nTrue\n', stderr: '' })
+    // 함께 돌았는지는 걸린 시간이 아니라 순서로 본다: 하나도 끝나기 전에 둘 다 시작했다.
+    expect(r).toMatchObject({ exitCode: 0, stdout: 'start 0.3\nstart 0.01\nend 0.01\nend 0.3\n[0.3, 0.01]\n', stderr: '' })
   })
 
   test.concurrent('waiting for nothing ends instead of hanging', async () => {
