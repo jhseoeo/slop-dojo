@@ -46,7 +46,10 @@
           7
         ],
         "explanation": {
-          "ko": "`indexOf`는 `home`과 같은 object를 찾는다. `route`는 오늘 아침에 받아 온 목록이고 `home`은 가입할 때 저장한 object다. 동과 호수가 같아도 다른 object라서 -1이 나온다. 101동 1204호에 오늘 기사가 오는데 `no visit today`라고 나온다. 보이는 테스트는 `route[2]`를 꺼내 `home`으로 쓴다.\n\n동과 호수가 같은 집이 몇 번째인지 찾는다.\n\n```ts\nconst ahead = route.findIndex(\n  (stop) =>\n    stop.dong === home.dong &&\n    stop.ho === home.ho,\n);\n```\n\n`findIndex`는 조건에 맞는 첫 번째 값의 번호를 돌려주고, 없으면 -1을 돌려준다. `JSON.stringify`로 바꾼 문자열끼리 비교해도 된다. 둘 다 `dong`이 앞이라 필드 순서가 같다.\n\n`lastIndexOf`나 `includes`로 바꾸는 것은 소용없다. 모두 같은 object만 찾는다.\n\n찾은 번호에 1을 더하면 틀린다. 번호는 0부터라서 그대로가 앞에 있는 집 수다."
+          "ko": "`indexOf`는 `home`과 같은 object를 찾는다. `route`는 오늘 아침에 받아 온 목록이고 `home`은 가입할 때 저장한 object다. 동과 호수가 같아도 다른 object라서 -1이 나온다. 101동 1204호에 오늘 기사가 오는데 `no visit today`라고 나온다. 보이는 테스트는 `route[2]`를 꺼내 `home`으로 쓴다.\n\n동과 호수가 같은 집이 몇 번째인지 찾는다.\n\n```ts\nconst ahead = route.findIndex(\n  (stop) =>\n    stop.dong === home.dong &&\n    stop.ho === home.ho,\n);\n```\n\n`findIndex`는 조건에 맞는 첫 번째 값의 번호를 돌려주고, 없으면 -1을 돌려준다. `JSON.stringify`로 바꾼 문자열끼리 비교해도 된다. 둘 다 `dong`이 앞이라 필드 순서가 같다."
+        },
+        "gradingNote": {
+          "ko": "`lastIndexOf`나 `includes`로 바꾸는 것은 소용없다. 모두 같은 object만 찾는다.\n\n찾은 번호에 1을 더하면 틀린다. 번호는 0부터라서 그대로가 앞에 있는 집 수다."
         },
         "instruction": {
           "ko": "`indexOf` 말고 `findIndex`로 `dong`과 `ho`가 둘 다 같은 집을 찾아 줘. 지금은 오늘 가는 집인데도 못 찾아서 `no visit today`가 나와."

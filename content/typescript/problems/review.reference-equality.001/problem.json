@@ -46,7 +46,10 @@
           7
         ],
         "explanation": {
-          "ko": "`includes`는 `slot`과 같은 object가 들어 있는지를 본다. 예약 화면은 고를 때마다 `{ court, hour }`를 새로 만든다. 1번 코트 9시가 이미 차 있어도 새로 만든 object는 목록에 없으니 `true`가 나오고 두 팀이 같은 자리를 받는다. 보이는 테스트는 같은 `slot` 변수를 두 번 넣어서 통과한다.\n\n코트와 시각이 같은 예약이 있는지 본다.\n\n```ts\nconst taken = booked.some(\n  (b) =>\n    b.court === slot.court &&\n    b.hour === slot.hour,\n);\n```\n\n`JSON.stringify`로 바꾼 문자열끼리 비교해도 된다. 이 화면이 만드는 object는 필드 순서가 늘 같다.\n\n코트만 비교하면 안 된다. 1번 코트 9시가 차 있을 때 비어 있는 1번 코트 10시까지 `false`가 나온다.\n\n`==`나 `Object.is`로 바꾸는 것은 소용없다. 둘 다 object의 내용을 보지 않는다. `slot`을 복사해서 찾아도 새 object라서 목록에 없다."
+          "ko": "`includes`는 `slot`과 같은 object가 들어 있는지를 본다. 예약 화면은 고를 때마다 `{ court, hour }`를 새로 만든다. 1번 코트 9시가 이미 차 있어도 새로 만든 object는 목록에 없으니 `true`가 나오고 두 팀이 같은 자리를 받는다. 보이는 테스트는 같은 `slot` 변수를 두 번 넣어서 통과한다.\n\n코트와 시각이 같은 예약이 있는지 본다.\n\n```ts\nconst taken = booked.some(\n  (b) =>\n    b.court === slot.court &&\n    b.hour === slot.hour,\n);\n```\n\n`JSON.stringify`로 바꾼 문자열끼리 비교해도 된다. 이 화면이 만드는 object는 필드 순서가 늘 같다.\n\n`==`나 `Object.is`로 바꾸는 것은 소용없다. 둘 다 object의 내용을 보지 않는다."
+        },
+        "gradingNote": {
+          "ko": "찬 자리는 `false`, 빈 자리는 `true`가 나와야 고친 것이다. 코트만 비교하면 틀린다. 1번 코트 9시가 차 있을 때 비어 있는 1번 코트 10시까지 `false`가 나온다. 코트나 시각 가운데 하나만 같아도 찬 자리로 보는 것도 똑같이 틀린다.\n\n`slot`을 복사해서 찾아도 새 object라서 목록에 없다."
         },
         "instruction": {
           "ko": "`includes` 말고 `some`으로 `court`와 `hour`가 둘 다 같은 예약이 있는지 봐 줘. 지금은 화면이 새로 만든 object라 찬 자리도 또 예약돼."

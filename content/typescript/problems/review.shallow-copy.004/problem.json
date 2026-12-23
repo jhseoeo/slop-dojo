@@ -52,7 +52,10 @@
           }
         ],
         "explanation": {
-          "ko": "`{ ...editor.slide }`는 한 겹만 복사해서 `history`에 넣은 slide도 `boxes`는 지금 slide와 같은 배열이다. 13번 줄의 `push`가 그 배열을 바꾸니 기록에도 새 글상자가 들어간다. 되돌려도 글상자가 그대로 있다. 보이는 테스트는 되돌린 뒤에 기록이 몇 개 남았는지만 본다.\n\n기록에 넣을 때 `boxes`도 새 배열로 만든다.\n\n```ts\neditor.history.push({\n  ...editor.slide,\n  boxes: [...editor.slide.boxes],\n});\n```\n\n13번 줄에서 `editor.slide.boxes = [...editor.slide.boxes, text]`로 새 배열을 만들어 넣어도 된다. 19번 줄에서 `editor.slide.boxes.pop()`으로 마지막 글상자를 빼도 된다.\n\n되돌릴 때 `before`를 복사하는 것은 소용없다. 기록에 든 배열은 이미 바뀌어 있다. 12번 줄과 13번 줄의 순서를 바꿔도 글상자를 넣은 뒤의 slide가 기록된다.\n\n되돌리기를 누를 때마다 글상자가 하나씩 없어져야 고친 것이다. `boxes`를 복사하더라도 기록을 하나만 남기면 두 번째 되돌리기에는 아무 일도 없으므로 틀린다."
+          "ko": "`{ ...editor.slide }`는 한 겹만 복사해서 `history`에 넣은 slide도 `boxes`는 지금 slide와 같은 배열이다. 13번 줄의 `push`가 그 배열을 바꾸니 기록에도 새 글상자가 들어간다. 되돌려도 글상자가 그대로 있다. 보이는 테스트는 되돌린 뒤에 기록이 몇 개 남았는지만 본다.\n\n기록에 넣을 때 `boxes`도 새 배열로 만든다.\n\n```ts\neditor.history.push({\n  ...editor.slide,\n  boxes: [...editor.slide.boxes],\n});\n```\n\n13번 줄에서 `editor.slide.boxes = [...editor.slide.boxes, text]`로 새 배열을 만들어 넣어도 된다. 19번 줄에서 `editor.slide.boxes.pop()`으로 마지막 글상자를 빼도 된다.\n\n되돌릴 때 `before`를 복사하는 것은 소용없다. 기록에 든 배열은 이미 바뀌어 있다. 12번 줄과 13번 줄의 순서를 바꿔도 글상자를 넣은 뒤의 slide가 기록된다."
+        },
+        "gradingNote": {
+          "ko": "되돌리기를 누를 때마다 글상자가 하나씩 없어져야 고친 것이다. `boxes`를 복사하더라도 기록을 하나만 남기면 두 번째 되돌리기에는 아무 일도 없으므로 틀린다."
         },
         "instruction": {
           "ko": "`history`에 넣을 때 `boxes`도 `[...editor.slide.boxes]`로 새 배열을 만들어 줘. 지금은 기록이 같은 배열을 써서 되돌려도 글상자가 남아."

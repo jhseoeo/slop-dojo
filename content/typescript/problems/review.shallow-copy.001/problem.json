@@ -46,7 +46,10 @@
           8
         ],
         "explanation": {
-          "ko": "`{ ...last, date }`는 새 object지만 `dogs`에는 `last`와 같은 배열이 들어간다. `push`가 그 배열을 바꾼다. 5월 8일에 처음 온 `coco`가 5월 1일 예약에도 들어가서, 월말에 오지 않은 날의 요금까지 받는다. 보이는 테스트는 새 예약만 본다.\n\n`dogs`도 새 배열로 만든다.\n\n```ts\nconst next = { ...last, date, dogs: [...last.dogs] };\n```\n\n`push` 대신 `next.dogs = [...next.dogs, newDog]`로 새 배열을 만들어 넣어도 된다.\n\n`last`를 spread로 한 번 더 복사하는 것은 소용없다. 몇 번을 해도 `dogs`는 같은 배열이다. 다 넣은 다음 돌려줄 때 복사해도 늦다.\n\n`next.dogs`에 새로 온 개만 넣으면 안 된다. 지난번에 온 개가 새 예약에서 빠진다.\n\n새 배열로 옮긴 다음 `last.dogs`를 비워도 틀린다. 월말에 지난번 예약의 요금을 셀 수 없다."
+          "ko": "`{ ...last, date }`는 새 object지만 `dogs`에는 `last`와 같은 배열이 들어간다. `push`가 그 배열을 바꾼다. 5월 8일에 처음 온 `coco`가 5월 1일 예약에도 들어가서, 월말에 오지 않은 날의 요금까지 받는다. 보이는 테스트는 새 예약만 본다.\n\n`dogs`도 새 배열로 만든다.\n\n```ts\nconst next = { ...last, date, dogs: [...last.dogs] };\n```\n\n`push` 대신 `next.dogs = [...next.dogs, newDog]`로 새 배열을 만들어 넣어도 된다.\n\n`last`를 spread로 한 번 더 복사하는 것은 소용없다. 몇 번을 해도 `dogs`는 같은 배열이다. 다 넣은 다음 돌려줄 때 복사해도 늦다."
+        },
+        "gradingNote": {
+          "ko": "`next.dogs`에 새로 온 개만 넣으면 안 된다. 지난번에 온 개가 새 예약에서 빠진다.\n\n새 배열로 옮긴 다음 `last.dogs`를 비워도 틀린다. 월말에 지난번 예약의 요금을 셀 수 없다."
         },
         "instruction": {
           "ko": "`next`를 만들 때 `dogs`도 `[...last.dogs]`로 새 배열을 만들어 줘. 지금은 새로 온 개가 지난번 예약에도 들어가."

@@ -46,7 +46,10 @@
           16
         ],
         "explanation": {
-          "ko": "주문 화면은 고르지 않은 칸을 `paper: undefined`처럼 넘긴다. 값은 비었어도 `paper`라는 필드는 있다. spread는 있는 필드를 모두 덮어쓰기 때문에 `matte`가 `undefined`로 바뀐다. 인쇄소는 종이와 장수가 빈 주문서를 받는다. 보이는 테스트는 고르지 않은 칸을 아예 빼고 넘겨서 통과한다.\n\n칸마다 비었는지 보고 기본값을 넣는다.\n\n```ts\nreturn {\n  size: choice.size ?? STANDARD.size,\n  paper: choice.paper ?? STANDARD.paper,\n  copies: choice.copies ?? STANDARD.copies,\n};\n```\n\n`{ ...choice, ...STANDARD }`로 순서를 바꾸면 손님이 고른 값까지 모두 기본값이 된다. `choice ?? {}`도 소용없다. 빈 것은 `choice`가 아니라 그 안의 필드다."
+          "ko": "주문 화면은 고르지 않은 칸을 `paper: undefined`처럼 넘긴다. 값은 비었어도 `paper`라는 필드는 있다. spread는 있는 필드를 모두 덮어쓰기 때문에 `matte`가 `undefined`로 바뀐다. 인쇄소는 종이와 장수가 빈 주문서를 받는다. 보이는 테스트는 고르지 않은 칸을 아예 빼고 넘겨서 통과한다.\n\n칸마다 비었는지 보고 기본값을 넣는다.\n\n```ts\nreturn {\n  size: choice.size ?? STANDARD.size,\n  paper: choice.paper ?? STANDARD.paper,\n  copies: choice.copies ?? STANDARD.copies,\n};\n```\n\n`{ ...choice, ...STANDARD }`로 순서를 바꾸면 손님이 고른 값까지 모두 기본값이 된다."
+        },
+        "gradingNote": {
+          "ko": "`choice ?? {}`로 바꾸는 것은 소용없다. 빈 것은 `choice`가 아니라 그 안의 필드다."
         },
         "instruction": {
           "ko": "`choice`를 통째로 덮어쓰지 말고 `size`, `paper`, `copies`마다 `choice`의 값이 `undefined`면 `STANDARD`의 값을 써 줘. 지금은 고르지 않은 칸이 기본값을 지워."

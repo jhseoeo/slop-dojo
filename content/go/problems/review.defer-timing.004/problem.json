@@ -56,7 +56,10 @@
           }
         ],
         "explanation": {
-          "ko": "`before`는 `r.Days[from]`과 같은 배열을 본다. 41번 줄의 `append`는 새 배열을 만들지 않고 뒤의 이름들을 그 배열에서 한 칸씩 앞으로 당겨 쓴다. `mina`, `joon`, `sora`에서 `mina`를 빼면 `before`는 `joon`, `sora`, `sora`가 된다. 옮긴 사람은 알림을 못 받고 `sora`는 두 번 받는다. 보이는 테스트는 맨 뒤 사람만 옮긴다.\n\n이름을 빼기 전에 명단을 복사해 둔다.\n\n```go\nbefore := slices.Clone(r.Days[from])\n```\n\n41번 줄의 `append`를 새 배열을 만드는 `slices.Concat`으로 바꿔도 된다. 끝의 `...`만 빼면 된다.\n\n돌려주는 명단은 옮기기 전과 똑같고, `from` 날에서는 그 사람만 빠져야 고친 것이다. 둘 중 하나라도 어긋나면 고친 것이 아니다. 옮긴 사람을 빼고 돌려주면 그 사람은 알림을 못 받는다."
+          "ko": "`before`는 `r.Days[from]`과 같은 배열을 본다. 41번 줄의 `append`는 새 배열을 만들지 않고 뒤의 이름들을 그 배열에서 한 칸씩 앞으로 당겨 쓴다. `mina`, `joon`, `sora`에서 `mina`를 빼면 `before`는 `joon`, `sora`, `sora`가 된다. 옮긴 사람은 알림을 못 받고 `sora`는 두 번 받는다. 보이는 테스트는 맨 뒤 사람만 옮긴다.\n\n이름을 빼기 전에 명단을 복사해 둔다.\n\n```go\nbefore := slices.Clone(r.Days[from])\n```\n\n`addShift`가 실패했을 때 되돌리는 명단도 `before`다. 복사해 두지 않으면 되돌려도 틀린 명단이 남는다."
+        },
+        "gradingNote": {
+          "ko": "41번 줄의 `append`를 새 배열을 만드는 `slices.Concat`으로 바꿔도 된다. 끝의 `...`만 빼면 된다.\n\n돌려주는 명단은 옮기기 전과 똑같고, `from` 날에서는 그 사람만 빠져야 고친 것이다. 둘 중 하나라도 어긋나면 고친 것이 아니다. 옮긴 사람을 빼고 돌려주면 그 사람은 알림을 못 받는다."
         },
         "instruction": {
           "ko": "`before`를 `slices.Clone(r.Days[from])`으로 복사해 둬. 지금은 이름을 뺄 때 같이 쓰는 배열을 덮어써서 돌려주는 명단이 바뀌어."
@@ -84,7 +87,10 @@
           }
         ],
         "explanation": {
-          "ko": "`defer`한 함수는 바깥 `err`를 읽는다. `if err := addShift(...)`는 `:=`로 `if` 안에서만 쓰는 새 `err`를 만든다. `addShift`가 실패해도 바깥 `err`는 `nil`이라 명단을 되돌리지 않는다. 꽉 찬 날로 옮기려던 `sora`가 월요일 명단에서도 빠진다. 보이는 테스트는 옮길 날의 명단만 본다.\n\n바깥 `err`에 넣는다.\n\n```go\nerr = addShift(r, name, to)\nif err != nil {\n```\n\n결과를 `(_ []string, err error)`로 이름 붙여도 된다. `return`에 넘긴 에러가 `err`에 들어간다. `defer`에 맡기지 않고 50번 줄에서 돌려주기 전에 `from` 날 명단을 되돌려도 된다.\n\n되돌릴 때 쓰는 `before`가 덮어써지는 것은 36번 줄에서 고칠 일이라 여기서는 따지지 않는다.\n\n실패했을 때만 명단을 되돌리고 에러도 돌려줘야 고친 것이다. 에러 없이 끝내거나 옮긴 것까지 되돌리면 고친 것이 아니다."
+          "ko": "`defer`한 함수는 바깥 `err`를 읽는다. `if err := addShift(...)`는 `:=`로 `if` 안에서만 쓰는 새 `err`를 만든다. `addShift`가 실패해도 바깥 `err`는 `nil`이라 명단을 되돌리지 않는다. 꽉 찬 날로 옮기려던 `sora`가 월요일 명단에서도 빠진다. 보이는 테스트는 옮길 날의 명단만 본다.\n\n바깥 `err`에 넣는다.\n\n```go\nerr = addShift(r, name, to)\nif err != nil {\n```\n\n`defer`에 맡기지 않고 50번 줄에서 돌려주기 전에 `from` 날 명단을 되돌려도 된다."
+        },
+        "gradingNote": {
+          "ko": "50번 줄에서 돌려주기 전에 `from` 날 명단을 되돌리라고만 적었으면 고친 것이다. `before`가 덮어써져서 되돌린 명단이 틀리는 것은 36번 줄에서 고칠 일이다. 그것 때문에 이 지시를 틀렸다고 하지 않는다.\n\n결과를 `(_ []string, err error)`로 이름 붙여도 된다. `return`에 넘긴 에러가 `err`에 들어간다.\n\n실패했을 때만 명단을 되돌리고 에러도 돌려줘야 고친 것이다. 에러 없이 끝내거나 옮긴 것까지 되돌리면 고친 것이 아니다."
         },
         "instruction": {
           "ko": "`if err := addShift(...)`에서 `:=`로 새 변수를 만들지 말고 바깥 `err`에 넣어 줘. 지금은 옮기기에 실패해도 `defer`가 `nil`을 보고 명단을 되돌리지 않아."

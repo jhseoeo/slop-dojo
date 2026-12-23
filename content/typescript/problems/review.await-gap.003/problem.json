@@ -53,7 +53,10 @@
           }
         ],
         "explanation": {
-          "ko": "15번 줄에서 기다리는 동안 다른 약을 누르면 화면의 이름이 바뀐다. 그런데 16번 줄은 지금 어느 약이 떠 있는지 보지 않는다. `blue`를 누르고 `red`를 눌렀는데 `blue`의 답이 늦게 오면, `red`라는 이름 밑에 `blue`를 먹는 법이 나온다. 보이는 테스트는 약을 하나씩 누른다.\n\n답이 온 다음에 화면이 아직 그 약인지 확인한다.\n\n```ts\nconst dose = await fetchDose(pill);\nif (screen.pill === pill) {\n  screen.dose = dose;\n}\n```\n\n누를 때마다 번호를 매기고, 답이 왔을 때 마지막 번호인지 봐도 된다.\n\n마지막에 누른 약의 이름과 먹는 법이 나와야 고친 것이다. 답을 적으면서 `screen.pill`도 `pill`로 바꾸거나 기다리는 동안 새로 누른 약을 무시하면, `red`를 눌렀는데 `blue`가 나온다. 이름과 먹는 법이 서로 맞아도 틀린다. `dose`가 `loading`일 때만 적으면 `red`를 기다리는 동안에도 `loading`이라 `blue`의 답이 들어간다."
+          "ko": "15번 줄에서 기다리는 동안 다른 약을 누르면 화면의 이름이 바뀐다. 그런데 16번 줄은 지금 어느 약이 떠 있는지 보지 않는다. `blue`를 누르고 `red`를 눌렀는데 `blue`의 답이 늦게 오면, `red`라는 이름 밑에 `blue`를 먹는 법이 나온다. 보이는 테스트는 약을 하나씩 누른다.\n\n답이 온 다음에 화면이 아직 그 약인지 확인한다.\n\n```ts\nconst dose = await fetchDose(pill);\nif (screen.pill === pill) {\n  screen.dose = dose;\n}\n```\n\n누를 때마다 번호를 매기고, 답이 왔을 때 마지막 번호인지 봐도 된다."
+        },
+        "gradingNote": {
+          "ko": "마지막에 누른 약의 이름과 먹는 법이 나와야 고친 것이다. 답을 적으면서 `screen.pill`도 `pill`로 바꾸거나 기다리는 동안 새로 누른 약을 무시하면, `red`를 눌렀는데 `blue`가 나온다. 이름과 먹는 법이 서로 맞아도 틀린다. `dose`가 `loading`일 때만 적으면 `red`를 기다리는 동안에도 `loading`이라 `blue`의 답이 들어간다."
         },
         "instruction": {
           "ko": "먹는 법을 받아 온 다음 `screen.pill`이 아직 `pill`일 때만 `dose`를 적어 줘. 지금은 늦게 온 답이 다른 약 밑에 나와."

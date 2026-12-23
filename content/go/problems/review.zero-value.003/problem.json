@@ -43,7 +43,10 @@
           17
         ],
         "explanation": {
-          "ko": "선언만 한 `updated`는 모든 필드가 zero value다. `json.Unmarshal`은 JSON에 있는 항목만 채우고 없는 항목은 건드리지 않는다. 그래서 앱이 이름만 보내면 `Bio`는 빈 문자열이 되고 `Newsletter`는 `false`로 꺼진 채 돌아온다. 보이는 테스트는 모든 항목을 다 보내서 통과한다. 지금 프로필을 복사한 값에서 시작하면 안 보낸 항목이 그대로 남는다.\n\n```go\nupdated := current\n```\n\n안 보낸 항목이 남고 `ID`도 안 바뀌어야 고친 것이다. `current`에서 시작하더라도 `updated.ID = current.ID`를 지우면 요청에 든 `id`로 바뀌므로 틀린다."
+          "ko": "선언만 한 `updated`는 모든 필드가 zero value다. `json.Unmarshal`은 JSON에 있는 항목만 채우고 없는 항목은 건드리지 않는다. 그래서 앱이 이름만 보내면 `Bio`는 빈 문자열이 되고 `Newsletter`는 `false`로 꺼진 채 돌아온다. 보이는 테스트는 모든 항목을 다 보내서 통과한다. 지금 프로필을 복사한 값에서 시작하면 안 보낸 항목이 그대로 남는다.\n\n```go\nupdated := current\n```"
+        },
+        "gradingNote": {
+          "ko": "안 보낸 항목이 남고 `ID`도 안 바뀌어야 고친 것이다. `current`에서 시작하더라도 `updated.ID = current.ID`를 지우면 요청에 든 `id`로 바뀌므로 틀린다."
         },
         "instruction": {
           "ko": "`updated`를 빈 `Profile` 말고 `current`를 복사한 값에서 시작해 줘. 지금은 앱이 안 보낸 항목이 빈 문자열이나 `false`로 바뀌어."

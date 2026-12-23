@@ -46,7 +46,10 @@
           28
         ],
         "explanation": {
-          "ko": "`append`는 capacity가 남아 있으면 새 배열을 만들지 않고 같은 배열의 다음 칸에 쓴다. 시험 배포에서는 `commonArgs`가 `--dry-run`을 붙이면서 배열이 커져 길이는 4, capacity는 6이 된다. 서버마다 `append(common, ...)`가 그 배열의 같은 다섯째 칸에 쓰므로 모든 명령의 `--host`가 마지막 서버로 바뀐다. 보이는 테스트는 `--dry-run` 없이 capacity가 꽉 찬 경우라서 매번 새 배열이 생겨 통과한다. 명령마다 새 slice를 만들면 capacity와 상관없이 안전하다.\n\n```go\ncmds = append(cmds, slices.Concat(common, []string{\"--host=\" + h}))\n```\n\n`common`을 복사하지 않고 `deploy`와 두 인자를 새로 적어 넣으면 틀린다. 시험 배포인데 `--dry-run`이 빠져서 진짜로 배포된다."
+          "ko": "`append`는 capacity가 남아 있으면 새 배열을 만들지 않고 같은 배열의 다음 칸에 쓴다. 시험 배포에서는 `commonArgs`가 `--dry-run`을 붙이면서 배열이 커져 길이는 4, capacity는 6이 된다. 서버마다 `append(common, ...)`가 그 배열의 같은 다섯째 칸에 쓰므로 모든 명령의 `--host`가 마지막 서버로 바뀐다. 보이는 테스트는 `--dry-run` 없이 capacity가 꽉 찬 경우라서 매번 새 배열이 생겨 통과한다. 명령마다 새 slice를 만들면 capacity와 상관없이 안전하다.\n\n```go\ncmds = append(cmds, slices.Concat(common, []string{\"--host=\" + h}))\n```"
+        },
+        "gradingNote": {
+          "ko": "`common`을 복사하지 않고 `deploy`와 두 인자를 새로 적어 넣으면 틀린다. 시험 배포인데 `--dry-run`이 빠져서 진짜로 배포된다."
         },
         "instruction": {
           "ko": "`append(common, ...)` 말고 서버마다 `common`을 복사한 새 slice에 `--host`를 붙여 줘. 지금은 capacity가 남아 있으면 명령들이 같은 배열을 써서 전부 마지막 서버로 바뀌어."

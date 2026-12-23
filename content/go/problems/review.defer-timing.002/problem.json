@@ -47,7 +47,10 @@
           20
         ],
         "explanation": {
-          "ko": "알림을 보내는 일은 함수가 끝날 때 하지만 알림에 들어갈 글은 이 줄에서 만들어진다. `defer`한 호출에 넘기는 값은 `defer`를 쓴 줄에서 정해지기 때문이다. 이때 `added`는 `0`이라서 몇 장을 넣어도 `0 photos added`라고 알린다. 돌려주는 `added`는 맞는 값이다. 보이는 테스트는 하나도 못 넣었을 때만 알림에 적힌 수를 본다.\n\n이름 없는 함수로 감싸면 함수가 끝날 때 `added`를 읽는다.\n\n```go\ndefer func() {\n\tnotify(fmt.Sprintf(\"%d photos added to %s\", added, album.Name))\n}()\n```\n\n한 장도 못 넣었을 때도 알림이 딱 한 번 가야 고친 것이다. `defer`를 빼고 `for`가 끝난 뒤에 부르면 틀린다. 앨범이 꽉 차서 중간에 `return`하면 알림이 안 간다. `added++`를 할 때마다 부르면 사진 수만큼 가므로 틀린다."
+          "ko": "알림을 보내는 일은 함수가 끝날 때 하지만 알림에 들어갈 글은 이 줄에서 만들어진다. `defer`한 호출에 넘기는 값은 `defer`를 쓴 줄에서 정해지기 때문이다. 이때 `added`는 `0`이라서 몇 장을 넣어도 `0 photos added`라고 알린다. 돌려주는 `added`는 맞는 값이다. 보이는 테스트는 하나도 못 넣었을 때만 알림에 적힌 수를 본다.\n\n이름 없는 함수로 감싸면 함수가 끝날 때 `added`를 읽는다.\n\n```go\ndefer func() {\n\tnotify(fmt.Sprintf(\"%d photos added to %s\", added, album.Name))\n}()\n```\n\n`defer`를 빼고 `for`가 끝난 뒤에 부르면 안 된다. 앨범이 꽉 차서 중간에 `return`하면 알림이 안 간다."
+        },
+        "gradingNote": {
+          "ko": "한 장도 못 넣었을 때도 알림이 딱 한 번 가야 고친 것이다. `added++`를 할 때마다 부르면 사진 수만큼 가므로 틀린다."
         },
         "instruction": {
           "ko": "`defer func() { notify(...) }()`로 감싸서 함수가 끝날 때 `added`를 읽게 해 줘. 지금은 글이 먼저 만들어져서 몇 장을 넣어도 0장으로 알림이 가."
