@@ -12,7 +12,7 @@
     "types"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Signup[]`은 `Signup`이 여러 개 든 배열이다.\n- `filter`는 괄호 안의 조건이 참인 것만 남기고, `map`은 하나하나를 다른 값으로 바꾼다. `(signup) => signup.email`은 `signup`을 받아 이메일을 돌려주는 함수다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `agreedEmails(body: string): string[]`는 문자열 `body`를 받아 문자열 배열을 돌려주는 함수라는 뜻이다. `export`를 붙이면 다른 파일에서도 쓸 수 있다.\n- `Signup[]`은 `Signup`이 여러 개 든 배열이다.\n- `filter`는 괄호 안의 조건이 참인 것만 남기고, `map`은 하나하나를 다른 값으로 바꾼다. `(signup) => signup.email`은 `signup`을 받아 이메일을 돌려주는 함수다.\n- 조건 자리에는 boolean이 아닌 값도 올 수 있다. 문자열은 비어 있으면 거짓이고, 글자가 하나라도 있으면 참이다."
   },
   "review": {
     "request": {

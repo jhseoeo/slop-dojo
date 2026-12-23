@@ -12,7 +12,7 @@
     "types"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `applicants: Applicant[]`는 지원자 배열을 받는다는 뜻이다.\n- `===`는 두 값이 같은지 본다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `applicants: Applicant[]`는 지원자 배열을 받는다는 뜻이다.\n- `===`는 두 값이 같은지 본다.\n- `ApplicantCard`의 필드가 다 있으면 다른 필드가 더 있어도 `ApplicantCard` 자리에 넣을 수 있다."
   },
   "review": {
     "request": {
@@ -44,8 +44,14 @@
           14,
           17
         ],
+        "alsoLines": [
+          {
+            "line": 18,
+            "why": "JSON으로 바꾸는 줄이다. 여기서 `name`, `role`, `portfolio`만 골라 JSON으로 바꾸라고 적으면 고쳐진다."
+          }
+        ],
         "explanation": {
-          "ko": "`cards`의 타입은 `ApplicantCard[]`지만 `filter`는 받은 지원자를 그대로 골라 담는다. 타입에 `expectedPay`가 없어도 object에는 남아 있다. `JSON.stringify`는 타입을 모르고 있는 필드를 모두 적는다. 면접관이 지원자의 희망 연봉을 보게 된다. 보이는 테스트는 이름과 포트폴리오만 확인해서 통과한다.\n\n보낼 필드만 적어 새 object를 만든다.\n\n```ts\n.map((applicant) => ({\n  name: applicant.name,\n  role: applicant.role,\n  portfolio: applicant.portfolio,\n}));\n```\n\n`as ApplicantCard[]`를 붙이거나 `{ ...applicant }`로 복사하면 희망 연봉도 따라간다."
+          "ko": "`cards`의 타입은 `ApplicantCard[]`지만 `filter`는 받은 지원자를 그대로 골라 담는다. 타입에 `expectedPay`가 없어도 object에는 남아 있다. `JSON.stringify`는 타입을 모르고 있는 필드를 모두 적는다. 면접관이 지원자의 희망 연봉을 보게 된다. 보이는 테스트는 이름과 포트폴리오만 확인해서 통과한다.\n\n보낼 필드만 적어 새 object를 만든다. `=>` 뒤에 object를 바로 적을 때는 괄호로 감싼다.\n\n```ts\n.map((applicant) => ({\n  name: applicant.name,\n  role: applicant.role,\n  portfolio: applicant.portfolio,\n}));\n```\n\n`as ApplicantCard[]`를 붙이거나 필드를 모두 옮겨 담는 `{ ...applicant }`로 복사하면 희망 연봉도 따라간다."
         },
         "instruction": {
           "ko": "고른 지원자마다 `name`, `role`, `portfolio`만 넣은 새 object를 만들어서 JSON으로 바꿔 줘. 지금은 타입만 좁혀 놔서 `expectedPay`까지 나가."

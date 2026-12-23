@@ -51,7 +51,7 @@
           }
         ],
         "explanation": {
-          "ko": "`RoomChange`에 `title`과 `notice`만 적었지만 `as`는 다른 필드를 걸러 내지 않는다. 브라우저가 보내는 JSON은 방장이 직접 고쳐 보낼 수 있다. `{\"seats\": 500}`을 넣어 보내면 `...change`가 정원까지 덮어쓴다. 8명짜리 요금제로 500명 방이 생긴다. 보이는 테스트는 이름과 공지만 보내서 통과한다.\n\n바꿔도 되는 필드만 골라 넣는다. `??`는 왼쪽 값이 없을 때 오른쪽 값을 쓴다.\n\n```ts\nreturn {\n  ...room,\n  title: change.title ?? room.title,\n  notice: change.notice ?? room.notice,\n};\n```\n\n`{ ...room, ...change, seats: room.seats }`처럼 정원을 마지막에 되돌려 놓아도 된다. `{ ...change, ...room }`으로 순서만 바꾸면 정원은 지켜지지만 방장이 보낸 이름과 공지도 원래 값으로 덮여 아무것도 바뀌지 않는다. `RoomChange`의 타입을 고치는 것으로는 막을 수 없다."
+          "ko": "`RoomChange`에 `title`과 `notice`만 적었지만 `as`는 다른 필드를 걸러 내지 않는다. 브라우저가 보내는 JSON은 방장이 직접 고쳐 보낼 수 있다. `{\"seats\": 500}`을 넣어 보내면 `...change`가 정원까지 덮어쓴다. 8명짜리 요금제로 500명 방이 생긴다. 보이는 테스트는 이름과 공지만 보내서 통과한다.\n\n바꿔도 되는 필드만 골라 넣는다. 아래의 `??`는 왼쪽 값이 없으면 오른쪽 값을 쓰라는 표시다. 이름만 보내면 공지는 원래대로 남는다.\n\n```ts\nreturn {\n  ...room,\n  title: change.title ?? room.title,\n  notice: change.notice ?? room.notice,\n};\n```\n\n`{ ...room, ...change, seats: room.seats }`처럼 정원을 마지막에 되돌려 놓아도 된다. `{ ...change, ...room }`으로 순서만 바꾸면 정원은 지켜지지만 방장이 보낸 이름과 공지도 원래 값으로 덮여 아무것도 바뀌지 않는다. `RoomChange`의 타입을 고치는 것으로는 막을 수 없다."
         },
         "instruction": {
           "ko": "`...change`로 다 덮어쓰지 말고 `title`과 `notice`만 골라서 넣어 줘. 지금은 보낸 JSON에 `seats`가 있으면 정원도 바뀌어."
