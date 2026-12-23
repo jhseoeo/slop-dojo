@@ -6,12 +6,14 @@ export type Token = { content: string; style?: Record<string, string> } // color
 export type HighlightedLine = { tokens: Token[] }
 export type CodeFileView = { name: string; lines: HighlightedLine[] }
 
+const GRAMMARS: Record<string, string> = { ts: 'typescript', py: 'python' }
+
 let highlighter: Promise<HighlighterCore> | undefined
 
 function getHighlighter(): Promise<HighlighterCore> {
   highlighter ??= createHighlighterCore({
     themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
-    langs: [import('shiki/langs/go.mjs'), import('shiki/langs/typescript.mjs')],
+    langs: [import('shiki/langs/go.mjs'), import('shiki/langs/typescript.mjs'), import('shiki/langs/python.mjs')],
     engine: createJavaScriptRegexEngine(),
   })
   return highlighter
@@ -21,7 +23,7 @@ function getHighlighter(): Promise<HighlighterCore> {
 export async function highlightCode(fileName: string, code: string): Promise<HighlightedLine[]> {
   const h = await getHighlighter()
   const src = code.endsWith('\n') ? code.slice(0, -1) : code
-  const { tokens } = h.codeToTokens(src, { lang: fileName.endsWith('.ts') ? 'typescript' : 'go', themes: { light: 'github-light', dark: 'github-dark' } })
+  const { tokens } = h.codeToTokens(src, { lang: GRAMMARS[fileName.slice(fileName.lastIndexOf('.') + 1)] ?? 'go', themes: { light: 'github-light', dark: 'github-dark' } })
   return tokens.map((line) => ({
     tokens: line.map((t) => ({ content: t.content, ...(t.htmlStyle ? { style: darkFix(t.htmlStyle as Record<string, string>) } : {}) })),
   }))

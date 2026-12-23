@@ -7,19 +7,17 @@ import { DEFAULT_LANGUAGE, LANGUAGE_IDS } from './src/languages.ts'
 const notLanguage = `(?!(?:${LANGUAGE_IDS.join('|')})/)[^/]+`
 
 const config: NextConfig = {
-  // runner, go-runner, ts-runner는 빌드하지 않은 TypeScript를 내보낸다 (packages/go-runner/README.md "앱에 붙일 때").
-  transpilePackages: ['@prolang/runner', '@prolang/go-runner', '@prolang/ts-runner'],
+  // runner와 언어별 실행기는 빌드하지 않은 TypeScript를 내보낸다 (packages/go-runner/README.md "앱에 붙일 때").
+  transpilePackages: ['@prolang/runner', '@prolang/go-runner', '@prolang/ts-runner', '@prolang/py-runner'],
   // PGlite는 wasm과 데이터 파일을 직접 읽으므로 번들하지 않는다.
   serverExternalPackages: ['@electric-sql/pglite'],
-  // TypeScript 실행기 파일은 주소에 sha256이 붙는다 (packages/ts-runner/src/artifacts.ts). 내용이 바뀌면 주소도 바뀌니 다시 묻지 않는다.
+  // TypeScript와 Python 실행기 파일은 주소에 sha256이 붙는다 (packages/{ts,py}-runner/src/artifacts.ts). 내용이 바뀌면 주소도 바뀌니 다시 묻지 않는다.
   async headers() {
-    return [
-      {
-        source: '/artifacts/ts:version/:file',
-        has: [{ type: 'query', key: 'sha' }],
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      },
-    ]
+    return ['ts', 'py'].map((runner) => ({
+      source: `/artifacts/${runner}:version/:file`,
+      has: [{ type: 'query' as const, key: 'sha' }],
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    }))
   },
   async redirects() {
     return [

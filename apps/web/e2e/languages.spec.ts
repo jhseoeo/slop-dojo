@@ -9,7 +9,7 @@ test('home goes to the Go lessons; coming-soon languages are listed but cannot b
   await expect(page).toHaveURL(/\/learn\/go$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Go')
   const soon = page.locator('[data-soon]')
-  await expect(soon).toHaveText('Python, Rust는 준비 중이에요.')
+  await expect(soon).toHaveText('Rust는 준비 중이에요.')
   await expect(soon.getByRole('link')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /이어서 하기/ })).toHaveCount(0) // 새 사용자
   await expect(page.getByRole('heading', { name: '기초' })).toBeVisible()
@@ -21,7 +21,7 @@ anonTest('landing states the pitch', async ({ page }) => {
 })
 
 test('soon and unknown languages are 404', async ({ page }) => {
-  for (const path of ['/learn/python', '/learn/python/basics/maps', '/dex/python', '/learn/cobol', '/dex/cobol']) {
+  for (const path of ['/learn/rust', '/learn/rust/basics/maps', '/dex/rust', '/learn/cobol', '/dex/cobol']) {
     const r = await page.goto(path)
     expect(r?.status(), path).toBe(404)
   }

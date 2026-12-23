@@ -20,6 +20,8 @@ test('the grammar follows the file name', async () => {
   const styled = async (name: string) => (await highlightCode(name, 'const n: number = 1'))[0]!.tokens.map((t) => t.content.trim())
   expect(await styled('main.ts')).toContain('number') // 타입 표기를 따로 칠한다
   expect(await styled('main.ts')).not.toEqual(await styled('main.go'))
+  const python = await highlightCode('main.py', 'def f() -> None: ...')
+  expect(python[0]!.tokens[0]!.content).toBe('def') // Go 문법으로 읽으면 def가 따로 나뉘지 않는다
 })
 
 test('highlightCode keeps blank lines and a missing final newline', async () => {

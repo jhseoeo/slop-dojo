@@ -54,12 +54,12 @@ test('two cards count as one step in the address and in the saved progress', asy
 test('a new learner picks TypeScript, finishes the lesson and the next day’s review', async ({ page, user }) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/learn\/go$/)
-  await expect(others(page)).toHaveText(['TypeScript'])
-  await others(page).click()
+  await expect(others(page)).toHaveText(['Python', 'TypeScript'])
+  await others(page).last().click()
   await expect(page).toHaveURL(/\/learn\/typescript$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('TypeScript')
   await expect(page.locator('[data-only-lesson]')).toHaveText('TypeScript 레슨은 지금 이 하나가 전부예요.')
-  await expect(page.locator('[data-soon]')).toHaveText('Python, Rust는 준비 중이에요.')
+  await expect(page.locator('[data-soon]')).toHaveText('Rust는 준비 중이에요.')
   await page.locator('[data-todo]').getByRole('link').click()
   await expect(step(page, 'card.erased-types.001')).toBeVisible()
   await next(page)
@@ -101,10 +101,10 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await page.getByRole('link', { name: '도감', exact: true }).click()
   await expect(page).toHaveURL(/\/dex\/typescript$/)
   await expect(page.getByRole('heading', { name: 'TypeScript 도감', exact: true })).toBeVisible()
-  await expect(others(page)).toHaveText(['Go'])
+  await expect(others(page)).toHaveText(['Go', 'Python'])
 
   // 진도와 복습은 언어마다 따로다. 첫 화면은 마지막으로 공부한 언어를 연다.
-  await others(page).click()
+  await others(page).first().click()
   await expect(page).toHaveURL(/\/dex\/go$/)
   await page.goto('/learn/go')
   await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(0)
@@ -116,8 +116,8 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   expect(moved.ok()).toBe(true)
   await page.goto('/learn/go')
   await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
-  await expect(others(page)).toHaveText(['TypeScript · 복습 1개'])
-  await others(page).click()
+  await expect(others(page)).toHaveText(['Python', 'TypeScript · 복습 1개'])
+  await others(page).last().click()
   await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 1개 풀기' }).click()
   await expect(page).toHaveURL(/\/learn\/typescript\/today(\?|$)/)
   await expect(page.locator('[data-step^="review."]:visible')).toHaveAttribute('data-step', REVIEW)
@@ -130,7 +130,7 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await expect(page.getByText('복습 끝', { exact: true })).toBeVisible()
   await expect(async () => {
     await page.goto('/learn/go')
-    await expect(others(page)).toHaveText(['TypeScript'], { timeout: 1000 })
+    await expect(others(page)).toHaveText(['Python', 'TypeScript'], { timeout: 1000 })
   }).toPass()
 })
 

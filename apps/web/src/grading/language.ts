@@ -1,5 +1,6 @@
 // 채점 지시문에서 언어마다 다른 말. 나머지 규칙은 언어와 상관없이 같다.
-// Go를 넣은 지시문은 실제 모델로 확인한 글이라 글자까지 그대로 두어야 한다 (test/grading-language.test.ts가 해시로 지킨다).
+// Go와 TypeScript를 넣은 지시문은 실제 모델로 확인한 글이라 글자까지 그대로 두어야 한다 (test/grading-language.test.ts가 해시로 지킨다).
+// Python은 아직 모델로 확인하지 않았다. 열기 전에 확인한다 (설계 2026-12-24 9장).
 import { languageName, type LanguageId } from '../languages.ts'
 
 export type GradingWords = {
@@ -28,6 +29,14 @@ const WORDS: Partial<Record<LanguageId, Omit<GradingWords, 'name'>>> = {
     never: '언디파인드, 널, 맵, 프로미스, 어웨이트, 스프레드, 전개 연산자, 유니온',
     inside:
       '참조|얕은|깊은|타입|런타임|실행할 때|기다리|기다려|동시에|단언|언디파인드|프로미스|어웨이트|스프레드|전개|\\b(?:undefined|nullish|typeof|types?|typed|runtime|cast\\w*|assert\\w*|references?|shallow\\w*|deep\\w*|clon\\w*|spread\\w*|mutat\\w*|promises?|await\\w*|concurren\\w*|pars(?:e|es|ed|ing)|validat\\w*)(?![a-z])',
+  },
+  python: {
+    methods: 'a new list, a copy',
+    vague: 'be careful with lists',
+    terms: 'None, list, dict, set, tuple, dataclass, generator, iterator, coroutine, await',
+    never: '리스트, 딕셔너리, 튜플, 데이터클래스, 제너레이터, 이터레이터, 코루틴, 어웨이트',
+    inside:
+      '참조|얕은|깊은|거짓|한 번 돌|다 돌|기다리|기다려|동시에|제너레이터|이터레이터|코루틴|데이터클래스|어웨이트|\\b(?:truth\\w*|falsy|none|references?|alias\\w*|shallow\\w*|deep\\w*|mutat\\w*|generators?|iterat\\w*|exhaust\\w*|coroutines?|await\\w*|concurren\\w*|identity)(?![a-z])',
   },
 }
 

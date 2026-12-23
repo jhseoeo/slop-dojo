@@ -92,6 +92,6 @@ async function readSourceFiles(dir: string, optional = false): Promise<SourceFil
     if (optional && e.code === 'ENOENT') return []
     throw e
   })
-  const names = entries.filter((n) => /\.(go|ts)$/.test(n)).sort() // 언어 폴더에는 그 언어의 파일만 있다
+  const names = entries.filter((n) => /\.(go|ts|py)$/.test(n)).sort() // 언어 폴더에는 그 언어의 파일만 있다
   return Promise.all(names.map(async (name) => ({ name, content: await readFile(join(dir, name), 'utf8') })))
 }

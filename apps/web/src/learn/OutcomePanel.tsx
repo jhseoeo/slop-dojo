@@ -28,10 +28,11 @@ export function ShownPanel({ shown }: { shown: Shown }) {
 // 실행·테스트 결과 (쓰기 문제의 실행·채점, 리뷰 문제의 보이는 테스트).
 export function OutcomePanel({ outcome }: { outcome: Outcome }) {
   const t = useTranslations('write')
+  const { language } = useRunner()
   if (outcome.kind === 'compile-error') {
     return (
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-red-pen">{t('compileError')}</p>
+        <p className="text-sm font-semibold text-red-pen">{t('compileError', { language })}</p>
         <pre data-testid="diagnostics" translate="no" className="output">
           {outcome.diagnostics.length > 0
             ? outcome.diagnostics

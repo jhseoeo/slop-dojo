@@ -1,4 +1,4 @@
-// Go와 TypeScript 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
+// Go, TypeScript, Python 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
 // 화면 문구(ko.json)와 콘텐츠·fixture의 한국어 텍스트, 그리고 저장소의 나머지 글(주석, 문서, testdata)을 훑는다.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -38,6 +38,14 @@ function offenders(files: string[], koOnly: boolean): string[] {
 test('TypeScript lessons write object in the original', () => {
   const files = [...jsonFiles(join(ROOT, 'content/typescript')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content/typescript')), join(ROOT, 'apps/web/messages/ko.json')]
   expect(files.filter((f) => readFileSync(f, 'utf8').includes('객체'))).toEqual([])
+})
+
+// 굳은 음차라 다른 글에서는 막지 않지만, Python 글에서는 코드에 나오는 그대로 쓴다.
+test('Python lessons write list, dict and the like in the original', () => {
+  const files = jsonFiles(join(ROOT, 'apps/web/test/fixtures/content/python'))
+  expect(files.length).toBeGreaterThan(5)
+  const banned = /리스트|딕셔너리|튜플|제너레이터|이터레이터|코루틴|데이터 ?클래스|데코레이터|객체|얼리어스|파이썬/
+  expect(files.filter((f) => banned.test(readFileSync(f, 'utf8')))).toEqual([])
 })
 
 test('ko.json writes Go terms in the original', () => {
