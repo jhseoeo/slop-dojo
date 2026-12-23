@@ -6,6 +6,8 @@ import type { LanguageId } from '../languages.ts'
 import { roundPath } from '../paths.ts'
 import { MASTERY, type SkillState } from './rules.ts'
 
+const DAY = 86_400_000
+
 const roundProblemIds = (r: Round) => [r.card, ...r.practice, ...r.assessment]
 
 type PickInput = { content: ContentBundle; skills: SkillState[]; lastAttempt: Map<string, Date>; learned: Set<string>; now: Date }
@@ -18,6 +20,12 @@ const usableProblems = (content: ContentBundle, learned: Set<string>) =>
   Object.values(content.problems).filter(
     (p) => (p.type === 'quiz' || p.type === 'review' || p.type === 'brief') && !isClean(p) && p.prereqs.every((c) => learned.has(c)),
   )
+
+// 최근에 푼 문제가 다시 나올 수 있는 때. 답을 본 지 얼마 안 된 문제는 외워서 맞힐 수 있어서 쉬게 한다. 안 푼 문제는 0.
+const readyAt = (p: BundledProblem, lastAttempt: Map<string, Date>) => {
+  const last = lastAttempt.get(p.id)
+  return last ? last.getTime() + MASTERY.restDays * DAY : 0
+}
 
 // 회차 평가 뒤에 덧붙일 복습. 회차에 이미 있는 문제는 뺀다.
 export function pickExtras(input: PickInput & { round: Round }): string[] {
@@ -33,8 +41,6 @@ export function pickReview(input: PickInput): string[] {
   const at = [...clean].reduce((n, c) => n + c.charCodeAt(0), 0) % (picked.length + 1)
   return [...picked.slice(0, at), clean, ...picked.slice(at)]
 }
-
-const DAY = 86_400_000
 
 // 이번 복습에 끼울 고칠 것 없는 문제. 도감과 복습 날짜에 들어가지 않아 시도한 때만 보고 정한다.
 // 레슨 밖의 복습을 풀어 본 다음 날부터, 하나를 푼 뒤에는 간격을 두고, 안 푼 것부터 낸다.
@@ -53,7 +59,8 @@ function pickClean({ content, lastAttempt, learned, now }: PickInput): string | 
 
 function pickDue({ content, skills, lastAttempt, learned, now }: PickInput, taken: Set<string>, max: number): string[] {
   const picked: BundledProblem[] = []
-  const usable = usableProblems(content, learned)
+  // 쉬는 문제뿐인 태그는 고르지 않고 복습할 때가 된 채로 둔다. 쉬는 날이 끝나면 나온다(nextReviewAt이 그때를 알린다).
+  const usable = usableProblems(content, learned).filter((p) => readyAt(p, lastAttempt) <= now.getTime())
   // 이 태그로 아직 세지 않은 문제 먼저(이미 센 문제는 맞혀도 숙달에 보태지 않는다), 그 안에서 안 푼 문제,
   // 마지막 시도가 오래된 순, 그 태그를 주로 다루는 문제(id의 주제가 태그와 같다), 밑구조를 적게 섞은 순(하나짜리를
   // 먼저 풀고 섞은 문제로 간다), 조건 쓰기는 두 문제를 센 다음 차례, 같으면 id 순. 나중 레슨의 섞은 문제가 앞 레슨의
@@ -83,10 +90,15 @@ function pickDue({ content, skills, lastAttempt, learned, now }: PickInput, take
   return picked.map((p) => p.id)
 }
 
-// 다음 복습이 열리는 시각. 낼 문제가 없는 태그는 치지 않는다. 잡힌 복습이 없으면 null.
-export function nextReviewAt({ content, skills, learned, now }: Omit<PickInput, 'lastAttempt'>): Date | null {
+// 다음 복습이 열리는 시각: 태그마다 복습할 때가 되고 쉬지 않는 문제가 하나라도 있는 때. 낼 문제가 없는 태그는 치지 않는다.
+// 잡힌 복습이 없으면 null.
+export function nextReviewAt({ content, skills, lastAttempt, learned, now }: PickInput): Date | null {
   const usable = usableProblems(content, learned)
-  const later = skills.filter((s) => s.dueAt && s.dueAt > now && usable.some((p) => hasTag(p, s))).map((s) => s.dueAt!.getTime())
+  const opens = skills.flatMap((s) => {
+    const ready = usable.filter((p) => hasTag(p, s)).map((p) => readyAt(p, lastAttempt))
+    return s.dueAt && ready.length > 0 ? [Math.max(s.dueAt.getTime(), Math.min(...ready))] : []
+  })
+  const later = opens.filter((t) => t > now.getTime())
   return later.length > 0 ? new Date(Math.min(...later)) : null
 }
 

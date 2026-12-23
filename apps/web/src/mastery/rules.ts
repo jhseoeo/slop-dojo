@@ -9,7 +9,8 @@ export const MASTERY = {
   needed: 3, // 마스터에 필요한 횟수
   minGapHours: 20, // 이 시간 안에 또 맞히면 세지 않는다 (하루에 몰아서 마스터 방지)
   intervalsDays: [1, 3, 7, 14, 30], // count번째로 센 뒤 다음 복습까지
-  wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습
+  wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습 (같은 밑구조의 다른 문제로)
+  restDays: 3, // 한 번 푼 문제를 복습에 다시 내기까지
   maxExtras: 2, // 회차 평가에 덧붙이는 복습 문제 수
   maxReview: 5, // 복습만 풀 때 한 번에 내는 문제 수
   cleanGapDays: 7, // 고칠 것 없는 문제 사이의 간격
@@ -27,6 +28,7 @@ export type SkillState = {
   dueAt: Date | null
   firstCaughtAt: Date | null
   masteredAt: Date | null
+  updatedAt: Date | null // 세거나 복습 날짜를 다시 정한 때
 }
 export type SkillEvent = { kind: SkillKind; tagId: string; event: 'first' | 'counted' | 'mastered'; count: number }
 
@@ -75,24 +77,25 @@ export function applyOutcome(
     dueAt: null,
     firstCaughtAt: null,
     masteredAt: null,
+    updatedAt: null,
   }
   const same = { next: base, changed: false }
 
   const overdue = base.dueAt !== null && base.dueAt <= now
   const retry = addDays(now, MASTERY.wrongRetryDays)
   // 설계 3.7: partial은 마스터에 세지 않는다. 복습으로 푼 것이거나 아직 복습이 잡히지 않은 태그면 내일 다시 낸다.
-  if (o.result === 'partial') return overdue || base.dueAt === null ? { next: { ...base, dueAt: retry }, changed: true } : same
+  if (o.result === 'partial') return overdue || base.dueAt === null ? { next: { ...base, dueAt: retry, updatedAt: now }, changed: true } : same
   if (o.result === 'wrong') {
     // 앞으로 올 복습이 더 이르면 그대로 둔다. 이미 지난 복습은 방금 푼 것이라 내일로 옮긴다.
-    return { next: { ...base, dueAt: base.dueAt && !overdue && base.dueAt < retry ? base.dueAt : retry }, changed: true }
+    return { next: { ...base, dueAt: base.dueAt && !overdue && base.dueAt < retry ? base.dueAt : retry, updatedAt: now }, changed: true }
   }
   if (base.problems.includes(problemId)) {
     // 이미 센 문제는 다시 세지 않는다. 복습할 때가 돼서 또 맞혔으면 다음 복습만 미룬다.
-    // count가 그대로라서 간격은 마지막으로 센 뒤 지난 날보다 긴 것으로 고른다. count로 고르면 문제가 하나뿐인 태그는
-    // 같은 문제가 3일마다 끝없이 나온다.
+    // count가 그대로라서 간격은 지난번에 날짜를 정한 뒤 지난 날보다 긴 것으로 고른다. count로 고르면 문제가 하나뿐인 태그는
+    // 같은 문제가 3일마다 끝없이 나온다. 마지막으로 센 때부터 재면 어제 틀린 태그도 한 달 뒤로 밀린다.
     if (!overdue) return same
-    const since = (now.getTime() - (base.lastCountedAt ?? now).getTime()) / DAY
-    return { next: { ...base, dueAt: addDays(now, longerThan(since)) }, changed: true }
+    const since = (now.getTime() - (base.updatedAt ?? base.lastCountedAt ?? now).getTime()) / DAY
+    return { next: { ...base, dueAt: addDays(now, longerThan(since)), updatedAt: now }, changed: true }
   }
   if (base.lastCountedAt && now.getTime() - base.lastCountedAt.getTime() < MASTERY.minGapHours * HOUR) return same
 
@@ -105,6 +108,7 @@ export function applyOutcome(
     dueAt: addDays(now, intervalDays(count)),
     firstCaughtAt: base.firstCaughtAt ?? now,
     masteredAt: base.masteredAt ?? (count >= MASTERY.needed ? now : null),
+    updatedAt: now,
   }
   const event: SkillEvent['event'] = count === 1 ? 'first' : !base.masteredAt && next.masteredAt ? 'mastered' : 'counted'
   return { next, changed: true, event: { kind: o.kind, tagId: o.tagId, event, count } }

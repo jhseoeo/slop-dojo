@@ -139,7 +139,14 @@ test("today's review from opening it to the last screen, over several days", asy
     await expect(todo(page).getByRole('link')).toHaveCount(0)
   })
 
-  await test.step('다음 날: 멀쩡한 코드에 "고칠 것 없음"을 내면 맞는다', async () => {
+  await test.step('다음 날: 어제 답을 본 문제뿐이면 내지 않고, 언제 열리는지 알린다', async () => {
+    await passDays(page, user.email, 1)
+    await page.goto('/learn/go')
+    await expect(page.locator('[data-next-review]')).toContainText('다음 복습은')
+    await expect(todo(page).getByRole('link')).toHaveCount(0)
+  })
+
+  await test.step('그다음 날: 멀쩡한 코드에 "고칠 것 없음"을 내면 맞는다', async () => {
     await passDays(page, user.email, 1)
     await page.goto('/learn/go/today')
     await goTo(page, CLEAN)

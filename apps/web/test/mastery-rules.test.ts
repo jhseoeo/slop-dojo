@@ -59,6 +59,17 @@ test('a tag with a single problem comes back at growing gaps', () => {
   expect(s.count).toBe(1)
 })
 
+// 쉬는 문제 대신 이미 센 문제가 나올 수 있다. 센 지 오래됐다고 틀린 태그를 한 달 뒤로 미루면 묻힌다.
+test('a counted problem solved after a miss starts over from the short gap', () => {
+  const steps: [string, TagOutcome['result'], Date][] = [
+    ['p1', 'correct', T0],
+    ['p2', 'wrong', days(40)],
+    ['p1', 'correct', days(41)],
+  ]
+  expect(run(steps).s.dueAt).toEqual(days(44))
+  expect(run([...steps, ['p1', 'correct', days(44)]]).s.dueAt).toEqual(days(51))
+})
+
 test('correct within min gap does not count', () => {
   const { s } = run([
     ['p1', 'correct', T0],
@@ -105,7 +116,7 @@ test('wrong pulls due date to +1 day and keeps count', () => {
 test.each(['wrong', 'partial'] as const)('%s on an overdue review comes back in a day', (result) => {
   const { s } = run([['p1', 'correct', T0]])
   const out = applyOutcome(s, pit(result), 'p2', days(4))
-  expect(out.next).toEqual({ ...s, dueAt: days(5) })
+  expect(out.next).toEqual({ ...s, dueAt: days(5), updatedAt: days(4) })
   expect(out.changed).toBe(true)
 })
 

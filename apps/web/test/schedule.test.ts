@@ -55,6 +55,7 @@ const sk = (kind: SkillKind, tagId: string, dueAt: Date | null): SkillState => (
   dueAt,
   firstCaughtAt: null,
   masteredAt: null,
+  updatedAt: null,
 })
 // 모든 함정을 "이미 봄, 아직 복습 때 아님"으로 둔다 .
 const seenPitfalls = ['goroutine-leak', 'zero-value', 'slice-alias', 'slice-window'].map((id) => sk('pitfall', id, daysAgo(-10)))
@@ -70,9 +71,9 @@ test('picks a due pitfall problem not in the round', () => {
 test('prefers unattempted, then oldest attempt', () => {
   const skills = [...seenPitfalls, sk('concept', 'maps', daysAgo(1))]
   const all = new Map([
-    ['quiz.maps.002', daysAgo(1)],
-    ['quiz.maps.003', daysAgo(5)],
-    ['review.nil-map-write.002', daysAgo(2)],
+    ['quiz.maps.002', daysAgo(4)],
+    ['quiz.maps.003', daysAgo(8)],
+    ['review.nil-map-write.002', daysAgo(5)],
   ])
   expect(pick(skills, ['maps'], all)).toEqual(['quiz.maps.003'])
   all.delete('quiz.maps.002')
@@ -83,7 +84,7 @@ test('prefers a problem that still counts over one already counted, even if atte
   const due = { ...sk('concept', 'maps', daysAgo(1)), problems: ['quiz.maps.002', 'review.nil-map-write.002'] }
   const all = new Map([
     ['quiz.maps.002', daysAgo(9)],
-    ['quiz.maps.003', daysAgo(2)],
+    ['quiz.maps.003', daysAgo(4)],
     ['review.nil-map-write.002', daysAgo(8)],
   ])
   expect(pick([...seenPitfalls, due], ['maps'], all)).toEqual(['quiz.maps.003'])
@@ -127,7 +128,7 @@ test('one problem covers several due tags', () => {
   const counted = { ...sk('pitfall', 'zero-value', daysAgo(1)), problems: ['review.nil-map-write.002'] }
   const other = { ...sk('concept', 'maps', daysAgo(2)), problems: ['quiz.maps.002', 'quiz.maps.003'] }
   const inRound = { ...mapsRound, assessment: [] }
-  const tried = new Map([['review.nil-map-write.001', daysAgo(1)]])
+  const tried = new Map([['review.nil-map-write.001', daysAgo(4)]])
   expect(pick([other, counted], ['maps'], tried, inRound)).toEqual(['review.nil-map-write.002', 'review.nil-map-write.001'])
 })
 
@@ -143,11 +144,38 @@ test('review on its own picks from every lesson, more than a lesson adds', () =>
 })
 
 test('nextReviewAt is the earliest later due that has a problem', () => {
-  const at = (skills: SkillState[], learned = ['maps', 'slices']) => nextReviewAt({ content, skills, learned: new Set(learned), now: NOW })
+  const at = (skills: SkillState[], learned = ['maps', 'slices']) => nextReviewAt({ content, skills, lastAttempt: new Map(), learned: new Set(learned), now: NOW })
   expect(at([])).toBeNull()
   expect(at([sk('concept', 'maps', daysAgo(-3)), sk('pitfall', 'zero-value', daysAgo(-1)), sk('concept', 'slices', daysAgo(2))])).toEqual(daysAgo(-1))
   // 낼 문제가 없는 개념(structs)의 날짜는 알리지 않는다.
   expect(at([sk('concept', 'structs', daysAgo(-1)), sk('concept', 'maps', daysAgo(-3))])).toEqual(daysAgo(-3))
+})
+
+// 틀린 문제는 답을 본 다음 날 다시 내지 않는다. 같은 밑구조의 다른 문제를 내고, 없으면 쉬는 날이 끝날 때까지 미룬다.
+test('a problem rests for days after an attempt; another of the same pitfall goes out meanwhile', () => {
+  const [first, second] = ['review.nil-map-write.001', 'review.nil-map-write.002']
+  const input = (last: [string, Date][], now = NOW) =>
+    ({ content, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt: new Map(last), learned: new Set(['maps']), now })
+  expect(pickReview(input([[first!, daysAgo(1)]]))).toEqual([second])
+  // 이미 센 문제라도 어제 틀린 문제보다 먼저다.
+  const counted = { ...input([[first!, daysAgo(1)], [second!, daysAgo(9)]]), skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: [second!] }] }
+  expect(pickReview(counted)).toEqual([second])
+  expect(pickReview(input([[first!, daysAgo(3)], [second!, daysAgo(1)]]))).toEqual([first])
+
+  // 둘 다 쉬면 비우고, 먼저 풀리는 때를 알린다. 그때 열면 실제로 나온다.
+  const both: [string, Date][] = [[first!, daysAgo(2)], [second!, daysAgo(1)]]
+  expect(pickReview(input(both))).toEqual([])
+  expect(nextReviewAt(input(both))).toEqual(daysAgo(-1))
+  expect(pickReview(input(both, new Date(daysAgo(-1).getTime() - 1)))).toEqual([])
+  expect(pickReview(input(both, daysAgo(-1)))).toEqual([first])
+})
+
+// 복습할 때가 쉬는 날보다 먼저 와도, 문제가 나오는 날을 알려야 한다.
+test('nextReviewAt does not promise a day on which every problem still rests', () => {
+  const at = (due: number, last: number) =>
+    nextReviewAt({ content, skills: [sk('pitfall', 'goroutine-leak', daysAgo(-due))], lastAttempt: new Map([['review.goroutine-leak.001', daysAgo(last)]]), learned: new Set(['goroutines']), now: NOW })
+  expect(at(1, 0)).toEqual(daysAgo(-3))
+  expect(at(7, 0)).toEqual(daysAgo(-7))
 })
 
 test('nothing due gives nothing', () => {
@@ -168,7 +196,7 @@ test('a problem with one pitfall comes before one that mixes several', () => {
   const run = (lastAttempt: Map<string, Date>) =>
     pickReview({ content: c, skills: [sk('pitfall', 'zero-value', daysAgo(1))], lastAttempt, learned: new Set(['maps']), now: NOW })
   expect(run(new Map())).toEqual(['review.b-plain.001'])
-  expect(run(new Map([['review.b-plain.001', daysAgo(1)]]))).toEqual(['review.a-mixed.001'])
+  expect(run(new Map([['review.b-plain.001', daysAgo(4)]]))).toEqual(['review.a-mixed.001'])
 })
 
 // 조건 쓰기는 같은 밑구조를 두 문제에서 맞힌 다음 차례다. id 순에 맡기면 brief가 review보다 늘 먼저 나온다.
@@ -177,7 +205,7 @@ test('a brief waits until two problems of its pitfall are counted, then goes fir
   const mixed = prob('review.zero-value.003', [], ['maps'], ['zero-value', 'slice-alias'])
   const c = { ...content, problems: Object.fromEntries([...ids.map((id) => prob(id, [], ['maps'], ['zero-value'])), mixed].map((p) => [p.id, p])) } as unknown as ContentBundle
   const next = (counted: string[], tried: string[] = counted) =>
-    pickReview({ content: c, skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: counted }], lastAttempt: new Map(tried.map((id) => [id, daysAgo(2)])), learned: new Set(['maps']), now: NOW })
+    pickReview({ content: c, skills: [{ ...sk('pitfall', 'zero-value', daysAgo(1)), problems: counted }], lastAttempt: new Map(tried.map((id) => [id, daysAgo(4)])), learned: new Set(['maps']), now: NOW })
   expect(next(['review.zero-value.009'])).toEqual(['review.zero-value.001'])
   expect(next(['review.zero-value.009', 'review.zero-value.001'])).toEqual(['brief.zero-value.001'])
   expect(next([], ['review.zero-value.001', 'review.zero-value.002'])).toEqual(['brief.zero-value.001']) // 섞은 문제보다는 먼저

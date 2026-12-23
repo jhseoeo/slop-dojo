@@ -66,7 +66,7 @@ e2e는 `PROLANG_CONTENT_DIR=test/fixtures/content`로 그 안의 `go/`(승인된
   입력(문제 id, 파일, 줄, 지시 1~200자, 표시 1~10개, 중복 없음)이 어긋나면 `E_BAD_INPUT`.
 - **실행기**: `src/runner/RunnerProvider.tsx`가 탭마다 그 언어의 실행기 하나를 들고 있다 (`src/runner/factory.ts`, 지금은 `GoRunner`뿐. `/learn/[lang]` 레이아웃). 쓰기 문제가 있는 회차를 열면
   바로 받기 시작한다. 실행 제한은 실행기 기본값(5초, 출력 64 KiB).
-- **숙련도·복습** (`src/mastery/`): 시도마다 개념·함정별로 센다(`rules.ts`). 숫자(마스터 3번, 최소 간격 20시간, 복습 간격,
+- **숙련도·복습** (`src/mastery/`): 시도마다 개념·함정별로 센다(`rules.ts`). 숫자(마스터 3번, 최소 간격 20시간, 복습 간격, 푼 문제를 쉬게 하는 날,
   덧붙일 복습 문제 수)는 `MASTERY` 한 곳에 있다. 회차를 새로 열 때(`?step` 없음) `schedule.ts`가 복습 문제를 골라 `round_extras`에
   저장하고, 이어서 할 때는 저장한 것을 쓴다. 도감은 `/dex/[lang]`, 콤보는 `src/learn/combo.tsx`(탭 안 `sessionStorage`).
 - **화면 언어**: URL이 아니라 쿠키 `prolang-locale` → `Accept-Language` → `en` (next-intl, i18n 라우팅 없음).

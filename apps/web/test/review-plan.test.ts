@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { isClean } from '@/content/clean'
 import { applyOutcome, MASTERY, outcomesFor, type SkillState } from '@/mastery/rules'
-import { pickReview } from '@/mastery/schedule'
+import { nextReviewAt, pickReview } from '@/mastery/schedule'
 import type { AttemptResult } from '@/progress/repo'
 
 let content: ContentBundle
@@ -36,17 +36,24 @@ function learner(answer: Answer, bundle = content) {
   // 레슨은 차례로 푼다. 같은 때로 두면 복습 순서가 태그 이름순이 되어 실제와 다르다.
   rounds.forEach((r, i) => [...r.practice, ...r.assessment].forEach((id) => solve(id, new Date(T0.getTime() + i * 10 * 60_000))))
   const log: { day: number; ids: string[] }[] = []
+  const empty: { day: number; next: Date | null; opens: boolean }[] = []
   let today = 1
   return {
     skills,
     log,
+    empty,
     // days일째까지 날마다 복습한다.
     review(days: number) {
       for (; today <= days; today++) {
         const d = today
         // 하루보다 조금 늦게 온다. 간격이 딱 맞지 않아도 같아야 한다.
         const now = new Date(day(d).getTime() + 3_600_000 + d * 60_000)
-        const ids = pickReview({ content, skills: [...skills.values()], lastAttempt: last, learned, now })
+        const input = { content, skills: [...skills.values()], lastAttempt: last, learned, now }
+        const ids = pickReview(input)
+        if (ids.length === 0) {
+          const next = nextReviewAt(input)
+          empty.push({ day: d, next, opens: next !== null && pickReview({ ...input, now: next }).length > 0 })
+        }
         for (const id of ids) solve(id, now)
         if (ids.length > 0) log.push({ day: d, ids })
       }
@@ -137,5 +144,39 @@ test('the defer lesson does not push back reviews kept from earlier lessons', ()
     expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 1)).toEqual([])
     expect(after('review.defer-timing.003')).toBeLessThan(after('review.defer-timing.004'))
     expect(after('review.defer-timing.004')).toBeLessThanOrEqual(14)
+  }
+})
+
+// 답을 본 문제가 이튿날 또 나오면 이해했는지 외웠는지 가릴 수 없다. 한 밑구조를 끝까지 틀리는 사람도 같은 문제를 잇달아 받지 않고,
+// 그 밑구조는 쉬는 날보다 오래 비지 않는다.
+test('a pitfall missed every time keeps coming up, never with a problem still resting', () => {
+  for (const { id: missed } of content.pitfalls) {
+    const l = learner((pitfall) => (pitfall === missed ? 'wrong' : 'correct'))
+    l.review(60)
+    const lastDay = new Map<string, number>()
+    const tooSoon: string[] = []
+    for (const { day, ids } of l.log) {
+      for (const id of ids) {
+        if (day - (lastDay.get(id) ?? -Infinity) < MASTERY.restDays) tooSoon.push(`${id} on day ${day}`)
+        lastDay.set(id, day)
+      }
+    }
+    expect(tooSoon).toEqual([])
+    const met = [0, ...l.log.filter(({ ids }) => ids.some((id) => content.problems[id]!.pitfalls.includes(missed))).map((x) => x.day), 60]
+    expect(Math.max(...met.slice(1).map((d, i) => d - met[i]!)), missed).toBeLessThanOrEqual(MASTERY.restDays)
+  }
+})
+
+// 복습이 없는 날에는 다음 복습이 열리는 때를 알려 주고, 그때 열면 문제가 있어야 한다.
+test('a day without reviews always names a time at which one opens', () => {
+  const pitfalls = content.pitfalls.map((p) => p.id)
+  for (const answer of [() => 'correct', () => 'wrong', (p, _id, first) => (first && pitfalls.indexOf(p) % 2 ? 'wrong' : 'correct')] as Answer[]) {
+    // 레슨을 다 한 사람과 첫 레슨만 한 사람. 첫 레슨만 하면 낼 문제가 적어 쉬는 날에 걸리기 쉽다.
+    for (const units of [content.curriculum.units, [{ ...content.curriculum.units[0]!, rounds: content.curriculum.units[0]!.rounds.slice(0, 1) }]]) {
+      const l = learner(answer, { ...content, curriculum: { units } })
+      l.review(60)
+      expect(l.log.length).toBeGreaterThan(5)
+      expect(l.empty.filter((x) => !x.opens)).toEqual([])
+    }
   }
 })

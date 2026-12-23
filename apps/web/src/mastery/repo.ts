@@ -25,6 +25,7 @@ function toState(r: SkillRow): SkillState {
     dueAt: r.dueAt,
     firstCaughtAt: r.firstCaughtAt,
     masteredAt: r.masteredAt,
+    updatedAt: r.updatedAt,
   }
 }
 

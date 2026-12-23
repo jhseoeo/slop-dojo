@@ -51,6 +51,7 @@ test('recordAndLearn writes attempt and skills', async () => {
       dueAt: new Date('2026-12-15T00:00:00Z'),
       firstCaughtAt: T0,
       masteredAt: null,
+      updatedAt: T0,
     },
   ])
 })
@@ -152,6 +153,20 @@ test('review opens a day after solving, survives reload and is done once solved'
   expect((await getReviewStatus(db, uid, 'go', content, at(1))).due).toBe(0)
   expect(await openReview(db, uid, 'go', content, { resuming: true, now: at(1) })).toEqual(ids)
   expect((await getHomeProgress(db, uid, 'go')).last).toBeNull() // 회차 진도는 건드리지 않는다
+})
+
+// 쉬는 날이 생기기 전에 저장된 기록: 어제 틀려서 오늘 다시 나오기로 한 문제. 화면이 알리는 때와 실제로 열리는 때가 같아야 한다.
+test('a record saved before problems rested waits, and opens when the screen says', async () => {
+  const at = (d: number) => new Date(T0.getTime() + d * 86400_000)
+  const only = { ...content, problems: { 'quiz.maps.001': content.problems['quiz.maps.001']! } } as ContentBundle
+  await recordAndLearn(db, uid, 'go', only.problems['quiz.maps.001']!, { result: 'correct' }, at(-9))
+  await recordAndLearn(db, uid, 'go', only.problems['quiz.maps.001']!, { result: 'wrong' }, T0)
+  expect((await getSkills(db, uid, 'go'))[0]).toMatchObject({ dueAt: at(1), updatedAt: T0 })
+
+  expect(await getReviewStatus(db, uid, 'go', only, at(1))).toEqual({ due: 0, nextAt: at(3) })
+  expect(await openReview(db, uid, 'go', only, { resuming: false, now: at(1) })).toEqual([])
+  expect(await getReviewStatus(db, uid, 'go', only, at(3))).toEqual({ due: 1, nextAt: null })
+  expect(await openReview(db, uid, 'go', only, { resuming: false, now: at(3) })).toEqual(['quiz.maps.001'])
 })
 
 test('line-only grading never counts the catch', async () => {
