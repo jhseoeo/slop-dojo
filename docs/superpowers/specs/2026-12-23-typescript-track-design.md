@@ -25,7 +25,7 @@
 | 순서 | id | 이름 | AI 코드가 요청과 어긋나는 모양 |
 | --- | --- | --- | --- |
 | 1 | `erased-types` | 타입은 실행할 때 없다 | 이름과 가입일만 돌려 달라고 했는데 비밀번호까지 나간다. 가격이 문자열로 오면 더하지 않고 이어 붙인다 |
-| 2 | `empty-values` | undefined, null, 없는 키는 서로 다르다 | 지운 항목이 JSON에서 빠져 서버에서는 안 지워진다 |
+| 2 | `empty-values` | undefined, null, 없는 필드는 서로 다르다 | 지운 항목이 JSON에서 빠져 서버에서는 안 지워진다 |
 | 3 | `shallow-copy` | 복사는 한 겹만 된다 | 한 사용자의 알림을 껐는데 기본 설정이 바뀐다 |
 | 4 | `reference-equality` | 객체는 내용이 같아도 다른 값이다 | 같은 좌표를 두 번 센다 |
 | 5 | `promise-started` | Promise는 만들 때 이미 시작된 일이다 | 한 통씩 보내 달라고 한 문자가 한꺼번에 나간다. 실패한 뒤에도 남은 변환이 도는데 임시 폴더를 지운다 |
@@ -209,4 +209,4 @@ Go와 같은 규칙을 같은 뜻으로 돌린다. 도구는 `packages/ts-runner
 3. 언어 사이의 링크를 만들고 TypeScript를 연다.
 4. 나머지 구조를 순서대로 쓴다.
 
-1~3은 2026-12-23에 끝냈다. 레슨은 fixture를 옮기지 않고 새 상황으로 썼다(`content/typescript`).
+1~3은 2026-12-23에 끝냈다. 레슨은 fixture를 옮기지 않고 새 상황으로 썼다(`content/typescript`). 4는 `empty-values`까지 썼고 다음은 `shallow-copy`다.
