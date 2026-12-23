@@ -446,6 +446,44 @@
   .round-row:hover {
     background: var(--c-surface);
   }
+  /* 지시나 조건을 쓰는 칸. 뒤에 깔린 ::after가 같은 글을 같은 모양으로 접어서 높이를 만들고, textarea가 그 높이를 채운다 */
+  .answer-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .answer-box > textarea,
+  .answer-box::after {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .answer-box::after {
+    content: attr(data-value) ' ';
+    visibility: hidden;
+  }
+  .answer-box > textarea {
+    background: var(--c-screen);
+    resize: none;
+    overflow: hidden;
+  }
+  .answer-box > textarea::placeholder {
+    color: var(--c-graphite);
+  }
+  .answer-box > textarea[aria-invalid='true'] {
+    border-color: var(--c-red-pen);
+  }
+  .answer-box > textarea:disabled {
+    opacity: 0.7;
+  }
   /* 끝 화면의 문제 한 줄. 줄 전체가 버튼이다 */
   .recap-row {
     display: flex;

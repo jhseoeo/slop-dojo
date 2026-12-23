@@ -8,11 +8,12 @@ import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type 
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
+import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
 import { useCombo } from './combo'
 import { useRecall } from './recall'
 import type { BriefAnswer, SavedBrief } from './savedAnswer'
-import { GradeAlerts, LearnedBanner, LockedAnswer, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
+import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { useLanguage } from './LanguageProvider'
 import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
@@ -148,27 +149,22 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
       <ol className="space-y-2">
         {shown.map((i) => (
           <li key={i} data-box={i + 1} data-verdict={work && !key && judged[i] !== undefined ? boxVerdict(work, i) : undefined} className="space-y-1.5">
-            <div className="flex items-center gap-3">
-              <label htmlFor={inputId(i)} className="w-12 shrink-0 text-label-md text-graphite">
+            <div className="flex items-start gap-3">
+              <label htmlFor={inputId(i)} className="w-12 shrink-0 pt-2 text-label-md text-graphite">
                 {t('lineLabel', { n: i + 1 })}
               </label>
-              {key ? (
-                <LockedAnswer id={inputId(i)} value={lines[i]!} />
-              ) : (
-                <input
-                  id={inputId(i)}
-                  name={`condition-${i + 1}`}
-                  autoComplete="off"
-                  value={lines[i]}
-                  maxLength={MAX_REASON}
-                  disabled={submitting || (work !== null && boxVerdict(work, i) === 'covered')}
-                  aria-invalid={showEmpty && i === 0}
-                  aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
-                  placeholder={i === 0 ? t('placeholder') : undefined}
-                  onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? e.target.value : x)))}
-                  className="w-full rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm placeholder:text-graphite aria-invalid:border-red-pen disabled:opacity-70"
-                />
-              )}
+              <AnswerBox
+                id={inputId(i)}
+                name={`condition-${i + 1}`}
+                autoComplete="off"
+                value={lines[i]!}
+                maxLength={MAX_REASON}
+                disabled={key !== null || submitting || (work !== null && boxVerdict(work, i) === 'covered')}
+                aria-invalid={showEmpty && i === 0}
+                aria-describedby={showEmpty && i === 0 ? `${view.id}-empty` : undefined}
+                placeholder={i === 0 ? t('placeholder') : undefined}
+                onChange={(v) => setLines((ls) => ls.map((x, j) => (j === i ? v : x)))}
+              />
             </div>
             <div className="space-y-1 pl-15 empty:hidden">{boxNote(i)}</div>
           </li>

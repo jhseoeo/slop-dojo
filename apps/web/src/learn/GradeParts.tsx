@@ -10,20 +10,6 @@ import { useLanguage } from './LanguageProvider'
 
 // 서버가 채점하는 단계(리뷰, 조건 쓰기)가 같이 쓰는 조각. 문구는 review 네임스페이스에 있다.
 
-// 답이 열린 뒤의 입력 칸. 잠긴 한 줄 칸은 긴 글의 뒤를 읽을 수 없어서 글 길이만큼 늘린다.
-export function LockedAnswer({ id, value }: { id: string; value: string }) {
-  return (
-    <textarea
-      id={id}
-      value={value}
-      rows={1}
-      disabled
-      readOnly
-      className="block field-sizing-content w-full resize-none rounded-sm border border-rule bg-screen px-2.5 py-1.5 text-sm opacity-70"
-    />
-  )
-}
-
 // 이 코드(또는 이번 일)를 시킨 요청.
 export function RequestPanel({ request }: { request: string }) {
   const t = useTranslations('review')
