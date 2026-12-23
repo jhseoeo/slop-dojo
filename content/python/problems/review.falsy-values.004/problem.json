@@ -12,7 +12,7 @@
     "falsy-values"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `list[str | None]`은 문자열과 `None`이 섞여 있을 수 있는 list다.\n- `continue`는 아래 줄을 돌리지 않고 다음 값으로 넘어간다. `rstrip()`은 문자열 끝의 공백을 지운다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `list[str | None]`은 문자열과 `None`이 섞여 있을 수 있는 list다.\n- `continue`는 그 아래 줄을 돌리지 않고 `for`의 다음 값으로 넘어간다. `rstrip()`은 문자열 끝의 공백을 지운다."
   },
   "review": {
     "request": {

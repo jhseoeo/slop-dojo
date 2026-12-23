@@ -12,7 +12,7 @@
     "falsy-values"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `bell: bool | None = None`은 `Room`을 만들 때 `bell`을 적지 않으면 `None`이 들어간다는 뜻이다.\n- `for room in school.rooms:`는 교실을 하나씩 꺼내 아래 줄을 돌린다. `append`는 list의 맨 뒤에 값을 더한다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `bell: bool | None = None`은 `Room`을 만들 때 `bell`을 적지 않으면 `None`이 들어간다는 뜻이다.\n- `for room in school.rooms:`는 교실을 하나씩 꺼내 그 아래 들여 쓴 세 줄을 돌린다. `append`는 괄호 안의 값을 list의 맨 뒤에 더한다."
   },
   "review": {
     "request": {

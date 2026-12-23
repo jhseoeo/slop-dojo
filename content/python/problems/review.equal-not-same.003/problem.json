@@ -12,7 +12,7 @@
     "equal-not-same"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `remove`는 list에서 그 값을 하나 뺀다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `remove`는 괄호 안의 값을 list에서 찾아 하나 뺀다."
   },
   "review": {
     "request": {

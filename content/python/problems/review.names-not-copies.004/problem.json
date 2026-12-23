@@ -12,7 +12,7 @@
     "names-not-copies"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `class` 안의 `def`는 메서드다. `self`는 메서드를 부른 그 명단을 가리킨다. `waitlist = Waitlist()`로 만들고 `waitlist.join(\"Mina\")`처럼 부른다. `__init__`은 만들 때 한 번 돈다.\n- `self._names`의 밑줄은 class 밖에서 직접 쓰지 말라는 표시다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `class` 안의 `def`는 메서드다. 이 class를 쓰는 쪽에서는 `waitlist = Waitlist()`로 만들고 `waitlist.join(\"Mina\")`처럼 부른다. 이때 메서드 안의 `self`는 `waitlist`다. `__init__`은 만들 때 한 번 돈다.\n- `self._names`의 밑줄은 class 밖에서 직접 쓰지 말라는 표시다."
   },
   "review": {
     "request": {

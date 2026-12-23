@@ -12,7 +12,7 @@
     "falsy-values"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `employee in door.allowed`는 list에 그 이름이 있으면 `True`, 없으면 `False`다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `employee in door.allowed`는 `door.allowed`에 `employee`가 있으면 `True`, 없으면 `False`다."
   },
   "review": {
     "request": {
