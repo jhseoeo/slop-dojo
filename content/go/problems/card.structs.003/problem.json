@@ -1,0 +1,16 @@
+{
+  "id": "card.structs.003",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "structs"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "목록에 든 struct의 포인터는 `&players[1]`처럼 순번으로 얻는다. 13번 줄의 `second`는 목록에 든 두 번째 선수를 가리킨다.\n\n포인터를 다른 변수에 넣으면 주소가 복사된다. struct는 여전히 하나이고 두 변수가 그 하나를 가리킨다. `same`도 같은 선수를 가리켜서, 15번 줄에서 점수를 바꾸면 목록의 점수가 7이 된다.\n\n`*second`는 포인터가 가리키는 struct의 값이다. 타입 앞에 붙은 `*Account`는 포인터 타입이라는 뜻이었다. 변수 앞에 붙으면 값을 꺼낸다."
+  },
+  "card": {
+    "expectedOutput": "7\n{joon 7}\n"
+  }
+}

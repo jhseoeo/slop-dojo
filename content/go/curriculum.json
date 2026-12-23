@@ -54,7 +54,9 @@
           ],
           "card": "card.structs.001",
           "moreCards": [
-            "card.structs.002"
+            "card.structs.002",
+            "card.structs.003",
+            "card.structs.004"
           ],
           "practice": [
             "quiz.structs.001",

@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "struct는 여러 값을 묶은 타입이다. 5번 줄의 `Account`에는 `Owner`와 `Balance` 두 필드가 있다. 필드는 `mina.Balance`처럼 점을 찍어 읽고 쓴다.\n\nstruct를 함수에 넘기면 값이 복사된다. 22번 줄의 `addBonus`가 고친 것은 복사본이라 23번 줄의 `mina.Balance`는 여전히 `100`이다. 객체를 넘기면 원본이 바뀌는 Python이나 Java와 다르다. 다른 변수에 넣을 때도, `return`으로 돌려줄 때도, `range`로 목록의 값을 하나씩 변수에 받을 때도 똑같이 복사된다.\n\n원본을 고치려면 포인터를 넘긴다. 포인터는 값이 놓인 곳의 주소다. `&mina`는 `mina`의 포인터이고 타입 `*Account`는 `Account`를 가리키는 포인터라는 뜻이다. 25번 줄은 포인터를 넘겨서 `mina.Balance`가 `110`이 됐다. 포인터로 필드를 쓸 때도 `a.Balance`라고 쓰기 때문에 값을 고치는 줄은 두 함수가 똑같다. 원본이 바뀌는지는 받는 타입에 `*`가 있는지를 봐야 안다."
+    "ko": "struct는 여러 값을 묶은 타입이다. 5번 줄의 `Account`에는 `Owner`와 `Balance` 두 필드가 있다. 필드는 `mina.Balance`처럼 점을 찍어 읽고 쓴다.\n\nstruct를 함수에 넘기면 값이 복사된다. 22번 줄의 `addBonus`가 고친 것은 복사본이라 23번 줄의 `mina.Balance`는 여전히 `100`이다. 객체를 넘기면 원본이 바뀌는 Python이나 Java와 다르다. 다른 변수에 넣을 때도, map에서 꺼낼 때도, `return`으로 돌려줄 때도, `range`로 목록의 값을 하나씩 변수에 받을 때도 똑같이 복사된다.\n\n원본을 고치려면 포인터를 넘긴다. 포인터는 값이 놓인 곳의 주소다. `&mina`는 `mina`의 포인터이고 타입 `*Account`는 `Account`를 가리키는 포인터라는 뜻이다. 25번 줄은 포인터를 넘겨서 `mina.Balance`가 `110`이 됐다. 포인터로 필드를 쓸 때도 `a.Balance`라고 쓰기 때문에 값을 고치는 줄은 두 함수가 똑같다. 원본이 바뀌는지는 받는 타입에 `*`가 있는지를 봐야 안다."
   },
   "card": {
     "expectedOutput": "in addBonus: 110\n100\n110\n"

@@ -1,0 +1,16 @@
+{
+  "id": "card.structs.004",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "structs"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`range`로 받은 변수는 목록에 든 struct가 아니라 복사본이다. 13번 줄처럼 `:=`로 받으면 바퀴마다 변수를 새로 만들어 값을 복사해 넣는다. 14번 줄은 두 포인터가 같은 곳을 가리키는지 본다. `&p`는 새 변수의 주소라서 목록에 든 선수의 주소 `&players[i]`와 다르다.\n\n`=`로 받으면 변수를 새로 만들지 않고 이미 있는 변수에 넣는다. 18번 줄은 바깥에 있는 `last` 하나에 바퀴마다 덮어쓴다. 다 돌고 나면 `last`에는 마지막 선수가 남는다. 반복문이 끝난 뒤에도 그 값을 쓰려고 이렇게 적는다."
+  },
+  "card": {
+    "expectedOutput": "false\nfalse\nmina\njoon\nafter: joon\n"
+  }
+}
