@@ -11,6 +11,7 @@ test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.
 const ROUND = '/learn/typescript/types/erased-types'
 const REVIEW = 'review.erased-types.002' // 레슨에서는 풀지 않고 넘겨서 다음 날 복습에 나온다
 const WRITE = 'write.erased-types.001'
+const CHANGE = 'review.change.001'
 const file = (path: string) => readFileSync(`test/fixtures/content/typescript/problems/${WRITE}/${path}`, 'utf8')
 
 const others = (page: Page) => page.locator('[data-languages] a')
@@ -116,9 +117,9 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   expect(moved.ok()).toBe(true)
   await page.goto('/learn/go')
   await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
-  await expect(others(page)).toHaveText(['Python', 'TypeScript · 복습 1개'])
+  await expect(others(page)).toHaveText(['Python', 'TypeScript · 복습 2개'])
   await others(page).last().click()
-  await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 1개 풀기' }).click()
+  await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 2개 풀기' }).click()
   await expect(page).toHaveURL(/\/learn\/typescript\/today(\?|$)/)
   await expect(page.locator('[data-step^="review."]:visible')).toHaveAttribute('data-step', REVIEW)
   await press(page, REVIEW, 'JSON을 읽어 가격을 차례로 더한다')
@@ -126,6 +127,14 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await step(page, REVIEW).getByLabel('10번 줄 지시').fill('숫자로 바꿔 줘')
   await press(page, REVIEW, '제출')
   await expect(line(page, REVIEW, 10)).toHaveAttribute('data-state', 'correct')
+  await next(page)
+  // 레슨을 끝낸 다음 날이라 변경 리뷰도 맨 뒤에 나온다 (change-review.spec.ts가 화면을 본다).
+  await press(page, CHANGE, '주문 수와 합계를 한 줄로 돌려준다')
+  await step(page, CHANGE).getByRole('tab', { name: /^load\.ts/ }).click()
+  await step(page, CHANGE).getByRole('tabpanel').locator('[data-line="4"]').click()
+  await step(page, CHANGE).getByLabel('4번 줄 지시').fill('숫자로 바꿔 줘')
+  await press(page, CHANGE, '제출')
+  await expect(step(page, CHANGE).getByRole('tabpanel').locator('[data-line="4"]')).toHaveAttribute('data-state', 'correct')
   await next(page)
   await expect(page.getByText('복습 끝', { exact: true })).toBeVisible()
   await expect(async () => {

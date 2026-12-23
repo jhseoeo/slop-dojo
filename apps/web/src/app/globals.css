@@ -243,6 +243,27 @@
   .code-line:focus-visible {
     outline-offset: -2px;
   }
+  /* 변경 리뷰의 파일 탭 (DESIGN.md Components). 연 파일만 면과 글자가 밝다 */
+  .file-tab {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    border: 1px solid var(--c-rule);
+    border-radius: 6px;
+    padding: 0.25rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--c-graphite);
+  }
+  .file-tab:hover {
+    color: var(--c-ink);
+  }
+  .file-tab[aria-selected="true"] {
+    border-color: var(--c-graphite);
+    background: var(--c-surface);
+    color: var(--c-ink);
+  }
   @keyframes stroke {
     from {
       transform: scaleX(0);

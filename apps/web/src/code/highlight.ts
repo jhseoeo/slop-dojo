@@ -4,7 +4,9 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
 export type Token = { content: string; style?: Record<string, string> } // color = 밝은 테마, --shiki-dark = 어두운 테마
 export type HighlightedLine = { tokens: Token[] }
-export type CodeFileView = { name: string; lines: HighlightedLine[] }
+// change: 변경 리뷰에서 이 파일이 어떻게 바뀌었는지. new는 새 파일(added는 비운다), removed는 at번 줄 바로 위에 있던 없어진 줄.
+export type FileChange = { status: 'new' | 'changed' | 'same'; added: number[]; removed: { at: number; line: HighlightedLine }[] }
+export type CodeFileView = { name: string; lines: HighlightedLine[]; change?: FileChange }
 
 const GRAMMARS: Record<string, string> = { ts: 'typescript', py: 'python' }
 

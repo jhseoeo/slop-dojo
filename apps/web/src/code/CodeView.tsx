@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, type ReactNode, type Ref } from 'react'
+import { Fragment, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import type { CodeFileView } from './highlight'
 
 // 줄 상태의 색은 globals.css의 .code-line[data-state] 규칙이 준다 (DESIGN.md Components).
@@ -10,12 +10,15 @@ export type LineState = 'none' | 'selected' | 'correct' | 'partial' | 'wrong' | 
 // lineNote는 줄 끝에 붙는 짧은 글자다 (잡았다 도장, 놓친 곳). 상태를 색만으로 알리지 않으려고 쓴다.
 // after는 줄 바로 밑에 끼워 넣는 칸이다 (리뷰의 지시 입력칸, GitHub 리뷰 코멘트처럼).
 // wrap이면 긴 줄을 가로 스크롤 대신 접어서, 끼워 넣은 칸이 코드 폭에 맞는다.
+// onSide가 있으면(변경 리뷰) 줄이 Tab 한 번에 하나로 묶인다: ↑↓로 줄을 옮기고 ←→로 onSide를 부른다. 파일이 여럿이라 줄마다 Tab을 누를 수 없다.
+// file.change가 있으면 새 줄에 +와 세로줄을, 없어진 줄에 −를 붙인다. 없어진 줄은 번호가 없고 누를 수 없다. 이름은 탭에 있어 적지 않는다.
 // 코드는 자동 번역에서 뺀다 (translate="no").
 export function CodeView({
   file,
   lineState,
   lineNote,
   onLineClick,
+  onSide,
   after,
   wrap = false,
   ref,
@@ -24,10 +27,33 @@ export function CodeView({
   lineState?: (line: number) => LineState
   lineNote?: (line: number) => ReactNode
   onLineClick?: (line: number) => void
+  onSide?: (step: 1 | -1) => void
   after?: (line: number) => ReactNode
   wrap?: boolean
   ref?: Ref<HTMLElement>
 }) {
+  const { change } = file
+  const [current, setCurrent] = useState(1) // onSide가 있을 때 Tab으로 들어가는 줄
+  const codeClass = `pr-4 ${wrap ? 'min-w-0 flex-1 whitespace-pre-wrap break-all' : 'whitespace-pre'}`
+
+  function moveLine(e: KeyboardEvent<HTMLButtonElement>, n: number) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') onSide!(e.key === 'ArrowRight' ? 1 : -1)
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') e.currentTarget.closest('figure')!.querySelector<HTMLElement>(`[data-line="${n + (e.key === 'ArrowDown' ? 1 : -1)}"]`)?.focus()
+    else return
+    e.preventDefault()
+  }
+
+  const removed = (at: number) =>
+    change?.removed
+      .filter((r) => r.at === at)
+      .map((r, i) => (
+        <div key={`removed-${i}`} data-removed className={`flex items-center text-graphite ${wrap ? '' : 'min-w-max'}`}>
+          <span className="w-10 shrink-0" />
+          <Sign char="−" />
+          <code className={codeClass}>{r.line.tokens.map((t) => t.content).join('') || ' '}</code>
+        </div>
+      ))
+
   return (
     <figure
       ref={ref}
@@ -35,7 +61,7 @@ export function CodeView({
       translate="no"
       className="min-w-0 overflow-hidden rounded-lg border border-rule bg-surface"
     >
-      <figcaption className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{file.name}</figcaption>
+      {!change && <figcaption className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{file.name}</figcaption>}
       <div className={`py-2 font-mono text-[14px] leading-[1.75] ${wrap ? '' : 'overflow-x-auto'}`}>
         {file.lines.map((line, i) => {
           const n = i + 1
@@ -44,7 +70,8 @@ export function CodeView({
           const content = (
             <>
               <span className="w-10 shrink-0 select-none pr-3 text-right text-graphite">{n}</span>
-              <code className={`pr-4 ${wrap ? 'min-w-0 flex-1 whitespace-pre-wrap break-all' : 'whitespace-pre'}`}>
+              {change && <Sign char={change.added.includes(n) ? '+' : ''} />}
+              <code className={codeClass}>
                 {line.tokens.length === 0
                   ? ' '
                   : line.tokens.map((t, j) => (
@@ -68,7 +95,8 @@ export function CodeView({
               data-state={state}
               aria-pressed={state !== 'none'}
               onClick={() => onLineClick(n)}
-              className={`code-line flex w-full cursor-pointer items-center text-left ${wrap ? '' : 'min-w-max'}`}
+              {...(onSide && { tabIndex: n === current ? 0 : -1, onFocus: () => setCurrent(n), onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => moveLine(e, n) })}
+              className={`code-line flex w-full cursor-pointer items-center text-left ${wrap ? '' : 'min-w-max'} ${onSide ? 'scroll-mt-28' : ''}`}
             >
               {content}
             </button>
@@ -79,6 +107,7 @@ export function CodeView({
           )
           return (
             <Fragment key={n}>
+              {removed(n)}
               {row}
               {extra && (
                 <div data-rail-item={n} className="space-y-2 border-y border-rule bg-surface py-3 pr-4 pl-10 font-sans text-[15px] leading-normal">
@@ -88,7 +117,13 @@ export function CodeView({
             </Fragment>
           )
         })}
+        {removed(file.lines.length + 1)}
       </div>
     </figure>
   )
+}
+
+// 줄 번호와 코드 사이의 + 또는 −. 새 줄은 세로줄로 이어져서 어디가 바뀌었는지 훑을 수 있다.
+function Sign({ char }: { char: '+' | '−' | '' }) {
+  return <span className={`w-5 shrink-0 self-stretch border-l-2 pl-1 select-none ${char === '+' ? 'border-graphite text-ink' : 'border-transparent'}`}>{char}</span>
 }

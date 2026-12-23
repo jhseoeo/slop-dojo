@@ -135,7 +135,8 @@
   "review": {
     "request": "What you asked the AI",
     "summary": {
-      "question": "What does this code do?"
+      "question": "What does this code do?",
+      "changeQuestion": "What does this change do?"
     },
     "counts": {
       "mismatch": "{n, plural, one {One spot misses the request} other {# spots miss the request}}",
@@ -209,6 +210,16 @@
       "noted": "The explanation covers why this line can stay.",
       "notNoted": "The explanation does not cover this line. No test fails because of it.",
       "notClean": "Something in this code needs fixing. Compare the request with the code one sentence at a time."
+    },
+    "change": {
+      "files": "Files in this change",
+      "new": "new +{n}",
+      "same": "unchanged",
+      "marks": "{n, plural, one {# mark} other {# marks}}",
+      "pick": "Pick a file above to read. Lines with + are new in this change and lines with − are gone.",
+      "wrongLine": "The mismatch is not on this line. Try another line or another file.",
+      "alsoLine": "Your instruction at {places} was graded as a fix for this spot too.",
+      "railEmpty": "Click a line to write an instruction to the AI below it. On the keyboard, ↑↓ moves between lines, ←→ between files, and Enter marks a line."
     }
   },
   "brief": {

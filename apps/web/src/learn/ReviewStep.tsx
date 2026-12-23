@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { CodeView, type LineState } from '@/code/CodeView'
 import type { CodeFileView } from '@/code/highlight'
 import type { ProblemView } from '@/content/views'
@@ -14,6 +15,7 @@ import { useRecall } from './recall'
 import type { SavedReview } from './savedAnswer'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
+import { ChangeFiles, panelId } from './ChangeFiles'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
@@ -38,6 +40,7 @@ function ReviewFile({
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
   onLineClick?: (line: number) => void
+  onSide?: (step: 1 | -1) => void
 }) {
   return (
     <div className="space-y-3">
@@ -47,11 +50,15 @@ function ReviewFile({
   )
 }
 
-function Lines({ file, lines: [from, to] }: { file: string; lines: [number, number] }) {
+// onOpen이 있으면(변경 리뷰) 눌러서 그 파일의 그 줄로 간다.
+function Lines({ file, lines: [from, to], onOpen }: { file: string; lines: [number, number]; onOpen?: (file: string, line: number) => void }) {
+  const text = `${file}:${from === to ? from : `${from}-${to}`}`
+  const look = 'font-mono text-sm font-normal text-graphite'
+  if (!onOpen) return <span className={look}>{text}</span>
   return (
-    <span className="font-mono text-sm font-normal text-graphite">
-      {file}:{from === to ? from : `${from}-${to}`}
-    </span>
+    <button type="button" onClick={() => onOpen(file, from)} className={`${look} underline underline-offset-4 hover:text-ink`}>
+      {text}
+    </button>
   )
 }
 
@@ -63,6 +70,7 @@ function Lines({ file, lines: [from, to] }: { file: string; lines: [number, numb
 // 복습(hideCounts)에는 "고칠 것 없음"이 늘 있다. 고칠 것 없는 코드면 무엇을 내든 해설(clean)이 바로 열리고 끝난다.
 // saved: 새로고침하기 전에 낸 첫 답. 답을 이미 열었으면 열린 채로 시작한다.
 // lessonCard: 레슨에서 풀 때 그 레슨의 설명 카드. 답 밑에 다시 넣지 않는다.
+// 변경 리뷰(view.code에 change가 있다)는 파일을 탭으로 나누고 하나만 연다. 어느 파일을 볼지는 배우는 사람이 고른다.
 // hideCounts: 복습에서는 몇 곳인지 미리 알려 주지 않는다. AI 코드를 받을 때도 모르기 때문이다. 제출하면 남은 수가 나온다.
 export function ReviewStep({
   view,
@@ -96,6 +104,27 @@ export function ReviewStep({
   const unlocked = summaryPick !== null || over
   const issueCount = view.counts.mismatch + view.counts.practice
   const solved = solvedIssues(marks)
+
+  const change = view.code.some((f) => f.change)
+  const [picked, setPicked] = useState<string | null>(null) // 변경 리뷰에서 연 파일
+  // 답이 열린 채 시작했으면 놓친 파일부터, 없으면 표시한 파일을 연다.
+  const missedFile = (k: ReviewKey | null, ms: WorkMark[]) => k?.find((_, i) => !solvedIssues(ms).has(i))?.file
+  const openFile = picked ?? (over ? (missedFile(key, marks) ?? marks[0]?.file ?? clean?.[0]?.file ?? null) : null)
+
+  function showLine(file: string, line: number) {
+    flushSync(() => setPicked(file))
+    const panel = document.getElementById(panelId(view.id, file))
+    panel?.focus({ preventScroll: true })
+    panel?.querySelector(`[data-line="${line}"]`)?.scrollIntoView({ block: 'center' })
+  }
+
+  // 코드에서 ←→로 옆 파일에 간다. 그 파일에서 마지막으로 있던 줄로 들어간다.
+  function sideFile(from: string, step: 1 | -1) {
+    const names = view.code.map((f) => f.name)
+    const to = names[(names.indexOf(from) + step + names.length) % names.length]!
+    flushSync(() => setPicked(to))
+    document.getElementById(panelId(view.id, to))?.querySelector<HTMLElement>('[data-line][tabindex="0"]')?.focus()
+  }
 
   // 해설은 요청과 질문 아래에 생겨 화면 밖일 때가 많다. 채점이 끝나거나 답을 열면 오른쪽 열을 결과 처음으로 옮긴다.
   const outcomeRef = useRef<HTMLDivElement>(null)
@@ -136,8 +165,10 @@ export function ReviewStep({
   }
 
   // 답을 열었다. 정답을 알려 줘서 숨겼던 피드백도 이때부터 보인다.
-  function openAnswer({ key, withheld }: OpenedReview) {
+  function openAnswer({ key, withheld }: OpenedReview, at: WorkMark[]) {
     setKey(key)
+    const missed = missedFile(key, at)
+    if (missed) setPicked(missed)
     setMarks((ms) => withOpened(ms, withheld))
     setFirst((f) => f && withOpened(f, withheld))
   }
@@ -150,7 +181,10 @@ export function ReviewStep({
     // 버튼은 막아 두지 않는다: 이유가 빈 표시가 있으면 그 옆에 안내를 띄우고 첫 빈 칸으로 옮긴다.
     const missing = sent.map((i) => marks[i]!).find((m) => m.reason.trim().length === 0)
     if (missing) {
-      setShowMissing(true)
+      flushSync(() => {
+        setShowMissing(true)
+        setPicked(missing.file)
+      })
       document.getElementById(inputId(missing))?.focus()
       return
     }
@@ -171,7 +205,7 @@ export function ReviewStep({
         setMarks(next)
         setFirst((f) => (!r.retry || !f ? next : f))
         setResult(r)
-        if (opened) openAnswer(opened)
+        if (opened) openAnswer(opened, next)
         setShowMissing(false)
         // 콤보와 단계 결과는 첫 답만. 새로고침한 뒤의 답(retry)은 콤보에 넣지 않는다.
         if (!r.retry || !firstResult.current) {
@@ -187,11 +221,24 @@ export function ReviewStep({
     grade(
       () => revealReview(language, view.id),
       (k) => {
-        openAnswer(k)
+        openAnswer(k, marks)
         update({ open: false, names: k.key.map((is) => is.pitfallName) })
       },
       'reveal',
     )
+
+  const verdictWord = (graded: NonNullable<WorkMark['graded']>) =>
+    clean ? t('verdict.fine') : graded.verdict === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${graded.verdict}`)
+
+  // 탭 끝 글자: 놓친 곳이 있는 파일, 채점한 표시 중 가장 낮은 판정, 아직 채점하지 않은 표시의 수.
+  function fileNote(file: string) {
+    if (view.code.some((f) => f.name === file && f.lines.some((_, i) => lineState(file)(i + 1) === 'answer'))) return <span className="font-sans font-semibold text-blue-pencil">{t('note.missed')}</span>
+    const here = marks.filter((m) => m.file === file)
+    const graded = here.flatMap((m) => (m.graded ? [m.graded] : []))
+    const worst = (['wrong', 'partial', 'neutral', 'correct'] as const).flatMap((v) => graded.filter((g) => g.verdict === v))[0]
+    if (worst && here.length === graded.length) return <span className={`font-sans font-semibold ${VERDICT_COLOR[worst.verdict]}`}>{verdictWord(worst)}</span>
+    return here.length > 0 ? <span className="font-sans">{t('change.marks', { n: here.length })}</span> : null
+  }
 
   // 줄 끝 글자: 채점한 줄마다 판정 낱말 하나, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
   // 판정은 여기 한 곳에만 둔다. 지시 칸 밑에는 해설만 붙는다.
@@ -203,10 +250,9 @@ export function ReviewStep({
       const graded = marks[markIndex(file, line)]?.graded
       if (!graded) return null
       const v = graded.verdict
-      const word = clean ? t('verdict.fine') : v === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${v}`)
       return (
         <span data-verdict={v} className={v === 'correct' ? 'stamp' : VERDICT_COLOR[v]}>
-          {word}
+          {verdictWord(graded)}
         </span>
       )
     }
@@ -254,7 +300,7 @@ export function ReviewStep({
         )}
         {hint && (
           <p id={`${id}-hint`} data-hint={hint} className="text-sm">
-            {t(`rewrite.${hint}`)}
+            {t(hint === 'wrongLine' && change ? 'change.wrongLine' : `rewrite.${hint}`)}
           </p>
         )}
         {feedback && (
@@ -267,30 +313,41 @@ export function ReviewStep({
   }
 
   const outside = (is: ReviewKey[number], k: number) =>
-    marks.filter((m) => m.graded?.issue === k && (m.line < is.lines[0] || m.line > is.lines[1])).map((m) => m.line).sort((a, b) => a - b)
+    marks.filter((m) => m.graded?.issue === k && (m.file !== is.file || m.line < is.lines[0] || m.line > is.lines[1])).sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
 
   const openIssues = new Set(marks.flatMap((m) => (canRewrite(m, solved) ? [m.graded!.issue] : []))).size
   const notFound = issueCount - solved.size - openIssues
   const left = [...(openIssues > 0 ? [t('rewrite.open', { n: openIssues })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
 
+  const codeFile = (f: CodeFileView) => (
+    <ReviewFile
+      key={f.name}
+      file={f}
+      empty={over ? null : unlocked ? t(change ? 'change.railEmpty' : 'railEmpty') : t('railLocked')}
+      lineState={lineState(f.name)}
+      lineNote={lineNote(f.name)}
+      // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
+      onLineClick={over || !unlocked ? undefined : (n) => toggle(f.name, n)}
+      onSide={change ? (step) => sideFile(f.name, step) : undefined}
+      items={new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))}
+    />
+  )
+
   return (
     <Workspace
-      code={view.code.map((f) => (
-        <ReviewFile
-          key={f.name}
-          file={f}
-          empty={over ? null : unlocked ? t('railEmpty') : t('railLocked')}
-          lineState={lineState(f.name)}
-          lineNote={lineNote(f.name)}
-          // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
-          onLineClick={over || !unlocked ? undefined : (n) => toggle(f.name, n)}
-          items={new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))}
-        />
-      ))}
+      code={
+        change ? (
+          <ChangeFiles id={view.id} files={view.code} open={openFile} onOpen={setPicked} note={fileNote} empty={t('change.pick')}>
+            {codeFile}
+          </ChangeFiles>
+        ) : (
+          view.code.map(codeFile)
+        )
+      }
     >
       <Markdown source={view.prompt} />
       <RequestPanel request={view.request} />
-      <SummaryQuestion summary={view.summary} picked={summaryPick} open={over} onPick={pickSummary} />
+      <SummaryQuestion summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
       {!(hideCounts && result) && (
         <div className="space-y-1">
@@ -344,7 +401,7 @@ export function ReviewStep({
           {clean?.map((n, k) => (
             <div key={k} className="space-y-3 border-t border-rule pt-4">
               <p className="font-semibold">
-                {t('clean.why')} <Lines {...n} />
+                {t('clean.why')} <Lines {...n} onOpen={change ? showLine : undefined} />
               </p>
               <Markdown source={n.explanation} />
             </div>
@@ -353,12 +410,14 @@ export function ReviewStep({
             <div key={k} className="space-y-3 border-t border-rule pt-4">
               <div className="space-y-1">
                 <p className="font-semibold">
-                  {is.pitfallName} <Lines {...is} />
+                  {is.pitfallName} <Lines {...is} onOpen={change ? showLine : undefined} />
                 </p>
                 {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
                 {outside(is, k).length > 0 && (
                   <p data-also-line className="text-sm text-graphite">
-                    {t('alsoLine', { lines: outside(is, k).join(', ') })}
+                    {change
+                      ? t('change.alsoLine', { places: outside(is, k).map((m) => `${m.file}:${m.line}`).join(', ') })
+                      : t('alsoLine', { lines: outside(is, k).map((m) => m.line).join(', ') })}
                   </p>
                 )}
               </div>

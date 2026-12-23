@@ -14,18 +14,20 @@ export function SummaryQuestion({
   summary,
   picked,
   open,
+  change = false,
   onPick,
 }: {
   summary: Summary
   picked: number | null
   open: boolean
+  change?: boolean
   onPick: (i: number) => void
 }) {
   const t = useTranslations('review')
   const at = picked ?? (open ? -1 : null)
   return (
     <div data-summary className="space-y-3">
-      <p className="text-headline-md">{t('summary.question')}</p>
+      <p className="text-headline-md">{t(change ? 'summary.changeQuestion' : 'summary.question')}</p>
       <div className="border-t border-rule">
         {summary.choices.map((c, i) => (
           <ChoiceButton

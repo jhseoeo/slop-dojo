@@ -62,6 +62,25 @@ test('views never leak the answer key', async () => {
   expect(bjson).not.toContain('zero-value')
 })
 
+test('a change review shows what changed in each file and still hides the key', async () => {
+  const ts = await buildContentBundle('test/fixtures/content/typescript', { includeCandidates: false })
+  const v = await toProblemView(ts.problems['review.change.001']!, 'ko')
+  if (v.type !== 'review') throw new Error('not review')
+  expect(v.code.map((f) => [f.name, f.change!.status, f.change!.added])).toEqual([
+    ['load.ts', 'same', []],
+    ['main.ts', 'changed', [2, 5, 6]],
+    ['order.ts', 'same', []],
+    ['sum.ts', 'new', []],
+  ])
+  const main = v.code[1]!.change!
+  expect(main.removed.map((r) => [r.at, r.line.tokens.map((t) => t.content).join('')])).toEqual([[5, '  return `${String(readOrders(text).length)} orders`;']])
+  const json = JSON.stringify(v)
+  for (const s of ['issues', 'alsoLines', 'instruction', 'hiddenTests', 'erased-types', 'Number(total)', '더하는 줄이다']) expect(json).not.toContain(s)
+  // 파일 하나짜리 리뷰에는 바뀐 줄이 없다.
+  const one = await toProblemView(ts.problems['review.erased-types.001']!, 'ko')
+  expect(one.type === 'review' && one.code.some((f) => 'change' in f)).toBe(false)
+})
+
 test('view text follows locale', async () => {
   const card = b.problems['card.maps.001']!
   const en = await toProblemView(card, 'en')
