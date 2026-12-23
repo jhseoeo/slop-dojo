@@ -1,6 +1,5 @@
 // 채점 지시문에서 언어마다 다른 말. 나머지 규칙은 언어와 상관없이 같다.
-// Go와 TypeScript를 넣은 지시문은 실제 모델로 확인한 글이라 글자까지 그대로 두어야 한다 (test/grading-language.test.ts가 해시로 지킨다).
-// Python은 아직 모델로 확인하지 않았다. 열기 전에 확인한다 (설계 2026-12-24 9장).
+// 세 언어를 넣은 지시문은 실제 모델로 확인한 글이라 글자까지 그대로 두어야 한다 (test/grading-language.test.ts가 해시로 지킨다).
 import { languageName, type LanguageId } from '../languages.ts'
 
 export type GradingWords = {

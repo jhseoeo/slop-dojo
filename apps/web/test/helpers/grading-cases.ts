@@ -21,9 +21,13 @@ export type GradingResult = { name: string; fallback: string | null; got: (AiMar
 export const gradingCases = (JSON.parse(readFileSync('test/fixtures/grading-cases.json', 'utf8')) as { cases: GradingCase[] }).cases
 // TypeScript 사례. API로 돌린 적이 없어 저장한 응답이 없다. 2026-12-23에 앱이 보내는 글을 그대로 Haiku 서브에이전트에 주고 확인했다.
 export const typescriptCases = (JSON.parse(readFileSync('test/fixtures/grading-cases-typescript.json', 'utf8')) as { cases: GradingCase[] }).cases
+// Python 사례도 같은 방법으로 2026-12-24에 확인했다.
+export const pythonCases = (JSON.parse(readFileSync('test/fixtures/grading-cases-python.json', 'utf8')) as { cases: GradingCase[] }).cases
 export const wanted = (c: GradingCase): string[] => ('lines' in c ? c.expect : c.marks.map((m) => m.expect))
 
-export async function caseRunner(language: 'go' | 'typescript' = 'go'): Promise<(c: GradingCase, graders: { review: ReviewGrader; brief: BriefGrader }) => Promise<GradingResult>> {
+export const MAIN = { go: 'main.go', typescript: 'main.ts', python: 'main.py' }
+
+export async function caseRunner(language: keyof typeof MAIN = 'go'): Promise<(c: GradingCase, graders: { review: ReviewGrader; brief: BriefGrader }) => Promise<GradingResult>> {
   const content = await buildContentBundle(`../../content/${language}`, { includeCandidates: true })
   const db = await testDb()
   const deps = { language, content, db, limit: 1000, now: () => new Date() }
@@ -39,7 +43,7 @@ export async function caseRunner(language: 'go' | 'typescript' = 'go'): Promise<
       return { name: c.name, fallback: r.fallback, got }
     }
     const grader: ReviewGrader = async (req) => (got = await graders.review(req)) as AiMarkVerdict[]
-    const marks = c.marks.map((m) => ({ file: language === 'go' ? 'main.go' : 'main.ts', line: m.line, reason: m.reason }))
+    const marks = c.marks.map((m) => ({ file: MAIN[language], line: m.line, reason: m.reason }))
     const r = await gradeReviewForUser({ ...deps, grader }, uid, { problemId: c.problem, marks }, locale)
     return { name: c.name, fallback: r.fallback ?? null, got }
   }

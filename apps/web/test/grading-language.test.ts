@@ -7,11 +7,12 @@ import { graderSystem } from '@/review/ai'
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 
-// Go와 TypeScript 지시문은 실제 모델로 판정을 확인한 글이다. 다른 언어 때문에 한 글자도 바뀌면 안 된다.
+// 세 언어의 지시문은 실제 모델로 판정을 확인한 글이다. 다른 언어 때문에 한 글자도 바뀌면 안 된다.
 // 일부러 고칠 때는 grading.live.test.ts로 판정을 다시 확인하고 해시를 바꾼다.
 test.each([
   ['go', '70f1ca3a5fb3104639d96f062a37c5dc9f0847c1d97eedcd783c7fa4cf833fb0', '967fdaf635b4ba12cf8bc8d8e7f9ca32dca59ad2e3012ac96212be419a383550'],
   ['typescript', '82cf9d68003c0bd17f454830c3b6e8172d3067c023c2569e1a2464c60c18373f', '5aa1fbce3208b14f250be3967405104138be33b2e729751245a0ee076ed6d1af'],
+  ['python', 'a0ed5fd5ff89d4bfa1aa38e0ad9d66ac4a5656053a43c97214468b006546a3e6', 'e4548543f95415fb062d1173b0d44b23173c791478c0ea4deb3650dd5e3be9bd'],
 ] as const)('what the grader is told about %s stays byte for byte the same', (language, review, brief) => {
   expect(sha256(graderSystem(language))).toBe(review)
   expect(sha256(briefGraderSystem(language))).toBe(brief)
