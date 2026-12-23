@@ -28,27 +28,9 @@ func validateWrite(ctx context.Context, env Env, p *content.Problem) []Finding {
 	tests, f := checkDir(env, p, dirCheck{name: "tests", imports: true, learner: true})
 	fs = append(fs, f...)
 
-	// wrong/<n>/: each subdirectory is one common wrong answer.
-	wrongs := map[string]map[string][]byte{}
-	var wrongNames []string
-	entries, err := os.ReadDir(filepath.Join(p.Dir, "wrong"))
-	if err != nil {
-		fs = append(fs, schema(p, "wrong/: cannot read directory: %v", err)...)
-	}
-	for _, e := range entries {
-		if e.IsDir() {
-			wrongNames = append(wrongNames, e.Name())
-		}
-	}
-	sort.Strings(wrongNames)
-	if err == nil && len(wrongNames) == 0 {
-		fs = append(fs, schema(p, "wrong/: needs at least one wrong/<n>/ variant")...)
-	}
-	for _, n := range wrongNames {
-		files, f := checkDir(env, p, dirCheck{name: "wrong/" + n, imports: true})
-		fs = append(fs, f...)
-		wrongs[n] = files
-	}
+	wrongs, f := readWrongs(env, p, true)
+	fs = append(fs, f...)
+	wrongNames := sortedMapKeys(wrongs)
 
 	// File naming: tests/ holds only _test.go files, learner code none.
 	for _, name := range sortedKeys(tests) {
@@ -150,6 +132,29 @@ func goIn(ctx context.Context, env Env, p *content.Problem, dir string, files ma
 	}
 	defer w.Close()
 	return w.Go(ctx, env.timeout(), args...), nil
+}
+
+// readWrongs reads wrong/<n>/: each subdirectory is one wrong answer, and there
+// must be at least one. imports enforces the browser's import allow-list.
+func readWrongs(env Env, p *content.Problem, imports bool) (map[string]map[string][]byte, []Finding) {
+	entries, err := os.ReadDir(filepath.Join(p.Dir, "wrong"))
+	if err != nil {
+		return nil, schema(p, "wrong/: cannot read directory: %v", err)
+	}
+	var fs []Finding
+	wrongs := map[string]map[string][]byte{}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		files, f := checkDir(env, p, dirCheck{name: "wrong/" + e.Name(), imports: imports})
+		fs = append(fs, f...)
+		wrongs[e.Name()] = files
+	}
+	if len(wrongs) == 0 {
+		fs = append(fs, schema(p, "wrong/: needs at least one wrong/<n>/ variant")...)
+	}
+	return wrongs, fs
 }
 
 func merge(a, b map[string][]byte) map[string][]byte {

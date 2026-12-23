@@ -34,6 +34,9 @@ content/go/
 | | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
 | | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
 | `brief` | `code/` (선택) | 읽기만 하는 주변 코드 | 보임 |
+| | `wrong/<n>/` (선택) | 조건을 빼고 맡겼을 때 AI가 짤 만한 코드 | 배포 안 함 |
+| | `fixed/` (선택) | 조건을 모두 지킨 코드 | 배포 안 함 |
+| | `tests/`, `hidden/` (선택) | 요청만 보고 쓸 만한 흔한 테스트, 조건을 보는 테스트 | 배포 안 함 |
 
 - 지문(`prompt`)에는 코드를 다시 쓰지 않는다. 앱이 그 유형의 코드 디렉터리(`example/`, `code/`, `starter/`)
   파일을 지문 옆에 보여 준다.
@@ -194,6 +197,13 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 ### brief
 `code/`가 있으면 위 공통 검사(gofmt, import 허용 목록, `package main`, 영어 규칙)를 하고 컴파일을 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
 
+`wrong/`, `fixed/`, `tests/`, `hidden/`은 조건을 빼먹으면 정말 잘못되는지 확인하는 코드다. 넷 중 하나라도 있으면 모두 있어야 한다.
+표준 라이브러리만 import할 수 있고, `wrong/<n>/`은 조건 수만큼은 있어야 한다.
+
+1. `wrong/<n>/`마다 `go vet`이 통과하고(`E_WRONG_BROKEN`) `tests/`도 통과해야 한다(`E_VISIBLE_FAILS`). 도구나 흔한 테스트가 잡아 주는 실수는 조건으로 묻지 않는다.
+2. `wrong/<n>/` + `hidden/`은 실패해야 한다(`E_WRONG_PASSES`).
+3. `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `tests/` + `hidden/`이 `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
+
 ### 검증 오류 코드
 
 | 코드 | 뜻 |
@@ -208,9 +218,9 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | `E_TEST_CONTRACT` | `tests/`가 브라우저 테스트 계약을 어김 |
 | `E_STARTER_BROKEN` / `E_STARTER_PASSES` | `starter/`가 테스트와 컴파일 안 됨 / 손대지 않았는데 통과함 |
 | `E_SOLUTION_FAILS` | `solution/`이 테스트에 실패함 |
-| `E_WRONG_BROKEN` / `E_WRONG_PASSES` | 오답이 컴파일 안 됨 / 테스트를 통과함 |
+| `E_WRONG_BROKEN` / `E_WRONG_PASSES` | 오답이 컴파일 안 됨(brief는 `go vet`에 걸림) / 테스트를 통과함(brief는 `hidden/`) |
 | `E_LINES_RANGE` | issue의 파일이나 줄 범위가 `code/` 밖 |
-| `E_VISIBLE_FAILS` | `code/`가 `tests/`(보이는 테스트)에서 실패함 |
+| `E_VISIBLE_FAILS` | `code/`가 `tests/`(보이는 테스트)에서 실패함. brief는 `wrong/<n>/`이 `tests/`에서 실패함 |
 | `E_NOT_DETECTED` | `mismatch` issue의 숨은 테스트가 `code/`에서 하나도 실패하지 않음 |
 | `E_UNMAPPED_FAILURE` | 어느 issue에도 적히지 않은 숨은 테스트가 `code/`에서 실패함 |
 | `E_FIXED_NOT_CLEAN` | `fixed/`가 vet·staticcheck·race 테스트(`tests/` + `hidden/`)에서 깨끗하지 않음 |
