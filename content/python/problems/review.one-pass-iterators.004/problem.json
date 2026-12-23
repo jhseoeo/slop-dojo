@@ -1,0 +1,80 @@
+{
+  "id": "review.one-pass-iterators.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "one-pass-iterators"
+  ],
+  "pitfalls": [
+    "one-pass-iterators"
+  ],
+  "prereqs": [
+    "one-pass-iterators"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Iterable[int]`는 `for`로 돌 수 있는 정수들이라는 타입이다. list도 되고 generator도 된다.\n- `removesuffix(\" won\")`은 문자열 끝의 ` won`을 뗀다. `//`는 나눈 몫에서 소수점 아래를 버린다."
+  },
+  "review": {
+    "request": {
+      "ko": "여행 앱에서 돈을 어디에 많이 썼는지 막대그래프로 보여 주려고 해. 함수 둘을 만들어 줘. `read_costs`는 `30000 won`처럼 적힌 영수증에서 금액을 읽어. 금액은 모두 0보다 커. `shares`는 금액마다 전체의 몇 퍼센트인지 순서대로 돌려줘. 소수점 아래는 버려. 앱은 `shares(read_costs(receipts))`를 불러서 나온 숫자마다 막대를 하나씩 그려."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "영수증에서 금액을 읽고, 금액마다 전체에서 차지하는 비율을 구한다."
+        },
+        {
+          "ko": "금액이 큰 영수증부터 순서대로 비율을 구한다."
+        },
+        {
+          "ko": "금액의 합이 100이 되게 영수증을 나눈다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`total`로 합을 구하고 금액마다 나눈다. 순서는 받은 그대로다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "one-pass-iterators",
+        "file": "main.py",
+        "lines": [
+          10,
+          11
+        ],
+        "alsoLines": [
+          {
+            "line": 4,
+            "why": "`read_costs`가 무엇을 돌려줄지 적는 줄이다. list를 돌려주라고 적으면 고쳐진다."
+          },
+          {
+            "line": 5,
+            "why": "영수증을 도는 줄이다. 금액을 list에 모아서 돌려주라고 적으면 고쳐진다."
+          },
+          {
+            "line": 6,
+            "why": "금액을 하나씩 내주는 줄이다. list에 모아서 돌려주라고 적으면 고쳐진다."
+          },
+          {
+            "line": 9,
+            "why": "`costs`를 받는 줄이다. 받자마자 list에 담으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`read_costs`에는 `yield`가 있어서 `shares`가 받는 것은 한 번만 돌 수 있는 generator다. 10번 줄의 `sum`이 금액을 다 꺼내서 11번 줄은 한 번도 돌지 않는다. 빈 list가 나오고 앱에는 막대가 하나도 없다. 보이는 테스트는 `shares`에 list를 넘겨서 통과한다.\n\n`shares`가 먼저 list에 담는다.\n\n```python\ncosts = list(costs)\ntotal = sum(costs)\n```\n\n`read_costs`가 list를 돌려주게 해도 된다."
+        },
+        "gradingNote": {
+          "ko": "`shares(read_costs(receipts))`가 금액마다 비율을 하나씩 돌려줘야 고친 것이다. 합을 구한 다음에 `costs`를 list로 담으라는 지시는 이미 비어 있으므로 틀린다. 11번 줄의 대괄호를 괄호로 바꾸거나 결과를 list로 감싸라는 지시도 틀린다. `total`이 0인지 확인하라는 지시는 빈 list가 그대로 나오므로 틀린다. 합을 구하기 전에 담으라는 지시, `read_costs`가 list를 돌려주게 하라는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`shares`에서 `costs`를 먼저 list로 담고, 그 list로 합과 비율을 구해 줘. 지금은 합을 구하고 나면 금액이 남지 않아서 빈 list가 나와."
+        },
+        "hiddenTests": [
+          "test_shares_of_the_receipts"
+        ]
+      }
+    ]
+  }
+}

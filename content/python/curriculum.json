@@ -51,6 +51,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "iterators",
+      "title": {
+        "ko": "하나씩 꺼내는 값"
+      },
+      "rounds": [
+        {
+          "id": "one-pass-iterators",
+          "concepts": [
+            "one-pass-iterators"
+          ],
+          "card": "card.one-pass-iterators.001",
+          "moreCards": [
+            "card.one-pass-iterators.002",
+            "card.one-pass-iterators.003"
+          ],
+          "practice": [
+            "quiz.one-pass-iterators.001",
+            "review.one-pass-iterators.001"
+          ],
+          "assessment": [
+            "review.one-pass-iterators.002",
+            "brief.one-pass-iterators.001"
+          ]
+        }
+      ]
     }
   ]
 }

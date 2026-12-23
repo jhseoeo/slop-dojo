@@ -10,5 +10,11 @@
     "name": {
       "ko": "대입과 복사"
     }
+  },
+  {
+    "id": "one-pass-iterators",
+    "name": {
+      "ko": "generator와 iterator"
+    }
   }
 ]

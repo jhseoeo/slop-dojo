@@ -1,0 +1,72 @@
+{
+  "id": "review.one-pass-iterators.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "one-pass-iterators"
+  ],
+  "pitfalls": [
+    "one-pass-iterators"
+  ],
+  "prereqs": [
+    "one-pass-iterators"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `sorted(weights, reverse=True)`는 큰 값부터 늘어놓은 새 list를 만든다."
+  },
+  "review": {
+    "request": {
+      "ko": "섬으로 가는 경비행기의 짐 무게를 확인해 줘. `lines`에는 저울이 잰 짐의 무게(kg)가 한 줄에 하나씩 적혀 있어. 다 더해서 `limit` 이하면 빈 list를 돌려줘. 넘으면 무거운 것부터 무게를 모두 돌려줘. 직원은 빈 list가 오면 그대로 이륙시키고, 무게가 오면 그걸 보고 내릴 짐을 골라."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "무게의 합이 한도를 넘었는지 보고, 넘었으면 무거운 순서로 돌려준다."
+        },
+        {
+          "ko": "한도보다 무거운 짐만 골라 무거운 순서로 돌려준다."
+        },
+        {
+          "ko": "한도를 넘지 않을 때까지 무거운 짐을 하나씩 뺀다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "합을 `limit`과 비교하고, 넘으면 무게를 모두 늘어놓는다. 짐 하나씩은 `limit`과 비교하지 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "one-pass-iterators",
+        "file": "main.py",
+        "lines": [
+          2,
+          2
+        ],
+        "alsoLines": [
+          {
+            "line": 3,
+            "why": "합을 구하는 줄이다. 합을 구한 다음에도 무게가 남게 하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 5,
+            "why": "늘어놓는 줄이다. `lines`에서 무게를 다시 읽으라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`map`이 내주는 값은 한 번만 돌 수 있다. 3번 줄의 `sum`이 무게를 끝까지 꺼내서 5번 줄의 `sorted`에는 남은 것이 없다. 짐이 한도를 넘어도 빈 list가 나오고, 직원은 괜찮은 줄 알고 비행기를 띄운다. 보이는 테스트에는 한도를 넘는 짐이 없어서 통과한다.\n\n두 번 쓸 값이니 list에 담는다.\n\n```python\nweights = list(map(int, lines))\n```\n\n5번 줄에서 `sorted(list(weights), reverse=True)`로 담으면 늦다. 이미 비어 있다."
+        },
+        "gradingNote": {
+          "ko": "합이 한도를 넘으면 무게가 모두 무거운 순서로 나와야 고친 것이다. `sum`이 끝난 다음에 `weights`를 list로 담거나 복사하라는 지시는 이미 비어 있으므로 틀린다. `map`을 괄호로 만든 generator로 바꾸라는 지시, `weights`에 이름을 하나 더 붙이라는 지시, 합을 변수에 담기만 하라는 지시도 여전히 한 번만 돌 수 있어서 틀린다. 대괄호로 list를 만들라는 지시, 먼저 정렬한 list를 만들어 그것을 더하라는 지시, 5번 줄에서 `lines`를 다시 숫자로 바꾸라는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`weights`를 `list(map(int, lines))`로 담아 두고 써 줘. 지금은 `sum`이 다 꺼내 가서 한도를 넘어도 빈 list가 나와."
+        },
+        "hiddenTests": [
+          "test_the_bags_are_too_heavy"
+        ]
+      }
+    ]
+  }
+}

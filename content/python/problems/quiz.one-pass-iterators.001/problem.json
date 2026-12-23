@@ -1,0 +1,25 @@
+{
+  "id": "quiz.one-pass-iterators.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "one-pass-iterators"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "글자를 하나씩 내주는 함수다. `next`는 다음 값 하나를 꺼낸다."
+  },
+  "quiz": {
+    "choices": [
+      "a\n['b', 'c']\n[]\n['a', 'b', 'c']",
+      "a\n['a', 'b', 'c']\n['b', 'c']\n['a', 'b', 'c']",
+      "a\n['b', 'c']\n[]\n[]",
+      "a\n['b', 'c']\n['b', 'c']\n['a', 'b', 'c']"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "`right = left`는 이름만 하나 더 붙인다. generator는 하나라서 `left`로 `a`를 꺼내면 `right`에도 `b`와 `c`만 남는다. `right`로 끝까지 돌고 나면 `left`도 비어 있다.\n\n마지막 줄은 `letters()`를 다시 불렀다. 새 generator라서 `a`부터 나온다."
+    }
+  }
+}

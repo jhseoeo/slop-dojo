@@ -1,0 +1,60 @@
+{
+  "id": "review.one-pass-iterators.005",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "one-pass-iterators"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "one-pass-iterators"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `float`는 `\"12.5\"` 같은 문자열을 소수로 바꾼다. 끝에 줄바꿈이 있어도 된다. `max(brightest, level)`은 둘 중 큰 값이다."
+  },
+  "review": {
+    "request": {
+      "ko": "천문대 망원경이 밤새 잰 별의 밝기로 아침 보고를 만들어 줘. 가장 밝은 값과, 잰 값 가운데 50을 넘은 것이 몇 개인지 한 줄로 적어. 밝기는 0보다 작지 않아. `lines`에서 하나씩 꺼내면 기록 파일의 줄이 차례로 나와. 1초에 만 번을 재서 하룻밤 기록은 이 컴퓨터 메모리에 다 올릴 수 없을 만큼 커."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "밝기를 하나씩 보면서 가장 큰 값과 50을 넘은 개수를 함께 구한다."
+        },
+        {
+          "ko": "밝기를 모두 모은 다음 밝은 순서로 늘어놓는다."
+        },
+        {
+          "ko": "밝기가 50을 넘은 값들의 평균을 구한다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "반복문 하나에서 `brightest`와 `over`를 함께 고친다."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.py",
+        "lines": [
+          5,
+          5
+        ],
+        "explanation": {
+          "ko": "`map`이 내주는 값은 한 번만 돌 수 있지만 이 코드는 한 번만 돈다. `list(…)`로 담으면 하룻밤 기록이 한꺼번에 메모리에 올라간다."
+        }
+      },
+      {
+        "file": "main.py",
+        "lines": [
+          8,
+          11
+        ],
+        "explanation": {
+          "ko": "가장 밝은 값과 개수를 한 번 돌면서 함께 구한다. `max(levels)`를 따로 부르고 다시 세었다면 개수는 늘 0이었을 것이다."
+        }
+      }
+    ]
+  }
+}

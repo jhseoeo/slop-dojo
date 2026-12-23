@@ -1,0 +1,36 @@
+{
+  "id": "brief.one-pass-iterators.001",
+  "type": "brief",
+  "status": "candidate",
+  "concepts": [
+    "one-pass-iterators"
+  ],
+  "pitfalls": [
+    "one-pass-iterators"
+  ],
+  "prereqs": [
+    "one-pass-iterators"
+  ],
+  "prompt": {
+    "ko": "이 함수를 AI에게 맡기려고 한다. 아직 코드는 없다."
+  },
+  "brief": {
+    "request": {
+      "ko": "놀이공원 관람차의 볼트 점검 결과를 한 줄로 적는 함수를 만들어 줘. `results`는 점검 파일을 읽으면서 볼트마다 `True`나 `False`를 하나씩 내주는 generator야. `True`면 통과한 볼트고, 볼트는 늘 하나 이상 있어. 점검한 볼트가 몇 개인지 적고, 모두 통과했으면 `ok`, 하나라도 아니면 `stop`을 적어. `120 bolts, ok`처럼 적으면 돼. 운영 팀은 아침마다 이 줄을 보고 `ok`면 관람차를 돌려."
+    },
+    "conditions": [
+      {
+        "pitfall": "one-pass-iterators",
+        "text": {
+          "ko": "`results`는 한 번만 돌 수 있으니, list에 담아 두고 쓰거나 한 번 돌면서 개수와 통과 여부를 함께 구하기"
+        },
+        "explanation": {
+          "ko": "AI는 `results`를 한 번 돌아 개수를 세고, 다시 `all(results)`로 모두 통과했는지 묻기 쉽다. `all`은 `False`가 하나도 없으면 `True`를 준다. 세는 동안 결과를 다 꺼내서 `all`이 볼 것은 남지 않는다. 볼트가 풀려 있어도 에러 없이 `ok`가 나오고 관람차가 돈다.\n\nlist에 담아 두고 쓰게 하거나, 한 번 돌면서 둘을 함께 구하게 한다."
+        },
+        "gradingNote": {
+          "ko": "`results`를 두 번 돌지 않게 하는 말이면 적은 것이다. list에 담아 두기, 한 번 돌면서 함께 세고 확인하기, 한 번 쓰면 비니까 두 번 쓰지 말기가 모두 그렇다. 개수와 `ok`, `stop`을 어떻게 적을지는 요청에 이미 있으므로 그것만 적은 줄은 빠진 것이다. 개수를 센 다음에 list로 담으라는 줄은 담을 때 이미 비어 있으므로 빠진 것이다. 하나라도 `False`면 바로 `stop`을 돌려주고 끝내라는 줄은 개수를 다 세지 못하므로 빠진 것이다. 점검 결과가 하나도 없을 때를 말한 줄은 요청에 없는 경우라 빠진 것이다. `results`처럼 이름만 적은 줄도 빠진 것이다."
+        }
+      }
+    ]
+  }
+}

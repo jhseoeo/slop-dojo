@@ -1,0 +1,73 @@
+{
+  "id": "review.one-pass-iterators.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "one-pass-iterators"
+  ],
+  "pitfalls": [
+    "one-pass-iterators"
+  ],
+  "prereqs": [
+    "one-pass-iterators"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `raise RuntimeError(\"…\")`는 에러를 내고 함수를 그 자리에서 끝낸다.\n- `len(seats)`는 list에 든 값의 개수다. `f\"{movie.title} {seat}\"`는 `{}` 자리에 값을 넣어 만든 문자열이다."
+  },
+  "review": {
+    "request": {
+      "ko": "영화관 무인 발권기에 넣을 `buy`를 만들어 줘. 표는 한 장에 12달러고, 받은 돈은 `card`에 적어. `printer`에 글을 넣으면 표가 한 장 찍혀 나와. 앞의 표를 손님이 뽑기 전에 다음 표를 찍으면 종이가 걸리니까 표는 한 장씩 찍어서 돌려줘. 발권기는 손님이 표를 뽑을 때마다 다음 표를 꺼내 갈 거야. 판매가 끝난 영화면 돈을 받지 말고 에러를 내 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "좌석 수만큼 돈을 받고, 표를 한 장씩 찍어 돌려준다."
+        },
+        {
+          "ko": "표를 모두 찍은 다음에 찍은 수만큼 돈을 받는다."
+        },
+        {
+          "ko": "판매가 끝난 영화의 표 값을 카드로 돌려준다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`buy`가 돈을 적고, `tickets`가 좌석마다 표를 한 장씩 찍는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "one-pass-iterators",
+        "file": "main.py",
+        "lines": [
+          26,
+          27
+        ],
+        "alsoLines": [
+          {
+            "line": 16,
+            "why": "판매가 끝났는지 보는 줄이다. 이 확인을 `buy`에서 돈을 받기 전에 하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 17,
+            "why": "에러를 내는 줄이다. `buy`에서 돈을 받기 전에 내라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`tickets`에는 `yield`가 있어서 26번 줄에서 불러도 아직 돌지 않는다. 판매가 끝났는지 보는 16번 줄은 발권기가 첫 표를 꺼낼 때 돈다. 그 전에 27번 줄이 돈을 받는다. 판매가 끝난 영화면 돈이 나간 다음에 에러가 난다. 보이는 테스트는 에러가 나는지만 본다.\n\n돈을 받기 전에 `buy`에서 확인한다.\n\n```python\nif not movie.on_sale:\n    raise RuntimeError(\"sales are closed\")\n```\n\n`list(tickets(…))`로 담으면 검사는 먼저 돌지만 표가 한꺼번에 찍혀 종이가 걸린다."
+        },
+        "gradingNote": {
+          "ko": "판매가 끝난 영화면 `card`에 아무것도 적히지 않고 에러가 나며, 표는 꺼낼 때마다 한 장씩 찍혀야 고친 것이다. `list(…)`로 담으라는 지시는 표가 한꺼번에 찍히므로 틀린다. 26번 줄과 27번 줄의 순서를 바꾸라는 지시는 돈이 여전히 먼저 나가므로 틀린다. `tickets` 안에서 검사하는 자리만 옮기거나 에러의 종류를 바꾸라는 지시도 불렀을 때 돌지 않으므로 틀린다. `next`로 첫 표를 미리 꺼내 버리라는 지시는 첫 표가 빠지므로 틀린다. 돈을 받기 전에 `buy`에서 판매 중인지 확인하라는 지시, 돈을 적는 일을 `tickets`의 검사 다음으로 옮기라는 지시는 맞다."
+        },
+        "instruction": {
+          "ko": "`buy`에서 돈을 적기 전에 `movie.on_sale`을 확인하고, 판매가 끝났으면 바로 에러를 내 줘. 지금은 표를 처음 꺼낼 때에야 확인해서 돈이 먼저 나가."
+        },
+        "hiddenTests": [
+          "test_a_closed_movie_takes_no_money",
+          "test_the_next_ticket_waits_until_the_last_one_is_taken"
+        ]
+      }
+    ]
+  }
+}
