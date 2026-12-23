@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "하나씩 하려면 앞의 일을 기다린 다음에 다음 일을 부른다. 11번 줄은 `brew`를 부르고 바로 기다린다. `latte`가 끝난 뒤에야 `tea`가 시작된다.\n\n한꺼번에 하려면 먼저 다 부르고 나중에 기다린다. 14번 줄의 `map`은 이름마다 `brew`를 불러서 받은 Promise를 배열에 담는다. 이 줄에서 `cola`와 `milk`가 모두 시작됐다. 그래서 두 `start` 줄이 15번 줄의 `ordered`보다 먼저 찍힌다.\n\n`Promise.all`은 일을 시작시키지 않는다. 이미 시작한 Promise가 든 배열을 받아 모두 끝날 때까지 기다린다. 결과는 끝난 순서가 아니라 배열에 담긴 순서로 나온다."
+    "ko": "하나씩 하려면 앞의 일을 기다린 다음에 다음 일을 부른다. 11번 줄은 `brew`를 부르고 바로 기다린다. `latte`가 끝난 뒤에야 `tea`가 시작된다.\n\n한꺼번에 하려면 먼저 다 부르고 나중에 기다린다. 14번 줄의 `map`은 이름마다 `brew`를 불러서 받은 Promise를 배열에 담는다. 이 줄에서 `cola`와 `milk`가 모두 시작됐다. 그래서 두 `start` 줄이 15번 줄의 `ordered`보다 먼저 찍힌다.\n\n`Promise.all`은 일을 시작시키지 않는다. 이미 시작한 Promise가 든 배열을 받아 모두 끝날 때까지 기다린다. `Promise.all`이 주는 값은 끝난 순서가 아니라 배열에 담긴 순서로 나온다."
   },
   "card": {
     "expectedOutput": "start latte\ndone latte\nstart tea\ndone tea\nstart cola\nstart milk\nordered\ndone cola\ndone milk\n[ 'cola', 'milk' ]\n"

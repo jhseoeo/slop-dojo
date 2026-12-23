@@ -47,7 +47,7 @@
           32
         ],
         "explanation": {
-          "ko": "명령이 panic을 내면 `return answer`까지 가지 못하고 `defer`한 함수가 실행된다. 거기서 `answer`에 글을 넣지만 `answer`는 함수 안의 변수일 뿐 돌려줄 값이 아니다. 돌려줄 값은 정해진 적이 없어서 string의 zero value인 빈 문자열이 나간다. 봇은 멈추지 않고 로그도 남는데 답장은 비어 있다. 보이는 테스트는 panic 뒤에 로그가 남고 다음 명령이 되는지만 본다.\n\n결과에 이름을 붙이면 `defer`한 함수가 돌려줄 값을 바꿀 수 있다.\n\n```go\nfunc run(name string, command Command, args string) (answer string) {\n```\n\n이때 `answer := \"\"` 줄은 지운다."
+          "ko": "명령이 panic을 내면 `return answer`까지 가지 못하고 `defer`한 함수가 실행된다. 거기서 `answer`에 글을 넣지만 `answer`는 함수 안의 변수일 뿐 돌려줄 값이 아니다. 돌려줄 값은 정해진 적이 없어서 string의 zero value인 빈 문자열이 나간다. 봇은 멈추지 않고 로그도 남는데 답장은 비어 있다. 보이는 테스트는 panic 뒤에 로그가 남고 다음 명령이 되는지만 본다.\n\n결과에 이름을 붙이면 `defer`한 함수가 돌려줄 값을 바꿀 수 있다.\n\n```go\nfunc run(name string, command Command, args string) (answer string) {\n```\n\n`answer`가 이미 선언됐으니 `answer := \"\"` 줄은 지운다.\n\npanic이 났을 때만 `something went wrong`이 나가야 고친 것이다. `reply`에서 빈 답장을 이 글로 바꾸면, 명령이 제대로 끝나고 빈 글을 준 때도 실패했다고 나가므로 틀린다."
         },
         "instruction": {
           "ko": "`run`의 결과를 `(answer string)`으로 이름 붙이고 `answer := \"\"`는 지워 줘. 지금은 panic이 나면 지역 변수만 바뀌고 빈 답장이 나가."

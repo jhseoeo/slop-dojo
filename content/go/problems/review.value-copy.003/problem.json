@@ -52,7 +52,7 @@
           }
         ],
         "explanation": {
-          "ko": "`plan`은 복사본이라 `Name`과 `Price`를 바꿔도 원래 요금제는 그대로다. 하지만 `Limits`는 map이라 복사본과 원본이 같은 map을 가리킨다. 여기서 `members`를 2로 바꾸면 가격표에 나오는 원래 요금제의 인원도 2명이 된다. 보이는 테스트는 돌려받은 체험용 요금제만 봐서 통과한다. 고치기 전에 map을 따로 복사해야 한다.\n\n```go\nplan.Limits = maps.Clone(plan.Limits)\nplan.Limits[\"members\"] = 2\n```"
+          "ko": "`plan`은 복사본이라 `Name`과 `Price`를 바꿔도 원래 요금제는 그대로다. 하지만 `Limits`는 map이라 복사본과 원본이 같은 map을 가리킨다. 여기서 `members`를 2로 바꾸면 가격표에 나오는 원래 요금제의 인원도 2명이 된다. 보이는 테스트는 돌려받은 체험용 요금제만 봐서 통과한다. 고치기 전에 map을 따로 복사해야 한다.\n\n```go\nplan.Limits = maps.Clone(plan.Limits)\nplan.Limits[\"members\"] = 2\n```\n\n`members`만 든 새 map을 넣어도 틀린다. 원래 요금제는 그대로지만 체험용 요금제에서 `projects`가 사라진다."
         },
         "instruction": {
           "ko": "`Limits`를 `maps.Clone`으로 복사한 다음 `members`를 바꿔 줘. 지금은 원래 요금제와 같은 map을 써서 원래 요금제의 인원 제한도 2명이 돼."

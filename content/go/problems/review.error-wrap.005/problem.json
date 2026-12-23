@@ -56,7 +56,7 @@
           }
         ],
         "explanation": {
-          "ko": "`parseGuest`는 `ErrNoMeal`을 `%w`로 감싸서 돌려준다. 감싼 에러는 `ErrNoMeal`과 다른 값이라 `==`는 늘 false다. 그래서 건너뛰지 않고 바로 아래에서 에러를 돌려준다. 식사를 안 고른 신청이 하나만 있어도 명단 전체가 안 나온다. 보이는 테스트는 이 에러를 `parseGuest`에서만 확인한다.\n\n```go\nif errors.Is(err, ErrNoMeal) {\n\tcontinue\n}\n```"
+          "ko": "`parseGuest`는 `ErrNoMeal`을 `%w`로 감싸서 돌려준다. 감싼 에러는 `ErrNoMeal`과 다른 값이라 `==`는 늘 false다. 그래서 건너뛰지 않고 바로 아래에서 에러를 돌려준다. 식사를 안 고른 신청이 하나만 있어도 명단 전체가 안 나온다. 보이는 테스트는 이 에러를 `parseGuest`에서만 확인한다.\n\n```go\nif errors.Is(err, ErrNoMeal) {\n\tcontinue\n}\n```\n\n식사가 비어도 에러를 안 내게 바꾸면 틀린다. 건너뛰어야 할 신청이 명단에 들어간다."
         },
         "instruction": {
           "ko": "`err == ErrNoMeal` 말고 `errors.Is(err, ErrNoMeal)`로 확인해 줘. 지금은 식사를 안 고른 신청이 있으면 건너뛰지 않고 에러로 끝나."
@@ -74,7 +74,7 @@
           47
         ],
         "explanation": {
-          "ko": "`guest`는 반복문 밖에 하나만 있다. 반복할 때마다 손님 값이 그 변수에 복사된다. `&guest`는 매번 같은 주소라서 map의 모든 이름이 같은 손님을 가리킨다. 끝나고 나면 누구를 찾아도 마지막 손님이 나온다. 한 명의 자리를 바꾸면 모두 바뀐다. 보이는 테스트는 손님이 한 명일 때만 내용을 본다.\n\n반복문 안에서 `:=`로 선언하면 반복할 때마다 새 변수가 생긴다.\n\n```go\nfor _, guest := range parsed {\n```\n\nGo 1.21까지는 이렇게 써도 변수가 하나였다."
+          "ko": "`guest`는 반복문 밖에 하나만 있다. 반복할 때마다 손님 값이 그 변수에 복사된다. `&guest`는 매번 같은 주소라서 map의 모든 이름이 같은 손님을 가리킨다. 끝나고 나면 누구를 찾아도 마지막 손님이 나온다. 한 명의 자리를 바꾸면 모두 바뀐다. 보이는 테스트는 손님이 한 명일 때만 내용을 본다.\n\n반복문 안에서 `:=`로 선언하면 반복할 때마다 새 변수가 생긴다.\n\n```go\nfor _, guest := range parsed {\n```\n\n손님이 섞이지 않고, 이름으로 찾아서 바꾼 자리도 남아야 고친 것이다. map에 포인터 대신 `Guest` 값을 담으면 섞이지는 않는다. 하지만 map에서 꺼낸 값은 복사본이라 거기에 바꾼 자리가 map에 남지 않으므로 틀린다."
         },
         "instruction": {
           "ko": "`guest`를 밖에서 선언하지 말고 `for _, guest := range parsed`로 반복할 때마다 새로 만들어 줘. 지금은 모든 이름이 같은 포인터를 가져서 전부 마지막 손님이 돼."
@@ -92,7 +92,7 @@
           25
         ],
         "explanation": {
-          "ko": "`seats`에 없는 이름을 읽으면 에러가 나지 않고 int의 zero value인 0이 나온다. 자리가 안 정해진 손님도 0번 자리로 명단에 들어간다. 보이는 테스트의 손님은 모두 `seats`에 있다. map에 있는지까지 받아서 확인해야 한다.\n\n```go\nseat, ok := seats[name]\nif !ok {\n\treturn Guest{}, fmt.Errorf(\"guest %s: no seat\", name)\n}\n```"
+          "ko": "`seats`에 없는 이름을 읽으면 에러가 나지 않고 int의 zero value인 0이 나온다. 자리가 안 정해진 손님도 0번 자리로 명단에 들어간다. 보이는 테스트의 손님은 모두 `seats`에 있다. map에 있는지까지 받아서 확인해야 한다.\n\n```go\nseat, ok := seats[name]\nif !ok {\n\treturn Guest{}, fmt.Errorf(\"guest %s: no seat\", name)\n}\n```\n\n그 손님을 건너뛰거나 -1번을 줘도 틀린다. 0번 자리는 안 생기지만, 자리가 안 정해진 손님이 있는데도 에러 없이 명단이 나간다."
         },
         "instruction": {
           "ko": "`seat, ok := seats[name]`으로 확인해서 없으면 에러를 돌려줘. 지금은 자리가 없는 손님이 0번 자리로 들어가."
