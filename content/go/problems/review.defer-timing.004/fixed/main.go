@@ -33,12 +33,12 @@ func addShift(r *Roster, name, day string) error {
 }
 
 func moveShift(r *Roster, name, from, to string) ([]string, error) {
-	before := r.Days[from]
+	before := slices.Clone(r.Days[from])
 	i, err := find(before, name)
 	if err != nil {
 		return nil, fmt.Errorf("move %s: %w", name, err)
 	}
-	r.Days[from] = slices.Concat(before[:i], before[i+1:])
+	r.Days[from] = append(r.Days[from][:i], r.Days[from][i+1:]...)
 
 	defer func() {
 		if err != nil {

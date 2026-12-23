@@ -12,14 +12,14 @@ type Run = { round: number; name: string; output: (RawMarkVerdict | BriefConditi
 const { runs } = JSON.parse(readFileSync('test/fixtures/grading-recorded.json', 'utf8')) as { runs: Run[] }
 
 const CURRENT = [6, 7]
+// 근무 옮기기의 응답은 옛 코드(41번 줄이 before에서 이름을 빼던 때)를 보고 쓴 것이다. 그때는 before만 복사해서는 고쳐지지 않았지만
+// 이제는 고쳐져서 기대가 맞음으로 바뀌었다. 바뀐 코드로는 grading-cases.json의 사례를 Haiku로 따로 봤고 그 응답은 여기 없다.
 // 지금 지시문이 기대와 다르게 판정하는 것으로 알려진 답. 고치면 여기서 뺀다. 앞의 수는 round: 같은 답도 부를 때마다 판정이 바뀔 수 있다.
 const KNOWN_MISSES = [
   // 틀린 답인데 맞음: 가장 나쁜 것. 뒤의 둘은 모델이 답에 적힌 값을 정답의 값으로 바꿔 읽었다.
   '7 새 답: 달리기 #0: want wrong, got correct',
   '7 관례 틀린 답: 영상 올리기, 다른 값 #0: want wrong, got correct',
   '7 이름만 맞는 답: 조 나누기 #0: want wrong, got correct',
-  // 해설과 모범 지시가 복사만 하면 된다고 잘못 적혀 있던 때의 응답이다. 그대로 고치면 append가 복사본을 덮어써서 여전히 틀린다.
-  '6 복습 전용: 근무 옮기기 #1: want wrong, got correct',
   // 맞는 답인데 거의: 대부분 표준 함수로 바꾸라는 답이다.
   '6 달리기 다 맞음 #2: want correct, got partial', // round 7에서는 correct. 함수 이름을 보고 올리면 틀린 답도 올라간다 (review-wrong-answers.test.ts)
   '6 새 답: 달리기 #4: want correct, got partial',
@@ -46,7 +46,7 @@ const NOT_RUN = [
   '옆줄 맞음: 포인트 결제', '옆줄 맞음: 주문 조회', '옆줄 맞음: 결혼식 명단', '옆줄 틀림: 가격 알림',
   '옆줄 틀림: 달리기', '옆줄 틀림: 재고 세기', '옆줄 틀림: 근무 옮기기', '상관없는 줄에 맞는 말: 가격 알림',
   '상관없는 줄에 맞는 말: 배포 명령', '상관없는 줄에 맞는 말: 체험용 요금제', '상관없는 줄에 맞는 말: 포인트 결제',
-  // before만 복사하면 append가 복사본을 덮어쓴다. 원인만 적은 답과 복사하고 원래 명단에서 빼라는 답은 맞다.
+  // before를 복사해 두라는 답과 원인만 적은 답은 맞다.
   '복사만: 근무 옮기기', '복사하고 원래 명단에서 빼기: 근무 옮기기',
   // 40번에 온 에러는 주문이 없을 때와 똑같아서 여기만 고쳐서는 가를 수 없다. 받아 주는 줄이 아니다.
   '거기서는 못 고치는 줄: 주문 조회',

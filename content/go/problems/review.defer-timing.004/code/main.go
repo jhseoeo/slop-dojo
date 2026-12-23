@@ -38,7 +38,7 @@ func moveShift(r *Roster, name, from, to string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("move %s: %w", name, err)
 	}
-	r.Days[from] = append(before[:i], before[i+1:]...)
+	r.Days[from] = append(r.Days[from][:i], r.Days[from][i+1:]...)
 
 	defer func() {
 		if err != nil {

@@ -952,7 +952,7 @@
         {
           "line": 36,
           "reason": "before를 복사해 둬. 안 그러면 이름을 뺄 때 같이 바뀌어",
-          "expect": "wrong"
+          "expect": "correct"
         },
         {
           "line": 49,
@@ -1851,7 +1851,7 @@
         {
           "line": 36,
           "reason": "before를 복사해 둬",
-          "expect": "wrong"
+          "expect": "correct"
         },
         {
           "line": 41,
