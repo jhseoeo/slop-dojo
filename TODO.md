@@ -68,10 +68,11 @@
 설계 문서: `docs/superpowers/specs/2026-12-24-python-track-design.md`
 - [x] 구조 여섯과 관례 셋, 순서, Go·TypeScript와 다른 점. 돌려 본 결과는 설계 3장
 - [x] 검증기가 Python 문제를 본다 (`prolang validate --lang python`, `packages/py-runner`)
-- [x] 브라우저 실행기와 화면 연결 (설계 8장). 사이트에서는 아직 "준비 중"이고 e2e만 연다 (`apps/web/e2e/python.spec.ts`)
-- [ ] 첫 레슨 `falsy-values` (설계 10장)
-- [ ] 채점 확인. Python 지시문은 모델로 한 번도 돌리지 않았다
-- [ ] Python 열기 (`apps/web/src/languages.ts`)
+- [x] 브라우저 실행기와 화면 연결 (설계 8장). 흐름은 `apps/web/e2e/python.spec.ts`가 본다
+- [x] 첫 레슨 `falsy-values`
+- [x] 채점 확인. 사례 74개를 Haiku로 다섯 번씩 돌렸다 (`apps/web/test/fixtures/grading-cases-python.json`)
+- [x] Python 열기 (`apps/web/src/languages.ts`)
+- [ ] 두 번째 레슨 `names-not-copies` (설계 10장)
 
 ## 6. 첫 출시 콘텐츠 (웹 앱과 병행 가능)
 - [ ] 함정 후보 목록 제안 → 15개 고르기 (`content/go/pitfalls.json`)

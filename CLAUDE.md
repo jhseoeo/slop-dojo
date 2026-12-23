@@ -16,7 +16,7 @@ Slop Dojo(저장소 이름 proLangEdu, 패키지 `@prolang/*`). 사용자에게 
 - Python 실행기: `pnpm --filter @prolang/py-runner test` (컴퓨터의 Python은 쓰지 않는다)
 - 파이프라인: `cd pipeline && GOTOOLCHAIN=go1.27.4 go test ./...`
   - TypeScript 문제 검증은 `packages/ts-runner`를 Node 24로 부른다. 사이트에 나가는 문제는 `content/typescript`, 확인용 문제는 `apps/web/test/fixtures/content/typescript`에 있다.
-  - Python도 같다(`packages/py-runner`, 확인용 문제는 `fixtures/content/python`). 레슨이 없어 `content/python`은 아직 없고 화면에서는 "준비 중"이다. e2e는 `PROLANG_PREVIEW_LANGUAGES=python`으로 연다.
+  - Python도 같다(`packages/py-runner`, 사이트에 나가는 문제는 `content/python`, 확인용 문제는 `fixtures/content/python`).
 
 ## dev 서버
 
@@ -29,7 +29,7 @@ pnpm --filter @prolang/web exec next dev                           # http://loca
 
 이렇게 띄우면 쓰기 문제의 Go 실행만 안 된다. DB는 `apps/web/.data/pglite`이고 설정 없이 돈다.
 
-TypeScript 실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로, Python은 `artifacts:py`로 만든다. 채점 지시문은 `src/grading/language.ts`에 언어별 낱말이 있고, Go와 TypeScript를 넣은 글은 `test/grading-language.test.ts`가 해시로 지킨다.
+TypeScript 실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로, Python은 `artifacts:py`로 만든다. 채점 지시문은 `src/grading/language.ts`에 언어별 낱말이 있고, 언어를 넣은 글은 `test/grading-language.test.ts`가 해시로 지킨다.
 
 새 리뷰나 조건 쓰기를 쓰면 어긋난 곳마다 반쪽 고침을 둘 이상 `test/fixtures/grading-cases*.json`에 `"half": true`로 넣는다(`test/half-fixes.test.ts`가 본다). 기대값은 그대로 고친 코드로 숨은 테스트를 돌려 정하고, Haiku가 맞음을 주면 왜 모자란지 `gradingNote`에 적는다. `gradingNote`는 채점기에만 가고 화면에는 나오지 않는다. 해설(`explanation`)은 배우는 사람이 읽는 글이라, 고쳐지지 않는 방법은 배울 것이 있는 하나 정도만 둔다.
 

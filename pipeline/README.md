@@ -34,11 +34,11 @@ Node의 `--permission`으로 임시 디렉터리 밖의 파일과 다른 프로�
 다른 언어를 받지 않는다. 규칙은 [`content/SCHEMA.md`](../content/SCHEMA.md)의 "TypeScript"에 있다.
 
 Python 문제는 `--lang python`이다. 도구는 `packages/py-runner`에 있고 방식은 TypeScript와 같다. 컴퓨터에 Python이 없어도 된다.
-레슨이 아직 없어 `content/python`도 없다. 확인용 문제로 돌려 볼 수 있다. 규칙은 같은 문서의 "Python"에 있다.
+규칙은 같은 문서의 "Python"에 있다.
 
 ```sh
 GOTOOLCHAIN=go1.27.4 go run ./cmd/prolang validate --root ../apps/web/test/fixtures/content/typescript   # 확인용 문제
-GOTOOLCHAIN=go1.27.4 go run ./cmd/prolang validate --root ../apps/web/test/fixtures/content/python
+GOTOOLCHAIN=go1.27.4 go run ./cmd/prolang validate --lang python
 ```
 
 ## 명령

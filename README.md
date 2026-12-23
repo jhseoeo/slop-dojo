@@ -1,7 +1,7 @@
 # Slop Dojo
 
 AI 시대의 언어 공부는 쓰기보다 읽기다. Slop Dojo에서는 AI가 짠 코드에서 요청과 어긋난 줄을 찾고 고칠 지시를 AI에게 한 줄로 쓰는 연습을 한다.
-지금은 Go와 TypeScript를 공부할 수 있다. TypeScript 레슨은 아직 여섯뿐이고 Python과 Rust는 준비 중이다.
+지금은 Go, Python, TypeScript를 공부할 수 있다. TypeScript 레슨은 여섯, Python 레슨은 하나뿐이고 Rust는 준비 중이다.
 
 > 데모: 배포 준비 중
 
@@ -35,7 +35,7 @@ TypeScript 6.0.3 컴파일러가 Web Worker에서 타입을 검사하고 JavaScr
 
 ### 브라우저 안의 Python 실행기 (`packages/py-runner`)
 
-CPython 3.14를 wasm으로 만든 Pyodide와 진짜 pytest가 돈다. 격리하는 방식은 TypeScript 실행기와 같고, 문제 검증도 같은 Pyodide로 한다. 레슨이 아직 없어 사이트에는 열지 않았다.
+CPython 3.14를 wasm으로 만든 Pyodide와 진짜 pytest가 돈다. 격리하는 방식은 TypeScript 실행기와 같고, 문제 검증도 같은 Pyodide로 한다.
 
 ### 콘텐츠 파이프라인 (`pipeline/`, Go CLI)
 
