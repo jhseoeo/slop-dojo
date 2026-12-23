@@ -58,7 +58,19 @@
         },
         "hiddenTests": [
           "nothing else is sent"
-        ]
+        ],
+        "example": {
+          "file": "profile.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "Mina의 회원 정보를 넘기고 돌려받은 글을 본다.",
+                "en": "Pass in Mina's member record and look at what comes back."
+              },
+              "out": "{\"id\":7,\"name\":\"Mina\",\"joinedOn\":\"2026-03-02\",\"email\":\"m@a.kr\",\"passwordHash\":\"x1\"}"
+            }
+          ]
+        }
       }
     ]
   }

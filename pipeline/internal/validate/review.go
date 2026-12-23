@@ -29,6 +29,8 @@ import (
 //  5. fixed/ is clean under the language's lint tools (Go: vet and staticcheck;
 //     TypeScript: eslint) and passes tests/ + hidden/ under the strict test run
 //     (Go: the race detector) (E_FIXED_NOT_CLEAN).
+//  6. Each issue's example prints the outputs written in problem.json on code/
+//     and other ones on fixed/ (E_EXAMPLE), see example.go.
 //
 // In TypeScript code/ must be clean under eslint too (E_TOOL_CATCHES): what a
 // common tool points out is not worth asking a person about.
@@ -88,6 +90,8 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	} else if _, err := os.Stat(filepath.Join(p.Dir, "before")); err == nil {
 		fs = append(fs, schema(p, "before/: only a review with change has before/")...)
 	}
+	examples, f := readExamples(ctx, env, p)
+	fs = append(fs, f...)
 	if rejected(fs) {
 		return fs
 	}
@@ -143,7 +147,12 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	}
 
 	// Rule 5.
-	return append(fs, checkFixedClean(ctx, env, p, fixed, merge(tests, hidden))...)
+	if cs := checkFixedClean(ctx, env, p, fixed, merge(tests, hidden)); len(cs) > 0 {
+		return append(fs, cs...)
+	}
+
+	// Rule 6.
+	return append(fs, checkExamples(ctx, env, p, code, fixed, examples)...)
 }
 
 // checkHiddenNames requires every hiddenTests name to be a test in hidden/.

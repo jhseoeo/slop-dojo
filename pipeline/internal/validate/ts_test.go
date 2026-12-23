@@ -2,6 +2,7 @@ package validate
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -51,6 +52,9 @@ func checkFixture(t *testing.T, env Env, problems, id string, edits map[string]s
 				t.Fatal(err)
 			}
 			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
 		}
 		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
@@ -193,4 +197,54 @@ for (const f of [() => process.getBuiltinModule("fs").readFileSync("/etc/hosts")
 	if err != nil || r.Stdout != "undefined\nERR_ACCESS_DENIED\nERR_ACCESS_DENIED\n" {
 		t.Fatalf("%v %+v", err, r)
 	}
+}
+
+// An example shows a learner who missed the issue what code/ does wrong. It
+// has to run, print what problem.json says and print something else on fixed/.
+func TestTypeScriptExample(t *testing.T) {
+	const id, file = "review.erased-types.001", "examples/profile.test.ts"
+	const print = "console.log(`> ${profileJson({ ...mina, passwordHash: \"x1\" })}`);"
+	const named = `"file": "profile.test.ts"`
+	for name, c := range map[string]struct {
+		edits edit
+		sub   string
+		want  []string
+	}{
+		"other-output":  {edit{"problem.json": `\"passwordHash\":\"x1\"}" ==> \"passwordHash\":\"x2\"}"`}, "problem.json says", []string{"E_EXAMPLE"}},
+		"extra-line":    {edit{file: print + " ==> " + print + "\n  console.log(\"> more\");"}, "more", []string{"E_EXAMPLE"}},
+		"same-on-fixed": {edit{file: print + " ==> console.log(`> ${typeof profileJson({ ...mina, passwordHash: \"x1\" })}`);", "problem.json": `"out": "{\"id\":7,\"name\":\"Mina\",\"joinedOn\":\"2026-03-02\",\"email\":\"m@a.kr\",\"passwordHash\":\"x1\"}" ==> "out": "string"`}, "fixed/ prints", []string{"E_EXAMPLE"}},
+		"fails":         {edit{file: print + " ==> " + print + "\n  throw new Error(\"stop\");"}, "checks nothing, but it fails", []string{"E_EXAMPLE"}},
+		"format":        {edit{file: "const mina = ==> const mina  ="}, "examples/", []string{"E_FORMAT"}},
+		"no-file":       {edit{"problem.json": named + ` ==> "file": "other.test.ts"`}, "no issue has this example", []string{"E_SCHEMA", "E_SCHEMA"}},
+		"not-a-test":    {edit{file: "", "examples/profile.ts": "export const a = 1;\n", "problem.json": named + ` ==> "file": "profile.ts"`}, "no main.ts", []string{"E_SCHEMA", "E_SCHEMA"}},
+		"unused":        {edit{"examples/more.test.ts": "import { test } from \"vitest\";\n\ntest(\"more\", () => undefined);\n"}, "examples/more.test.ts", []string{"E_SCHEMA"}},
+		"code-in-words": {edit{"problem.json": "Mina의 회원 정보를 ==> `profileJson`에 회원 정보를"}, "without code", []string{"E_SCHEMA"}},
+		"two-lines":     {edit{"problem.json": `"out": "{ ==> "out": "\n{`}, "one line", []string{"E_SCHEMA"}},
+	} {
+		t.Run(name, func(t *testing.T) { checkTS(t, id, c.edits, c.sub, c.want...) })
+	}
+}
+
+// go test prints its own lines around those of the example, and pytest too.
+func TestGoAndPythonExamples(t *testing.T) {
+	const steps = `"file": %q, "steps": [{"does": {"ko": "사과가 다 팔렸다.", "en": "The apples are sold out."}, "out": %q}]`
+	problems := func(lang string) string {
+		return filepath.Join("..", "..", "..", "apps", "web", "test", "fixtures", "content", lang, "problems")
+	}
+	add := func(file, out string) string {
+		return `"hiddenTests": ==> "example": {` + fmt.Sprintf(steps, file, out) + `}, "hiddenTests":`
+	}
+	const goTest = "package main\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\nfunc TestExample(t *testing.T) {\n\tfmt.Println(\">\", count(map[string]int{\"apple\": 0}, \"apple\"))\n}\n"
+	goEnv := Env{Allowed: map[string]bool{"fmt": true, "testing": true}, Pitfalls: map[string]content.Pitfall{"zero-value": {ID: "zero-value", Kind: "structure"}}}
+	t.Run("go", func(t *testing.T) {
+		checkFixture(t, goEnv, problems("go"), "review.zero-value.001", edit{"problem.json": add("sold_test.go", "-1"), "examples/sold_test.go": goTest}, "")
+	})
+	t.Run("go-other", func(t *testing.T) {
+		checkFixture(t, goEnv, problems("go"), "review.zero-value.001", edit{"problem.json": add("sold_test.go", "0"), "examples/sold_test.go": goTest}, `prints ["-1"]`, "E_EXAMPLE")
+	})
+	py := Env{Lang: "python", Pitfalls: map[string]content.Pitfall{"def-runs-once": {ID: "def-runs-once", Kind: "structure"}}}
+	t.Run("python", func(t *testing.T) {
+		checkFixture(t, py, problems("python"), "review.def-runs-once.003", edit{"problem.json": add("test_fee.py", "3000"),
+			"examples/test_fee.py": "from main import change_free_shipping, shipping_fee\n\n\ndef test_example() -> None:\n    change_free_shipping(30_000)\n    print(\">\", shipping_fee(30_000))\n"}, "")
+	})
 }

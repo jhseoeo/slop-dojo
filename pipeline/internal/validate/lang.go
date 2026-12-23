@@ -38,6 +38,7 @@ type language interface {
 	// testContract checks the rules the browser runner has for the tests it shows.
 	testContract(ctx context.Context, code, tests map[string][]byte) error
 	testNames(ctx context.Context, tests map[string][]byte) (map[string]bool, error)
+	printed(r toolResult) string // what the code printed during opTestResults
 }
 
 func (e Env) lang() language {

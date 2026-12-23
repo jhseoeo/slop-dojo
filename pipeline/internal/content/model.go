@@ -132,7 +132,22 @@ type Issue struct {
 	Explanation Text       `json:"explanation"`
 	GradingNote *Text      `json:"gradingNote,omitempty"`
 	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
+	Example     *Example   `json:"example,omitempty"`
 	HiddenTests []string   `json:"hiddenTests,omitempty"`
+}
+
+// Example is one situation in which code/ goes wrong because of this issue, for
+// a learner who answered and missed it. It is told step by step: what happens
+// (Does) and the line code/ then prints (Out). File in examples/ is a test that
+// does the steps and prints "> " and the output of each. The browser runs it.
+type Example struct {
+	File  string        `json:"file"`
+	Steps []ExampleStep `json:"steps"`
+}
+
+type ExampleStep struct {
+	Does Text   `json:"does"`
+	Out  string `json:"out"`
 }
 
 // AlsoLine: a mark on Line is graded like a mark on the issue's own Lines. File

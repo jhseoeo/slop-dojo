@@ -37,6 +37,7 @@ content/go/
 | | `tests/` | 보이는 테스트 | 보임 |
 | | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
 | | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
+| | `examples/` (선택) | 받은 코드가 언제 어긋나는지 보여 주는 파일. issue의 `example`이 가리킨다 | 틀린 답을 낸 뒤에만 |
 | `brief` | `code/` (선택) | 읽기만 하는 주변 코드 | 보임 |
 | | `wrong/<n>/` (선택) | 조건을 빼고 맡겼을 때 AI가 짤 만한 코드 | 배포 안 함 |
 | | `fixed/` (선택) | 조건을 모두 지킨 코드 | 배포 안 함 |
@@ -149,6 +150,12 @@ content/go/
     - `fixed/`는 이 지시대로 고친 코드다. 다른 방법으로 고쳤으면 둘 중 하나를 바꾼다.
     - `explanation`에서 "이렇게 해도 된다"고 말하는 다른 방법도 돌려 본 것만 적는다.
     - `explanation`은 학습자가 읽는 글이다. 무엇이 왜 어긋나는지와 어떻게 고치는지를 적고, 고쳐지지 않는 방법은 읽고 배울 것이 있는 하나 정도만 적는다. 나머지는 `gradingNote`에 적는다.
+  - `example`: 이 issue 때문에 `code/`가 잘못 도는 때 하나. 없으면 뺀다. 틀리거나 거의인 답을 낸 사람이 버튼을 눌러 자기 브라우저에서 돌려 본다. `mismatch`에만 쓴다.
+    - `file`: `examples/`의 테스트 파일. 한 파일은 한 issue의 것이다. 아무것도 검사하지 않고 단계마다 `> 나온 것`을 한 줄 찍는다.
+    - `steps`: 단계마다 `does`(무엇을 했는지, `Text`)와 `out`(`code/`에서 나온 한 줄). `out`은 검증기만 본다.
+    - `does`는 상황의 말로 적는다. 코드, 줄 번호, 고치는 방법, 나와야 하는 값은 적지 않는다.
+    - 나온 것만 보고 원인을 말할 수 있으면 답에 가깝다. 단계를 줄이거나 입력을 바꾼다. 어긋난 곳이 둘이면 한 곳만 고친 코드에서 다른 예시가 그대로 나오는지 돌려 본다.
+    - 고르는 기준은 `docs/superpowers/specs/2026-12-24-miss-example-design.md` 5장.
   - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
 - `clean`: 고칠 것이 없는 문제에만 있다(1개 이상, `issues`와 함께 쓰지 않는다). 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄마다
   `file`, `lines`, `explanation`(왜 그대로 둬도 되는지, `Text`)을 적는다. `pitfalls`는 `[]`이고 `fixed/`는 두지 않는다.
@@ -179,7 +186,7 @@ content/go/
 
 모든 코드 디렉터리에 공통으로 `.go` 파일이 있어야 하고, gofmt 결과가 같아야 하고(`E_GOFMT`),
 `package main`이어야 한다(`E_SCHEMA`). 이 공통 검사에 걸린 코드는 빌드하거나 실행하지 않는다.
-학습자에게 보이거나 배포되는 디렉터리(`example/`, `code/`, `starter/`, `solution/`, `tests/`, `fixed/`)의
+학습자에게 보이거나 배포되는 디렉터리(`example/`, `code/`, `starter/`, `solution/`, `tests/`, `fixed/`, `examples/`)의
 주석과 문자열·문자 리터럴에는 한글을 쓰지 않는다(`E_I18N`, 파일:줄 표시). 코드는 화면 언어와 상관없이
 하나이므로 영어로 쓴다 (설계 문서 §7.5). 식별자와 배포하지 않는 `wrong/`, `hidden/`은 보지 않는다.
 
@@ -222,6 +229,8 @@ content/go/
    - `practice` issue는 숨은 테스트가 없다.
 5. `fixed/`는 `go vet`과 staticcheck가 아무것도 출력하지 않아야 하고, `fixed/` + `tests/` + `hidden/`이
    `go test -race`를 통과해야 한다(`E_FIXED_NOT_CLEAN`).
+6. `example`이 있으면 그 파일을 `code/`와 함께 돌려 `> ` 줄이 `steps`의 `out`과 차례로 같아야 하고, `fixed/`에서는 줄 수가 같고 하나는 달라야 한다(`E_EXAMPLE`).
+   `examples/`의 파일은 `tests/`와 같은 브라우저 규칙을 따르고, 모두 어느 issue의 것이어야 한다(`E_SCHEMA`).
 
 고칠 것이 없는 문제(`clean`)는 `code/`가 `fixed/`를 대신한다. `hidden/`까지 모두 통과해야 하고(실패하면 `E_UNMAPPED_FAILURE`),
 5번 검사도 `code/`로 한다. `clean`의 `file`과 `lines`는 2번처럼 본다.
@@ -233,7 +242,7 @@ content/go/
 `hidden/`과 `fixed/`는 호스트에서만 돌므로 manifest 허용 목록을 적용하지 않는다. 대신 **표준 라이브러리만**
 import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 같은 모듈 경로)는 `E_IMPORT`다.
 검증 작업 공간은 `-mod=mod`에 네트워크가 열려 있어서, 그런 import는 내려받아 실행되기 때문이다.
-배포되는 것은 `code/`와 `tests/`뿐이다. `hidden/`, `fixed/`, `issues`(`explanation`, `instruction`)는 답을 열기 전에는 학습자에게 보내지 않는다. `gradingNote`는 답을 연 뒤에도 보내지 않는다.
+배포되는 것은 `code/`, `tests/`, `before/`, `examples/`다. `examples/`는 페이지에 싣지 않고 틀린 답의 채점 응답으로만 보낸다. `hidden/`, `fixed/`, `issues`(`explanation`, `instruction`)는 답을 열기 전에는 학습자에게 보내지 않는다. `gradingNote`는 답을 연 뒤에도 보내지 않는다.
 
 ### brief
 `code/`가 있으면 위 공통 검사(gofmt, import 허용 목록, `package main`, 영어 규칙)를 하고 컴파일을 확인한다(`E_SCHEMA`). 나머지 형식은 교차 참조 검사가 이미 봤다. 결과는 늘 `HUMAN`이다.
@@ -255,6 +264,7 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 | `E_IMPORT` | 허용 목록에 없는 import (호스트 전용 디렉터리는 표준 라이브러리 밖 import) |
 | `E_I18N` | 텍스트 한국어 누락, `approved`인데 영어 누락, 번역문의 코드 조각이 원문과 다름, 코드 주석·리터럴에 한글 |
 | `E_OUTPUT_MISMATCH` | 실행 출력이 기대와 다름, 실행 실패(0이 아닌 종료), 출력이 64 KiB를 넘음 |
+| `E_EXAMPLE` | review의 예시가 적힌 출력과 다르게 나옴, `fixed/`에서도 똑같이 나옴, 돌다가 실패함 |
 | `E_TIMEOUT` | 명령이 시간 제한을 넘음 |
 | `E_TEST_CONTRACT` | `tests/`가 브라우저 테스트 계약을 어김 |
 | `E_STARTER_BROKEN` / `E_STARTER_PASSES` | `starter/`가 테스트와 컴파일 안 됨 / 손대지 않았는데 통과함 |

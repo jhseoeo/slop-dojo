@@ -146,6 +146,19 @@ func isTestSignature(fn *ast.FuncDecl) bool {
 type testEvent struct {
 	Action string
 	Test   string
+	Output string
+}
+
+// printed joins the output events of `go test -json`.
+func (goLang) printed(r toolResult) string {
+	var b strings.Builder
+	for _, line := range strings.Split(r.Stdout, "\n") {
+		var ev testEvent
+		if json.Unmarshal([]byte(line), &ev) == nil && ev.Action == "output" {
+			b.WriteString(ev.Output)
+		}
+	}
+	return b.String()
 }
 
 // failedTests returns the top-level tests that failed in `go test -json`

@@ -94,6 +94,8 @@ func (l nodeLang) label(o op) string {
 	return "the test run"
 }
 
+func (l nodeLang) printed(r toolResult) string { return r.Stdout }
+
 func (l nodeLang) run(ctx context.Context, env Env, files map[string][]byte, o op) (toolResult, error) {
 	switch o {
 	case opRun:
