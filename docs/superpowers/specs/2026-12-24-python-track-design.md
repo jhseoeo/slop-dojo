@@ -212,7 +212,7 @@ Skulpt와 RustPython은 돌려 보지 않고 뺐다. Skulpt는 Python 3의 일�
 
 ## 9. 위험
 
-- **채점.** 첫 레슨의 사례 74개를 Haiku 서브에이전트로 다섯 번씩 확인했다. 뒤의 레슨에 나올 generator와 coroutine 답은 아직 돌려 보지 않았다. 레슨을 쓸 때마다 확인한다. [결정: API 금지]
+- **채점.** 두 레슨의 사례 143개를 Haiku 서브에이전트로 다섯 번씩 확인했다. 뒤의 레슨에 나올 generator와 coroutine 답은 아직 돌려 보지 않았다. 레슨을 쓸 때마다 확인한다. [결정: API 금지]
 - **받는 크기.** gzip 6.8MB다. Go(21.6MB)보다는 작지만 TypeScript(1.1MB)의 여섯 배다. 쓰기 문제와 리뷰의 테스트 결과를 여는 사람만 받고, 한 번 받으면 브라우저가 1년 동안 다시 받지 않는다.
 - **ruff의 새 규칙.** `B` 규칙은 계속 는다. 버전을 올리면 지금 조용한 코드가 `E_TOOL_CATCHES`가 될 수 있다. 그때는 문제를 내린다. 도구가 잡기 시작했으면 가르칠 까닭이 없다.
 - **메모리 떠 두기.** Pyodide가 실험 기능으로 둔 것이다. 버전을 올릴 때 가장 먼저 깨질 곳이고, 깨지면 실행마다 1.5초를 기다리게 된다. 단위 테스트와 e2e가 본다.
@@ -220,5 +220,6 @@ Skulpt와 RustPython은 돌려 보지 않고 뺐다. Skulpt는 Python 3의 일�
 ## 10. 다음 순서 [제안]
 
 1. ~~`falsy-values` 레슨, 채점 확인, Python 열기~~ 2026-12-24에 끝냈다. 레슨은 `content/python`, 채점 사례는 `apps/web/test/fixtures/grading-cases-python.json`에 있다.
-2. `names-not-copies` 레슨을 쓴다. 닮은 레슨과 다르게 쓸 곳은 2장 표에 있다.
-3. 나머지 구조를 순서대로 쓴다.
+2. ~~`names-not-copies` 레슨~~ 2026-12-24에 끝냈다.
+3. `one-pass-iterators` 레슨을 쓴다.
+4. 나머지 구조를 순서대로 쓴다.
