@@ -1,0 +1,16 @@
+{
+  "id": "card.defer.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "defer"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`return n`은 돌려줄 값을 먼저 정하고 그다음에 `defer`한 함수가 실행된다. 그래서 `local`은 7번 줄이 `n`을 `0`으로 바꿔도 `10`을 돌려준다. 11번 줄은 결과에 `n`이라는 이름을 붙였다. 이때는 `n`이 돌려줄 값 자체라서 `named`는 `0`을 돌려준다.\n\n`defer`한 함수가 어느 변수를 읽는지도 봐야 한다. 20번 줄처럼 `if`나 `for`의 첫 줄이나 중괄호 안에서 `:=`로 만든 변수는 바깥 변수와 이름이 같아도 다른 변수이고 그 안에서만 쓴다. 19번 줄의 함수는 바깥 `size`를 읽어서 `0`을 찍는다."
+  },
+  "card": {
+    "expectedOutput": "10 0\ninner size: 5\nouter size: 0\n"
+  }
+}

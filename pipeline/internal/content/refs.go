@@ -98,6 +98,9 @@ func CheckRefs(c *Catalog) []RefError {
 				}
 			}
 			slot("card", r.Card, "card")
+			for _, id := range r.MoreCards {
+				slot("moreCards", id, "card")
+			}
 			for _, id := range r.Practice {
 				slot("practice", id, "quiz", "write", "review")
 			}

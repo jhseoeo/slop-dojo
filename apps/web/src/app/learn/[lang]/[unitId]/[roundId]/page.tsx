@@ -21,11 +21,11 @@ export default async function RoundPage({
   searchParams,
 }: {
   params: Promise<{ lang: string; unitId: string; roundId: string }>
-  searchParams: Promise<{ step?: string | string[] }>
+  searchParams: Promise<{ step?: string | string[]; card?: string | string[] }>
 }) {
   const { lang, unitId, roundId } = await params
   const language = requireOpenLanguage(lang)
-  const { step } = await searchParams
+  const { step, card } = await searchParams
   const resuming = typeof step === 'string'
   const user = await requirePageUser(roundPath(language, unitId, roundId, resuming ? step : undefined))
   const found = findRound(language, unitId, roundId)
@@ -44,7 +44,8 @@ export default async function RoundPage({
   const missing = missingPrereqs(language, content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
-  const base = [round.card, ...round.practice, ...round.assessment]
+  const cards = [round.card, ...(round.moreCards ?? [])]
+  const base = [...cards, ...round.practice, ...round.assessment]
   const steps = [
     ...(await problemSteps(language, base, locale, { lessonCard: round.card, attempts })),
     ...(await problemSteps(language, extras, locale, { review: true, attempts })).map((step) => ({ ...step, extra: true })),
@@ -91,6 +92,8 @@ export default async function RoundPage({
       optional={optional}
       next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
       initialStep={Number(typeof step === 'string' ? step : 1)}
+      cards={cards.length}
+      initialCard={Number(typeof card === 'string' ? card : 1)}
       before={before}
     />
   )

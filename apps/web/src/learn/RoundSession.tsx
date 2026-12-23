@@ -13,6 +13,7 @@ import { Recap, StepResult, type RecapRow } from './Recap'
 import { RecallContext } from './recall'
 import { StepResults, useCombo, type ComboResult, type StepProgress } from './combo'
 import { useLanguage } from './LanguageProvider'
+import { stepIndex, stepNumber } from './stepNumber'
 
 // label: 어느 문제인지 떠올릴 한 줄. opened: 새로고침하기 전에 답을 열었다. names: 답이 열렸을 때 적을 밑구조나 개념 이름.
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
@@ -22,6 +23,7 @@ export type RoundStep = { id: string; type: ProblemView['type']; label: string; 
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
 // 현재 단계는 URL(?step=, 1부터)에 담는다: 새로고침해도 그 자리에서 이어 간다. 단계 수 + 1은 마친 화면, 범위 밖이면 처음.
 // 선택 문제(optional)는 마친 화면에서 열고 단계 수 + 2부터의 번호를 쓴다. 단계 수에도 진도에도 들어가지 않는다.
+// 번호는 설명 카드가 몇 장이든 카드를 한 단계로 센다(stepNumber). 둘째 카드부터는 ?card=를 덧붙인다.
 // 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 서버가 덧붙인 복습 문제를 다시 고르지 않는다.
 export function RoundSession({
   heading,
@@ -30,6 +32,8 @@ export function RoundSession({
   optional = [],
   next,
   initialStep,
+  cards = 1,
+  initialCard = 1,
   before = {},
 }: {
   heading: ReactNode
@@ -39,11 +43,13 @@ export function RoundSession({
   optional?: RoundStep[]
   next: string | null
   initialStep: number
+  cards?: number // 맨 앞에 이어지는 설명 카드 수
+  initialCard?: number
   // 새로고침하기 전에 푼 문제의 결과 (문제 id → 결과)
   before?: Record<string, StepOutcome>
 }) {
   const t = useTranslations()
-  const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= steps.length + 1 + optional.length ? initialStep - 1 : 0))
+  const [index, setIndex] = useState(() => (initialStep >= 1 && initialStep <= stepNumber(steps.length + optional.length, cards) ? stepIndex(initialStep, cards, initialCard) : 0))
   // 끝 화면에서 줄을 눌러 연 문제. recall은 이미 답이 열려 있어서 다시 보기만 한다. 주소와 진도는 끝 화면에 그대로 둔다.
   const [visit, setVisit] = useState<{ id: string; recall: boolean } | null>(null)
   const [left, setLeft] = useState<string | null>(null) // 방금 보고 온 문제. 끝 화면에서 그 줄에 포커스를 되돌린다
@@ -69,7 +75,7 @@ export function RoundSession({
   function save(to: number) {
     if (!round || to > steps.length) return // 선택 문제는 레슨을 끝낸 뒤라 저장할 것이 없다
     const { unitId, roundId } = round
-    const p = to < steps.length ? saveStepAction(language, unitId, roundId, to + 1) : completeRoundAction(language, unitId, roundId)
+    const p = to < steps.length ? saveStepAction(language, unitId, roundId, stepNumber(to, cards)) : completeRoundAction(language, unitId, roundId)
     p.catch((e: unknown) => console.warn('progress not saved', e))
   }
 
@@ -127,7 +133,9 @@ export function RoundSession({
 
   function showStep(to: number) {
     const url = new URL(window.location.href)
-    url.searchParams.set('step', String(to + 1))
+    url.searchParams.set('step', String(stepNumber(to, cards)))
+    if (to > 0 && to < cards) url.searchParams.set('card', String(to + 1))
+    else url.searchParams.delete('card')
     window.history.replaceState(null, '', url)
   }
 

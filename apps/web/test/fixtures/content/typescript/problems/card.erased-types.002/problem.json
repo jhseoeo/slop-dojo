@@ -1,0 +1,19 @@
+{
+  "id": "card.erased-types.002",
+  "type": "card",
+  "status": "approved",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [
+    "erased-types"
+  ],
+  "prereqs": [],
+  "prompt": {
+    "ko": "보낼 필드만 적어 새 object를 만들면 `admin`은 따라가지 않는다.",
+    "en": "Build a new object with only the fields you want to send, and `admin` does not come along."
+  },
+  "card": {
+    "expectedOutput": "{ name: 'Mina' }\n"
+  }
+}

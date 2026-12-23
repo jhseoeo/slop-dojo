@@ -13,6 +13,9 @@
             "types"
           ],
           "card": "card.erased-types.001",
+          "moreCards": [
+            "card.erased-types.002"
+          ],
           "practice": [
             "quiz.erased-types.001",
             "review.erased-types.002"

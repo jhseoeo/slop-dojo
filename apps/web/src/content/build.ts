@@ -63,7 +63,13 @@ function filterCurriculum(c: Curriculum, problems: Record<string, unknown>): Cur
         ...u,
         rounds: u.rounds
           .filter((r) => r.card in problems)
-          .map((r) => ({ ...r, practice: kept(r.practice), assessment: kept(r.assessment), ...(r.optional && { optional: kept(r.optional) }) })),
+          .map((r) => ({
+            ...r,
+            ...(r.moreCards && { moreCards: kept(r.moreCards) }),
+            practice: kept(r.practice),
+            assessment: kept(r.assessment),
+            ...(r.optional && { optional: kept(r.optional) }),
+          })),
       }))
       .filter((u) => u.rounds.length > 0),
   }

@@ -53,6 +53,9 @@
             "structs"
           ],
           "card": "card.structs.001",
+          "moreCards": [
+            "card.structs.002"
+          ],
           "practice": [
             "quiz.structs.001",
             "review.value-copy.001"
@@ -97,6 +100,9 @@
             "defer"
           ],
           "card": "card.defer.001",
+          "moreCards": [
+            "card.defer.002"
+          ],
           "practice": [
             "quiz.defer.001",
             "review.defer-timing.001"

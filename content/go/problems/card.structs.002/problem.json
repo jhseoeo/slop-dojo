@@ -1,0 +1,16 @@
+{
+  "id": "card.structs.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "structs"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "struct를 복사하면 필드마다 그 값이 복사된다. 15번 줄은 `saved`의 잔액만 바꾸므로 `mina`의 잔액은 그대로다. 그런데 map은 복사해도 같은 map을 가리킨다. 그래서 16번 줄에서 `saved.Perks`에 넣은 값이 `mina.Perks`에도 보인다. slice 필드와 포인터 필드도 복사본과 원본이 같은 곳을 가리킨다. 따로 쓰려면 map은 `maps.Clone`으로, slice는 `slices.Clone`으로 복사해서 넣는다.\n\n포인터를 다른 변수에 넣으면 주소가 복사된다. struct는 여전히 하나이고 두 변수가 그 하나를 가리킨다. 포인터 `p`가 가리키는 struct의 값은 `*p`로 꺼낸다.\n\n목록에 든 struct의 포인터는 `&items[i]`로 얻는다. `for _, item := range items`처럼 `:=`로 받은 `item`은 바퀴마다 새로 만드는 변수라서 `&item`은 목록에 든 struct를 가리키지 않는다. `for _, item = range items`처럼 `=`로 받으면 바깥에 있는 변수 하나에 바퀴마다 덮어쓴다."
+  },
+  "card": {
+    "expectedOutput": "100 true\n"
+  }
+}

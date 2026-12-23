@@ -19,6 +19,8 @@ test('every structure has the card that teaches it, idioms have none', async () 
     expect((await conceptCard(content, q.concepts, 'ko'))?.title, q.id).toBeTruthy()
   }
   expect(await conceptCard(content, ['goroutines'], 'ko')).toBeUndefined()
+  // 나눈 카드는 다시 펼칠 때도 모두 나온다
+  expect((await conceptCard(content, ['defer'], 'ko'))?.pages.map((v) => v.id)).toEqual(['card.defer.001', 'card.defer.002'])
 })
 
 test('only what the first answer missed, once per card, never the card of the lesson at hand', () => {

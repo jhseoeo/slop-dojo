@@ -18,7 +18,8 @@ export const PitfallSchema = z.strictObject({
 })
 
 // optional: 레슨을 끝낸 뒤 골라 푸는 쓰기 문제. 단계 수와 진도에 넣지 않는다.
-export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, practice: ids, assessment: ids, optional: ids.optional() })
+// moreCards: card 바로 뒤에 이어 보여 줄 카드. 진도에는 카드가 몇 장이든 한 단계다 (learn/stepNumber.ts).
+export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, moreCards: ids.optional(), practice: ids, assessment: ids, optional: ids.optional() })
 export const UnitSchema = z.strictObject({ id, title: TextSchema, rounds: z.array(RoundSchema) })
 export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema) })
 

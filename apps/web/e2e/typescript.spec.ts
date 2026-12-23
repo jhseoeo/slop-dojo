@@ -25,6 +25,32 @@ async function setCode(page: Page, code: string) {
   await page.keyboard.insertText(code)
 }
 
+// 카드를 나누기 전에 저장한 진도와 주소도 같은 문제를 열어야 한다. 카드가 몇 장이든 카드는 1단계, 출력 예측은 2단계다.
+test('two cards count as one step in the address and in the saved progress', async ({ page }) => {
+  await page.goto(`${ROUND}?step=2`)
+  await expect(step(page, 'quiz.erased-types.001')).toBeVisible()
+  await expect(page.getByText('3 / 6')).toBeVisible()
+  const resume = page.getByRole('link', { name: /이어서 하기/ })
+  await expect(async () => {
+    await page.goto('/learn/typescript')
+    await expect(resume).toHaveAttribute('href', `${ROUND}?step=2`, { timeout: 1000 })
+  }).toPass()
+
+  await page.goto(ROUND)
+  await next(page)
+  await expect(page).toHaveURL(/\?step=1&card=2$/)
+  await expect(page.getByText('2 / 6')).toBeVisible()
+  await page.reload()
+  await expect(step(page, 'card.erased-types.002')).toBeVisible()
+  await next(page)
+  await expect(page).toHaveURL(/\?step=2$/)
+  await page.getByRole('button', { name: '이전', exact: true }).click()
+  await expect(step(page, 'card.erased-types.002')).toBeVisible()
+
+  await page.goto(`${ROUND}?step=6`)
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
+})
+
 test('a new learner picks TypeScript, finishes the lesson and the next day’s review', async ({ page, user }) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/learn\/go$/)
@@ -36,6 +62,8 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await expect(page.locator('[data-soon]')).toHaveText('Python, Rust는 준비 중이에요.')
   await page.locator('[data-todo]').getByRole('link').click()
   await expect(step(page, 'card.erased-types.001')).toBeVisible()
+  await next(page)
+  await expect(step(page, 'card.erased-types.002')).toBeVisible()
   await next(page)
   await press(page, 'quiz.erased-types.001', '1200300')
   await expect(step(page, 'quiz.erased-types.001').getByText('실제로 온 값은 문자열이다')).toBeVisible()

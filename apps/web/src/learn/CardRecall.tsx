@@ -19,8 +19,12 @@ export function CardRecall({ cards }: { cards: LessonCard[] }) {
             {/* 레슨에서는 코드 옆에 글이 있다. 여기는 한 열이라 글을 먼저 둔다. 코드가 먼저면 글이 화면 밖에서 시작한다 */}
             {/* 글에 나오는 줄 번호를 왼쪽에 있는 문제 코드의 번호로 읽지 않게 한다 */}
             <p className="text-sm text-graphite">{t('recallLines')}</p>
-            <Markdown source={c.prompt} />
-            <CardExample view={c} />
+            {c.pages.map((v) => (
+              <div key={v.id} className="space-y-4">
+                <Markdown source={v.prompt} />
+                <CardExample view={v} />
+              </div>
+            ))}
           </div>
         </details>
       ))}

@@ -143,6 +143,9 @@ func TestCheckRefsRules(t *testing.T) {
 		{"practice slot rejects card", func(c *content.Catalog) {
 			c.Curriculum.Units[0].Rounds[0].Practice = []string{"card.maps.001"}
 		}, "curriculum.basics.r1 E_REF"},
+		{"moreCards slot takes only cards", func(c *content.Catalog) {
+			c.Curriculum.Units[0].Rounds[0].MoreCards = []string{"quiz.maps.001"}
+		}, "curriculum.basics.r1 E_REF"},
 		{"assessment slot rejects card", func(c *content.Catalog) {
 			c.Curriculum.Units[0].Rounds[0].Assessment = []string{"card.maps.001"}
 		}, "curriculum.basics.r1 E_REF"},
