@@ -1,13 +1,14 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import Link from 'next/link'
 import { requirePageUser } from '@/auth/server'
+import { LanguageLinks, otherOpenLanguages } from '@/components/LanguageLinks'
 import { PageFrame } from '@/components/PageFrame'
 import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
 import { getDb } from '@/db/client'
 import type { Locale } from '@/i18n/locale'
 import { requireOpenLanguage } from '@/language-param'
-import { LANGUAGES, languageName } from '@/languages'
+import { LANGUAGES, languageName, type LanguageId } from '@/languages'
 import { NextReview } from '@/learn/NextReview'
 import { roundLabel } from '@/learn/roundLabel'
 import { getReviewStatus, getRoundOutcomes, storedRoundExtras } from '@/mastery/repo'
@@ -24,9 +25,12 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const t = await getTranslations('home')
   const content = getContent(language)
   const { curriculum, concepts } = content
-  const [progress, review] = await Promise.all([
+  const now = new Date()
+  const reviewOf = (l: LanguageId) => getReviewStatus(getDb(), user.id, l, getContent(l), now)
+  const [progress, review, otherDue] = await Promise.all([
     getHomeProgress(getDb(), user.id, language),
-    getReviewStatus(getDb(), user.id, language, content, new Date()),
+    reviewOf(language),
+    Promise.all(otherOpenLanguages(language).map(async (l) => [l, (await reviewOf(l)).due] as const)),
   ])
   const done = new Set(progress.completed)
   const { last } = progress
@@ -38,6 +42,7 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   }
   const target = continueTarget(language, curriculum, progress)
   const targetRound = target && findRound(language, target.unitId, target.roundId)
+  const total = curriculum.units.reduce((n, u) => n + u.rounds.length, 0)
   let n = 0
   const soon = LANGUAGES.filter((l) => l.status !== 'open')
   const firstUnit = curriculum.units.find((u) => u.rounds.length > 0)
@@ -54,8 +59,11 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
     <PageFrame narrow>
       <div className="space-y-10">
         <header className="space-y-2">
-          <h1 className="text-headline-lg">{languageName(language)}</h1>
-          <p className="text-graphite tabular-nums">{t('progress', { done: done.size, total: curriculum.units.reduce((n, u) => n + u.rounds.length, 0) })}</p>
+          <div className="flex items-baseline gap-5">
+            <h1 className="text-headline-lg">{languageName(language)}</h1>
+            <LanguageLinks current={language} path={learnPath} due={Object.fromEntries(otherDue)} />
+          </div>
+          <p className="text-graphite tabular-nums">{t('progress', { done: done.size, total })}</p>
         </header>
         {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
         <div data-todo className="space-y-3">
@@ -103,6 +111,12 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
             </ol>
           </section>
         ))}
+        {/* 레슨이 하나뿐이면 목록이 덜 불러와진 것처럼 보여서 이것이 전부라고 말한다. */}
+        {total === 1 && (
+          <p data-only-lesson className="text-graphite">
+            {t('onlyLesson', { language: languageName(language) })}
+          </p>
+        )}
         {soon.length > 0 && (
           <p data-soon className="text-sm text-graphite">
             {t('soon', {

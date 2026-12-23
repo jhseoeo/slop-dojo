@@ -1,5 +1,5 @@
-// 준비 중인 TypeScript를 e2e 서버에서만 열어(PROLANG_PREVIEW_LANGUAGES) 레슨, 실행기, 채점, 오늘 복습, 도감이 이어지는지 본다.
-// 문제는 test/fixtures/content/typescript의 확인용이다. 사이트에는 없다.
+// 새로 로그인한 사람이 TypeScript를 골라 레슨을 끝내고 다음 날 복습까지 푼다. 실행기, 도감, Go와 섞이지 않는지도 본다.
+// 문제는 test/fixtures/content/typescript의 확인용이다. 사이트에 나가는 문제는 content/typescript에 있다.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures'
 import { TIME_PORT } from './time-port'
@@ -9,9 +9,11 @@ test.setTimeout(60_000)
 test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.config.ts starts')
 
 const ROUND = '/learn/typescript/types/erased-types'
+const REVIEW = 'review.erased-types.002' // 레슨에서는 풀지 않고 넘겨서 다음 날 복습에 나온다
 const WRITE = 'write.erased-types.001'
 const file = (path: string) => readFileSync(`test/fixtures/content/typescript/problems/${WRITE}/${path}`, 'utf8')
 
+const others = (page: Page) => page.locator('[data-languages] a')
 const step = (page: Page, id: string) => page.locator(`[data-step="${id}"]`)
 const line = (page: Page, id: string, n: number) => step(page, id).locator(`[data-code-column] [data-line="${n}"]`)
 const press = (page: Page, id: string, name: string) => step(page, id).getByRole('button', { name, exact: true }).click()
@@ -23,10 +25,16 @@ async function setCode(page: Page, code: string) {
   await page.keyboard.insertText(code)
 }
 
-test('a lesson from the card to the dex, with the AI’s tests run in the browser', async ({ page, user }) => {
-  await page.goto('/learn/typescript')
+test('a new learner picks TypeScript, finishes the lesson and the next day’s review', async ({ page, user }) => {
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/learn\/go$/)
+  await expect(others(page)).toHaveText(['TypeScript'])
+  await others(page).click()
+  await expect(page).toHaveURL(/\/learn\/typescript$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('TypeScript')
-  await page.goto(ROUND)
+  await expect(page.locator('[data-only-lesson]')).toHaveText('TypeScript 레슨은 지금 이 하나가 전부예요.')
+  await expect(page.locator('[data-soon]')).toHaveText('Python, Rust는 준비 중이에요.')
+  await page.locator('[data-todo]').getByRole('link').click()
   await expect(step(page, 'card.erased-types.001')).toBeVisible()
   await next(page)
   await press(page, 'quiz.erased-types.001', '1200300')
@@ -34,17 +42,16 @@ test('a lesson from the card to the dex, with the AI’s tests run in the browse
   await next(page)
 
   // 보이는 테스트는 어긋난 코드에서도 통과한다.
-  const practice = 'review.erased-types.002'
-  await press(page, practice, '예제 테스트 실행')
-  await expect(step(page, practice).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
+    await press(page, REVIEW, '예제 테스트 실행')
+  await expect(step(page, REVIEW).getByText('테스트를 모두 통과했어요')).toBeVisible({ timeout: 30_000 })
   await next(page)
 
   const review = 'review.erased-types.001'
-  await press(page, review, '회원 객체를 통째로 JSON으로 바꾼다')
+  await press(page, review, '회원 object를 통째로 JSON으로 바꾼다')
   await line(page, review, 15).click()
   const box = step(page, review).getByLabel('15번 줄 지시')
   await expect(box).toHaveAttribute('placeholder', /null 말고 빈 배열/)
-  await box.fill('이름과 가입일만 넣은 새 객체를 만들어 줘')
+  await box.fill('이름과 가입일만 넣은 새 object를 만들어 줘')
   await press(page, review, '제출')
   await expect(line(page, review, 15)).toHaveAttribute('data-state', 'correct')
   await next(page)
@@ -61,22 +68,40 @@ test('a lesson from the card to the dex, with the AI’s tests run in the browse
     await page.goto('/learn/typescript')
     await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(1, { timeout: 1000 })
   }).toPass()
-  await page.goto('/dex/typescript')
+  await page.getByRole('link', { name: '도감', exact: true }).click()
+  await expect(page).toHaveURL(/\/dex\/typescript$/)
   await expect(page.getByRole('heading', { name: 'TypeScript 도감', exact: true })).toBeVisible()
+  await expect(others(page)).toHaveText(['Go'])
 
   // 진도와 복습은 언어마다 따로다. 첫 화면은 마지막으로 공부한 언어를 연다.
+  await others(page).click()
+  await expect(page).toHaveURL(/\/dex\/go$/)
   await page.goto('/learn/go')
   await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(0)
   await page.goto('/')
   await expect(page).toHaveURL(/\/learn\/typescript$/)
-  const moved = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=2`)
+
+  // 다음 날. Go 화면은 TypeScript에 복습이 있다고 알리지만 자기 할 일에는 넣지 않는다.
+  const moved = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=1`)
   expect(moved.ok()).toBe(true)
-  await page.goto('/learn/typescript')
-  await page.locator('[data-todo]').getByRole('link', { name: /복습/ }).click()
-  await expect(page).toHaveURL(/\/learn\/typescript\/today(\?|$)/)
-  await expect(page.locator('[data-step^="review."]:visible')).toHaveCount(1)
   await page.goto('/learn/go')
   await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
+  await expect(others(page)).toHaveText(['TypeScript · 복습 1개'])
+  await others(page).click()
+  await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 1개 풀기' }).click()
+  await expect(page).toHaveURL(/\/learn\/typescript\/today(\?|$)/)
+  await expect(page.locator('[data-step^="review."]:visible')).toHaveAttribute('data-step', REVIEW)
+  await press(page, REVIEW, 'JSON을 읽어 가격을 차례로 더한다')
+  await line(page, REVIEW, 10).click()
+  await step(page, REVIEW).getByLabel('10번 줄 지시').fill('숫자로 바꿔 줘')
+  await press(page, REVIEW, '제출')
+  await expect(line(page, REVIEW, 10)).toHaveAttribute('data-state', 'correct')
+  await next(page)
+  await expect(page.getByText('복습 끝', { exact: true })).toBeVisible()
+  await expect(async () => {
+    await page.goto('/learn/go')
+    await expect(others(page)).toHaveText(['TypeScript'], { timeout: 1000 })
+  }).toPass()
 })
 
 test('writing: output, failed and passed tests, type errors, endless loops', async ({ page }) => {

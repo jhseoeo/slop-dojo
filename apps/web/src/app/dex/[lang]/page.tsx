@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { requirePageUser } from '@/auth/server'
+import { LanguageLinks } from '@/components/LanguageLinks'
 import { PageFrame } from '@/components/PageFrame'
 import { getContent } from '@/content/server'
 import { pickText } from '@/content/text'
@@ -32,9 +33,12 @@ export default async function DexPage({ params }: { params: Promise<{ lang: stri
     <PageFrame>
     <div className="space-y-10">
       <header className="space-y-3">
-        <h1 className="text-headline-lg">
-          {name} {t('title')}
-        </h1>
+        <div className="flex items-baseline gap-5">
+          <h1 className="text-headline-lg">
+            {name} {t('title')}
+          </h1>
+          <LanguageLinks current={language} path={dexPath} />
+        </div>
         <p className="max-w-[60ch] text-graphite">{t('intro', { language: name, needed: MASTERY.needed })}</p>
         <p className="text-graphite tabular-nums">{t('summary', { caught, total: pitfalls.length, mastered })}</p>
       </header>

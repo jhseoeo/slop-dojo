@@ -39,6 +39,9 @@
     "continue": "Continue: {round}",
     "completed": "Done",
     "soon": "{languages} are coming soon.",
+    "onlyLesson": "This is the only {language} lesson for now.",
+    "otherLanguages": "Other languages",
+    "languageWithReviews": "{language} · {n, plural, one {# review} other {# reviews}}",
     "progress": "{done} of {total, plural, one {# lesson} other {# lessons}} done",
     "begin": "Start with {round}",
     "review": "Do today's review ({n, plural, one {# problem} other {# problems}})",
@@ -236,6 +239,8 @@
     }
   },
   "login": {
+    "lessons": "Lessons open now: {list}.",
+    "lessonCount": "{n} in {language}",
     "title": "Log in",
     "github": "Continue with GitHub",
     "dev": "Log in with dev account",
