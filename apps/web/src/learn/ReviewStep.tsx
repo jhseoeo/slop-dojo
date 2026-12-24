@@ -16,6 +16,7 @@ import type { SavedReview } from './savedAnswer'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
 import { ChangeFiles, panelId } from './ChangeFiles'
+import { FeedbackText } from './FeedbackText'
 import { MissExamples } from './MissExamples'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
@@ -338,7 +339,7 @@ export function ReviewStep({
         )}
         {feedback && (
           <p data-feedback className="text-sm text-graphite">
-            {feedback}
+            <FeedbackText text={feedback} />
           </p>
         )}
       </>

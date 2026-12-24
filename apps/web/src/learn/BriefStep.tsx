@@ -10,6 +10,7 @@ import type { ProblemView } from '@/content/views'
 import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
+import { FeedbackText } from './FeedbackText'
 import { useCombo } from './combo'
 import { useRecall } from './recall'
 import type { BriefAnswer, SavedBrief } from './savedAnswer'
@@ -134,7 +135,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
         <p className={`text-label-md ${VERDICT_COLOR[v]}`}>{t(`verdict.${v}`)}</p>
         {[...notes].filter(Boolean).map((note) => (
           <p key={note} data-feedback className="text-sm text-graphite">
-            {note}
+            <FeedbackText text={note} />
           </p>
         ))}
       </>
@@ -231,7 +232,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
                     <Markdown source={c.explanation} />
                     {w && say(w) && (
                       <p data-feedback className="text-sm text-graphite">
-                        {say(w)}
+                        <FeedbackText text={say(w)} />
                       </p>
                     )}
                   </li>

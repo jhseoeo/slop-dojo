@@ -72,8 +72,15 @@ function tellsOrder(text: string, a: Answer): boolean {
   return (text.match(order.words) ?? []).some((w) => !known(w))
 }
 
+const noTicks = (s: string) => s.replaceAll('`', '')
+
 // request: 학습자가 본 요청. 없으면 봐주지 않는다: 조건 쓰기에서는 어떤 때 무엇이 나와야 하는지가 곧 답이라 결과를 말해도 알려 준 것이다.
+// 화면에서는 백틱이 코드 글꼴로 바뀌어 글자로는 없는 것과 같다. "`키`가"처럼 낱말을 갈라 규칙을 지나가지 않게 백틱을 뺀 글도 본다.
 export function tellsAnswer(text: string, a: Answer): boolean {
+  return tells(text, a) || (text.includes('`') && tells(noTicks(text), { ...a, learner: noTicks(a.learner) }))
+}
+
+function tells(text: string, a: Answer): boolean {
   const said = a.learner.toLowerCase()
   const known = (w: string) => said.includes(w.trim().toLowerCase())
   const words = (t: string) => (t.match(inside(a.language)) ?? []).filter((w) => !known(w))

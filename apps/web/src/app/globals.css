@@ -125,7 +125,8 @@
     font-weight: 600;
   }
   /* 본문 속 코드는 칩으로 감싸지 않는다: 바탕·여백이 있으면 뒤에 붙는 조사가 떨어져 보인다. 글꼴과 색만 바꾼다. */
-  .markdown :not(pre) > code {
+  .markdown :not(pre) > code,
+  [data-feedback] code {
     font-size: 0.875em;
     color: color-mix(in oklab, var(--c-ink) 80%, var(--c-highlighter));
   }
