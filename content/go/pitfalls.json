@@ -71,6 +71,20 @@
     "kind": "structure"
   },
   {
+    "id": "finish-order",
+    "name": {
+      "ko": "고루틴은 띄운 순서대로 끝나지 않는다"
+    },
+    "summary": {
+      "ko": "고루틴은 서로 기다리지 않아서 먼저 띄운 것이 나중에 끝날 수 있다. 끝날 때마다 append하거나 채널로 보내면 끝난 순서로 모인다. 잠금은 한꺼번에 고치는 것만 막고 순서는 정하지 않는다. 원래 순서가 필요하면 고루틴마다 넣을 칸을 정해 둔다."
+    },
+    "concepts": [
+      "goroutines"
+    ],
+    "difficulty": 2,
+    "kind": "structure"
+  },
+  {
     "id": "slices-pkg",
     "name": {
       "ko": "정렬과 검색은 slices 패키지로"

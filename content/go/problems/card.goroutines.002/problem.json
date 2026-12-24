@@ -1,0 +1,16 @@
+{
+  "id": "card.goroutines.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "goroutines"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "결과를 slice에 모으는 방법은 둘이다. 이번에도 `pot`은 `cup`이 끝난 다음에 끝난다.\n\n두 고루틴이 같은 때에 `done`에 `append`하면 한쪽이 넣은 값이 사라질 수 있다. 그래서 잠근다. `mu.Lock()`과 `mu.Unlock()` 사이는 한 번에 고루틴 하나만 지나간다. 하지만 잠금은 누가 먼저 지나갈지를 정하지 않는다. 여기서는 `cup`이 먼저 끝나서 앞에 들어갔다.\n\n24번 줄은 고루틴마다 정해진 칸에 넣는다. `i`와 `dish`는 반복할 때마다 새로 생겨서 고루틴마다 자기 것을 본다. 언제 끝나든 `pot`은 `0`번 칸에 들어가니 `dishes`의 순서가 그대로 남는다. 칸이 서로 달라서 잠그지 않아도 된다. 결과를 가져다 쓰는 쪽이 원래 순서를 믿으면 이렇게 자리를 정해 둔다."
+  },
+  "card": {
+    "expectedOutput": "done: [cup pot]\nslots: [pot cup]\n"
+  }
+}

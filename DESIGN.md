@@ -285,7 +285,7 @@ Go, TypeScript, Python과 프로그래밍 용어는 한국 개발자가 실제�
 
 | 원어로 | 음차로 | 쓰지 않는다 |
 | --- | --- | --- |
-| map, slice, nil, zero value, struct, receiver, capacity, generic, closure | 포인터, 메서드, 인터페이스, 고루틴, 채널, 패키지, 타입, 에러 | 맵·지도, 슬라이스·조각, 영값·제로값, 구조체, 수신자, 용량, 메소드 |
+| map, slice, nil, zero value, struct, receiver, capacity, generic, closure, mutex | 포인터, 메서드, 인터페이스, 고루틴, 채널, 패키지, 타입, 에러 | 맵·지도, 슬라이스·조각, 영값·제로값, 구조체, 수신자, 용량, 메소드 |
 | None, list, dict, set, tuple, object, dataclass, generator, iterator, coroutine, await, decorator, keyword 인자 (Python) | 클래스, 인스턴스, 모듈, 예외 | 리스트, 딕셔너리, 튜플, 객체, 데이터클래스, 제너레이터, 이터레이터, 코루틴, 데코레이터, 파이썬 |
 | undefined, null, object, Promise, async, await, spread, union, narrowing, readonly (TypeScript) | 콜백, 모듈 | 언디파인드, 널, 객체, 프로미스, 어웨이트, 스프레드, 전개 연산자, 유니온, 타입 좁히기, 제네릭, 클로저 |
 

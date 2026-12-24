@@ -1,6 +1,7 @@
 {
   "go brief.defer-timing.001": "cccef8342b55a36d094032bc2446c6dfc4df133b6d750b80fefb3cef4b8eb2c6",
   "go brief.error-wrap.001": "e58ee3de1f92cbbef5494f804e9ec9bf58f0bc5c3c05afdf536ea03978daf567",
+  "go brief.finish-order.001": "a724f191ef686c3011b545fb9989b319cc4ab76f4d1a915bd3dc8e29f4317039",
   "go brief.slice-window.001": "63481fba16a564a8fac5e4da049d82721558d636763f9e71a8788516b105003a",
   "go brief.value-copy.001": "7d6f540a0c35e3eaf0be82ada71466a9893a552bee1cf40ffb8074122777b314",
   "go review.change.001": "041471ef3e0a89cc071f504fdc7794a1f4cd0c4a12681b3c58e80a204182ec91",
@@ -13,6 +14,10 @@
   "go review.error-wrap.003": "2cc1c49218f43ad2208376e6da5415aa064408b3fbf6ca2f707c08e0fdbb39b8",
   "go review.error-wrap.004": "bb0b9e1ea1cf9d9b2c78e6d0b410916640c6630c5885b26ecedfea2202844e9f",
   "go review.error-wrap.005": "bb9ab9c70d8a742b17299cbcbe1108e7ab24aef51ef2e7a4f686be24d2253ef1",
+  "go review.finish-order.001": "6bb335de7ec5888581565c449d303175ea0bfc0c0b51624adc97ae46b6b84414",
+  "go review.finish-order.002": "8e9c1e9739b2b57fda9d727003124d941477a7b44197c501482230c57cabe1ec",
+  "go review.finish-order.003": "b0f37437e4ac4d095d8d71a971f4e7fa29b3057d714ed8122fc489f00299bc23",
+  "go review.finish-order.004": "d0946ab306ee34348b1fde3eb47f27fc08079bd2a5937aed339fdac6dc9605aa",
   "go review.slice-window.002": "a08cda92f2bf0571dc7be49b37f1eeb5bbc5fd8d8247020d22795b5cec64c8d7",
   "go review.slice-window.003": "52b04c26f8841d73163ab61023caf051a52bf1ee135b8b07d5131367889784dd",
   "go review.slice-window.004": "7380c5257f7dc039918bf85d183b3a5946bbf294c00aad16f188135ef22af99d",

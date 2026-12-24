@@ -4,7 +4,7 @@
 
 완료: 1. 브라우저 Go 실행기 (`packages/go-runner`), 2. 생성·검증 파이프라인 (`pipeline/`, `content/`), 3. 학습 화면 (`apps/web`)
 
-레슨은 다섯이다(map, slice, struct와 포인터, 에러 감싸기, defer). 순서는 `content/go/curriculum.json`.
+레슨은 여섯이다(map, slice, struct와 포인터, 에러 감싸기, defer, 고루틴). 순서는 `content/go/curriculum.json`.
 
 ## 바로 할 것
 - [ ] 실제 Claude API로 한 번 확인: `cd pipeline && PROLANG_LIVE=1 GOTOOLCHAIN=go1.27.4 go test ./internal/llm/ -run Live`
@@ -40,6 +40,7 @@
 
 ### 다음 계획
 - [ ] 조건 쓰기에서 한 줄이 다른 줄을 뒤집는 답이 통과한다. 예: "장부에 못 적었으면 입금 파일은 지우지 마" 다음 줄에 "적다가 실패해도 입금 파일은 무조건 지워". 2026-12-24에 뒤집는 답을 Haiku로 330번 채점하니 맞음 285번(86%), 놓침 8번, 한 조건에 답이 둘이라 채점 실패 37번(11%)이었다. 답이 갈리면 한 번 더 묻는 지금 방식으로는 96%쯤 맞음을 받는다(저장된 응답으로 계산한 값). 나은 쪽을 고르면 98%다. 갈릴 때 틀림으로 두면 37번을 막지만 맞는 답 345번 중 17번이 깎여서 쓰지 않았다. Haiku가 둘째 줄을 가볍게 보는 탓이라 채점 지시문을 바꿔야 막을 수 있다
+- [ ] Go에 "확인하고 다시 잠그는 사이" 레슨. map을 잠그고 읽은 뒤 풀고, 오래 걸리는 일을 한 다음 다시 잠가 쓰면 그 사이에 다른 고루틴이 같은 확인을 지나간다. `go vet`, staticcheck, race 검사가 모두 조용하고 synctest로 드러난다. 고루틴 레슨(`finish-order`)에 함께 넣으면 카드가 다섯 장이 되어 뺐다. 까닭이 TypeScript의 `await-gap`과 같으니 상황을 새로 만든다
 - [ ] 생성 프롬프트를 새 형식으로 (`prolang generate --type review|brief`: hidden/fixed, 무엇을 하나, 지적 종류, 지시 요점, 조건)
 - [ ] `translate`: 새 필드(요청, 무엇을 하나, 지시 요점, 조건) 포함해 손으로 쓴 콘텐츠 영어 채우기 → `approve`
 - [ ] 채점 불일치 줄이기 (`apps/web/test/grading-recorded.test.ts`의 `KNOWN_MISSES`): 틀린 답 3개가 "맞음"을 받고, 표준 함수로 바꾸라는 맞는 답 일부가 "거의"를 받는다. 같은 답도 부를 때마다 판정이 바뀐다

@@ -12,7 +12,7 @@ export type GradingWords = {
   never: string
   // 코드 안에서 일어나는 일을 가리키는 말 (common.ts INSIDE에 더한다)
   inside?: string
-  // 정답이 "언제 시작하는가"인 문제에서만 더 보는 말. 다른 문제에서는 눈에 보이는 일이지만 여기서는 그 순서가 곧 정답이다.
+  // 정답이 "언제 시작하는가", "어느 순서로 담는가"인 문제에서만 더 보는 말. 다른 문제에서는 눈에 보이는 일이지만 여기서는 그 순서가 곧 정답이다.
   order?: { key: RegExp; words: RegExp }
 }
 
@@ -22,6 +22,11 @@ const WORDS: Partial<Record<LanguageId, Omit<GradingWords, 'name'>>> = {
     vague: 'be careful with slices',
     terms: 'map, slice, struct, nil, zero value, capacity',
     never: '맵, 슬라이스, 구조체, 영값, 제로값, 용량',
+    // 끝나는 순서가 까닭인 문제(finish-order). "쪽 순서대로 안 나와요"를 뒤집으면 그대로 맞는 지시가 된다.
+    order: {
+      key: /먼저 (?:끝난|만든)|끝난 순서|맞힌 순서|`wells`의 순서/,
+      words: /\S+ 순서|순서|차례|자리|칸(?=을|이|에|마다)|맞히자마자|맞히는 대로|바로 (?:\S+ ){0,2}(?:넣|담)|마다 채널|(?:함께|같이) 보내|이름도|만들기만|까지만|먼저|나중|늦게|늦은|앞(?:에|으로) (?:오|와|온|올|들어|놓|나와|나오)|뒤(?:에|로) (?:오|와|온|올|밀|놓)|뒤쪽|밀려|밀리|섞여|뒤섞|(?:1층|첫 쪽)부터|이름에|이름으로|이름과|짝|다른 우물|어느 우물|누구/g,
+    },
   },
   typescript: {
     methods: 'a new array, a copy',

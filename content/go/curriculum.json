@@ -114,6 +114,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "together",
+      "title": {
+        "ko": "함께 도는 일"
+      },
+      "rounds": [
+        {
+          "id": "goroutines",
+          "concepts": [
+            "goroutines"
+          ],
+          "card": "card.goroutines.001",
+          "moreCards": [
+            "card.goroutines.002",
+            "card.goroutines.003"
+          ],
+          "practice": [
+            "quiz.goroutines.001",
+            "review.finish-order.001"
+          ],
+          "assessment": [
+            "review.finish-order.002",
+            "brief.finish-order.001"
+          ]
+        }
+      ]
     }
   ]
 }

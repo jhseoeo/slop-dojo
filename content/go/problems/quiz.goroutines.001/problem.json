@@ -1,0 +1,25 @@
+{
+  "id": "quiz.goroutines.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "goroutines"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "달팽이 두 마리가 경주하는 코드다. `Zip`이 들어와야 `Dot`도 들어온다."
+  },
+  "quiz": {
+    "choices": [
+      "lanes [Dot Zip]\n1st Dot\n2nd Zip",
+      "lanes [Zip Dot]\n1st Zip\n2nd Dot",
+      "lanes [Dot Zip]\n1st Zip\n2nd Dot",
+      "lanes [Zip Dot]\n1st Dot\n2nd Zip"
+    ],
+    "answer": 2,
+    "explanation": {
+      "ko": "`lanes`에는 고루틴마다 자기 칸에 이름을 넣는다. 늦게 들어온 `Dot`도 `0`번 칸에 들어가니 `snails`의 순서 그대로다.\n\n`finish`에서는 먼저 보낸 것이 먼저 나온다. `Dot`은 `Zip`이 들어올 때까지 기다리니 `Zip`이 먼저 보냈다. 먼저 띄운 고루틴이라고 먼저 나오지 않는다."
+    }
+  }
+}

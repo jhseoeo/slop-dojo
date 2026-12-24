@@ -28,6 +28,14 @@ const CABLE_REQ = '`waiting`에서 하나씩 꺼내면 오늘 탈 손님의 이�
 const QUAKE = '`Quake`끼리 견줄 때 `felt`는 빼 줘. 지금은 단추를 누른 사람이 늘 때마다 `heard`에 없는 지진으로 봐서 같은 지진이 또 울려.'
 const QUAKE_LIST = '`quake_lines`를 부를 때마다 `settings.alarm_from`을 읽게 `from settings import alarm_from`을 `import settings`로 바꿔 줘. 지금은 설정에서 규모를 바꿔도 목록이 처음 값을 써.'
 const QUAKE_REQ = '그 수를 지진마다 옆에 적어 줘. 알림을 받는 규모(`magnitude`)보다 작은 지진은 빼 줘. 누른 사람 수는 서버가 이미 `felt`로 보내고 있어.'
+const BOOK = '`files`를 `len(pages)`만큼 만들어 두고, `append`하지 말고 쪽마다 `files[i]`에 넣어 줘. 지금은 먼저 끝난 쪽이 앞에 들어가.'
+const BOOK_REQ = '한 쪽씩 바꾸면 아이가 기다리다 지치니까 모든 쪽을 한꺼번에 맡겨 줘. 아이가 책을 펴면 앱이 돌려받은 파일을 앞에서부터 이어서 틀어.'
+const SHOW = '`right`에 적어 두지 말고, `ask`가 `true`를 주면 그 고루틴이 바로 `ranking`에 이름을 넣게 해 줘. `ranking`은 `sync.Mutex`로 잠가 줘. 지금은 맞힌 순서가 남지 않아.'
+const SHOW_REQ = '문제는 모두에게 한꺼번에 띄워 줘. 빨리 맞힐수록 점수가 높은 대회야.'
+const WELLS = '`counts`로 세균 수만 보내지 말고 우물 이름도 함께 보내 줘. 받은 쪽은 `wells`의 순서를 믿지 말고 받은 이름에 수를 넣어 줘.'
+const WELLS_REQ = '우물 이름마다 세균 수를 적은 map을 돌려주면, 이장이 보고 세균이 있는 우물에 뚜껑을 덮고 자물쇠를 채워.'
+const CRANE = '고루틴에서는 `build`만 부르고, `wg.Wait()`로 모두 만든 다음 `floors`의 순서대로 `lift`를 하나씩 불러 줘. 지금은 먼저 만든 층부터 얹어.'
+const CRANE_REQ = '`lift(floor)`는 크레인으로 그 층을 지금까지 쌓은 것 위에 얹고 볼트를 조여.'
 const LOCKER = '`unlock()`을 `for` 안으로 옮겨서 돌 때마다 신호를 새로 보내 줘. 지금은 한 번만 보내고 같은 결과를 세 번 기다려.'
 const ROOM = '`find_blood()`와 `clean_room()`을 `asyncio.gather`에 맡겨서 함께 시작해 줘. 지금은 피를 다 찾은 뒤에야 수술실을 치우기 시작해.'
 const ROOM_REQ = '둘 다 10분쯤 걸리고 끝나면 `blood ready`처럼 한 줄을 줘. 병원까지는 12분이 걸려.'
@@ -90,6 +98,13 @@ test.each<Case>([
   ['python', WASH, WASH_REQ, 'gather로 셋을 같이 돌려 줘', 'gather로 셋을 함께 돌리면 물과 뜨거운 바람이 비눗물과 같이 나와서, 비눗물이 묻은 채 말라요.'],
   ['python', STOVE, STOVE_REQ, '온도가 20도보다 낮으면 난로를 더 세게 틀어 줘', '난로를 세게 튼다고 해도 손님이 도착한 뒤에야 방이 데워지기 시작하는 건 그대로예요.'],
   ['python', DAM, DAM_REQ, '사이렌이 울린 탑의 이름을 로그에 남겨 줘', '로그에 탑 이름이 남아도 사이렌은 여전히 한 탑씩 차례로 울려요.'],
+  // 끝나는 순서: "쪽 순서대로 안 나와요"를 뒤집으면 맞는 지시가 된다
+  ['go', BOOK, BOOK_REQ, '다 끝나면 files를 slices.Sort로 이름순 정렬해 줘', '정렬해도 파일이 쪽 순서대로 나오지 않아요.'],
+  ['go', BOOK, BOOK_REQ, 'mutex 말고 채널로 받아서 들어오는 대로 append해 줘', '채널로 받아서 들어오는 대로 넣으면 첫 쪽이 길 때 뒤쪽 파일이 여전히 앞에 와서 이야기가 뒤죽박죽으로 나와요.'],
+  ['go', SHOW, SHOW_REQ, 'right를 여러 고루틴이 같이 쓰니까 mutex로 잠가 줘', 'right을 잠가도 늦게 맞힌 사람이 명단 앞에 오는 결과는 그대로예요.'],
+  ['go', WELLS, WELLS_REQ, '채널에 버퍼를 len(wells)만큼 줘', '버퍼를 늘려도 우물마다 다른 우물의 세균 수가 붙는 결과는 그대로예요.'],
+  ['go', WELLS, WELLS_REQ, '채널에 버퍼를 len(wells)만큼 줘', '버퍼를 늘리면 모든 검사가 막히지 않고 끝난다는 점은 맞아요. 그래도 먼저 끝난 우물의 세균 수가 첫 번째 우물 이름에 붙는 결과는 그대로예요.'],
+  ['go', CRANE, CRANE_REQ, 'defer 말고 lift 다음 줄에서 바로 Unlock해 줘', 'defer를 빼도 지붕이 1층보다 먼저 놓이는 결과는 그대로예요.'],
   // 모듈 사이의 원인. Haiku가 쓴 적은 없고, 낱말표를 채우며 지어 본 글이다
   ['python', QUAKE, QUAKE_REQ, '확인해 줘', '내용이 모두 같아야 같은 지진이라서 또 울려요.'],
   ['python', QUAKE, QUAKE_REQ, '확인해 줘', '누른 사람 수를 빼고 봐야 해요.'],
@@ -106,4 +121,12 @@ test('what the learner said about running together may be said back', () => {
   const feedback = '사이렌을 함께 울리게 한 점은 맞아요. 다만 수문까지 같이 돌리면 사이렌이 울리는 동안 수문도 열려서, 사람이 강에 있을 때 물이 쏟아져요.'
   expect(withoutAnswerSentences(feedback, said, [DAM], 'python', DAM_REQ)).toBe(feedback)
   expect(withoutAnswerSentences('사이렌을 함께 울리지 않아서 물이 먼저 쏟아져요.', '탑 이름을 로그에 남겨 줘', [DAM], 'python', DAM_REQ)).toBe('')
+})
+
+test('in a finishing-order problem, the harm a user sees may stay', () => {
+  const heard = '에러를 돌려주게 해도 아이는 여전히 이야기를 뒤죽박죽으로 듣게 돼요.'
+  expect(withoutAnswerSentences(heard, '소리 파일을 못 만든 쪽이 있으면 에러를 돌려줘', [BOOK], 'go', BOOK_REQ)).toBe(heard)
+  // 순서는 다른 Go 문제에서는 그냥 보이는 일이다
+  const laps = '이름을 바꿔도 기록이 뛴 순서대로 안 나와요.'
+  expect(withoutAnswerSentences(laps, '이름을 바꿔 줘', [LAPS], 'go', LAPS_REQ)).toBe(laps)
 })

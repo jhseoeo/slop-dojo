@@ -131,21 +131,27 @@ test('missing one spot in a mixed review only holds back that card', () => {
 })
 
 // 새 레슨의 복습이 앞 레슨에 남겨 둔 복습을 미루면 안 된다. 하루에 5개까지라 하루는 밀릴 수 있다.
-test('the defer lesson does not push back reviews kept from earlier lessons', () => {
+// 그 레슨을 더하기 전과 후를 비교하므로 뒤에 온 단원은 둘 다에서 뺀다. 고칠 것 없는 문제는 일주일에 하나만 나와서
+// 하나가 늘면 나머지가 그만큼 밀린다. 그 간격은 위의 clean 테스트가 본다.
+test.each([
+  ['order', 'review.defer-timing.003', 'review.defer-timing.004'],
+  ['together', 'review.finish-order.003', 'review.finish-order.004'],
+])('the %s lesson does not push back reviews kept from earlier lessons', (unit, plain, mixed) => {
   const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => [...r.practice, ...r.assessment])))
-  const kept = Object.keys(content.problems).filter((id) => id.startsWith('review.') && !inLessons.has(id))
-  const earlier = { ...content, curriculum: { units: content.curriculum.units.filter((u) => u.id !== 'order') } }
+  const kept = Object.values(content.problems).filter((p) => p.type === 'review' && !isClean(p) && !inLessons.has(p.id)).map((p) => p.id)
+  const at = content.curriculum.units.findIndex((u) => u.id === unit)
+  const upTo = (n: number) => ({ ...content, curriculum: { units: content.curriculum.units.slice(0, n) } })
   for (const answer of [(() => 'correct') as Answer, ((_p, _id, first) => (first ? 'wrong' : 'correct')) as Answer]) {
     const firstDay = (bundle: ContentBundle) => {
       const l = learner(answer, bundle)
       l.review(14)
       return (id: string) => l.log.find((x) => x.ids.includes(id))?.day ?? Infinity
     }
-    const before = firstDay(earlier)
-    const after = firstDay(content)
+    const before = firstDay(upTo(at))
+    const after = firstDay(upTo(at + 1))
     expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 1)).toEqual([])
-    expect(after('review.defer-timing.003')).toBeLessThan(after('review.defer-timing.004'))
-    expect(after('review.defer-timing.004')).toBeLessThanOrEqual(14)
+    expect(after(plain)).toBeLessThan(after(mixed))
+    expect(after(mixed)).toBeLessThanOrEqual(14)
   }
 })
 

@@ -63,7 +63,7 @@
 
 | 문제 | 까닭 |
 |---|---|
-| Go `defer-timing.001` | 순서가 곧 까닭 |
+| Go `defer-timing.001`, `finish-order.001`~`004` | 순서가 곧 까닭 |
 | Go `error-wrap.003`, `zero-value.001`, `002`, `004` | 어긋나는 입력이나 빠진 항목을 알아내는 것이 문제 |
 | Go `error-wrap.004`, `value-copy.001`, `zero-value.003` | 증상을 뒤집은 말이 세 번 가운데 두 번 맞음 |
 | Go `slice-window.005`, `value-copy.003` | 예시를 바꿔 봐도 눈이 줄에 4점 |

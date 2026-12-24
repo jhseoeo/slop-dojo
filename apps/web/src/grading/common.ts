@@ -53,7 +53,7 @@ export function withoutAnswer(feedback: string, learner: string, key: string[], 
   return tellsAnswer(feedback, { learner, key, language, request }) ? '' : feedback
 }
 
-const CONTRAST = /^(?:하지만|다만|그러나|그렇지만|그런데|but|however)(?![a-z])/i
+const CONTRAST = /^(?:하지만|다만|그러나|그렇지만|그런데|그래도|but|however)(?![a-z])/i
 
 // 틀린 답의 피드백은 답을 말한 문장만 뺀다. "그대로 해도 무엇이 여전히 잘못 나오는지"를 말한 문장은 혼자서도 쓸모가 있다.
 // 뺄 문장이 "하지만"으로 시작하면 글 전체를 버린다. 앞의 맞장구("…일 수는 있어요")만 남아 틀린 답을 맞다고 읽게 된다.
