@@ -1,0 +1,113 @@
+{
+  "id": "review.change.003",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "falsy-values",
+    "names-not-copies"
+  ],
+  "pitfalls": [
+    "falsy-values"
+  ],
+  "prereqs": [
+    "falsy-values",
+    "names-not-copies",
+    "def-runs-once",
+    "equal-not-same"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 앱은 사무실 컴퓨터에서 밤에도 끄지 않고 돈다. 안내원의 휴대폰은 몇 초마다 `lines`를 불러 화면을 새로 그린다. 방 이름은 모두 다르다. 남은 방이 없으면 지금도 `head back`이 나온다.\n- `start`는 안내원이 손님과 함께 동굴에 들어갈 때, `enter`는 방에 들어갈 때, `tap_water`는 사무실에서 방을 누를 때 부른다.\n- `practice.py`는 새로 온 안내원이 사무실에 앉아 방 이름을 외워 말하면 빠뜨린 방을 알려 준다.\n- `[*left, x]`는 `left`에 든 값 뒤에 `x`를 붙인 새 list다. `remove`는 괄호 안의 값을 list에서 찾아 하나 뺀다."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "동굴 투어 안내원이 휴대폰으로 보는 화면을 고쳐 줘. 지금은 아직 들르지 않은 방이 순서대로 나와. 비가 많이 오면 낮은 방부터 물이 차올라. 투어 중에 갑자기 쏟아질 때도 있어. 사무실에서 방마다 달린 카메라를 보다가 물이 찬 방을 누를 테니까, 그 방은 안내원의 화면에서 빼 줘. 모르고 손님을 데려가면 위험해. 물이 빠지면 그 방을 다시 누를게. 아직 들르지 않은 방이면 그때 다시 나오게 해 줘. 그리고 남은 방을 다 보려면 몇 분 걸리는지 맨 아래에 적어 줘. 방 하나에 10분씩이야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "물이 찬 방을 안내원의 화면에서 빼고, 남은 방을 다 보는 데 걸리는 시간을 적는다."
+        },
+        {
+          "ko": "물이 찬 방에 있는 안내원에게 알림을 보내고, 가장 빨리 나오는 길을 알려 준다."
+        },
+        {
+          "ko": "방마다 물이 찬 시각을 적어 두고, 10분이 지나면 화면에 다시 나오게 한다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`tap_water`가 물이 찬 방을 `App`의 `flooded`에 넣고 뺀다. `left`는 들른 방과 물이 찬 방을 빼고, `tour_lines`가 남은 방의 수에 10분을 곱해 맨 아래에 적는다. 알림을 보내거나 시각을 적는 코드는 없다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "falsy-values",
+        "file": "tour.py",
+        "lines": [
+          4,
+          4
+        ],
+        "alsoLines": [
+          {
+            "line": 2,
+            "why": "flooded를 받는 줄이다. 빈 list를 받아도 그 list를 그대로 쓰라고 적으면 고쳐진다."
+          },
+          {
+            "line": 11,
+            "why": "물이 찬 방을 빼는 줄이다. App의 flooded를 보라고 적으면 고쳐진다."
+          },
+          {
+            "line": 10,
+            "why": "남은 방을 구하는 함수를 여는 줄이다. 부를 때마다 물이 찬 방을 받으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 12,
+            "why": "flooded를 넘기는 줄이다. Tour가 빈 list도 그대로 쓰게 하라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 17,
+            "why": "방을 누를 때 부르는 함수다. 누를 때마다 App의 flooded를 이미 출발한 Tour에도 다시 넣어 주라고 적으면 고쳐진다."
+          },
+          {
+            "file": "main.py",
+            "line": 24,
+            "why": "화면을 그리는 줄이다. 그릴 때 App의 flooded를 넘기라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "물이 찬 방이 없을 때 출발하면 `Tour`는 빈 list를 받는다. 빈 list는 거짓이라서 `flooded or []`는 받은 list를 쓰지 않고 새 list를 만든다. 그때부터 `App`의 `flooded`와 이 `Tour`의 `flooded`는 서로 다른 list다. 사무실에서 방을 눌러도 `App`의 list에만 들어가서, 안내원의 화면에는 물이 찬 방이 그대로 나온다. 보이는 테스트에서는 방을 하나 누른 다음에만 출발한다. 그때는 list가 비어 있지 않아 같은 list를 쓴다.\n\n`None`일 때만 새 list를 만든다.\n\n```python\nself.flooded = [] if flooded is None else flooded\n```\n\n`tap_water`는 늘 같은 list에 넣고 뺀다. 그래서 빈 list라도 그대로 들고 있으면 나중에 누른 방도 안내원의 화면에서 빠진다. `list(flooded)`로 복사하면 안 된다. 출발한 뒤에 누른 방은 복사한 list에 들어가지 않는다."
+        },
+        "gradingNote": {
+          "ko": "물이 찬 방이 하나도 없을 때 출발한 안내원의 화면에서도, 나중에 누른 방이 사라지고 다시 누르면 다시 나와야 고친 것이다. `None`일 때만 새 list를 만들거나, 빈 list를 받아도 그 list를 그대로 쓰거나, 화면을 그릴 때마다 `App`의 `flooded`를 넘기거나, 방을 누를 때마다 `App`의 `flooded`를 이미 출발한 `Tour`에도 넣어 주면 고친 것이다.\n\n방법 없이 화면이 이렇게 되게 해 달라고 시키는 말도 고친 것이다. 물이 찬 방이 없을 때 출발한 안내원에게도 나중에 누른 방을 빼 달라거나, 출발한 뒤에 누른 것도 화면에 따라 바뀌게 해 달라는 말은 `Tour`가 `App`의 `flooded`를 계속 따라가게 하라는 말과 같다. 이런 말은 `result`가 아니라 `change`이고, AI가 이 줄을 그대로 고치므로 언제나 `correct`다. 시키지 않고 지금 화면이 잘못 나온다고만 적은 말(\"물이 찬 방이 그대로 나와\")은 `result`이고 `partial`이다.\n\n`if flooded:`나 `len(flooded)`로 가리는 것은 빈 list에서 똑같이 끊겨서 틀린다. `list(flooded)`나 `copy`는 출발할 때의 방만 남아서 틀린다. `tap_water`가 새 list를 만들어 넣게 하는 것도 이미 출발한 `Tour`는 옛 list를 봐서 틀린다. 이 틀린 지시들을 따르면 물이 찬 방이 안내원의 화면에 그대로 남아 있다. 이미 출발한 `Tour`에 넣기만 하고 뺄 때는 그대로 두면, 물이 빠진 방이 화면에 다시 나오지 않아서 틀린다. `practice.py`에 `flooded`를 넘기는 것과 `settings.room_minutes`로 읽는 것은 지금도 맞게 도는 곳을 바꾸는 것이라, 물이 찬 방은 화면에 그대로 남아서 틀린다."
+        },
+        "instruction": {
+          "ko": "`flooded`가 `None`일 때만 새 list를 만들고, 빈 list를 받으면 그 list를 그대로 써 줘. 지금은 물이 찬 방이 하나도 없을 때 출발하면, 나중에 누른 방이 안내원의 화면에서 빠지지 않아."
+        },
+        "example": {
+          "file": "test_flood.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "안내원 Noa가 손님과 함께 동굴에 들어간다. Noa의 화면을 본다."
+              },
+              "out": "Hall, Lake, Bats, 30 min left"
+            },
+            {
+              "does": {
+                "ko": "Lake에 물이 차서 사무실에서 Lake를 누른다. Noa의 화면을 다시 본다."
+              },
+              "out": "Hall, Lake, Bats, 30 min left"
+            }
+          ]
+        },
+        "hiddenTests": [
+          "test_the_first_flood_reaches_teams_already_inside"
+        ]
+      }
+    ]
+  }
+}
