@@ -5,7 +5,8 @@ const tests = (body: string, main = 'export {}') => host('test', { 'main.ts': ma
 
 describe('run', () => {
   test.concurrent('keeps stdout and stderr apart and waits for timers', async () => {
-    const r = await run('console.log("a"); console.error("b"); setTimeout(() => console.log("c"), 5); const id = setInterval(() => { console.log("tick"); clearInterval(id); }, 1);')
+    const r = await run('console.log("a"); console.error("b"); const id = setInterval(() => { console.log("tick"); clearInterval(id); setTimeout(() => console.log("c"), 1); }, 1);')
+    // 두 타이머를 나란히 걸지 않는다. 거는 사이에 컴퓨터가 멈추면 늦게 건 1ms가 먼저 건 5ms보다 늦게 울린다.
     expect(r).toMatchObject({ exitCode: 0, stdout: 'a\ntick\nc\n', stderr: 'b\n' })
   })
 
