@@ -278,7 +278,7 @@
   },
   "dex": {
     "title": "field guide",
-    "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Get both the line and the instruction right in a review, or write the condition in a brief, to open its card; catch it {needed} times in different problems at least a day apart to master it.",
+    "intro": "Underlying structures and {language} idioms to look for when you read AI-written code. Know them and you can see where code misses your request even when its tests pass. Get both the line and the instruction right in a review, or write the condition in a brief, to open its card; catch it {needed} times in different problems at least a day apart to master it.",
     "summary": "Caught {caught}/{total}, mastered {mastered}",
     "mastered": "Mastered",
     "progressLabel": "Caught {count} of {needed}",
