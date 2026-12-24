@@ -69,7 +69,7 @@ test('every review whose answer is an order has a situation', () => {
           seen++
         }
   }
-  expect(seen).toBe(8)
+  expect(seen).toBe(9)
 })
 
 test('a situation asks, and names no line, reason or fix', () => {

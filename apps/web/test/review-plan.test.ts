@@ -95,13 +95,22 @@ test('clean reviews come up apart from each other and leave no trace in skills',
   }
 })
 
+// 변경 리뷰에서 맞힌 구조는 그 구조의 다음 복습도 뒤로 민다. 그래서 한 달 안에 다 나오는지는 변경 리뷰를 빼고 보고,
+// 넣었을 때는 밀려도 한 달 반 안에 나오는지 본다.
 test('every review kept out of the lessons comes up, plain ones before mixed ones', () => {
-  const l = learner(() => 'correct')
-  l.review(30)
   const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => [...r.practice, ...r.assessment])))
-  const kept = Object.values(content.problems).filter((p) => p.type === 'review' && !inLessons.has(p.id)).map((p) => p.id)
+  const missing = (bundle: ContentBundle, days: number) => {
+    const l = learner(() => 'correct', bundle)
+    l.review(days)
+    const kept = Object.values(bundle.problems).filter((p) => p.type === 'review' && !inLessons.has(p.id)).map((p) => p.id)
+    return kept.filter((id) => !l.log.some((x) => x.ids.includes(id)))
+  }
+  const short = { ...content, problems: Object.fromEntries(Object.entries(content.problems).filter(([, p]) => !isChange(p))) }
+  expect(missing(short, 30)).toEqual([])
+  expect(missing(content, 45)).toEqual([])
+  const l = learner(() => 'correct')
+  l.review(45)
   const firstDay = (id: string) => l.log.find((x) => x.ids.includes(id))?.day
-  expect(kept.filter((id) => firstDay(id) === undefined)).toEqual([])
   expect(firstDay('review.zero-value.003')).toBe(1)
   expect(firstDay('review.zero-value.004')).toBeGreaterThan(1)
   expect(firstDay('review.error-wrap.004')).toBeGreaterThan(firstDay('review.error-wrap.003')!)
