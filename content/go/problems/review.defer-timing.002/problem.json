@@ -60,13 +60,7 @@
           "steps": [
             {
               "does": {
-                "ko": "비어 있는 앨범 jeju에 사진 세 장을 넣는다. 앨범을 열어 본다."
-              },
-              "out": "cat.jpg, sea.jpg, sky.jpg"
-            },
-            {
-              "does": {
-                "ko": "앨범 주인이 받은 알림을 본다."
+                "ko": "앨범 jeju에는 sea.jpg가 이미 있다. sea.jpg와 cat.jpg를 넣는다. 앨범 주인이 받은 알림을 본다."
               },
               "out": "0 photos added to jeju"
             }
