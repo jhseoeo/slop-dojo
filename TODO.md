@@ -73,6 +73,7 @@
 - [x] Go의 둘째 변경 리뷰, 어긋난 곳 둘 (`content/go`의 `review.change.002`)
 - [x] Python의 둘째 변경 리뷰, 고칠 것 없음 (`content/python`의 `review.change.002`)
 - [x] Python의 셋째 변경 리뷰, 어긋난 곳 하나 (`content/python`의 `review.change.003`)
+- [x] TypeScript의 넷째 변경 리뷰, 어긋난 곳 하나 (`content/typescript`의 `review.change.004`). AI가 실제로 낸 코드다
 - [ ] Go에는 고칠 것 없는 변경이 아직 없다. 셋째 자리는 피한다(설계 6장)
 - [ ] 구조 사이에 끼울 관례 셋 (`map-for-keys`, `readonly-input`, `exhaustive-never`)
 

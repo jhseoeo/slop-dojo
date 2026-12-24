@@ -1,0 +1,113 @@
+{
+  "id": "review.change.004",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "await-gap"
+  ],
+  "pitfalls": [
+    "await-gap"
+  ],
+  "prereqs": [
+    "types",
+    "empty-values",
+    "shallow-copy",
+    "promise-started",
+    "await-gap"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 이 변경을 받았다. 보이는 테스트는 통과한다.\n\n- 버튼을 누르면 `readLetter`, 다음 편지로 넘기면 `next`, 메모를 적으면 `writeMemo`를 부른다. 화면은 `screen`이 돌려준 줄로 그리고, 무엇이든 바뀌면 바로 다시 그린다.\n- `read(photo)`는 사진을 글씨 읽는 서비스에 보내고, 읽은 글을 돌려준다. 못 알아본 글자는 `?`로 적는다. 연결이 끊기면 `read` 안에서 될 때까지 다시 해서 에러를 내지 않는다.\n- `letters`에는 편지가 한 통은 늘 들어 있다. `id`는 편지마다 다르다."
+  },
+  "review": {
+    "change": true,
+    "request": {
+      "ko": "할머니가 남긴 편지를 정리하는 앱에 손글씨를 읽어 주는 버튼을 넣어 줘. 버튼을 누르면 앱이 `readLetter`를 불러. 지금 보는 편지의 사진을 `read`에 보내고, 받은 글을 그 편지에 적어서 화면에 보여 줘. 흘려 쓴 글씨라 한 통 읽는 데 30초쯤 걸려. 가족들은 그동안 메모를 적거나, 다음 편지로 넘어가서 또 버튼을 눌러. 읽는 중인 편지에는 `reading`이라고 띄워 줘. 안 떠 있으면 아직 안 누른 줄 알고 또 눌러. 한 번 읽을 때마다 돈이 나가. 맨 위에는 몇 통을 읽었는지도 적어 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "편지를 모두 차례로 읽고, 다 읽으면 메모를 한꺼번에 적는다."
+        },
+        {
+          "ko": "버튼을 누른 편지의 사진을 보내고, 받은 글과 읽은 편지 수를 화면에 보여 준다."
+        },
+        {
+          "ko": "다음 편지로 넘길 때마다 사진을 미리 보내서, 누르기 전에 글을 받아 둔다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`readLetter`가 지금 보는 편지의 사진만 보낸다. 받은 글은 그 편지에 적고, `screenLines`가 글과 읽은 편지 수를 화면에 넣는다. 넘기기만 해서는 사진을 보내지 않는다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "await-gap",
+        "file": "main.ts",
+        "lines": [
+          20,
+          20
+        ],
+        "alsoLines": [
+          {
+            "line": 10,
+            "why": "읽는 중인 편지를 적어 두는 변수다. 여러 통을 담게 하라고 적으면 고쳐진다."
+          },
+          {
+            "line": 24,
+            "why": "다 읽은 편지를 지우는 줄이다. 읽는 중인 편지를 여러 통 담고 이 편지만 빼라고 적으면 고쳐진다."
+          },
+          {
+            "line": 26,
+            "why": "읽는 중인 편지를 화면에 넘기는 줄이다. 읽는 중인 편지를 모두 넘기라고 적으면 고쳐진다."
+          },
+          {
+            "file": "screen.ts",
+            "line": 6,
+            "why": "읽는 중인 편지를 받는 줄이다. 여러 통을 받으라고 적으면 고쳐진다."
+          },
+          {
+            "file": "screen.ts",
+            "line": 14,
+            "why": "읽는 중인 편지인지 보는 줄이다. 읽는 중인 편지를 모두 담아 두고 그 안에 있는지 보라고 적으면 고쳐진다."
+          },
+          {
+            "file": "letter.ts",
+            "line": 5,
+            "why": "편지에 글을 적는 필드다. 읽는 중인지 적는 필드도 편지마다 두라고 적으면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`readingId`에는 편지 한 통의 id만 들어간다. 첫 편지를 읽는 동안 다음 편지로 넘어가 버튼을 누르면 `readingId`가 둘째 편지의 id로 바뀐다. `screen.ts`는 이 id와 같은 편지에만 `reading`을 띄운다. 첫 편지로 돌아가면 아직 읽는 중인데 `reading`이 없다. 가족이 또 누르면 돈이 한 번 더 나간다. 보이는 테스트는 한 통만 읽는다.\n\n읽는 중인 편지의 id를 모두 담고, 다 읽은 편지만 뺀다.\n\n```ts\nconst reading = new Set<number>();\nreading.add(id);\nconst text = await read(letters[at].photo);\nreading.delete(id);\n```\n\n`screen.ts`에서는 `reading.has(letter.id)`로 본다. 지금 코드에서 `readingId`를 비우는 줄은 이 편지의 id가 맞는지 확인한다. 하지만 새 id를 적는 줄은 앞 편지의 id를 그대로 덮어쓴다."
+        },
+        "gradingNote": {
+          "ko": "두 통을 함께 읽는 동안 두 편지에 모두 `reading`이 뜨고, 글을 받은 편지에서만 없어져야 고친 것이다. 읽는 중인 id를 `Set`이나 배열, `Map`에 담거나, 편지마다 읽는 중인지 적어 두면 고친 것이다. `screen.ts`나 `letter.ts`에 적은 지시도 같다. 화면이 읽는 중인 id를 `Set`으로 받게 하라는 말은 `main.ts`에서도 `Set`에 담아 넘기라는 말이라, AI가 두 파일을 함께 고친다. 이런 말은 `correct`다.\n\n방법 없이 화면이 이렇게 되게 해 달라고 시키는 말도 고친 것이다. 두 통을 같이 읽을 때 두 편지에 다 `reading`이 뜨게 해 달라는 말은 읽는 중인 편지를 여러 통 기억하라는 말과 같다. 이런 말은 `result`가 아니라 `change`이고 언제나 `correct`다. 시키지 않고 지금 화면이 잘못 나온다고만 적은 말(\"읽는 중인데 `reading`이 안 떠\")은 `result`이고 `partial`이다.\n\n`readingId`를 한 칸으로 두면 언제 적고 언제 지우든 틀린다. 확인 없이 지우거나, `await` 뒤로 옮기거나, 끝난 뒤 앞 편지의 id로 되돌려도 함께 읽는 동안에는 한 편지에만 `reading`이 뜬다. 읽는 중인지를 `true`와 `false`로만 두거나 몇 통을 읽는지만 세면, 누르지 않은 편지에도 `reading`이 떠서 틀린다. 읽는 동안 다른 편지를 못 읽게 막는 것은 요청과 달라서 틀린다. 받은 글을 적을 편지를 `id`로 다시 찾는 곳은 지금도 맞게 돈다."
+        },
+        "instruction": {
+          "ko": "읽는 중인 편지의 id를 `readingId` 하나에 두지 말고 `Set`에 모두 담아 줘. 다 읽은 편지만 빼고, 화면에서는 그 안에 있는지 봐 줘. 지금은 읽는 동안 다른 편지에서 버튼을 누르면 앞 편지의 `reading`이 사라져."
+        },
+        "example": {
+          "file": "reading.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "편지는 두 통이다. 첫 편지에서 버튼을 누른다. 화면을 본다."
+              },
+              "out": "0 of 2 read, letter 1 of 2, reading, memo: from Busan"
+            },
+            {
+              "does": {
+                "ko": "10초 뒤에 다음 편지로 넘어가 거기서도 버튼을 누른다. 곧바로 첫 편지로 돌아와 화면을 본다."
+              },
+              "out": "0 of 2 read, letter 1 of 2, memo: from Busan"
+            }
+          ]
+        },
+        "hiddenTests": [
+          "a letter says reading until its own text comes"
+        ]
+      }
+    ]
+  }
+}
