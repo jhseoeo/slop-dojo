@@ -19,7 +19,7 @@ function inside(language: LanguageId): RegExp {
 
 // 사용자가 보는 것을 말하는 글. 이런 말이 없으면 봐주지 않는다.
 const RESULT =
-  /여전히|그대로 ?(?:예요|이에요|나|남|보|바뀌|찍|적혀|있|겹|울)|(?:나와|나온|나가|나간|보여|보인|찍혀|찍힌|찍히|겹쳐|겹친|울려|울린|바뀌어|바뀐|남아|남는|받아|받게|받는|생겨|생긴|사라|이겨|비어|비워|지워|들어가|올 수|덮어써져|돌아와|아직 없|봤어|맞아요|않아요).{0,14}$/
+  /여전히|그대로 ?(?:예요|이에요|나|남|보|바뀌|찍|적혀|있|겹|울)|(?:나와|나온|나가|나간|보여|보인|찍혀|찍힌|찍히|겹쳐|겹친|울려|울린|바뀌어|바뀐|남아|남는|받아|받게|받는|생겨|생긴|사라|이겨|비어|비워|지워|들어가|올 수|덮어써져|돌아와|아직 없|봤어|맞아요|않아요|기다려|기다리게|기다리는).{0,14}$/
 // 까닭이나 고칠 방향을 말하는 글. 하나라도 있으면 봐주지 않는다.
 const REASON =
   /지금은| 줘|된다|돼요|둬도|바꿔도 되|직접|즉[,\s]|원인|이유|문제|때문|방향|방법|방식|빠졌|빠져 있|세요|야 (?:해|돼|하|되)|면 돼|\d번 줄|같은 (?:배열|목록|값|에러|결과를|결과가|신호|map|slice|list|dict|object)|같은 \S+만 |라서 |이라 |하나라 |\b(?:because|causes?|problem|reason|should|instead|same|since)\b/i
@@ -52,13 +52,20 @@ const COMES_OUT = [
 const SENT = new RegExp(`(${VALUE})(?:을|를|로) (?:보내|보냈|넘기|비우|오면)`, 'gi')
 // "Boolean()으로 감싸도", "RoomChange 타입을 짚은": 학습자가 적은 이름을 되풀이한다
 const ECHO = [/([\w.]+)(?:\([^)]*\))?`?(?:으로|로) 감싸/g, /([\w.]+)`?(?:이?라는)? (?:타입|필드)(?=[을를] 짚)/g]
-// 사람이 겪는 일: "두 사람이 동시에 누르면", "소리가 동시에 나와", "로그에 남지 않아요", "서버 주소"
+// 사람이 겪는 일: "두 사람이 동시에 누르면", "소리가 동시에 나와", "로그에 남지 않아요", "서버 주소", "손님이 역에서 기다려요"
 const EVERYDAY =
-  /동시에 (?:버튼을 )?(?:누르|누를|누른|눌러|두 번|뽑|신청|나오|나와|읽혀|읽히|겹|부르|불러)|로그(?:에|가)[^.]*남지 않|(?:서버|메일|사람의) 주소/g
+  /(?:손님|사람|아이)(?:이|은|는|도) (?:\S+ ){0,3}\S*(?:에서|앞에) (?:\S+ ){0,2}기다(?:려|리게|리는)|동시에 (?:버튼을 )?(?:누르|누를|누른|눌러|두 번|뽑|신청|나오|나와|읽혀|읽히|겹|부르|불러)|로그(?:에|가)[^.]*남지 않|(?:서버|메일|사람의) 주소/g
 
 const plain = (v: string) => v.replace(/[`<>"']/g, '').toLowerCase()
 
 type Answer = { learner: string; key: string[]; language: LanguageId; request?: string | undefined }
+
+// 순서가 정답인 문제에서 학습자가 다른 꼴로 먼저 꺼낸 말: "첫 쪽부터 하나씩"이라고 적었으면 "쪽 순서대로 나와요"는 알려 준 것이 아니다.
+// 무엇의 순서인지("맞힌 순서", "players 순서")는 적은 그대로여야 한다. 순서가 맞다는 말뿐이면 무엇이 틀렸는지 알 수 없어서, 하나씩 해서 느리다는 말이 있을 때만 봐준다.
+const SAME_ORDER: [word: RegExp, said: RegExp, text: RegExp][] = [
+  [/^(?!맞힌|끝난|만든|먼저|[\w`]).*(?:순서|차례|부터)$/, /순서대로|차례|부터/, /하나씩|한 \S+씩|오래/],
+  [/^맡/, /맡기|맡겨|맡긴|맡아/, /./],
+]
 
 const TOGETHER = /함께|같이|한꺼번에|동시에|동안/
 // 정답이 일을 언제 시작하는가인 문제에서 그 순서를 말하는지 본다 (language.ts order). 결과를 말하는 자리여도 봐주지 않는다.
@@ -68,7 +75,7 @@ function tellsOrder(text: string, a: Answer): boolean {
   if (!order || !a.key.some((k) => order.key.test(k))) return false
   const said = a.learner.toLowerCase()
   const together = TOGETHER.test(said) && a.key.some((k) => TOGETHER.test(k))
-  const known = (w: string) => said.includes(w.toLowerCase()) || (together && TOGETHER.test(w)) || (/^\d/.test(w) && a.request?.includes(w))
+  const known = (w: string) => said.includes(w.toLowerCase()) || (together && TOGETHER.test(w)) || (/^\d/.test(w) && a.request?.includes(w)) || SAME_ORDER.some(([word, idea, also]) => word.test(w) && idea.test(said) && also.test(text))
   return (text.match(order.words) ?? []).some((w) => !known(w))
 }
 

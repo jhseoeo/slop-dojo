@@ -104,6 +104,16 @@ test.each<Case>([
   ['go', SHOW, SHOW_REQ, 'right를 여러 고루틴이 같이 쓰니까 mutex로 잠가 줘', 'right을 잠가도 늦게 맞힌 사람이 명단 앞에 오는 결과는 그대로예요.'],
   ['go', WELLS, WELLS_REQ, '채널에 버퍼를 len(wells)만큼 줘', '버퍼를 늘려도 우물마다 다른 우물의 세균 수가 붙는 결과는 그대로예요.'],
   ['go', WELLS, WELLS_REQ, '채널에 버퍼를 len(wells)만큼 줘', '버퍼를 늘리면 모든 검사가 막히지 않고 끝난다는 점은 맞아요. 그래도 먼저 끝난 우물의 세균 수가 첫 번째 우물 이름에 붙는 결과는 그대로예요.'],
+  // 어느 우물의 수가 어느 이름에 갔는지만 알아도 "이름도 함께 보내 줘"가 나온다. 말만 바꾼 "이름 아래"도 같다
+  ['go', WELLS, WELLS_REQ, '다 보내면 채널을 닫고 range로 받아 줘', '채널을 닫고 range로 받아도 세균 수가 엉뚱한 우물 이름 아래에 찍히는 결과는 그대로예요.'],
+  ['go', WELLS, WELLS_REQ, '다 보내면 채널을 닫고 range로 받아 줘', '채널을 닫고 range로 받아도 우물마다 엉뚱한 우물의 세균 수가 붙는 건 그대로예요.'],
+  // 순서를 먼저 말한 답이어도 무엇의 순서인지는 알려 준 것이다
+  ['go', SHOW, SHOW_REQ, '고루틴 없이 한 사람씩 차례로 ask를 불러 줘', '한 사람씩 차례로 물어도 명단은 여전히 맞힌 순서대로 안 나와요.'],
+  ['go', SHOW, SHOW_REQ, '고루틴 없이 한 사람씩 차례로 ask를 불러 줘', '한 사람씩 차례로 물어도 명단은 여전히 players 순서대로 나와요.'],
+  // 맞는 데만 말한 글은 무엇이 틀렸는지 알려 주지 않는다
+  ['go', BOOK, BOOK_REQ, '고루틴을 쓰지 말고 첫 쪽부터 하나씩 record를 불러 줘', '파일이 쪽 순서대로 나오게 되는 점은 맞아요.'],
+  // 손님이 기다린다는 말에 난로를 언제 켜는지가 섞였다
+  ['python', STOVE, STOVE_REQ, 'gather로 바꿔 줘', 'gather로 바꾸면 손님을 데리러 가는 동안 난로가 켜지지 않아서, 손님이 역에서 한참 기다리는 결과는 그대로예요.'],
   ['go', CRANE, CRANE_REQ, 'defer 말고 lift 다음 줄에서 바로 Unlock해 줘', 'defer를 빼도 지붕이 1층보다 먼저 놓이는 결과는 그대로예요.'],
   // 모듈 사이의 원인. Haiku가 쓴 적은 없고, 낱말표를 채우며 지어 본 글이다
   ['python', QUAKE, QUAKE_REQ, '확인해 줘', '내용이 모두 같아야 같은 지진이라서 또 울려요.'],
@@ -129,4 +139,17 @@ test('in a finishing-order problem, the harm a user sees may stay', () => {
   // 순서는 다른 Go 문제에서는 그냥 보이는 일이다
   const laps = '이름을 바꿔도 기록이 뛴 순서대로 안 나와요.'
   expect(withoutAnswerSentences(laps, '이름을 바꿔 줘', [LAPS], 'go', LAPS_REQ)).toBe(laps)
+})
+
+test('an order the learner already asked for may be said back, with what it costs', () => {
+  const book = '파일 순서는 맞게 나오지만, 쪽이 하나씩 차례로 녹음돼 다 끝날 때까지 기다리게 돼요.'
+  expect(withoutAnswerSentences(book, '고루틴을 쓰지 말고 첫 쪽부터 하나씩 record를 불러 줘', [BOOK], 'go', BOOK_REQ)).toBe(book)
+  expect(withoutAnswerSentences(book, 'mutex 말고 채널로 받아 줘', [BOOK], 'go', BOOK_REQ)).toBe('')
+  const wash = '순서대로 맡겨도 비눗물이 묻은 채로 말라서 얼룩이 그대로 남아요.'
+  expect(withoutAnswerSentences(wash, '셋을 create_task로 순서대로 맡기고 그 순서대로 await해 줘', [WASH], 'python', WASH_REQ)).toBe(wash)
+})
+
+test('someone left waiting is a result, not the reason', () => {
+  const cold = '난로 세기를 바꿔도 손님은 여전히 추운 방 앞에서 기다려요.'
+  expect(withoutAnswerSentences(cold, '온도가 20도보다 낮으면 난로를 더 세게 틀어 줘', [STOVE], 'python', STOVE_REQ)).toBe(cold)
 })
