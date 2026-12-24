@@ -42,11 +42,11 @@ colors:
   surface: "#1D2025"         # 종이. 질문 칸, 카드, 표
   screen: "#0F1114"          # 코드 화면. 코드 패널과 실행 출력
   ink: "#ECEAE4"             # 본문 글자 (surface 위 13.6:1)
-  graphite: "#9D9B94"        # 보조 글자 (surface 위 5.9:1)
+  graphite: "#9F9D96"        # 보조 글자 (surface 위 6.0:1, 고른 줄의 rule 위 4.6:1)
   rule: "#30343B"            # 테두리, 구분선
   highlighter: "#F4D35E"     # 브랜드 색. 주 버튼 바탕, 워드마크 바탕, 진행 막대
   on-highlighter: "#15171B"  # 형광펜 위 글자 (12.2:1)
-  highlighter-tint: "#383113" # 코드에서 칠한 줄 바탕. 줄 번호 4.7:1, 빨간 구문 색 4.9:1
+  highlighter-tint: "#383113" # 코드에서 칠한 줄 바탕. 줄 번호 4.8:1, 빨간 구문 색 4.9:1
   jade: "#4FC48D"            # 잡았다, 테스트 통과
   jade-tint: "#163628"
   red-pen: "#F2786D"         # 틀림, 오류
