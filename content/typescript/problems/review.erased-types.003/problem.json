@@ -67,6 +67,17 @@
         "instruction": {
           "ko": "`amount`는 문자열로 와서 글자 순서로 비교되고 있어. 타입을 `string`으로 바꾸고 `Number(bid.amount)`로 숫자로 바꾼 값을 비교하고 `highest`에 넣어 줘."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "mina가 9만 8천 원, joon이 12만 원을 부르고 경매가 끝난다. 낙찰자를 본다."
+              },
+              "out": "mina"
+            }
+          ]
+        },
         "hiddenTests": [
           "a bid with more digits beats a smaller one"
         ]

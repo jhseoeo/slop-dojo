@@ -54,6 +54,23 @@
         "instruction": {
           "ko": "`next`를 만들 때 `dogs`도 `[...last.dogs]`로 새 배열을 만들어 줘. 지금은 새로 온 개가 지난번 예약에도 들어가."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "5월 1일에는 bori만 산책했다. 5월 8일 예약에는 새로 오는 coco를 더한다. 5월 8일 예약을 본다."
+              },
+              "out": "05-08: bori, coco"
+            },
+            {
+              "does": {
+                "ko": "월말에 요금을 세려고 5월 1일 예약을 본다."
+              },
+              "out": "05-01: bori, coco"
+            }
+          ]
+        },
         "hiddenTests": [
           "last week's walk still lists the dogs that came"
         ]

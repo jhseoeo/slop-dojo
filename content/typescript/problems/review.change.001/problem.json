@@ -73,6 +73,23 @@
         "instruction": {
           "ko": "`setWater`에서 찾은 `truck`을 바로 고치지 말고, `moveTruck`처럼 `water`를 바꾼 새 object를 만들어 `board.trucks`에 넣어 줘. 지금은 신고 때 남긴 기록의 물까지 바뀌어."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "소방서(station)에 있는 pump 1에 물이 3000리터 있다. 소방서 옆집에서 신고가 들어와 pump 1이 제자리에서 불을 끄고, 대원이 200리터 남았다고 알린다. 상황판을 본다."
+              },
+              "out": "pump 1: station, 200 L"
+            },
+            {
+              "does": {
+                "ko": "신고를 받았을 때의 기록을 조사 보고서로 꺼내 본다."
+              },
+              "out": "pump 1: station, 200 L"
+            }
+          ]
+        },
         "hiddenTests": [
           "the report keeps the water from the time of the call"
         ]

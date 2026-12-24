@@ -64,6 +64,17 @@
         "instruction": {
           "ko": "`Map`의 키를 object 말고 `from`과 `to`를 이은 문자열로 바꿔 줘. 넣을 때와 찾을 때 똑같이 만들어 줘. 지금은 요금을 찾지 못해서 0원이 돼."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "Suwon에서 Seoul까지는 1400원이다. 한 달 동안 이 구간을 한 번 탔다. 한 달 요금을 본다."
+              },
+              "out": "0 won"
+            }
+          ]
+        },
         "hiddenTests": [
           "rides and the table come from different companies"
         ]

@@ -64,6 +64,17 @@
         "instruction": {
           "ko": "`unlock()`을 `for` 안으로 옮겨서 돌 때마다 신호를 새로 보내 줘. 지금은 한 번만 보내고 같은 결과를 세 번 기다려."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "택배함 앞에서 문을 연다. 신호가 두 번은 끊기고 세 번째에는 닿는다. 휴대폰 화면을 본다."
+              },
+              "out": "call the office"
+            }
+          ]
+        },
         "hiddenTests": [
           "the third signal gets through"
         ]

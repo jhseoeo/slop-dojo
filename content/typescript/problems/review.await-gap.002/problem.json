@@ -61,6 +61,17 @@
         "instruction": {
           "ko": "부모가 허락한 다음, `push`하기 바로 앞에서 구명조끼가 남았는지 다시 확인해 줘. 지금은 답을 기다리는 동안 다른 아이가 들어와도 몰라."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "구명조끼는 두 벌이고 명단에는 mina가 있다. joon과 sora가 비슷한 때에 신청하고 두 부모가 모두 허락한다. 명단을 본다."
+              },
+              "out": "mina, joon, sora"
+            }
+          ]
+        },
         "hiddenTests": [
           "two parents agree while one jacket is left"
         ]

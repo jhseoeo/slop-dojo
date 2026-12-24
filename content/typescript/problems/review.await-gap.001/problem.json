@@ -55,6 +55,17 @@
         "instruction": {
           "ko": "`desk.last = next`를 `print`를 기다리기 전으로 옮겨 줘. 지금은 찍는 동안 다른 기계가 같은 번호를 읽어 가."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "마지막으로 나간 번호는 11번이다. 입구에서 버튼을 누르고 곧이어 2층에서도 누른다. 두 아이가 받은 번호표를 본다."
+              },
+              "out": "No. 12, No. 12"
+            }
+          ]
+        },
         "hiddenTests": [
           "two machines at the same time print different numbers"
         ]

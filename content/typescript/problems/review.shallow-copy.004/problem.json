@@ -60,6 +60,23 @@
         "instruction": {
           "ko": "`history`에 넣을 때 `boxes`도 `[...editor.slide.boxes]`로 새 배열을 만들어 줘. 지금은 기록이 같은 배열을 써서 되돌려도 글상자가 남아."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "빈 화면에 goal과 budget 글상자를 차례로 넣는다. 화면에 있는 글상자를 본다."
+              },
+              "out": "goal, budget"
+            },
+            {
+              "does": {
+                "ko": "되돌리기를 한 번 누른다. 글상자를 다시 본다."
+              },
+              "out": "goal, budget"
+            }
+          ]
+        },
         "hiddenTests": [
           "undo takes off the last box"
         ]

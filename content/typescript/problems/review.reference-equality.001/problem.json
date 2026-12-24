@@ -54,6 +54,17 @@
         "instruction": {
           "ko": "`includes` 말고 `some`으로 `court`와 `hour`가 둘 다 같은 예약이 있는지 봐 줘. 지금은 화면이 새로 만든 object라 찬 자리도 또 예약돼."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "1번 코트 9시는 이미 다른 팀이 예약했다. 예약 화면에서 1번 코트 9시를 고른다. 예약 목록을 본다."
+              },
+              "out": "court 1 at 9, court 1 at 9"
+            }
+          ]
+        },
         "hiddenTests": [
           "two teams asking for the same court and hour"
         ]

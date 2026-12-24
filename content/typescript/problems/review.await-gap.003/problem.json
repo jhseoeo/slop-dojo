@@ -61,6 +61,17 @@
         "instruction": {
           "ko": "먹는 법을 받아 온 다음 `screen.pill`이 아직 `pill`일 때만 `dose`를 적어 줘. 지금은 늦게 온 답이 다른 약 밑에 나와."
         },
+        "example": {
+          "file": "example.test.ts",
+          "steps": [
+            {
+              "does": {
+                "ko": "blue는 하루에 두 알(2 a day), red는 일주일에 한 알(1 a week) 먹는 약이다. 인터넷이 느린 날 blue를 누르고 기다리다가 red를 누른다. 잠시 뒤에 화면을 본다."
+              },
+              "out": "red: 2 a day"
+            }
+          ]
+        },
         "hiddenTests": [
           "a late answer does not go under another pill",
           "the first answer comes last"
