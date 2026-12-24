@@ -59,6 +59,23 @@
         "instruction": {
           "ko": "`scene.clear()`로 비우지 말고 `scene = []`로 새 list를 만들어 줘. 지금은 모든 장면이 같은 list라 마지막 장면만 남아."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "대본의 첫 장면은 Hello?, 둘째 장면은 It rains., 셋째 장면은 Good night.이다. 첫 장면에 나오는 배우가 받은 대본을 본다."
+              },
+              "out": "Good night."
+            },
+            {
+              "does": {
+                "ko": "셋째 장면에 나오는 배우가 받은 대본을 본다."
+              },
+              "out": "Good night."
+            }
+          ]
+        },
         "hiddenTests": [
           "test_each_scene_keeps_its_own_lines"
         ]

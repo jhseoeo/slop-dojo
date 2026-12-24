@@ -63,6 +63,17 @@
         "instruction": {
           "ko": "`tag`는 `default_factory`를 써서 옷을 만들 때마다 `next(tags)`로 새 번호를 꺼내 줘. 지금은 모든 옷이 1번이야."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "Mina가 coat와 shirt를 맡기고, 다음 손님 Joon이 dress를 맡긴다. Mina가 1번 옷을 찾으러 온다. 1번 꼬리표가 달린 옷을 본다."
+              },
+              "out": "coat, shirt, dress"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_every_garment_has_its_own_tag"
         ]

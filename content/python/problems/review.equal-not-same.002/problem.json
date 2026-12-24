@@ -67,6 +67,17 @@
         "instruction": {
           "ko": "이미 받은 신호인지는 `beacon`끼리만 견줘 줘. 지금은 배터리가 달라지면 같은 신호기인데도 또 들어가."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "등산객 한 명이 길을 잃고 조난 신호기 K-12를 켰다. 2분이 지났다. 구조대 화면을 본다."
+              },
+              "out": "K-12, K-12, K-12"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_the_battery_runs_down",
           "test_two_hikers_with_the_same_battery"

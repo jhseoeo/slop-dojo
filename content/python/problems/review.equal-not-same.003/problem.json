@@ -63,6 +63,17 @@
         "instruction": {
           "ko": "`remove`를 쓰지 말고 `car is not broken`인 칸만 `train`에 남겨 줘. 지금은 짐과 무게가 같은 앞의 칸이 빠져."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "coal, wood, coal 순서로 이은 열차에서 맨 뒤 칸이 고장 났다. 정비사가 그 칸을 누른 다음 기관사가 볼 목록을 본다."
+              },
+              "out": "wood, coal"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_the_last_coal_car_is_broken",
           "test_the_first_coal_car_is_broken"

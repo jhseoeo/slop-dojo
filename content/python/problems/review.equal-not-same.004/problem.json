@@ -67,6 +67,17 @@
         "instruction": {
           "ko": "`Kid`를 `@dataclass(eq=False)`로 만들어서 이름과 나이가 같아도 다른 아이로 봐 줘. 지금은 Mina 한 명이 나오면 둘 다 나온 것으로 봐."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "오늘 온 아이는 여섯 살 Mina, 다섯 살 Joon, 또 다른 여섯 살 Mina다. Mina 한 명과 Joon이 마당에 나왔다. 소방관이 받은 목록을 본다."
+              },
+              "out": "empty list"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_one_of_the_two_minas_is_out"
         ]

@@ -63,6 +63,23 @@
         "instruction": {
           "ko": "`group`에 이름을 넣은 다음에 자리가 찼는지 보고 멈춰 줘. 지금은 다음 사람을 꺼내 놓고 멈춰서 그 사람이 다음 차에도 못 타."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "Mina, Joon, Sora, Ara, Hoon이 차례로 줄을 섰다. 케이블카에는 두 명씩 탄다. 첫 케이블카에 탄 사람을 본다."
+              },
+              "out": "Mina, Joon"
+            },
+            {
+              "does": {
+                "ko": "다음 케이블카에 탄 사람을 본다."
+              },
+              "out": "Ara, Hoon"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_nobody_is_skipped_between_cars"
         ]

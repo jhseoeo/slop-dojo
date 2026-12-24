@@ -59,6 +59,17 @@
         "instruction": {
           "ko": "`tours[name]`을 바로 고치지 말고 `list(tours[name])`으로 복사한 list에서 빼 줘. 지금은 평소 코스에서도 야외인 곳이 빠져."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "코스 east는 beach, museum, market에 들른다. beach는 야외다. 어제는 비가 올 것 같아서 앱이 비 오는 날 코스를 만들었다. 오늘은 맑아서 손님이 평소 코스 east를 고른다. 들르는 곳을 본다."
+              },
+              "out": "museum, market"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_guests_can_still_choose_the_usual_tour"
         ]

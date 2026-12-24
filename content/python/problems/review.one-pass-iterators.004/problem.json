@@ -71,6 +71,17 @@
         "instruction": {
           "ko": "`shares`에서 `costs`를 먼저 list로 담고, 그 list로 합과 비율을 구해 줘. 지금은 합을 구하고 나면 금액이 남지 않아서 빈 list가 나와."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "영수증이 30000 won, 50000 won, 20000 won 세 장이다. 앱이 막대로 그릴 숫자를 본다."
+              },
+              "out": "empty list"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_shares_of_the_receipts"
         ]

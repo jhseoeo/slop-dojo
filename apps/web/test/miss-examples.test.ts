@@ -108,7 +108,7 @@ test('what is sent holds the situation and the code that runs it, nothing about 
 })
 
 test('a problem without an example answers as it did', async () => {
-  const id = 'review.def-runs-once.002'
+  const id = 'review.falsy-values.001' // 어긋나는 입력을 알아내는 것이 문제라 예시를 두지 않는다
   const r = await grade('python', id, [['main.py', 1, '[wrong] x']])
   expect(real.python.problems[id]!.files).not.toHaveProperty('examples')
   expect(Object.keys(r).sort()).toEqual(['learned', 'marks', 'mode', 'retry', 'settled'])

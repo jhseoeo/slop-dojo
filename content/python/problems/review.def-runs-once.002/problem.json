@@ -63,6 +63,17 @@
         "instruction": {
           "ko": "오늘 날짜는 `late_checks` 안에서 부를 때마다 구해 줘. 지금은 프로그램을 켠 날이 `TODAY`에 남아서 그 뒤로 밀린 점검이 안 나와."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "점검을 마쳐야 하는 날이 air filter는 12월 31일, water pump는 1월 3일, fire alarm은 1월 5일이다. 승무원은 12월 30일부터 아침마다 밀린 점검을 봤다. 1월 4일 아침에는 이렇게 나온다."
+              },
+              "out": "empty list"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_two_days_after_the_program_started"
         ]

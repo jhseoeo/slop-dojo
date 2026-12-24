@@ -59,6 +59,17 @@
         "instruction": {
           "ko": "`at`의 기본값은 `None`으로 두고, 안 넘겼으면 `feed` 안에서 `time.time()`을 불러 줘. 지금은 앱을 켠 시각이 계속 적혀."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "거실 태블릿에 앱을 켜 두고 지낸다. 낮 12시에 분유 120ml를 먹이고 양만 누른다. 12시 20분에 화면을 본다."
+              },
+              "out": "200 minutes ago"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_a_feeding_three_hours_after_the_app_started",
           "test_a_given_time_is_kept"

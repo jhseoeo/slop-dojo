@@ -63,6 +63,17 @@
         "instruction": {
           "ko": "`songs += encore` 대신 `songs + encore`로 새 list를 만들어서 써 줘. 지금은 관객 앱이 쓰는 `songs`에도 앙코르 곡이 들어가."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "본공연 곡은 River와 Snow고 앙코르 곡은 Home이다. 스태프에게 글을 보낸 다음 관객이 보는 앱에서 곡 목록을 연다."
+              },
+              "out": "River, Snow, Home"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_the_audience_does_not_see_the_encore"
         ]

@@ -53,6 +53,23 @@
         "instruction": {
           "ko": "`self._names`를 그대로 돌려주지 말고 `list(self._names)`로 복사해서 돌려줘. 지금은 아침에 받아 둔 명단이 줄이 바뀔 때마다 같이 바뀌어."
         },
+        "example": {
+          "file": "test_example.py",
+          "steps": [
+            {
+              "does": {
+                "ko": "아침에 문을 열 때 Mina와 Joon이 줄을 서 있다. 가게가 받은 명단을 본다."
+              },
+              "out": "Mina, Joon"
+            },
+            {
+              "does": {
+                "ko": "낮에 Mina가 빵을 받아 가고 Sora가 줄을 선다. 저녁에 가게가 쿠폰을 보낸 사람을 본다."
+              },
+              "out": "Joon, Sora"
+            }
+          ]
+        },
         "hiddenTests": [
           "test_the_opening_line_stays_when_someone_joins",
           "test_the_opening_line_stays_when_someone_leaves"
