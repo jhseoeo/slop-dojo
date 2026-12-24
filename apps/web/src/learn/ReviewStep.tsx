@@ -172,11 +172,15 @@ export function ReviewStep({
 
   const removable = (m: WorkMark) => !over && (!m.graded || (m.graded.verdict === 'wrong' && m.graded.issue === undefined))
 
+  // 줄은 맞고 지시를 고칠 표시는 줄과 지시를 따로 판정한다. 도장 하나에 "틀림"이라고 하면 줄까지 틀린 것으로 읽힌다.
+  const rightLine = (g: NonNullable<WorkMark['graded']>) => g.issue !== undefined && (g.verdict === 'wrong' || g.verdict === 'partial')
+
   function lineState(file: string) {
     const found = foundIssues(marks.flatMap((m) => (m.graded ? [m.graded] : [])))
     return (line: number): LineState => {
       const m = marks[markIndex(file, line)]
-      if (m?.graded) return VERDICT_STATE[m.graded.verdict]
+      // 줄이 맞았으면 지시가 틀렸어도 줄을 빨갛게 하지 않는다. 지시의 판정은 지시 칸에 있다.
+      if (m?.graded) return m.graded.verdict === 'wrong' && rightLine(m.graded) ? 'partial' : VERDICT_STATE[m.graded.verdict]
       if (!key) return m ? 'selected' : 'none'
       // 답을 열면 아무도 맞히지 못한 issue의 줄을 정답으로 보여 준다.
       return key.some((is, k) => !found.has(k) && is.file === file && is.lines[0] <= line && line <= is.lines[1])
@@ -248,20 +252,25 @@ export function ReviewStep({
       'reveal',
     )
 
-  const verdictWord = (graded: NonNullable<WorkMark['graded']>) =>
-    clean ? t('verdict.fine') : graded.verdict === 'neutral' && graded.issue === undefined ? t('verdict.goodCatch') : t(`verdict.${graded.verdict}`)
+  // 줄이 맞았고 AI가 지시를 채점하지 못했으면 지시의 판정은 없다.
+  function verdictWord(graded: NonNullable<WorkMark['graded']>) {
+    const { verdict: v, issue } = graded
+    if (clean) return t('verdict.fine')
+    if (v === 'neutral' || v === 'correct') return t(v === 'neutral' && issue === undefined ? 'verdict.goodCatch' : `verdict.${v}`)
+    return rightLine(graded) ? (graded.ai ? t(`verdict.said.${v}`) : null) : t('verdict.wrongLine')
+  }
 
-  // 탭 끝 글자: 놓친 곳이 있는 파일, 채점한 표시 중 가장 낮은 판정, 아직 채점하지 않은 표시의 수.
+  // 탭 끝 글자: 놓친 곳이 있는 파일, 채점한 표시 중 가장 낮은 판정(자리가 하나라 고칠 것만), 아직 채점하지 않은 표시의 수.
   function fileNote(file: string) {
     if (view.code.some((f) => f.name === file && f.lines.some((_, i) => lineState(file)(i + 1) === 'answer'))) return <span className="font-sans font-semibold text-blue-pencil">{t('note.missed')}</span>
     const here = marks.filter((m) => m.file === file)
     const graded = here.flatMap((m) => (m.graded ? [m.graded] : []))
-    const worst = (['wrong', 'partial', 'neutral', 'correct'] as const).flatMap((v) => graded.filter((g) => g.verdict === v))[0]
-    if (worst && here.length === graded.length) return <span className={`font-sans font-semibold ${VERDICT_COLOR[worst.verdict]}`}>{verdictWord(worst)}</span>
+    const worst = graded.find((g) => g.verdict === 'wrong' && !rightLine(g)) ?? (['wrong', 'partial', 'neutral', 'correct'] as const).flatMap((v) => graded.filter((g) => g.verdict === v))[0]
+    if (worst && here.length === graded.length) return <span className={`font-sans font-semibold ${VERDICT_COLOR[worst.verdict]}`}>{verdictWord(worst) ?? t('verdict.rightLine')}</span>
     return here.length > 0 ? <span className="font-sans">{t('change.marks', { n: here.length })}</span> : null
   }
 
-  // 줄 끝 글자: 채점한 줄마다 판정 낱말 하나, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
+  // 줄 끝 글자: 채점한 줄마다 판정, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
   // 판정은 여기 한 곳에만 둔다. 지시 칸 밑에는 해설만 붙는다.
   function lineNote(file: string) {
     const state = lineState(file)
@@ -272,9 +281,12 @@ export function ReviewStep({
       if (!graded) return null
       const v = graded.verdict
       return (
-        <span data-verdict={v} className={v === 'correct' ? 'stamp' : VERDICT_COLOR[v]}>
-          {verdictWord(graded)}
-        </span>
+        <>
+          {rightLine(graded) && <span className="mr-1 text-jade">{t('verdict.rightLine')} </span>}
+          <span data-verdict={v} className={v === 'correct' ? 'stamp' : VERDICT_COLOR[v]}>
+            {verdictWord(graded)}
+          </span>
+        </>
       )
     }
   }
@@ -289,7 +301,7 @@ export function ReviewStep({
     const guide = () => (graded!.verdict !== 'partial' ? t('feedback.wrong') : graded!.concrete ? t('feedback.concrete', { reveal: t('rewrite.reveal') }) : t('feedback.partial'))
     const feedback = clean ? t(noted ? 'clean.noted' : 'clean.notNoted') : graded?.feedback || (open && graded!.ai ? guide() : '')
     // 다시 쓰는 동안 무엇을 고칠지: 줄부터 틀렸는지, 줄은 맞고 지시만 고치면 되는지. 채점이 틀렸을 수도 있으면(concrete) 고치라고 하지 않는다.
-    const hint = open ? (!graded!.ai ? 'ungraded' : graded!.concrete ? 'lineOnly' : 'rightLine') : graded && removable(m) ? 'wrongLine' : null
+    const hint = open ? (!graded!.ai ? 'ungraded' : graded!.concrete ? null : 'rightLine') : graded && removable(m) ? 'wrongLine' : null
     return (
       <>
         <div className="flex items-center justify-between gap-2">

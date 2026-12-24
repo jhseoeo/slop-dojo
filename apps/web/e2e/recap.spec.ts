@@ -33,7 +33,7 @@ test('a row reopens the first answer, by keyboard, without grading or saving any
   await page.keyboard.press('Enter')
   await expect(step(page)).toBeFocused()
   await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue(LONG)
-  await expect(line(page, 18)).toHaveAttribute('data-state', 'wrong')
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   await expect(step(page).locator('[data-model-instruction]')).toBeInViewport()
   await expect(step(page).getByLabel('18번 줄 지시')).toBeInViewport({ ratio: 1 })
   expect(await step(page).getByLabel('18번 줄 지시').evaluate((e) => e.scrollHeight <= e.clientHeight && e.clientHeight > 40)).toBe(true) // 잘리지 않는다
@@ -51,7 +51,7 @@ test('a row reopens the first answer, by keyboard, without grading or saving any
   await page.reload()
   await button(page, REVIEW).click()
   await expect(step(page).getByLabel('18번 줄 지시')).toHaveValue(LONG)
-  await expect(line(page, 18)).toHaveAttribute('data-state', 'wrong')
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   await expect(step(page).locator('[data-feedback]')).not.toBeEmpty()
 })
 
@@ -59,7 +59,7 @@ test('an unopened problem hides its topic and goes back to solving', async ({ pa
   await openReview(page)
   await mark(page, 18, '[wrong] 락을 걸어 줘')
   await submit(page)
-  await expect(line(page, 18)).toHaveAttribute('data-state', 'wrong')
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   await next(page)
   await next(page)
   await expect(row(page, REVIEW).locator('[data-recap-topic]')).toHaveText('코드 리뷰')

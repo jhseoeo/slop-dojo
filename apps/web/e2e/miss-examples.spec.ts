@@ -24,7 +24,7 @@ test('a wrong answer opens the example, and nothing of it is on the page before'
   // AI가 채점하지 못한 답은 아직 첫 답이 아니라 예시도 없다.
   await box.fill('[fail] x')
   await press('제출')
-  await expect(s.getByText('AI 채점이 실패해서 줄 위치로만 채점했어요.')).toBeVisible()
+  await expect(s.getByText('AI 채점이 실패해서 줄이 맞는지만 봤어요.')).toBeVisible()
   await expect(open).toHaveCount(0)
   await page.waitForLoadState('networkidle')
   // 채점 응답에는 charset이 없어 한글이 깨져 읽힌다. 예시와 함께 가는 파일 이름으로 본다.

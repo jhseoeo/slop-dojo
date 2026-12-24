@@ -110,7 +110,7 @@ test('a mark in the wrong file, then the answer', async ({ page }) => {
   await press(page, '제출')
   await expect(line(page, 'main.ts', 4)).toHaveAttribute('data-state', 'wrong')
   await expect(step(page)).toContainText('다른 줄이나 다른 파일을 찾아보세요.')
-  await expect(tab(page, 'main.ts')).toContainText('틀림')
+  await expect(tab(page, 'main.ts')).toContainText('줄 틀림')
   await expect(step(page)).toContainText('아직 못 찾은 곳 1개')
   await expect(tab(page, 'load.ts')).not.toContainText('놓침')
 

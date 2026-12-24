@@ -42,7 +42,7 @@ test('answers given before a reload still show on the finished screen', async ({
   await openReview(page)
   await mark(page, 18, '[wrong] 락을 걸어 줘')
   await submit(page)
-  await expect(line(page, 18)).toHaveAttribute('data-state', 'wrong')
+  await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   await page.reload()
   await expect(page.getByText('4 / 5')).toBeVisible()
   await page.getByRole('button', { name: '다음' }).click()

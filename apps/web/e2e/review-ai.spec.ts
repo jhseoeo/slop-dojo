@@ -14,7 +14,7 @@ test('partial and good-catch verdicts with feedback', async ({ page }) => {
   await expect(line(page, 32)).toHaveAttribute('data-state', 'neutral')
   await expect(step(page).getByText('노린 곳 아님', { exact: true })).toBeVisible()
   await expect(step(page).getByText('fake partial')).toBeVisible()
-  await expect(step(page).getByText('거의', { exact: true })).toBeVisible()
+  await expect(step(page).getByText('지시 거의', { exact: true })).toBeVisible()
 })
 
 test('feedback dropped for telling the answer is replaced by fixed guidance', async ({ page }) => {
@@ -26,7 +26,8 @@ test('feedback dropped for telling the answer is replaced by fixed guidance', as
   await step(page).getByLabel('18번 줄 지시').fill('[partial] [quiet] [change] 안쪽 map을 만들어 줘')
   await resubmit(page)
   await expect(step(page).locator('[data-feedback]')).toHaveText('AI 채점이 맞다고 하지 않은 지시예요. 채점이 틀렸을 수도 있어요. 고칠 데가 없어 보이면 "답 보기"를 눌러 예시 지시와 비교해 보세요.')
-  await expect(step(page).locator('[data-hint]')).toHaveText('줄은 맞아요.')
+  await expect(line(page, 18).locator('[data-note]')).toHaveText('줄 맞음 지시 거의')
+  await expect(step(page).locator('[data-hint]')).toHaveCount(0)
   await step(page).getByLabel('18번 줄 지시').fill('[wrong] [quiet] 락을 걸어 줘')
   await resubmit(page)
   await expect(step(page).locator('[data-feedback]')).toContainText('이대로 시키면 어긋난 곳이 그대로 남아요.')
@@ -52,9 +53,9 @@ test('grader failure falls back to line grading', async ({ page }) => {
   await openReview(page)
   await mark(page, 18, '[fail] x')
   await submit(page)
-  await expect(step(page).getByText('AI 채점이 실패해서 줄 위치로만 채점했어요.')).toBeVisible()
+  await expect(step(page).getByText('AI 채점이 실패해서 줄이 맞는지만 봤어요.')).toBeVisible()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
-  await expect(step(page).getByText('거의', { exact: true }).first()).toBeVisible()
+  await expect(line(page, 18).locator('[data-note]')).toHaveText('줄 맞음') // 채점하지 못한 지시에는 판정이 없다
   // 쓴 글은 그대로 있고, 고쳐서 다시 내면 첫 답으로 센다 (AI가 채점한 적이 없다).
   const input = step(page).getByLabel('18번 줄 지시')
   await expect(input).toHaveValue('[fail] x')
@@ -76,7 +77,7 @@ test('fourth grading of the day falls back to lines', async ({ page }) => {
     await input.fill(`[partial] x${i}`)
     await resubmit(page)
   }
-  await expect(step(page).getByText('오늘 쓸 수 있는 AI 채점을 다 썼어요', { exact: false })).toBeVisible()
+  await expect(step(page).getByText('오늘 쓸 수 있는 AI 채점을 다 써서 줄이 맞는지만 봤어요', { exact: false })).toBeVisible()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   // 한도에 걸려도 쓴 글이 남고, 답은 볼 수 있다.
   await expect(input).toHaveValue('[partial] x4')

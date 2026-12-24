@@ -159,14 +159,20 @@
       "partial": "Almost",
       "wrong": "Wrong",
       "neutral": "Already caught",
+      "rightLine": "Right line",
+      "wrongLine": "Wrong line",
+      "said": {
+        "partial": "Instruction almost right",
+        "wrong": "Instruction wrong"
+      },
       "goodCatch": "Not the target",
       "fine": "Works as asked"
     },
     "missingReason": "Write a one-line instruction for the AI",
     "submitting": "Checking…",
     "fallback": {
-      "limit": "You have used today's AI grading. Only the line positions were checked; correct lines count as almost right. Your instructions are still here. AI grading resumes at 00:00 UTC.",
-      "error": "AI grading failed, so only the line positions were checked; correct lines count as almost right. Your instructions are still here, so please submit again."
+      "limit": "You have used today's AI grading. Only the lines were checked. Your instructions are still here. AI grading resumes at 00:00 UTC.",
+      "error": "AI grading failed, so only the lines were checked. Your instructions are still here, so please submit again."
     },
     "sessionExpired": "Your session has ended. Log in in a new tab, then submit again here.",
     "login": "Log in",
@@ -191,10 +197,9 @@
       "notFound": "{n, plural, one {1 spot not found yet} other {# spots not found yet}}",
       "firstOnly": "Rewriting does not change your field guide count or review date. Only your first answer does.",
       "solved": "You got them all. Your field guide count and review date still follow your first answer.",
-      "rightLine": "Right line. Try rewriting the instruction.",
-      "lineOnly": "Right line.",
+      "rightLine": "Try rewriting the instruction.",
       "wrongLine": "The problem is not on this line. Look for another one.",
-      "ungraded": "Right line. The instruction has not been graded yet."
+      "ungraded": "The instruction has not been graded yet."
     },
     "example": {
       "open": "{where, select, open {Instruction to fix: see when it goes wrong} notFound {Not found yet: see when it goes wrong} other {See when this code goes wrong}}{n, select, 0 {} other { ({n})}}",
@@ -271,7 +276,7 @@
   },
   "dex": {
     "title": "field guide",
-    "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Catch one in a review or a brief to open its card; catch it {needed} times in different problems at least a day apart to master it.",
+    "intro": "Underlying structures and {language} idioms that often go wrong in AI-written code. Get both the line and the instruction right in a review, or write the condition in a brief, to open its card; catch it {needed} times in different problems at least a day apart to master it.",
     "summary": "Caught {caught}/{total}, mastered {mastered}",
     "mastered": "Mastered",
     "progressLabel": "Caught {count} of {needed}",
