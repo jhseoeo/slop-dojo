@@ -54,6 +54,23 @@
         "instruction": {
           "ko": "`append(common, ...)` 말고 서버마다 `common`을 복사한 새 slice에 `--host`를 붙여 줘. 지금은 capacity가 남아 있으면 명령들이 같은 배열을 써서 전부 마지막 서버로 바뀌어."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "시험 배포를 한다. 서버는 db-1과 db-2다. db-1에서 실행할 명령을 본다."
+              },
+              "out": "deploy --env=prod --timeout=60s --dry-run --host=db-2"
+            },
+            {
+              "does": {
+                "ko": "db-2에서 실행할 명령을 본다."
+              },
+              "out": "deploy --env=prod --timeout=60s --dry-run --host=db-2"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestHostCommandsDryRun"
         ]

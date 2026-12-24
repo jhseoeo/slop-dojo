@@ -59,6 +59,17 @@
         "instruction": {
           "ko": "`before := *p`로 고치기 전 상품의 값을 복사해 둬. 지금은 포인터만 복사해서 `before`도 새 가격으로 바뀌고 늘 `false`가 나와."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "30000원이던 lamp의 가격을 판매자가 25000원으로 고친다. 찜한 사람들에게 알림을 보낼지 본다."
+              },
+              "out": "false"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestApplyUpdatePriceDrop"
         ]

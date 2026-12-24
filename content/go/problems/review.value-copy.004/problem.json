@@ -61,6 +61,23 @@
         "instruction": {
           "ko": "횟수와 날짜를 고친 `pass`를 `passes[id]`에 다시 넣어 줘. 지금은 복사본만 고쳐서 다음에 와도 횟수가 그대로야."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "다섯 번 남은 회원권으로 6월 1일에 들어온다. 남은 횟수를 본다."
+              },
+              "out": "4 left"
+            },
+            {
+              "does": {
+                "ko": "같은 회원이 6월 3일에 또 들어온다. 남은 횟수를 본다."
+              },
+              "out": "4 left"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestEnterSavesVisit"
         ]

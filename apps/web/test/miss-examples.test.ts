@@ -81,7 +81,7 @@ test('the page never carries an example, before or after a wrong answer', async 
       }
       await check()
       const { examples } = await grade(l, p.id, [[p.review.issues[0]!.file, p.review.issues[0]!.lines[0], '[wrong] x']])
-      expect(examples!.length, `${l} ${p.id}`).toBe(p.review.issues.length)
+      expect(examples!.length, `${l} ${p.id}`).toBe(p.review.issues.filter((i) => i.example).length)
       await check()
       await revealReviewForUser(deps(l), 'u1', p.id, 'ko')
       await check()

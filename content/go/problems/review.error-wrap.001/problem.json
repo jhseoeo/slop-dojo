@@ -59,6 +59,17 @@
         "instruction": {
           "ko": "주문 번호를 붙일 때 `%v` 대신 `%w`로 감싸 줘. 지금은 원인이 남지 않아서 포인트가 모자라도 오류 화면이 나와."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "포인트가 2000점 있다. 3500점짜리를 결제한다. 다음에 나온 화면을 본다."
+              },
+              "out": "error"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestNextPageAfterShortPayment"
         ]

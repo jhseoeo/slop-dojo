@@ -55,6 +55,23 @@
         "instruction": {
           "ko": "`run`의 결과를 `(answer string)`으로 이름 붙이고 `answer := \"\"`는 지워 줘. 지금은 panic이 나면 지역 변수만 바뀌고 빈 답장이 나가."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "봇에게 시킬 수 있는 명령은 say와 lunch 둘이다. say hello를 보내고 답장을 본다."
+              },
+              "out": "\"hello\""
+            },
+            {
+              "does": {
+                "ko": "lunch를 보낸다. 이 명령은 돌다가 panic이 난다. 답장을 본다."
+              },
+              "out": "\"\""
+            }
+          ]
+        },
         "hiddenTests": [
           "TestReplyAfterPanic"
         ]

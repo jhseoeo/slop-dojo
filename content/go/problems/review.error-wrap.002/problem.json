@@ -53,6 +53,17 @@
         "instruction": {
           "ko": "`err.(*LimitError)` 대신 `errors.As`로 찾아 줘. sendSMS가 에러를 감싸서 지금은 막혀도 서비스가 알려 준 초가 아니라 60초가 나와."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "문자 서비스가 세 번째 문자를 막고 120초 뒤에 다시 보내라고 알린다. 문자 세 개를 차례로 보낸다. 보낸 개수와 기다릴 초를 본다."
+              },
+              "out": "sent 2, wait 60"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestSendAllWaitsAsTold"
         ]

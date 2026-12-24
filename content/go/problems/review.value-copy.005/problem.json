@@ -61,6 +61,17 @@
         "instruction": {
           "ko": "`item.Gift = true`를 `addItem`보다 먼저 해 줘. 지금은 `append`가 상품을 새 배열로 옮기면 `item`이 옛 배열을 가리켜서 선물 표시가 사라져."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "teapot 하나를 주문하고 선물 포장을 더한다. 창고에서 teapot을 어떻게 보낼지 본다."
+              },
+              "out": "teapot, gift: false"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestAddGiftWrapMarksAnyOrderSize"
         ]

@@ -50,6 +50,23 @@
         "instruction": {
           "ko": "조마다 `slices.Clone(names[i:end])`로 복사해서 담아 줘. 지금은 조들이 `names`의 배열을 같이 써서 한 조에 `append`하면 다음 조 첫 사람이 지워져."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "hana, theo, rina, noah를 두 명씩 나눈 다음, 늦게 온 dani를 첫째 조에 넣는다. 첫째 조를 본다."
+              },
+              "out": "hana, theo, dani"
+            },
+            {
+              "does": {
+                "ko": "둘째 조를 본다."
+              },
+              "out": "dani, noah"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestSplitTeamsAreIndependent"
         ]

@@ -67,6 +67,23 @@
         "instruction": {
           "ko": "`history`에 넣을 때마다 `slices.Clone(balances)`로 복사해서 넣어 줘. 지금은 모든 단계가 같은 배열을 봐서 전부 마지막 잔액으로 나와."
         },
+        "example": {
+          "file": "example_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "A 계좌에 500, B 계좌에 100이 있다. A에서 B로 200을 보내고, B에서 A로 50을 보낸다. 화면에서 첫 번째 이체가 끝났을 때의 잔액을 본다."
+              },
+              "out": "A 350, B 250"
+            },
+            {
+              "does": {
+                "ko": "두 번째 이체가 끝났을 때의 잔액을 본다."
+              },
+              "out": "A 350, B 250"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestBalanceHistoryKeepsEachStep"
         ]

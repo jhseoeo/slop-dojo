@@ -64,6 +64,17 @@
         "instruction": {
           "ko": "`before`를 `slices.Clone(r.Days[from])`으로 복사해 둬. 지금은 이름을 뺄 때 같이 쓰는 배열을 덮어써서 돌려주는 명단이 바뀌어."
         },
+        "example": {
+          "file": "notice_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "금요일에는 dani, noah, rina가 일한다. noah의 근무를 토요일로 옮긴다. 근무가 바뀌었다고 알릴 사람을 본다."
+              },
+              "out": "dani, rina, rina"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestMoveShiftReturnsOldList"
         ]
@@ -94,6 +105,17 @@
         },
         "instruction": {
           "ko": "`if err := addShift(...)`에서 `:=`로 새 변수를 만들지 말고 바깥 `err`에 넣어 줘. 지금은 옮기기에 실패해도 `defer`가 `nil`을 보고 명단을 되돌리지 않아."
+        },
+        "example": {
+          "file": "full_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "하루에 두 명까지 일할 수 있다. 금요일에는 dani와 rina가 일하고 토요일은 꽉 찼다. rina를 토요일로 옮기려다 에러를 받는다. 금요일에 일하는 사람을 본다."
+              },
+              "out": "dani"
+            }
+          ]
         },
         "hiddenTests": [
           "TestMoveShiftFullKeepsRoster"

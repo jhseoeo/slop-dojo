@@ -61,6 +61,17 @@
         "instruction": {
           "ko": "`err == ErrNoMeal` 말고 `errors.Is(err, ErrNoMeal)`로 확인해 줘. 지금은 식사를 안 고른 신청이 있으면 건너뛰지 않고 에러로 끝나."
         },
+        "example": {
+          "file": "meal_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "hana와 rina는 식사를 골랐고 theo는 아직 안 골랐다. 자리는 셋 다 정해져 있다. 명단에 든 사람 수와 에러를 본다."
+              },
+              "out": "0 guests, error: line \"theo\": no meal"
+            }
+          ]
+        },
         "hiddenTests": [
           "TestGuestListSkipsNoMeal"
         ]
@@ -81,6 +92,17 @@
         },
         "instruction": {
           "ko": "`guest`를 밖에서 선언하지 말고 `for _, guest := range parsed`로 반복할 때마다 새로 만들어 줘. 지금은 모든 이름이 같은 포인터를 가져서 전부 마지막 손님이 돼."
+        },
+        "example": {
+          "file": "find_test.go",
+          "steps": [
+            {
+              "does": {
+                "ko": "hana는 1번 자리에서 pasta를, rina는 2번 자리에서 curry를 먹는다. 명단에서 hana를 찾아본다."
+              },
+              "out": "rina, curry, seat 2"
+            }
+          ]
         },
         "hiddenTests": [
           "TestGuestListKeepsEachGuest"
