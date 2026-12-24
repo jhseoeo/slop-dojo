@@ -1,0 +1,16 @@
+{
+  "id": "card.clone-is-separate.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "clone-is-separate"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`Vec<String>`은 문자열을 여러 개 담는 목록이고, `vec![…]`이 그 목록을 만든다. `String::from(\"Mina\")`는 따옴표 안의 글자로 문자열을 만든다. `println!`은 `{}` 자리에 값을 넣어 찍는다. `-> usize`는 0 이상의 정수를 돌려주는 함수라는 뜻이고, 함수의 마지막 줄에 `;` 없이 적은 값이 돌려주는 값이다.\n\nRust에서는 값마다 주인이 하나다. 10번 줄에서 만든 목록의 주인은 `names`다. 값마다 주인을 하나씩 두는 이 규칙을 소유권이라고 한다.\n\n13번 줄의 `send(names)`는 목록을 `send`에게 넘긴다. 주인이 `send`로 바뀌어서 `main`은 그 목록을 더 쓸 수 없다. 13번 줄 뒤에 `names`를 또 쓰면 컴파일되지 않는다. 목록이나 문자열을 다른 변수에 넣을 때도 이렇게 넘어간다.\n\n`main`에서 계속 쓸 값은 넘기지 않고 빌려준다. 11번 줄처럼 `&`를 붙이면 빌려주는 것이다. 주인은 그대로 `names`라서 12번 줄에서 또 쓸 수 있다. `count`가 받는 `&[String]`은 빌린 문자열 목록이라는 뜻이고, `Vec<String>`을 빌려주면 이렇게 받을 수 있다. `&`로 빌린 값은 읽기만 하고 고치지 못한다."
+  },
+  "card": {
+    "expectedOutput": "2\nMina\nsent 2\n"
+  }
+}

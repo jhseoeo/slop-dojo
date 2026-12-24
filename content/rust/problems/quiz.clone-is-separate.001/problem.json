@@ -1,0 +1,25 @@
+{
+  "id": "quiz.clone-is-separate.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "clone-is-separate"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "컵에 물을 따르는 코드다. `pour`를 한 번 부르면 컵에 100이 더해진다. `print!`는 줄을 바꾸지 않고 찍는다."
+  },
+  "quiz": {
+    "choices": [
+      "100 100 200",
+      "200 100 200",
+      "100 100 100",
+      "0 0 100"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "`pour(&mut cups[0])`은 `cups`에 든 첫 컵을 빌려준다. 그래서 첫 컵은 100이 된다.\n\n`extra`는 그때의 첫 컵을 clone한 것이라 100에서 시작한다. `extra`에 더 따르면 `extra`만 200이 되고 첫 컵은 100 그대로다. `&mut`로 빌려줘도, 빌려준 것이 새로 만든 컵이기 때문이다. 둘째 컵은 16번 줄에서 한 번 따랐으니 100이다. `for`는 `cups`에 든 컵을 차례로 찍고, 마지막 줄이 `extra`를 찍는다."
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "review.clone-is-separate.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "clone-is-separate"
+  ],
+  "pitfalls": [
+    "clone-is-separate"
+  ],
+  "prereqs": [
+    "clone-is-separate"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Option<String>`은 문자열이 있으면 `Some(문자열)`, 없으면 `None`인 값이다. `owner`가 `None`이면 쓰는 사람이 없다.\n- `self`는 `pool.assign(…)`처럼 부를 때 점 앞에 적은 값이다. `&self`는 읽으려고, `&mut self`는 고치려고 빌렸다는 뜻이다.\n- `usize`는 0 이상의 정수다. 여기서는 목록의 몇 번째인지 적는다. 0부터 센다.\n- `iter().position(…)`은 괄호 안의 조건에 맞는 첫 자리를 찾는다. `|item|`은 목록에서 하나씩 꺼내 본 값에 붙인 이름이다.\n- `&str`은 빌린 문자열이고, `name.to_string()`은 같은 내용의 문자열을 새로 만든다."
+  },
+  "review": {
+    "request": {
+      "ko": "수영장 입구에서 손님에게 사물함을 내주는 코드를 만들어 줘. `empty`는 비어 있는 첫 사물함이 몇 번째인지 찾아. `assign`은 그 사물함에 손님 이름을 적고, 그 사물함을 결과로 돌려줘. 결과에 적힌 번호로 열쇠를 뽑아서 손님에게 줄 거야. 입구 직원이 쓰는 프로그램은 손님이 올 때마다 `empty`로 찾은 자리를 `assign`에 넘길 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "빈 사물함을 찾고, 고른 사물함에 손님 이름을 적어 돌려준다."
+        },
+        {
+          "ko": "손님이 돌아가면 사물함에서 이름을 지운다."
+        },
+        {
+          "ko": "손님 이름으로 그 손님의 사물함을 찾는다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`empty`는 `owner`가 `None`인 첫 자리를 찾고, `assign`은 `i`번째 사물함에 `name`을 적어 돌려준다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "clone-is-separate",
+        "file": "lib.rs",
+        "lines": [
+          17,
+          17
+        ],
+        "alsoLines": [
+          {
+            "line": 18,
+            "why": "이름을 적는 줄이다. `self.lockers[i]`에 바로 적으라고 하면 고쳐진다."
+          },
+          {
+            "line": 19,
+            "why": "돌려주는 줄이다. 돌려주기 전에 고친 사물함을 목록에 다시 넣으라고 하면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`locker`는 `lockers`에 든 사물함을 clone해서 새로 만든 값이다. 이름은 이 새 값에만 적히고 `lockers`의 사물함은 계속 비어 있다. 그래서 다음 손님이 와도 `empty`가 같은 사물함을 찾아 준다. 보이는 테스트는 돌려받은 사물함만 본다.\n\n목록에 든 사물함을 빌려서 이름을 적고, 돌려줄 때 clone한다.\n\n```rust\nlet locker = &mut self.lockers[i];\nlocker.owner = Some(name.to_string());\nlocker.clone()\n```\n\n17번 줄에서 `.clone()`을 빼면 컴파일되지 않고, 컴파일러가 `.clone()`을 붙여 보라고 한다. 그 말대로 붙이면 지금 이 코드가 된다."
+        },
+        "gradingNote": {
+          "ko": "`assign`이 끝난 뒤 `self.lockers`에 든 사물함에 손님 이름이 남아야 고친 것이다. `&mut`로 빌려서 고치라는 말, `self.lockers[i]`에 바로 적으라는 말, 고친 `locker`를 목록의 그 자리에 다시 넣으라는 말은 맞다. 돌려주는 줄을 어떻게 바꿀지는 적지 않아도 된다. 원래 사물함이 안 바뀐다거나 다음 손님에게 같은 사물함이 나간다는 말처럼 원인이나 결과를 맞게 짚은 말도 맞다. 돌려줄 때 한 번 더 clone하라는 말, `lockers` 목록을 통째로 clone해서 고치라는 말, 빌린 다음 clone하라는 말, 이름을 clone하라는 말은 원래 사물함이 비어 있어서 틀린다. `locker`를 목록 끝에 새로 넣으라는 말은 같은 번호가 둘이 되므로 틀린다. `&`로만 빌리라는 말은 고칠 수 없어서 틀린다."
+        },
+        "instruction": {
+          "ko": "`self.lockers[i]`를 clone하지 말고 `&mut`로 빌려서 이름을 적고, 돌려줄 때 clone해 줘. 지금은 목록의 사물함이 계속 비어 있어서 다음 손님에게도 같은 사물함이 나가."
+        },
+        "example": {
+          "file": "example.rs",
+          "steps": [
+            {
+              "does": {
+                "ko": "1번과 2번 사물함이 비어 있다. Mina가 와서 열쇠를 받는다."
+              },
+              "out": "1"
+            },
+            {
+              "does": {
+                "ko": "Mina가 옷을 넣는 동안 Joon이 와서 열쇠를 받는다."
+              },
+              "out": "1"
+            }
+          ]
+        },
+        "hiddenTests": [
+          "two_guests_get_two_lockers"
+        ]
+      }
+    ]
+  }
+}

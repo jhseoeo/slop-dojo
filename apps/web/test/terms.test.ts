@@ -1,4 +1,4 @@
-// Go, TypeScript, Python 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
+// Go, TypeScript, Python, Rust 용어를 한글로 직역하거나 옮기지 않는다 (DESIGN.md "용어 표기"). map, slice, zero value는 원어로 쓴다.
 // 화면 문구(ko.json)와 콘텐츠·fixture의 한국어 텍스트, 그리고 저장소의 나머지 글(주석, 문서, testdata)을 훑는다.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -45,6 +45,13 @@ test('Python lessons write list, dict and the like in the original', () => {
   const files = [...jsonFiles(join(ROOT, 'content/python')), ...jsonFiles(join(ROOT, 'apps/web/test/fixtures/content/python'))]
   expect(files.length).toBeGreaterThan(15)
   const banned = /리스트|딕셔너리|튜플|제너레이터|이터레이터|코루틴|데이터 ?클래스|데코레이터|객체|얼리어스|파이썬/
+  expect(files.filter((f) => banned.test(readFileSync(f, 'utf8')))).toEqual([])
+})
+
+test('Rust lessons write clone, trait and the like in the original', () => {
+  const files = jsonFiles(join(ROOT, 'content/rust'))
+  expect(files.length).toBeGreaterThan(5)
+  const banned = /러스트|클론|트레이트|크레이트|패닉|벡터|이터레이터|차용|참조자|깊은 복사/
   expect(files.filter((f) => banned.test(readFileSync(f, 'utf8')))).toEqual([])
 })
 

@@ -1,0 +1,16 @@
+{
+  "id": "card.clone-is-separate.003",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "clone-is-separate"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`Lamp`를 `clone`하면 똑같은 램프가 새로 하나 생긴다. struct 위에 `#[derive(Clone)]`이 있어야 쓸 수 있다. 10번 줄의 `spare`는 `lamps`에 든 램프와 다른 램프라서, `spare`를 켜도 `lamps`의 첫 램프는 꺼져 있다. `lamps`에 든 램프를 켜려면 14번 줄처럼 `&mut`로 빌려서 고치거나 `lamps[1].on = true`로 바로 고친다.\n\n10번 줄에서 `.clone()`을 빼면 첫 램프를 `spare`에 넘기는 코드가 된다. Rust는 목록에 든 값 하나를 이렇게 넘기지 못하게 막아서 컴파일되지 않는다. 이때 컴파일러가 `&`로 빌리거나 `.clone()`을 붙여 보라고 알려 준다. `.clone()`을 붙이면 컴파일은 되지만, `spare`를 고쳐도 `lamps`에 든 램프는 그대로다.\n\n숫자와 `bool`은 넘어가지 않고 복사된다. 그래서 17번 줄은 `clone` 없이도 컴파일된다. 18번 줄에서 `room`에 10을 더해도 `lamps`에 든 첫 램프의 방 번호는 1 그대로다. struct도 `derive`의 괄호 안에 `Copy`가 있으면 숫자처럼 복사된다. 그런 struct는 `let mut a = lamps[0];`처럼 `&mut` 없이 변수에 넣으면, `clone`이라는 글자가 없어도 `a`는 새 값이다.\n\n`clone`하거나 복사한 값을 고치는 코드를 보면, 고친 것이 원래 자리에도 남아야 하는지 확인한다."
+  },
+  "card": {
+    "expectedOutput": "true false\nroom 1: false\nroom 2: true\n11\n"
+  }
+}

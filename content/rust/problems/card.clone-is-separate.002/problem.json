@@ -1,0 +1,16 @@
+{
+  "id": "card.clone-is-separate.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "clone-is-separate"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`struct`는 값 몇 개를 묶어 만든 타입이다. `Lamp`에는 방 번호 `room`과 켜져 있는지 적는 `on`이 있다. `u32`는 0 이상의 정수다.\n\n빌려 간 쪽이 값을 고쳐야 하면 `&mut`로 빌려준다. 12번 줄은 `lamps`의 첫 램프를 `turn_on`에 빌려주고, `turn_on`은 `lamps`에 든 그 램프를 켠다. 그래서 함수가 끝난 뒤에도 켜져 있다.\n\n빌린 램프를 변수에 담아 고쳐도 `lamps`가 바뀐다. 14번 줄의 `last`는 `lamps`의 둘째 램프를 빌린 것이다. 15번 줄에서 `last.room`을 고치면 `lamps`에서도 5번 방이 된다.\n\n`last`를 다 쓸 때까지는 `lamps`를 읽거나 고칠 수 없다. 어기면 컴파일되지 않는다. 여기서는 15번 줄이 `last`를 마지막으로 쓰는 줄이라 17번 줄에서 `lamps`를 다시 읽을 수 있다. 17번 줄의 `&lamps`도 빌리는 것이다. `&`를 빼면 목록이 `for`에 넘어간다.\n\n11번 줄의 `let mut`은 고칠 변수라는 표시다. 이 표시가 없으면 `lamps`에 든 램프도 고칠 수 없다. `last`는 빌린 램프를 고칠 뿐 다른 램프로 바꿔 넣지 않아서 `mut`이 없어도 된다."
+  },
+  "card": {
+    "expectedOutput": "room 1: true\nroom 5: false\n"
+  }
+}

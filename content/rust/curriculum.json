@@ -1,0 +1,31 @@
+{
+  "units": [
+    {
+      "id": "ownership",
+      "title": {
+        "ko": "소유권"
+      },
+      "rounds": [
+        {
+          "id": "clone-is-separate",
+          "concepts": [
+            "clone-is-separate"
+          ],
+          "card": "card.clone-is-separate.001",
+          "moreCards": [
+            "card.clone-is-separate.002",
+            "card.clone-is-separate.003"
+          ],
+          "practice": [
+            "quiz.clone-is-separate.001",
+            "review.clone-is-separate.001"
+          ],
+          "assessment": [
+            "review.clone-is-separate.002",
+            "brief.clone-is-separate.001"
+          ]
+        }
+      ]
+    }
+  ]
+}

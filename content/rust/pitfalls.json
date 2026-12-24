@@ -1,0 +1,16 @@
+[
+  {
+    "id": "clone-is-separate",
+    "name": {
+      "ko": "clone한 값을 고치면 원래 값은 그대로다"
+    },
+    "summary": {
+      "ko": "struct를 clone하면 똑같은 값이 새로 하나 생긴다. 새로 생긴 값을 고쳐도 목록이나 struct에 든 원래 값은 바뀌지 않는다. 숫자나 Copy라고 적힌 struct는 변수에 넣기만 해도 복사된다. 원래 값을 고치려면 &mut로 빌려서 고치거나, 고친 값을 다시 넣는다. 원래 값을 남겨 두고 따로 고칠 값이 필요하면 clone이 맞다. Arc처럼 clone해도 안에 든 값을 함께 쓰는 타입은 다르다."
+    },
+    "concepts": [
+      "clone-is-separate"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  }
+]

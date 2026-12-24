@@ -24,6 +24,8 @@ export const gradingCases = (JSON.parse(readFileSync('test/fixtures/grading-case
 export const typescriptCases = (JSON.parse(readFileSync('test/fixtures/grading-cases-typescript.json', 'utf8')) as { cases: GradingCase[] }).cases
 // Python 사례도 같은 방법으로 2026-12-24에 확인했다.
 export const pythonCases = (JSON.parse(readFileSync('test/fixtures/grading-cases-python.json', 'utf8')) as { cases: GradingCase[] }).cases
+// Rust 사례는 기대값만 적었다. 채점 지시문에 Rust 낱말이 없어 모델로 확인하지 않았다.
+export const rustCases = (JSON.parse(readFileSync('test/fixtures/grading-cases-rust.json', 'utf8')) as { cases: GradingCase[] }).cases
 export const wanted = (c: GradingCase): string[] => ('lines' in c ? c.expect : c.marks.map((m) => m.expect))
 
 export const MAIN = { go: 'main.go', typescript: 'main.ts', python: 'main.py' }

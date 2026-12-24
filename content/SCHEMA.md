@@ -4,7 +4,7 @@
 `pipeline/`의 `prolang` CLI가 이를 생성·검증·승인한다. 웹 앱은 `status == "approved"`인 문제만 쓴다.
 
 JSON 형식과 검증 규칙의 뜻은 언어와 상관없이 같다. 이 문서는 Go의 도구 이름으로 규칙을 적고,
-TypeScript와 Python에서 그 자리에 무엇이 오는지는 맨 끝의 "TypeScript", "Python" 절에 모았다.
+TypeScript, Python, Rust에서 그 자리에 무엇이 오는지는 맨 끝의 언어별 절에 모았다.
 
 ## 디렉터리 구조
 
@@ -366,3 +366,39 @@ import할 수 있다. 첫 경로 요소에 점이 있는 import(`example.com/x` 
 - 모듈의 값을 바꾸는 테스트는 `monkeypatch`를 써서 되돌린다. 뒤 테스트가 같은 모듈을 본다.
 - 스레드, 프로세스, 소켓은 없다. `asyncio`는 된다.
 - 브라우저 제한은 Go와 같다: 실행 5초, 출력 64 KiB.
+
+## Rust
+
+아직 열지 않았다. `apps/web/src/languages.ts`에서 준비 중이라 웹 앱은 `content/rust`를 싣지 않는다. 브라우저 실행기도, `prolang validate`의 규칙도 없다.
+코드는 이 컴퓨터의 Rust로 확인한다.
+
+```sh
+node pipeline/rust-check.ts <툴체인 폴더>   # rustc와 clippy-driver가 bin/에 있는 폴더. nightly-2026-10-19로 확인했다
+```
+
+| 위 규칙의 | Rust에서는 |
+| --- | --- |
+| `.go`, `_test.go` | `.rs`. 테스트는 `tests/visible.rs`와 `hidden/hidden.rs` |
+| `package main` | 카드의 `example/`과 퀴즈의 `code/`는 `main.rs`. 리뷰와 조건 쓰기는 `lib.rs` 하나이고 crate 이름은 `play`다 |
+| 테스트가 코드를 부르는 길 | `use play::{…};`. 테스트가 쓰는 것은 `pub`이어야 한다 |
+| gofmt | rustfmt 기본값, edition 2024 |
+| 주석과 문자열의 한글 금지 | 파일 어디에도 한글 금지 |
+| `go vet`, staticcheck | `clippy-driver -D warnings`. rustc의 경고도 함께 막는다. 리뷰의 `code/`와 조건 쓰기의 `wrong/`도 조용해야 한다 |
+| `func TestXxx(t *testing.T)`, `hiddenTests`의 이름 | `#[test] fn 이름()`. `hiddenTests`에는 함수 이름을 그대로 적는다 |
+
+- `#[should_panic]`과 `catch_unwind`는 쓰지 않는다. 브라우저에서 돌릴 때 panic이 프로그램을 끝낼 수 있다.
+- `examples/example.rs`는 테스트 하나로 적고 `> `로 시작하는 줄을 단계마다 하나씩 찍는다.
+- 컴파일러가 막는 것(넘긴 값을 또 쓰기, `&mut`로 빌린 동안 읽기)은 카드에서 말하고 문제로 내지 않는다.
+- 카드와 퀴즈의 `Vec`은 차례로 돌거나 넘기는 곳이 있어야 한다. 자리로 꺼내기만 하면 clippy가 `vec!` 대신 배열을 쓰라고 한다.
+
+글에 쓰는 말:
+
+| 코드 | 글 |
+| --- | --- |
+| ownership, owner | 소유권, 주인. "값마다 주인이 하나다" |
+| move | 넘기다. "이동"이라고 쓰지 않는다. 변수 사이에서도 "넘어간다"고 쓴다 |
+| `&`, `&mut` | 빌리다, 빌려주다. "`&mut`로 빌려서 고친다". 차용, 참조자, 가변 참조라고 쓰지 않는다 |
+| `clone` | clone하다. 결과는 "clone한 값"이나 "새로 만든 값". 깊은 복사라고 쓰지 않는다. `Rc`와 `Arc`의 clone은 안에 든 값을 함께 쓰니, "clone은 늘 새 값"이라고 쓰지 않고 무엇을 clone했는지 적는다 |
+| `Copy` | 변수에 넣기만 해도 복사된다. `Copy`는 코드 글꼴로 적는다 |
+| `Vec`, slice(`&[T]`) | 목록. 처음 나오는 곳에서만 `Vec<String>`처럼 적고 무엇인지 말한다 |
+| `Option`, `Some`, `None` | 원어. 처음 나오는 문제의 코드 설명에 뜻을 적는다 |

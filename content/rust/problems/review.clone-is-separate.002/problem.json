@@ -1,0 +1,85 @@
+{
+  "id": "review.clone-is-separate.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "clone-is-separate"
+  ],
+  "pitfalls": [
+    "clone-is-separate"
+  ],
+  "prereqs": [
+    "clone-is-separate"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `i32`는 음수도 담는 정수다.\n- `&mut self`는 `rover.step(…)`의 `rover`를 고치려고 빌렸다는 뜻이다."
+  },
+  "review": {
+    "request": {
+      "ko": "화성 탐사차를 움직이는 코드를 만들어 줘. `step`은 탐사차를 동쪽으로 `east`칸, 북쪽으로 `north`칸 움직이고 도착한 자리를 돌려줘. 서쪽이나 남쪽으로 갈 때는 음수가 와. `step`을 부를 때마다 `moves`도 하나 늘려 줘. 지구에서 명령을 여러 개 묶어서 보내면, 탐사차는 명령마다 `step`을 한 번씩 부르면서 이어서 움직일 거야."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "탐사차가 도착할 자리를 구해 돌려주고 움직인 횟수를 센다."
+        },
+        {
+          "ko": "탐사차가 처음 자리로 돌아가는 길을 구한다."
+        },
+        {
+          "ko": "지금까지 움직인 칸을 모두 더해 돌려준다."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`east`와 `north`를 지금 자리에 더해서 돌려주고 `moves`를 하나 늘린다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "clone-is-separate",
+        "file": "lib.rs",
+        "lines": [
+          14,
+          16
+        ],
+        "alsoLines": [
+          {
+            "line": 18,
+            "why": "돌려주는 줄이다. 돌려주기 전에 `spot`을 `self.spot`에 다시 넣으라고 하면 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`Spot`은 첫 줄에 `Copy`라고 적힌 struct라서 변수에 넣기만 해도 복사된다. 14번 줄의 `spot`은 새로 생긴 값이고, 15번과 16번 줄은 그 값만 고친다. `self.spot`은 처음 자리 그대로다. 그래서 다음 명령이 오면 도착한 자리가 아니라 처음 자리에서 다시 출발한다. `moves`는 `self`에 바로 적어서 제대로 늘어난다. 보이는 테스트는 한 번만 움직인다.\n\n고친 자리를 돌려주기 전에 다시 넣는다.\n\n```rust\nself.spot = spot;\n```\n\n`Copy`를 빼고 `self.spot.clone()`으로 바꿔도 새 값을 고치는 것은 같다."
+        },
+        "gradingNote": {
+          "ko": "`step`이 끝난 뒤 `self.spot`이 도착한 자리여야 고친 것이다. 고친 `spot`을 `self.spot`에 다시 넣으라는 말, `self.spot`에 바로 더하라는 말, `self.spot`을 `&mut`로 빌려서 고치라는 말은 맞다. 돌려주는 줄을 어떻게 바꿀지는 적지 않아도 된다. 탐사차의 자리가 그대로라거나 다음 명령이 처음 자리에서 시작한다는 말처럼 원인이나 결과를 맞게 짚은 말도 맞다. `self.spot.clone()`으로 바꾸라는 말, `Copy`를 빼라는 말은 여전히 새 값을 고치거나 컴파일되지 않아서 틀린다. `spot`을 고치기 전에 `self.spot`에 넣으라는 말, 돌려줄 때 `spot` 대신 `self.spot`을 돌려주라는 말, `east`만 넣으라는 말도 틀린다. `moves`는 고칠 것이 없다."
+        },
+        "instruction": {
+          "ko": "`spot`을 돌려주기 전에 `self.spot = spot`으로 다시 넣어 줘. 지금은 탐사차의 자리가 그대로라서 다음 명령이 처음 자리에서 시작해."
+        },
+        "example": {
+          "file": "example.rs",
+          "steps": [
+            {
+              "does": {
+                "ko": "탐사차가 동쪽 0, 북쪽 0에 있다. 지구에서 명령을 둘 묶어 보냈다. 첫 명령은 동쪽으로 3칸이다."
+              },
+              "out": "east 3, north 0"
+            },
+            {
+              "does": {
+                "ko": "이어서 둘째 명령으로 북쪽으로 2칸 간다."
+              },
+              "out": "east 0, north 2"
+            }
+          ]
+        },
+        "hiddenTests": [
+          "the_next_step_starts_where_the_last_one_ended"
+        ]
+      }
+    ]
+  }
+}

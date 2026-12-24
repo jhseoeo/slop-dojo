@@ -279,7 +279,7 @@ motion:
 
 ### 용어 표기
 
-Go, TypeScript, Python과 프로그래밍 용어는 한국 개발자가 실제로 말하고 쓰는 대로 적는다. 기본은 원어다.
+Go, TypeScript, Python, Rust와 프로그래밍 용어는 한국 개발자가 실제로 말하고 쓰는 대로 적는다. 기본은 원어다.
 한글 음차는 업계에서 굳은 말만 쓰고, 뜻을 풀어 옮긴 직역(조각, 지도, 영값)은 쓰지 않는다. 어느 쪽인지 애매하면 원어를 쓴다.
 2026-12-22 오너 지적("map, slice를 왜 한글로 옮기냐")으로 정했다. 이 표는 `pipeline/internal/generate/prompts/common.md`와 맞춘다.
 
@@ -288,6 +288,7 @@ Go, TypeScript, Python과 프로그래밍 용어는 한국 개발자가 실제�
 | map, slice, nil, zero value, struct, receiver, capacity, generic, closure, mutex | 포인터, 메서드, 인터페이스, 고루틴, 채널, 패키지, 타입, 에러 | 맵·지도, 슬라이스·조각, 영값·제로값, 구조체, 수신자, 용량, 메소드 |
 | None, list, dict, set, tuple, object, dataclass, generator, iterator, coroutine, await, decorator, keyword 인자 (Python) | 클래스, 인스턴스, 모듈, 예외 | 리스트, 딕셔너리, 튜플, 객체, 데이터클래스, 제너레이터, 이터레이터, 코루틴, 데코레이터, 파이썬 |
 | undefined, null, object, Promise, async, await, spread, union, narrowing, readonly (TypeScript) | 콜백, 모듈 | 언디파인드, 널, 객체, 프로미스, 어웨이트, 스프레드, 전개 연산자, 유니온, 타입 좁히기, 제네릭, 클로저 |
+| Option, Some, None, Vec, String, clone, Copy, trait, crate, panic, struct, iterator (Rust) | 소유권·주인·빌리다(번역해 굳은 말), 매크로 | 러스트, 클론, 트레이트, 크레이트, 패닉, 벡터, 이터레이터, 차용, 참조자 |
 
 - slice를 "배열 위의 창"이라고 하지 않는다(window 직역이다). 비유를 새로 만들지 말고 사실대로 쓴다: `slice는 배열의 일부를 가리키는 값`, `복사하거나 잘라도 같은 배열을 본다`. 영어도 `points to part of an array`로 쓴다.
 - 원래 한국어로 굳은 말은 그대로 쓴다: 배열, 함수, 변수, 키, 값, 길이, 정렬, 반복, 참조, 복사.
