@@ -67,7 +67,8 @@
 - [x] 고칠 것 없는 변경 (`review.change.003`), Go의 첫 변경 리뷰 (`content/go`의 `review.change.001`)
 - [x] Python의 첫 변경 리뷰 (`content/python`의 `review.change.001`)
 - [x] 틀린 뒤에 열어 보는 예시, 여섯 문제 (설계 `docs/superpowers/specs/2026-12-24-miss-example-design.md`)
-- [ ] 나머지 리뷰에도 예시 넣기. 어긋난 곳마다 하나씩이고, 나온 값만으로 원인이 보이면 입력을 바꾼다
+- [x] Python과 TypeScript의 나머지 리뷰에도 예시 넣기 (둔 문제와 뺀 까닭은 설계 문서 6장)
+- [ ] Go의 나머지 리뷰에도 예시 넣기. 같은 기준으로 고르고 뺀다
 - [ ] Python의 `review.change.002`(고칠 것 없음)와 `003`(하나). 순서와 까닭은 설계 6장. Go에는 고칠 것 없는 변경이 아직 없다. 셋째 자리는 피한다
 - [ ] 구조 사이에 끼울 관례 셋 (`map-for-keys`, `readonly-input`, `exhaustive-never`)
 
