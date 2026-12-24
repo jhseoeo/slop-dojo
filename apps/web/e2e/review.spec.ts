@@ -70,7 +70,7 @@ test('right line, wrong instruction: rewrite in place, wrong again, then right',
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
   // 줄은 맞고 지시만 틀렸다. 낭독기는 줄 버튼에서 두 판정을, 지시 칸에서 할 일을 읽는다.
   await expect(line(page, 18)).toHaveAccessibleName(/줄 맞음 지시 틀림$/)
-  await expect(input).toHaveAccessibleDescription('지시를 고쳐 써 보세요.')
+  await expect(input).toHaveAccessibleDescription('고른 줄은 그대로 두고 지시만 고쳐 써 보세요. 코드가 어긋난 이유는 이 줄과 이어진 다른 줄에 있을 수도 있어요.')
   await expect(step(page).locator('[data-rewrite]')).toContainText('지시를 고쳐 쓸 곳 1개')
   await expect(step(page).locator('[data-rewrite]')).toContainText('첫 답 그대로예요')
   await expect(input).toHaveValue('[wrong] 락을 걸어 줘')

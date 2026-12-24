@@ -197,7 +197,7 @@
       "notFound": "{n, plural, one {1 spot not found yet} other {# spots not found yet}}",
       "firstOnly": "Rewriting does not change your field guide count or review date. Only your first answer does.",
       "solved": "You got them all. Your field guide count and review date still follow your first answer.",
-      "rightLine": "Try rewriting the instruction.",
+      "rightLine": "Keep the line you picked and rewrite only the instruction. The reason the code goes wrong may be on another line connected to this one.",
       "wrongLine": "The problem is not on this line. Look for another one.",
       "ungraded": "The instruction has not been graded yet."
     },
@@ -210,7 +210,7 @@
     "feedback": {
       "partial": "The AI can't tell what to change from this alone. Write what to change, or why it happens.",
       "concrete": "The AI grader did not mark this instruction as right, but the grader can be wrong. If you see nothing to fix, press \"{reveal}\" and compare yours with the sample instruction.",
-      "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with what this line does."
+      "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with the code connected to this line."
     },
     "nothing": "Nothing to fix",
     "alsoLine": "The instruction on line {lines} was graded as a fix for this place.",
@@ -231,6 +231,7 @@
       "same": "unchanged",
       "marks": "{n, plural, one {# mark} other {# marks}}",
       "pick": "Pick a file above to read. Lines with + are new in this change and lines with − are gone.",
+      "rightLine": "Keep the line you picked and rewrite only the instruction. The reason the code goes wrong may be on another line or in another file connected to this one.",
       "wrongLine": "The mismatch is not on this line. Try another line or another file.",
       "alsoLine": "Your instruction at {places} was graded as a fix for this spot too.",
       "railEmpty": "Click a line to write an instruction to the AI below it. On the keyboard, ↑↓ moves between lines, ←→ between files, and Enter marks a line."

@@ -333,7 +333,7 @@ export function ReviewStep({
         )}
         {hint && (
           <p id={`${id}-hint`} data-hint={hint} className="text-sm">
-            {t(hint === 'wrongLine' && change ? 'change.wrongLine' : `rewrite.${hint}`)}
+            {t(change && hint !== 'ungraded' ? `change.${hint}` : `rewrite.${hint}`)}
           </p>
         )}
         {feedback && (
