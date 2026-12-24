@@ -34,6 +34,7 @@ export const IssueSchema = z.strictObject({
   instruction: TextSchema,
   // 이 어긋난 곳 때문에 code/가 잘못 도는 때 하나. file은 examples/의 파일이고 단계마다 "> 출력"을 한 줄씩 찍는다. out은 검증기만 본다
   example: z.strictObject({ file: z.string().min(1), steps: z.array(z.strictObject({ does: TextSchema, out: z.string().min(1) })).min(1) }).optional(),
+  trace: TextSchema.optional(), // 틀린 지시의 채점 글이 정답을 말해서 가려졌을 때 그 자리에 보여 줄, 따라가 볼 상황. 무엇이 나오는지는 묻기만 한다
   hiddenTests: z.array(z.string()).default([]), // mismatch는 1개 이상, practice는 없음(Go가 omitempty로 키를 뺀다). Go validate가 검사
 })
 

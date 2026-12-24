@@ -59,6 +59,9 @@
         "instruction": {
           "ko": "`gather`를 쓰지 말고 `soap`, `rinse`, `dry`를 하나씩 `await`해서 앞의 것이 끝난 다음에 시작해 줘."
         },
+        "trace": {
+          "ko": "차가 들어오고 1분, 3분, 5분이 지났을 때 차는 각각 어떤 상태인가요?"
+        },
         "hiddenTests": [
           "test_each_step_waits_for_the_one_before"
         ]

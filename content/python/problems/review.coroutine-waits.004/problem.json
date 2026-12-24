@@ -63,6 +63,9 @@
         "instruction": {
           "ko": "사이렌은 `asyncio.gather(*sirens)`로 한꺼번에 울리고, 모두 끝난 다음에 `open_gate`를 불러 줘."
         },
+        "trace": {
+          "ko": "사이렌이 울리기 시작하고 1분, 4분이 지났을 때 열두 탑과 수문은 각각 어떤가요?"
+        },
         "hiddenTests": [
           "test_all_towers_sound_together_before_the_gate_opens"
         ]

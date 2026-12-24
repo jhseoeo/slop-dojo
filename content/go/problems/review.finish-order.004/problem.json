@@ -71,6 +71,9 @@
         "instruction": {
           "ko": "고루틴에서는 `build`만 부르고, `wg.Wait()`로 모두 만든 다음 `floors`의 순서대로 `lift`를 하나씩 불러 줘. 지금은 먼저 만든 층부터 얹어."
         },
+        "trace": {
+          "ko": "공장에 층을 맡기고 2주가 지났을 때와 5주가 지났을 때, 집은 각각 어떤 모습인가요?"
+        },
         "hiddenTests": [
           "TestFloorsGoUpFromTheGround"
         ]

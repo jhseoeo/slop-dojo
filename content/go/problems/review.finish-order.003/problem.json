@@ -71,6 +71,9 @@
         "instruction": {
           "ko": "`counts`로 세균 수만 보내지 말고 우물 이름도 함께 보내 줘. 받은 쪽은 `wells`의 순서를 믿지 말고 받은 이름에 수를 넣어 줘."
         },
+        "trace": {
+          "ko": "앞의 우물은 물이 탁하고 뒤의 우물은 맑아요. 돌려받은 map에는 각각 무엇이 적혀 있나요?"
+        },
         "hiddenTests": [
           "TestEveryWellKeepsItsOwnCount"
         ]

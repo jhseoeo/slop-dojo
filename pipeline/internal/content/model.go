@@ -123,6 +123,10 @@ type SummarySpec struct {
 //
 // GradingNote says which half fixes are still wrong. Only the grading model
 // reads it, appended to Explanation as further paragraphs; learners never see it.
+//
+// Trace is a situation to follow through the code, shown to a learner whose
+// wrong instruction got feedback that told the answer and so was withheld. It
+// asks what happens and does not say it.
 type Issue struct {
 	Kind        string     `json:"kind"` // "mismatch" | "practice"
 	Pitfall     string     `json:"pitfall"`
@@ -133,6 +137,7 @@ type Issue struct {
 	GradingNote *Text      `json:"gradingNote,omitempty"`
 	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
 	Example     *Example   `json:"example,omitempty"`
+	Trace       *Text      `json:"trace,omitempty"`
 	HiddenTests []string   `json:"hiddenTests,omitempty"`
 }
 

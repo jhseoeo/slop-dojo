@@ -30,7 +30,7 @@ test('feedback dropped for telling the answer is replaced by fixed guidance', as
   await expect(step(page).locator('[data-hint]')).toHaveCount(0)
   await step(page).getByLabel('18번 줄 지시').fill('[wrong] [quiet] 락을 걸어 줘')
   await resubmit(page)
-  await expect(step(page).locator('[data-feedback]')).toContainText('이대로 시키면 어긋난 곳이 그대로 남아요.')
+  await expect(step(page).locator('[data-feedback]')).toContainText('이대로 시켜도 요청대로 되지 않아요. 요청을 다시 읽고')
   // 답을 열면 내가 쓴 지시가 남아 있고 예시 지시가 보인다. 안내 자리에는 숨겼던 피드백이 나온다.
   await reveal(page)
   await expect(step(page).locator('[data-model-instruction]')).toBeVisible()

@@ -71,6 +71,9 @@
         "instruction": {
           "ko": "`files`를 `len(pages)`만큼 만들어 두고, `append`하지 말고 쪽마다 `files[i]`에 넣어 줘. 지금은 먼저 끝난 쪽이 앞에 들어가."
         },
+        "trace": {
+          "ko": "소리로 만드는 데 글이 짧은 쪽은 2초, 긴 쪽은 9초 걸려요. 맡기고 2초가 지났을 때와 9초가 지났을 때, `files`에는 각각 무엇이 들어 있나요?"
+        },
         "hiddenTests": [
           "TestFilesFollowThePages"
         ]

@@ -56,6 +56,10 @@
           "ko": "`discount_percent`가 `None`일 때만 기본 할인율을 써 줘. `0`은 0%로 계산해 줘.",
           "en": "Use the default only when `discount_percent` is `None`. Treat `0` as 0%."
         },
+        "trace": {
+          "ko": "이틀 묵는 예약의 `discount_percent`가 `0`이에요. 얼마를 내나요?",
+          "en": "A two-night booking has `discount_percent` set to `0`. How much does it cost?"
+        },
         "hiddenTests": [
           "test_zero_means_no_discount"
         ]

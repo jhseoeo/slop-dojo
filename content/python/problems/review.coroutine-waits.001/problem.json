@@ -59,6 +59,9 @@
         "instruction": {
           "ko": "`find_blood()`와 `clean_room()`을 `asyncio.gather`에 맡겨서 함께 시작해 줘. 지금은 피를 다 찾은 뒤에야 수술실을 치우기 시작해."
         },
+        "trace": {
+          "ko": "구급차가 출발하고 10분이 지났을 때 무엇이 준비돼 있나요?"
+        },
         "hiddenTests": [
           "test_both_are_going_before_either_is_done"
         ]

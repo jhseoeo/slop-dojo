@@ -33,6 +33,9 @@ func ProblemTexts(p *Problem) []NamedText {
 			if note := r.Issues[i].GradingNote; note != nil {
 				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].gradingNote", i), note})
 			}
+			if tr := r.Issues[i].Trace; tr != nil {
+				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].trace", i), tr})
+			}
 			if ex := r.Issues[i].Example; ex != nil {
 				for k := range ex.Steps {
 					out = append(out, NamedText{fmt.Sprintf("review.issues[%d].example.steps[%d].does", i, k), &ex.Steps[k].Does})

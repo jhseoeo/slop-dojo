@@ -67,6 +67,9 @@
         "instruction": {
           "ko": "`heat()`을 `asyncio.create_task`에 맡겨서 손님을 데리러 가는 동안 방이 데워지게 해 줘."
         },
+        "trace": {
+          "ko": "손님이 버튼을 누르고 10분, 40분이 지났을 때 손님은 어디에 있고, 방은 얼마나 따뜻한가요?"
+        },
         "hiddenTests": [
           "test_the_stove_is_on_while_the_guest_rides"
         ]

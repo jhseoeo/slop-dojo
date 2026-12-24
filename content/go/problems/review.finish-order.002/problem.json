@@ -71,6 +71,9 @@
         "instruction": {
           "ko": "`right`에 적어 두지 말고, `ask`가 `true`를 주면 그 고루틴이 바로 `ranking`에 이름을 넣게 해 줘. `ranking`은 `sync.Mutex`로 잠가 줘. 지금은 맞힌 순서가 남지 않아."
         },
+        "trace": {
+          "ko": "Hana는 10초, Ines는 5초 만에 맞혔고 Theo는 틀렸어요. 사회자가 받는 명단에는 무엇이 적혀 있나요?"
+        },
         "hiddenTests": [
           "TestFastestAnswerComesFirst"
         ]

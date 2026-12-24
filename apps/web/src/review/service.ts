@@ -49,7 +49,11 @@ export async function gradeReviewForUser(deps: ReviewDeps, userId: string, input
     },
     now(),
   )
-  const shown = graded.marks.map(({ withheld: _, ...m }) => m)
+  const shown = graded.marks.map(({ withheld, ...m }) => {
+    // 가려진 글 대신 따라가 볼 상황을 준다. 이 줄에 낸 지시가 틀렸을 때만이라 답을 내기 전의 화면에는 없다.
+    const trace = withheld && !m.feedback && m.verdict === 'wrong' && m.issue !== undefined ? problem.review.issues[m.issue]!.trace : undefined
+    return trace ? { ...m, trace: pickText(trace, locale) } : m
+  })
   const settled = retry || isFirstAnswer(detail)
   // 첫 답이 정해지기 전에 예시를 주면 예시를 보고 쓴 답이 첫 답으로 남는다.
   const examples = settled ? missedExamples(problem, shown, locale) : []

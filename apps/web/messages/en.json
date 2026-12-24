@@ -210,7 +210,8 @@
     "feedback": {
       "partial": "The AI can't tell what to change from this alone. Write what to change, or why it happens.",
       "concrete": "The AI grader did not mark this instruction as right, but the grader can be wrong. If you see nothing to fix, press \"{reveal}\" and compare yours with the sample instruction.",
-      "wrong": "Sent as it is, this leaves the mismatch in place. Read the request again and compare it with the code connected to this line."
+      "wrong": "Sent as it is, this does not give what was asked for. Read the request again and compare it with the code connected to this line.",
+      "trace": "Sent as it is, this does not give what was asked for. Follow the code, changed as you wrote, and think it through. {situation}"
     },
     "nothing": "Nothing to fix",
     "alsoLine": "The instruction on line {lines} was graded as a fix for this place.",
